@@ -1,30 +1,30 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/models/key_meta.dart' as domain;
-import 'package:gift_keys/infrastructure/dtos/sqlite_async/key_meta.dart';
+import 'package:gift_keys/infrastructure/dtos/gift_key_meta_dto.dart';
 
 void main() {
   group('fromJson', () {
     test(
       'returns correctly.',
       () => expect(
-        GiftKeyMeta.fromJson(const {
+        GiftKeyMetaDto.fromJson(const {
           'id': 1,
           'name': 'Name',
           'birthday': '2025-01-01',
         }),
-        GiftKeyMeta(id: 1, name: 'Name', birthday: DateTime(2025)),
+        GiftKeyMetaDto(id: 1, name: 'Name', birthday: DateTime(2025)),
       ),
     );
 
     test(
-      'throws ArgumentError if json is invalid.',
+      'throws FormatException if json is invalid.',
       () => expect(
-        () => GiftKeyMeta.fromJson(const {}),
+        () => GiftKeyMetaDto.fromJson(const {}),
         throwsA(
-          isA<ArgumentError>().having(
+          isA<FormatException>().having(
             (e) => e.message,
             'message',
-            'Invalid json structure for GiftKeyMeta.',
+            'Invalid json structure for GiftKeyMetaDto.',
           ),
         ),
       ),
@@ -35,7 +35,11 @@ void main() {
     test(
       'returns correctly.',
       () => expect(
-        GiftKeyMeta(id: 1, name: 'Name', birthday: DateTime(2025)).toDomain(),
+        GiftKeyMetaDto(
+          id: 1,
+          name: 'Name',
+          birthday: DateTime(2025),
+        ).toDomain(),
         domain.GiftKeyMeta(id: 1, name: 'Name', birthday: DateTime(2025)),
       ),
     );

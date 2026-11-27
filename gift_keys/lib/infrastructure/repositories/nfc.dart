@@ -1,6 +1,6 @@
 import 'package:gift_keys/domain/interfaces/nfc.dart';
 import 'package:gift_keys/domain/models/nfc_command.dart' as domain;
-import 'package:gift_keys/infrastructure/dtos/nfc/command.dart';
+import 'package:gift_keys/infrastructure/dtos/apdu_command_extension.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:nfc_manager/nfc_manager.dart';
 

@@ -3,6 +3,7 @@ import 'dart:io' as io;
 import 'package:file/file.dart';
 import 'package:file/local.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/interfaces/logger.dart';
 import 'package:gift_keys/infrastructure/repositories/sqlite_async.dart';
 import 'package:gift_keys/injector.dart';
@@ -41,4 +42,12 @@ void main() {
 
     expect(await repository.loadKeyMetas(), isEmpty);
   });
+
+  test(
+    'loadKey throws KeyNotFoundException if key does not exist.',
+    () => expect(
+      () => repository.loadKey(404),
+      throwsA(const KeyNotFoundException()),
+    ),
+  );
 }

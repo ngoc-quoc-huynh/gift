@@ -4,7 +4,7 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_keys/domain/exceptions/local_database.dart';
+import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/models/key_meta.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:material_ui/material_ui.dart';
@@ -39,7 +39,7 @@ final class KeyMetasBloc extends Bloc<KeyMetasEvent, KeyMetasState> {
     try {
       final metas = await _localDatabaseApi.loadKeyMetas();
       emit(KeyMetasLoadOnSuccess(metas.sorted(_compareGiftKeyMetas)));
-    } on LocalDatabaseException {
+    } on KeyStorageException {
       emit(const KeyMetasLoadOnFailure());
     }
   }
@@ -100,7 +100,7 @@ final class KeyMetasBloc extends Bloc<KeyMetasEvent, KeyMetasState> {
         ]);
 
         emit(const KeyMetasLoadOnSuccess([]));
-      } on LocalDatabaseException {
+      } on KeyStorageException {
         emit(KeyMetasResetOnFailure(metas));
       }
     }

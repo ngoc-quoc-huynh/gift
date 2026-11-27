@@ -4,7 +4,7 @@ import 'package:file/memory.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/blocs/key_metas/bloc.dart';
-import 'package:gift_keys/domain/exceptions/local_database.dart';
+import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/interfaces/file.dart';
 import 'package:gift_keys/domain/interfaces/local_database.dart';
 import 'package:gift_keys/domain/interfaces/native.dart';
@@ -148,7 +148,7 @@ void main() {
           aid: aid,
           password: password,
         ),
-      ).thenThrow(const LocalDatabaseException());
+      ).thenThrow(const KeyStorageException());
 
       final textFormFields = find.byType(CustomTextFormField);
       await withClock(Clock.fixed(DateTime(2025)), () async {

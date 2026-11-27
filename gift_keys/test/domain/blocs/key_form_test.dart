@@ -1,7 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/blocs/key_form/bloc.dart';
-import 'package:gift_keys/domain/exceptions/local_database.dart';
+import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/interfaces/file.dart';
 import 'package:gift_keys/domain/interfaces/local_database.dart';
 import 'package:gift_keys/domain/models/key_meta.dart';
@@ -80,7 +80,7 @@ void main() {
     );
 
     blocTest<KeyFormBloc, KeyFormState>(
-      'emits KeyFormLoadOnFailure when LocalDatabaseException is thrown.',
+      'emits KeyFormLoadOnFailure when KeyStorageException is thrown.',
       setUp: () => when(
         () => localDatabaseApi.saveKey(
           name: 'Name',
@@ -88,7 +88,7 @@ void main() {
           aid: 'F000000001',
           password: '1234',
         ),
-      ).thenThrow(const LocalDatabaseException()),
+      ).thenThrow(const KeyStorageException()),
       build: KeyFormBloc.new,
       act: (bloc) => bloc.add(
         KeyFormAddEvent(
@@ -170,7 +170,7 @@ void main() {
     );
 
     blocTest<KeyFormBloc, KeyFormState>(
-      'emits KeyFormLoadOnFailure when LocalDatabaseException is thrown.',
+      'emits KeyFormLoadOnFailure when KeyStorageException is thrown.',
       setUp: () {
         when(
           () => localDatabaseApi.updateKey(
@@ -180,7 +180,7 @@ void main() {
             aid: 'F000000001',
             password: '1234',
           ),
-        ).thenThrow(const LocalDatabaseException());
+        ).thenThrow(const KeyStorageException());
       },
       build: KeyFormBloc.new,
       act: (bloc) => bloc.add(
@@ -236,10 +236,10 @@ void main() {
     );
 
     blocTest<KeyFormBloc, KeyFormState>(
-      'emits KeyFormLoadOnFailure when LocalDatabaseException is thrown.',
+      'emits KeyFormLoadOnFailure when KeyStorageException is thrown.',
       setUp: () => when(
         () => localDatabaseApi.deleteKey(1),
-      ).thenThrow(const LocalDatabaseException()),
+      ).thenThrow(const KeyStorageException()),
       build: KeyFormBloc.new,
       act: (bloc) => bloc.add(const KeyFormDeleteEvent(1)),
       expect: () => const [KeyFormLoadInProgress(), KeyFormLoadOnFailure()],

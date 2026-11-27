@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/blocs/key/bloc.dart';
 import 'package:gift_keys/domain/blocs/key_metas/bloc.dart';
 import 'package:gift_keys/domain/blocs/nfc_discovery/bloc.dart';
-import 'package:gift_keys/domain/exceptions/local_database.dart';
+import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/interfaces/file.dart';
 import 'package:gift_keys/domain/interfaces/local_database.dart';
 import 'package:gift_keys/domain/interfaces/native.dart';
@@ -148,7 +148,7 @@ void main() {
           aid: aid,
           password: password,
         ),
-      ).thenThrow(const LocalDatabaseException());
+      ).thenThrow(const KeyStorageException());
 
       final widget = MaterialApp(
         theme: theme,

@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:gift_keys/domain/models/key.dart' as domain;
 
-final class GiftKey extends Equatable {
-  const GiftKey({
+final class GiftKeyDto extends Equatable {
+  const GiftKeyDto({
     required this.id,
     required this.name,
     required this.birthday,
@@ -10,7 +10,7 @@ final class GiftKey extends Equatable {
     required this.password,
   });
 
-  factory GiftKey.fromJson(Map<String, dynamic> json) => switch (json) {
+  factory GiftKeyDto.fromJson(Map<String, dynamic> json) => switch (json) {
     {
       'id': final int id,
       'name': final String name,
@@ -18,14 +18,14 @@ final class GiftKey extends Equatable {
       'aid': final String aid,
       'password': final String password,
     } =>
-      GiftKey(
+      GiftKeyDto(
         id: id,
         name: name,
         birthday: DateTime.parse(birthday),
         aid: aid,
         password: password,
       ),
-    _ => throw ArgumentError('Invalid json structure for GiftKey.'),
+    _ => throw const FormatException('Invalid json structure for GiftKeyDto.'),
   };
 
   final int id;

@@ -1,20 +1,20 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/models/key.dart' as domain;
-import 'package:gift_keys/infrastructure/dtos/sqlite_async/key.dart';
+import 'package:gift_keys/infrastructure/dtos/gift_key_dto.dart';
 
 void main() {
   group('fromJson', () {
     test(
       'returns correctly.',
       () => expect(
-        GiftKey.fromJson(const {
+        GiftKeyDto.fromJson(const {
           'id': 1,
           'name': 'Name',
           'birthday': '2025-01-01',
           'aid': 'F000000001',
           'password': '1234',
         }),
-        GiftKey(
+        GiftKeyDto(
           id: 1,
           name: 'Name',
           birthday: DateTime(2025),
@@ -25,14 +25,14 @@ void main() {
     );
 
     test(
-      'throws ArgumentError if json is invalid.',
+      'throws FormatException if json is invalid.',
       () => expect(
-        () => GiftKey.fromJson(const {}),
+        () => GiftKeyDto.fromJson(const {}),
         throwsA(
-          isA<ArgumentError>().having(
+          isA<FormatException>().having(
             (e) => e.message,
             'message',
-            'Invalid json structure for GiftKey.',
+            'Invalid json structure for GiftKeyDto.',
           ),
         ),
       ),
@@ -43,7 +43,7 @@ void main() {
     test(
       'returns correctly.',
       () => expect(
-        GiftKey(
+        GiftKeyDto(
           id: 1,
           name: 'Name',
           birthday: DateTime(2025),

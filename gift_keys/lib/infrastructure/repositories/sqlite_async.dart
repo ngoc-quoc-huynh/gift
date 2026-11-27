@@ -1,9 +1,9 @@
-import 'package:gift_keys/domain/exceptions/local_database.dart';
+import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/interfaces/local_database.dart';
 import 'package:gift_keys/domain/models/key.dart' as domain;
 import 'package:gift_keys/domain/models/key_meta.dart' as domain;
-import 'package:gift_keys/infrastructure/dtos/sqlite_async/key.dart';
-import 'package:gift_keys/infrastructure/dtos/sqlite_async/key_meta.dart';
+import 'package:gift_keys/infrastructure/dtos/gift_key_dto.dart';
+import 'package:gift_keys/infrastructure/dtos/gift_key_meta_dto.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart';
@@ -41,26 +41,22 @@ ORDER BY birthday ASC;
     ''');
 
       final metas = result
-          .map((json) => GiftKeyMeta.fromJson(json).toDomain())
+          .map((json) => GiftKeyMetaDto.fromJson(json).toDomain())
           .toList();
       _loggerApi.logInfo('Loaded ${metas.length} key metas.');
 
       return metas;
     } on SqliteException catch (e, stackTrace) {
-      _loggerApi.logException(
-        'Failed to load key metas.',
-        exception: e,
-        stackTrace: stackTrace,
-      );
-
-      Error.throwWithStackTrace(const LocalDatabaseException(), stackTrace);
+      _fail('Failed to load key metas.', e, stackTrace);
+    } on FormatException catch (e, stackTrace) {
+      _fail('Failed to load key metas.', e, stackTrace);
     }
   }
 
   @override
   Future<domain.GiftKey> loadKey(int id) async {
     try {
-      final json = await _db.get(
+      final json = await _db.getOptional(
         '''
 SELECT id,
        name,
@@ -73,18 +69,18 @@ WHERE id = ?;
         [id],
       );
 
-      final key = GiftKey.fromJson(json).toDomain();
-      _loggerApi.logInfo('Loaded key: $key');
+      if (json == null) {
+        throw const KeyNotFoundException();
+      }
+
+      final key = GiftKeyDto.fromJson(json).toDomain();
+      _loggerApi.logInfo('Loaded key: $id');
 
       return key;
     } on SqliteException catch (e, stackTrace) {
-      _loggerApi.logException(
-        'Failed to load key: $id',
-        exception: e,
-        stackTrace: stackTrace,
-      );
-
-      Error.throwWithStackTrace(const LocalDatabaseException(), stackTrace);
+      _fail('Failed to load key: $id', e, stackTrace);
+    } on FormatException catch (e, stackTrace) {
+      _fail('Failed to load key: $id', e, stackTrace);
     }
   }
 
@@ -113,18 +109,14 @@ RETURNING
         [name, _dateFormat.format(birthday), aid, password],
       );
 
-      final meta = GiftKeyMeta.fromJson(result.first).toDomain();
+      final meta = GiftKeyMetaDto.fromJson(result.first).toDomain();
       _loggerApi.logInfo('Saved key meta: $meta');
 
       return meta;
     } on SqliteException catch (e, stackTrace) {
-      _loggerApi.logException(
-        'Failed to save key meta.',
-        exception: e,
-        stackTrace: stackTrace,
-      );
-
-      Error.throwWithStackTrace(const LocalDatabaseException(), stackTrace);
+      _fail('Failed to save key meta.', e, stackTrace);
+    } on FormatException catch (e, stackTrace) {
+      _fail('Failed to save key meta.', e, stackTrace);
     }
   }
 
@@ -141,13 +133,7 @@ RETURNING
 
       _loggerApi.logInfo('Deleted all keys.');
     } on SqliteException catch (e, stackTrace) {
-      _loggerApi.logException(
-        'Failed to delete all keys.',
-        exception: e,
-        stackTrace: stackTrace,
-      );
-
-      Error.throwWithStackTrace(const LocalDatabaseException(), stackTrace);
+      _fail('Failed to delete all keys.', e, stackTrace);
     }
   }
 
@@ -164,12 +150,7 @@ RETURNING
 
       _loggerApi.logInfo('Deleted key: $id');
     } on SqliteException catch (e, stackTrace) {
-      _loggerApi.logException(
-        'Failed to delete key: $id.',
-        exception: e,
-        stackTrace: stackTrace,
-      );
-      Error.throwWithStackTrace(const LocalDatabaseException(), stackTrace);
+      _fail('Failed to delete key: $id.', e, stackTrace);
     }
   }
 
@@ -194,7 +175,6 @@ WHERE id = ?
 RETURNING 
   id,
   name,
-  aid,
   birthday;
 ''',
         [
@@ -206,19 +186,20 @@ RETURNING
         ],
       );
 
-      final meta = GiftKeyMeta.fromJson(result.first).toDomain();
+      final meta = GiftKeyMetaDto.fromJson(result.first).toDomain();
       _loggerApi.logInfo('Updated key meta: $meta');
 
       return meta;
     } on SqliteException catch (e, stackTrace) {
-      _loggerApi.logException(
-        'Failed to update key meta: $id.',
-        exception: e,
-        stackTrace: stackTrace,
-      );
-
-      Error.throwWithStackTrace(const LocalDatabaseException(), stackTrace);
+      _fail('Failed to update key meta: $id.', e, stackTrace);
+    } on FormatException catch (e, stackTrace) {
+      _fail('Failed to update key meta: $id.', e, stackTrace);
     }
+  }
+
+  Never _fail(String message, Exception e, StackTrace stackTrace) {
+    _loggerApi.logException(message, exception: e, stackTrace: stackTrace);
+    Error.throwWithStackTrace(const KeyStorageException(), stackTrace);
   }
 
   static const _tableName = 'key';

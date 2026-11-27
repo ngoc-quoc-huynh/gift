@@ -1,7 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/blocs/key_metas/bloc.dart';
-import 'package:gift_keys/domain/exceptions/local_database.dart';
+import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/interfaces/file.dart';
 import 'package:gift_keys/domain/interfaces/local_database.dart';
 import 'package:gift_keys/domain/models/key_meta.dart';
@@ -49,10 +49,10 @@ void main() {
     );
 
     blocTest<KeyMetasBloc, KeyMetasState>(
-      'emits KeyMetasLoadOnFailure when LocalDatabaseException is thrown.',
+      'emits KeyMetasLoadOnFailure when KeyStorageException is thrown.',
       setUp: () => when(
         localDatabaseApi.loadKeyMetas,
-      ).thenThrow(const LocalDatabaseException()),
+      ).thenThrow(const KeyStorageException()),
       build: KeyMetasBloc.new,
       act: (bloc) => bloc.add(const KeyMetasInitializeEvent()),
       expect: () => const [KeyMetasLoadInProgress(), KeyMetasLoadOnFailure()],
@@ -178,11 +178,11 @@ void main() {
     );
 
     blocTest(
-      'emits KeyMetasResetOnFailure when LocalDatabaseException is thrown.',
+      'emits KeyMetasResetOnFailure when KeyStorageException is thrown.',
       build: KeyMetasBloc.new,
       setUp: () => when(
         localDatabaseApi.deleteKeys,
-      ).thenThrow(const LocalDatabaseException()),
+      ).thenThrow(const KeyStorageException()),
       act: (bloc) => bloc.add(const KeyMetasResetEvent()),
       seed: () => KeyMetasLoadOnSuccess([
         GiftKeyMeta(id: 1, name: 'Name', birthday: DateTime.utc(2025)),

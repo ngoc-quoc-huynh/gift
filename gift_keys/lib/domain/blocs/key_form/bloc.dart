@@ -2,7 +2,7 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_keys/domain/exceptions/local_database.dart';
+import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/models/key_meta.dart';
 import 'package:gift_keys/injector.dart';
 
@@ -37,7 +37,7 @@ final class KeyFormBloc extends Bloc<KeyFormEvent, KeyFormState> {
       await _fileApi.moveFileToAppDir(event.imagePath, newMeta.id);
 
       emit(KeyFormLoadOnSuccess(newMeta));
-    } on LocalDatabaseException {
+    } on KeyStorageException {
       emit(const KeyFormLoadOnFailure());
     }
   }
@@ -63,7 +63,7 @@ final class KeyFormBloc extends Bloc<KeyFormEvent, KeyFormState> {
       ]);
 
       emit(KeyFormLoadOnSuccess(newMeta as GiftKeyMeta));
-    } on LocalDatabaseException {
+    } on KeyStorageException {
       emit(const KeyFormLoadOnFailure());
     }
   }
@@ -82,7 +82,7 @@ final class KeyFormBloc extends Bloc<KeyFormEvent, KeyFormState> {
       ]);
 
       emit(KeyFormDeleteOnSuccess(id));
-    } on LocalDatabaseException {
+    } on KeyStorageException {
       emit(const KeyFormLoadOnFailure());
     }
   }

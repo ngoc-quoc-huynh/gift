@@ -1,7 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/blocs/key/bloc.dart';
-import 'package:gift_keys/domain/exceptions/local_database.dart';
+import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/interfaces/local_database.dart';
 import 'package:gift_keys/domain/models/key.dart';
 import 'package:gift_keys/injector.dart';
@@ -55,14 +55,24 @@ void main() {
     );
 
     blocTest<KeyBloc, KeyState>(
-      'emits KeyLoadOnFailure when LocalDatabaseException is thrown.',
+      'emits KeyLoadOnFailure when KeyStorageException is thrown.',
       setUp: () => when(
         () => localDatabaseApi.loadKey(id),
-      ).thenThrow(const LocalDatabaseException()),
+      ).thenThrow(const KeyStorageException()),
       build: () => KeyBloc(id),
       act: (bloc) => bloc.add(const KeyInitializeEvent()),
       expect: () => const [KeyLoadInProgress(), KeyLoadOnFailure()],
       verify: (_) => verify(() => localDatabaseApi.loadKey(id)).called(1),
+    );
+
+    blocTest<KeyBloc, KeyState>(
+      'emits KeyLoadOnFailure when KeyNotFoundException is thrown.',
+      setUp: () => when(
+        () => localDatabaseApi.loadKey(id),
+      ).thenThrow(const KeyNotFoundException()),
+      build: () => KeyBloc(id),
+      act: (bloc) => bloc.add(const KeyInitializeEvent()),
+      expect: () => const [KeyLoadInProgress(), KeyLoadOnFailure()],
     );
   });
 }
