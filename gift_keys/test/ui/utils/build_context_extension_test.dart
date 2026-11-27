@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/domain/models/route.dart';
-import 'package:gift_keys/domain/utils/extensions/build_context.dart';
+import 'package:gift_keys/ui/router/route.dart';
+import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide Route;
 

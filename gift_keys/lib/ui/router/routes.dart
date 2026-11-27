@@ -1,4 +1,4 @@
-import 'package:gift_keys/domain/models/route.dart';
+import 'package:gift_keys/ui/router/route.dart';
 
 final class Routes {
   const Routes._();

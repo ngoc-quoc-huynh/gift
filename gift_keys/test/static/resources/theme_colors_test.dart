@@ -1,6 +1,6 @@
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/domain/models/theme_colors.dart';
+import 'package:gift_keys/static/resources/theme_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {

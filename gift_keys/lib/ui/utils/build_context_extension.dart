@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:gift_keys/domain/models/route.dart';
+import 'package:gift_keys/ui/router/route.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide Route;
 

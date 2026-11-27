@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:gift_keys/domain/utils/extensions/build_context.dart';
+import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FadeBox extends StatelessWidget {

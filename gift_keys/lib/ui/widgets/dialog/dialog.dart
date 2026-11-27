@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/blocs/value/cubit.dart';
-import 'package:gift_keys/domain/utils/extensions/build_context.dart';
 import 'package:gift_keys/static/resources/sizes.dart';
+import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:gift_keys/ui/widgets/dialog/alert_action.dart';
 import 'package:gift_keys/ui/widgets/dialog/radio_option.dart';
 import 'package:gift_keys/ui/widgets/responsive_box.dart';

@@ -1,5 +1,5 @@
-import 'package:gift_keys/domain/utils/extensions/build_context.dart';
-import 'package:gift_keys/domain/utils/extensions/theme_data.dart';
+import 'package:gift_keys/ui/utils/build_context_extension.dart';
+import 'package:gift_keys/ui/utils/theme_data_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
 final class CustomSnackBar extends SnackBar {

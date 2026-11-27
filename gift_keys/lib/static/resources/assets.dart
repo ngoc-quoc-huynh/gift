@@ -1,4 +1,4 @@
-import 'package:gift_keys/domain/models/asset.dart';
+import 'package:gift_keys/static/resources/asset.dart';
 
 final class Assets {
   const Assets._();
