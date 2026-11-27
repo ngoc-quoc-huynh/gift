@@ -132,10 +132,13 @@ RETURNING
   @override
   Future<void> deleteKeys() async {
     try {
-      await _db.execute('''
-  DELETE FROM $_tableName;
-  DELETE FROM sqlite_sequence WHERE name = $_tableName;
-  ''');
+      await _db.writeTransaction((tx) async {
+        await tx.execute('DELETE FROM $_tableName;');
+        await tx.execute(
+          'DELETE FROM sqlite_sequence WHERE name = ?;',
+          [_tableName],
+        );
+      });
 
       _loggerApi.logInfo('Deleted all keys.');
     } on SqliteException catch (e, stackTrace) {
