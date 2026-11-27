@@ -5,6 +5,7 @@ import 'package:gift_keys/domain/blocs/hydrated_value/cubit.dart';
 import 'package:gift_keys/domain/blocs/key_metas/bloc.dart';
 import 'package:gift_keys/domain/models/key_meta.dart';
 import 'package:gift_keys/domain/models/language.dart';
+import 'package:gift_keys/domain/repositories/app_info_repository.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/static/resources/theme.dart';
@@ -20,15 +21,14 @@ import 'package:gift_keys/ui/utils/theme_data_extension.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../mocks.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  final packageInfo = MockPackageInfo();
-  when(() => packageInfo.version).thenReturn('1.0.0');
+  final appInfoRepository = MockAppInfoRepository();
+  when(() => appInfoRepository.version).thenReturn('1.0.0');
   final themeModeCubit = MockThemeModeHydratedValueCubit();
   when(themeModeCubit.close).thenAnswer((_) => Future.value());
   final languageOptionCubit = MockLanguageOptionHydratedValueCubit();
@@ -46,7 +46,9 @@ void main() {
   );
 
   setUpAll(
-    () => Injector.instance..registerSingleton<PackageInfo>(packageInfo),
+    () =>
+        Injector.instance
+          ..registerSingleton<AppInfoRepository>(appInfoRepository),
   );
 
   tearDownAll(Injector.instance.reset);

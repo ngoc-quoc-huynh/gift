@@ -6,11 +6,11 @@ import 'package:gift_keys/domain/blocs/key/bloc.dart';
 import 'package:gift_keys/domain/blocs/key_metas/bloc.dart';
 import 'package:gift_keys/domain/blocs/nfc_discovery/bloc.dart';
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
-import 'package:gift_keys/domain/interfaces/file.dart';
-import 'package:gift_keys/domain/interfaces/local_database.dart';
-import 'package:gift_keys/domain/interfaces/native.dart';
 import 'package:gift_keys/domain/models/key.dart';
 import 'package:gift_keys/domain/models/key_meta.dart';
+import 'package:gift_keys/domain/repositories/image_repository.dart';
+import 'package:gift_keys/domain/repositories/key_repository.dart';
+import 'package:gift_keys/domain/repositories/launcher_repository.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/static/resources/theme.dart';
@@ -22,15 +22,15 @@ import 'package:mocktail/mocktail.dart';
 import '../../../mocks.dart';
 
 void main() {
-  final fileApi = MockFileApi();
-  final localDatabaseApi = MockLocalDatabaseApi();
-  final nativeApi = MockNativeApi();
+  final imageRepository = MockImageRepository();
+  final keyRepository = MockKeyRepository();
+  final launcherRepository = MockLauncherRepository();
 
   setUpAll(
     () => Injector.instance
-      ..registerSingleton<FileApi>(fileApi)
-      ..registerSingleton<LocalDatabaseApi>(localDatabaseApi)
-      ..registerSingleton<NativeApi>(nativeApi),
+      ..registerSingleton<ImageRepository>(imageRepository)
+      ..registerSingleton<KeyRepository>(keyRepository)
+      ..registerSingleton<LauncherRepository>(launcherRepository),
   );
 
   tearDownAll(Injector.instance.reset);
@@ -53,9 +53,9 @@ void main() {
     final theme = CustomTheme.lightTheme(const TextTheme());
 
     testWidgets('returns correctly after success.', (tester) async {
-      when(() => fileApi.loadImage(id)).thenReturn(image);
+      when(() => imageRepository.loadImage(id)).thenReturn(image);
       when(
-        () => localDatabaseApi.updateKey(
+        () => keyRepository.updateKey(
           id: id,
           name: name,
           birthday: birthday,
@@ -64,7 +64,7 @@ void main() {
         ),
       ).thenAnswer((_) async => giftKeyMeta);
       when(
-        () => fileApi.moveFileToAppDir(image.path, id),
+        () => imageRepository.moveImageToAppDir(image.path, id),
       ).thenAnswer((_) => Future.value());
 
       final keyMetasBloc = MockKeyMetasBloc();
@@ -118,9 +118,9 @@ void main() {
       await tester.pump();
 
       expect(goRouter.canPop(), false);
-      verify(() => fileApi.loadImage(id)).called(1);
+      verify(() => imageRepository.loadImage(id)).called(1);
       verify(
-        () => localDatabaseApi.updateKey(
+        () => keyRepository.updateKey(
           id: id,
           name: name,
           birthday: birthday,
@@ -128,7 +128,7 @@ void main() {
           password: password,
         ),
       ).called(1);
-      verify(() => fileApi.moveFileToAppDir(image.path, id)).called(1);
+      verify(() => imageRepository.moveImageToAppDir(image.path, id)).called(1);
       verify(
         () => keyMetasBloc.add(KeyMetasUpdateEvent(giftKeyMeta)),
       ).called(1);
@@ -139,9 +139,9 @@ void main() {
     });
 
     testWidgets('shows snack bar on error.', (tester) async {
-      when(() => fileApi.loadImage(id)).thenReturn(image);
+      when(() => imageRepository.loadImage(id)).thenReturn(image);
       when(
-        () => localDatabaseApi.updateKey(
+        () => keyRepository.updateKey(
           id: id,
           name: name,
           birthday: birthday,
@@ -166,9 +166,9 @@ void main() {
       final snackBarWidget = tester.widget<SnackBar>(snackBar);
       expect(snackBarWidget.backgroundColor, theme.colorScheme.error);
 
-      verify(() => fileApi.loadImage(id)).called(1);
+      verify(() => imageRepository.loadImage(id)).called(1);
       verify(
-        () => localDatabaseApi.updateKey(
+        () => keyRepository.updateKey(
           id: id,
           name: name,
           birthday: birthday,
@@ -176,7 +176,7 @@ void main() {
           password: password,
         ),
       ).called(1);
-      verifyNever(() => fileApi.moveFileToAppDir(image.path, id));
+      verifyNever(() => imageRepository.moveImageToAppDir(image.path, id));
     });
   });
 }

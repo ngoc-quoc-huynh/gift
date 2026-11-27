@@ -1,30 +1,27 @@
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
-import 'package:gift_keys/domain/interfaces/local_database.dart';
 import 'package:gift_keys/domain/models/key.dart' as domain;
 import 'package:gift_keys/domain/models/key_meta.dart' as domain;
+import 'package:gift_keys/domain/repositories/key_repository.dart';
+import 'package:gift_keys/domain/repositories/logger_repository.dart';
 import 'package:gift_keys/infrastructure/dtos/gift_key_dto.dart';
 import 'package:gift_keys/infrastructure/dtos/gift_key_meta_dto.dart';
-import 'package:gift_keys/injector.dart';
 import 'package:intl/intl.dart';
-import 'package:path/path.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:sqlite_async/sqlite_async.dart';
 
-final class SqliteAsyncRepository implements LocalDatabaseApi {
-  const SqliteAsyncRepository();
+final class SqliteKeyRepository implements KeyRepository {
+  const SqliteKeyRepository(this._db, this._loggerRepository);
 
-  static final _db = SqliteDatabase(
-    path: join(Injector.instance.appDir.path, 'app.db'),
-  );
-  static final _loggerApi = Injector.instance.loggerApi;
+  final SqliteDatabase _db;
+  final LoggerRepository _loggerRepository;
 
-  Future<SqliteAsyncRepository> initialize() async {
+  Future<SqliteKeyRepository> initialize() async {
     await _db.initialize();
     final migrations = SqliteMigrations()
       ..createDatabase = _createDatabaseMigration
       ..add(_createDatabaseMigration);
     await migrations.migrate(_db);
-    _loggerApi.logInfo('SQLite database initialized.');
+    _loggerRepository.logInfo('SQLite database initialized.');
 
     return this;
   }
@@ -43,7 +40,7 @@ ORDER BY birthday ASC;
       final metas = result
           .map((json) => GiftKeyMetaDto.fromJson(json).toDomain())
           .toList();
-      _loggerApi.logInfo('Loaded ${metas.length} key metas.');
+      _loggerRepository.logInfo('Loaded ${metas.length} key metas.');
 
       return metas;
     } on SqliteException catch (e, stackTrace) {
@@ -74,7 +71,7 @@ WHERE id = ?;
       }
 
       final key = GiftKeyDto.fromJson(json).toDomain();
-      _loggerApi.logInfo('Loaded key: $id');
+      _loggerRepository.logInfo('Loaded key: $id');
 
       return key;
     } on SqliteException catch (e, stackTrace) {
@@ -110,7 +107,7 @@ RETURNING
       );
 
       final meta = GiftKeyMetaDto.fromJson(result.first).toDomain();
-      _loggerApi.logInfo('Saved key meta: $meta');
+      _loggerRepository.logInfo('Saved key meta: $meta');
 
       return meta;
     } on SqliteException catch (e, stackTrace) {
@@ -131,7 +128,7 @@ RETURNING
         );
       });
 
-      _loggerApi.logInfo('Deleted all keys.');
+      _loggerRepository.logInfo('Deleted all keys.');
     } on SqliteException catch (e, stackTrace) {
       _fail('Failed to delete all keys.', e, stackTrace);
     }
@@ -148,7 +145,7 @@ RETURNING
         [id],
       );
 
-      _loggerApi.logInfo('Deleted key: $id');
+      _loggerRepository.logInfo('Deleted key: $id');
     } on SqliteException catch (e, stackTrace) {
       _fail('Failed to delete key: $id.', e, stackTrace);
     }
@@ -187,7 +184,7 @@ RETURNING
       );
 
       final meta = GiftKeyMetaDto.fromJson(result.first).toDomain();
-      _loggerApi.logInfo('Updated key meta: $meta');
+      _loggerRepository.logInfo('Updated key meta: $meta');
 
       return meta;
     } on SqliteException catch (e, stackTrace) {
@@ -198,7 +195,11 @@ RETURNING
   }
 
   Never _fail(String message, Exception e, StackTrace stackTrace) {
-    _loggerApi.logException(message, exception: e, stackTrace: stackTrace);
+    _loggerRepository.logException(
+      message,
+      exception: e,
+      stackTrace: stackTrace,
+    );
     Error.throwWithStackTrace(const KeyStorageException(), stackTrace);
   }
 

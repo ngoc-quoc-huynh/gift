@@ -1,5 +1,5 @@
-abstract interface class LoggerApi {
-  const LoggerApi();
+abstract interface class LoggerRepository {
+  const LoggerRepository();
 
   void logException(
     String message, {

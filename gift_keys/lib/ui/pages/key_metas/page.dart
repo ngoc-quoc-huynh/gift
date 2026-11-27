@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/blocs/key_metas/bloc.dart';
 import 'package:gift_keys/domain/models/key_meta.dart';
+import 'package:gift_keys/domain/repositories/image_repository.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/static/resources/sizes.dart';
@@ -130,7 +131,7 @@ class _BodyState extends State<_Body> {
       );
 
   Future<void> _precacheImage(BuildContext context, int id) {
-    final file = Injector.instance.fileApi.loadImage(id);
-    return Injector.instance.nativeApi.precacheImage(context, file);
+    final file = Injector.instance<ImageRepository>().loadImage(id);
+    return precacheImage(FileImage(file), context);
   }
 }

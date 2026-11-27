@@ -8,38 +8,37 @@ import 'package:gift_keys/domain/blocs/key_form/bloc.dart';
 import 'package:gift_keys/domain/blocs/key_metas/bloc.dart';
 import 'package:gift_keys/domain/blocs/nfc_discovery/bloc.dart';
 import 'package:gift_keys/domain/blocs/value/cubit.dart';
-import 'package:gift_keys/domain/interfaces/file.dart';
-import 'package:gift_keys/domain/interfaces/local_database.dart';
-import 'package:gift_keys/domain/interfaces/logger.dart';
-import 'package:gift_keys/domain/interfaces/native.dart';
-import 'package:gift_keys/domain/interfaces/nfc.dart';
+import 'package:gift_keys/domain/repositories/app_info_repository.dart';
+import 'package:gift_keys/domain/repositories/image_repository.dart';
+import 'package:gift_keys/domain/repositories/key_repository.dart';
+import 'package:gift_keys/domain/repositories/launcher_repository.dart';
+import 'package:gift_keys/domain/repositories/logger_repository.dart';
+import 'package:gift_keys/domain/repositories/nfc_repository.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:logger/logger.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:nfc_manager/nfc_manager.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 
 final class MockDirectory extends Mock implements Directory {}
 
-final class MockFileApi extends Mock implements FileApi {}
+final class MockImageRepository extends Mock implements ImageRepository {}
 
 final class MockImagePicker extends Mock implements ImagePicker {}
 
-final class MockLocalDatabaseApi extends Mock implements LocalDatabaseApi {}
+final class MockKeyRepository extends Mock implements KeyRepository {}
 
 final class MockLogger extends Mock implements Logger {}
 
-final class MockLoggerApi extends Mock implements LoggerApi {}
+final class MockLoggerRepository extends Mock implements LoggerRepository {}
 
-final class MockNativeApi extends Mock implements NativeApi {}
+final class MockLauncherRepository extends Mock implements LauncherRepository {}
 
-final class MockNfcApi extends Mock implements NfcApi {}
+final class MockNfcRepository extends Mock implements NfcRepository {}
 
 final class MockNfcManager extends Mock implements NfcManager {}
 
-// ignore: avoid_implementing_value_types, for testing purpose.
-final class MockPackageInfo extends Mock implements PackageInfo {}
+final class MockAppInfoRepository extends Mock implements AppInfoRepository {}
 
 final class MockStorage extends Mock implements Storage {}
 

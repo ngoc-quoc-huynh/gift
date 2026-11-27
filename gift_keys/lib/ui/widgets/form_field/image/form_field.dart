@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:file/file.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/blocs/value/cubit.dart';
+import 'package:gift_keys/domain/repositories/image_repository.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:gift_keys/ui/widgets/form_field/image/avatar.dart';
@@ -56,15 +57,17 @@ class _Body extends StatelessWidget {
   }
 
   Future<void> _onImagePicked(BuildContext context) async {
-    final file = await Injector.instance.fileApi.pickImageFromGallery();
+    final file = await Injector.instance<ImageRepository>()
+        .pickImageFromGallery();
     if (!context.mounted || file == null) {
       return;
     }
 
-    final compressedFile = await Injector.instance.nativeApi.compressImage(
-      file.path,
-      context.screenSize.width.toInt(),
-    );
+    final compressedFile = await Injector.instance<ImageRepository>()
+        .compressImage(
+          file.path,
+          context.screenSize.width.toInt(),
+        );
 
     if (!context.mounted || compressedFile == null) {
       return;

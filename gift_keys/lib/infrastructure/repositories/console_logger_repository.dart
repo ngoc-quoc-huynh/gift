@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
-import 'package:gift_keys/domain/interfaces/logger.dart';
+import 'package:gift_keys/domain/repositories/logger_repository.dart';
 import 'package:logger/logger.dart';
 
 @immutable
-final class LoggerRepository implements LoggerApi {
-  const LoggerRepository(this._logger);
+final class ConsoleLoggerRepository implements LoggerRepository {
+  const ConsoleLoggerRepository(this._logger);
 
   final Logger _logger;
 

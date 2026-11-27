@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
-import 'package:gift_keys/infrastructure/repositories/logger.dart';
+import 'package:gift_keys/infrastructure/repositories/console_logger_repository.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../mocks.dart';
@@ -9,7 +9,7 @@ import '../../mocks.dart';
 
 void main() {
   final logger = MockLogger();
-  final repository = LoggerRepository(logger);
+  final repository = ConsoleLoggerRepository(logger);
 
   group('logException', () {
     test('returns correctly.', () {

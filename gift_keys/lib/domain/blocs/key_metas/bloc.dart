@@ -6,6 +6,8 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/models/key_meta.dart';
+import 'package:gift_keys/domain/repositories/image_repository.dart';
+import 'package:gift_keys/domain/repositories/key_repository.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,8 +29,8 @@ final class KeyMetasBloc extends Bloc<KeyMetasEvent, KeyMetasState> {
     on<KeyMetasResetEvent>(_onKeyMetasResetEvent, transformer: droppable());
   }
 
-  static final _fileApi = Injector.instance.fileApi;
-  static final _localDatabaseApi = Injector.instance.localDatabaseApi;
+  static final _imageRepository = Injector.instance<ImageRepository>();
+  static final _keyRepository = Injector.instance<KeyRepository>();
 
   Future<void> _onKeyMetasInitializeEvent(
     KeyMetasInitializeEvent event,
@@ -37,7 +39,7 @@ final class KeyMetasBloc extends Bloc<KeyMetasEvent, KeyMetasState> {
     emit(const KeyMetasLoadInProgress());
 
     try {
-      final metas = await _localDatabaseApi.loadKeyMetas();
+      final metas = await _keyRepository.loadKeyMetas();
       emit(KeyMetasLoadOnSuccess(metas.sorted(_compareGiftKeyMetas)));
     } on KeyStorageException {
       emit(const KeyMetasLoadOnFailure());
@@ -95,8 +97,8 @@ final class KeyMetasBloc extends Bloc<KeyMetasEvent, KeyMetasState> {
 
       try {
         await Future.wait([
-          _localDatabaseApi.deleteKeys(),
-          _fileApi.deleteAllImages(),
+          _keyRepository.deleteKeys(),
+          _imageRepository.deleteAllImages(),
         ]);
 
         emit(const KeyMetasLoadOnSuccess([]));

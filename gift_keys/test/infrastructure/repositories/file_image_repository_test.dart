@@ -1,10 +1,7 @@
-import 'package:file/file.dart';
 import 'package:file/memory.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/domain/interfaces/logger.dart';
-import 'package:gift_keys/infrastructure/repositories/file.dart';
-import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/infrastructure/repositories/file_image_repository.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart';
@@ -14,23 +11,22 @@ import '../../mocks.dart';
 void main() {
   final fileSystem = MemoryFileSystem();
   final imagePicker = MockImagePicker();
-  final loggerApi = MockLoggerApi();
-  final repository = FileRepository(imagePicker);
+  final loggerRepository = MockLoggerRepository();
   final appDir = fileSystem.directory('app');
   final tmpDir = fileSystem.directory('tmp');
   final imagesDir = fileSystem.directory(join(appDir.path, 'images'));
+  final repository = FileImageRepository(
+    imagePicker: imagePicker,
+    fileSystem: fileSystem,
+    appDir: appDir,
+    tmpDir: tmpDir,
+    loggerRepository: loggerRepository,
+  );
 
   setUpAll(() {
-    Injector.instance
-      ..registerSingleton<Directory>(appDir, instanceName: 'appDir')
-      ..registerSingleton<Directory>(tmpDir, instanceName: 'tmpDir')
-      ..registerSingleton<FileSystem>(fileSystem)
-      ..registerSingleton<LoggerApi>(loggerApi);
     registerFallbackValue(PlatformException(code: 'code'));
     registerFallbackValue(StackTrace.empty);
   });
-
-  tearDownAll(Injector.instance.reset);
 
   group('pickImageFromGallery', () {
     test('returns correctly when file is picked.', () async {
@@ -45,7 +41,7 @@ void main() {
 
       final verifications = verifyInOrder([
         () => imagePicker.pickImage(source: ImageSource.gallery),
-        () => loggerApi.logInfo(any()),
+        () => loggerRepository.logInfo(any()),
       ]);
       for (final verification in verifications) {
         verification.called(1);
@@ -63,7 +59,7 @@ void main() {
 
       final verifications = verifyInOrder([
         () => imagePicker.pickImage(source: ImageSource.gallery),
-        () => loggerApi.logInfo(any()),
+        () => loggerRepository.logInfo(any()),
       ]);
       for (final verification in verifications) {
         verification.called(1);
@@ -81,7 +77,7 @@ void main() {
 
       final verifications = verifyInOrder([
         () => imagePicker.pickImage(source: ImageSource.gallery),
-        () => loggerApi.logException(
+        () => loggerRepository.logException(
           any(),
           exception: any(named: 'exception'),
           stackTrace: any(named: 'stackTrace'),
@@ -97,36 +93,29 @@ void main() {
     // TODO: Check how to mock FlutterImageCompress.compressAndGetFile.
   });
 
-  group('moveFileToAppDir', () {
+  group('moveImageToAppDir', () {
     test('completes correctly when the paths are different.', () async {
       final file = fileSystem.file(join(tmpDir.path, '/test.webp'))
         ..createSync(recursive: true);
       addTearDown(() => appDir.delete(recursive: true));
 
-      await expectLater(repository.moveFileToAppDir(file.path, 1), completes);
-      verify(() => loggerApi.logInfo(any())).called(2);
+      await expectLater(repository.moveImageToAppDir(file.path, 1), completes);
+      verify(() => loggerRepository.logInfo(any())).called(1);
     });
 
     test('completes correctly when the paths are equal.', () async {
       final file = fileSystem.file(join(imagesDir.path, '1.webp'))
         ..createSync(recursive: true);
 
-      await expectLater(repository.moveFileToAppDir(file.path, 1), completes);
-      final verifications = verifyInOrder([
-        () => loggerApi.logInfo(any()),
-        () => loggerApi.logWarning(any()),
-      ]);
-      for (final verification in verifications) {
-        verification.called(1);
-      }
+      await expectLater(repository.moveImageToAppDir(file.path, 1), completes);
+      verify(() => loggerRepository.logWarning(any())).called(1);
     });
   });
 
   group('loadImage', () {
     test('returns correctly', () {
       expect(repository.loadImage(1).path, join(imagesDir.path, '1.webp'));
-
-      verify(() => loggerApi.logInfo(any())).called(1);
+      verifyNever(() => loggerRepository.logInfo(any()));
     });
   });
 
@@ -135,13 +124,13 @@ void main() {
       imagesDir.createSync(recursive: true);
       await expectLater(repository.deleteAllImages(), completes);
 
-      verify(() => loggerApi.logInfo(any())).called(1);
+      verify(() => loggerRepository.logInfo(any())).called(1);
     });
 
     test('returns correctly when directory does not exist.', () async {
       await expectLater(repository.deleteAllImages(), completes);
 
-      verify(() => loggerApi.logWarning(any())).called(1);
+      verify(() => loggerRepository.logWarning(any())).called(1);
     });
   });
 
@@ -154,19 +143,13 @@ void main() {
 
       await expectLater(repository.deleteImage(1), completes);
 
-      verify(() => loggerApi.logInfo(any())).called(2);
+      verify(() => loggerRepository.logInfo(any())).called(1);
     });
 
     test('returns correctly when file does not exist.', () async {
       await expectLater(repository.deleteImage(1), completes);
 
-      final verifications = verifyInOrder([
-        () => loggerApi.logInfo(any()),
-        () => loggerApi.logWarning(any()),
-      ]);
-      for (final verification in verifications) {
-        verification.called(1);
-      }
+      verify(() => loggerRepository.logWarning(any())).called(1);
     });
   });
 
@@ -177,13 +160,13 @@ void main() {
       tmpDir.createSync();
       await expectLater(repository.clearCache(), completes);
 
-      verify(() => loggerApi.logInfo(any())).called(1);
+      verify(() => loggerRepository.logInfo(any())).called(1);
     });
 
     test('returns correctly when tmp does not directory exist.', () async {
       await expectLater(repository.clearCache(), completes);
 
-      verify(() => loggerApi.logWarning(any())).called(1);
+      verify(() => loggerRepository.logWarning(any())).called(1);
     });
   });
 }

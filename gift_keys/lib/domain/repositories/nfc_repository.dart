@@ -1,7 +1,7 @@
 import 'package:gift_keys/domain/models/nfc_command.dart';
 
-abstract interface class NfcApi {
-  const NfcApi();
+abstract interface class NfcRepository {
+  const NfcRepository();
 
   Future<bool> isEnabled();
 

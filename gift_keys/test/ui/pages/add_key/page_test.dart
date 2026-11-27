@@ -5,10 +5,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/blocs/key_metas/bloc.dart';
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
-import 'package:gift_keys/domain/interfaces/file.dart';
-import 'package:gift_keys/domain/interfaces/local_database.dart';
-import 'package:gift_keys/domain/interfaces/native.dart';
 import 'package:gift_keys/domain/models/key_meta.dart';
+import 'package:gift_keys/domain/repositories/image_repository.dart';
+import 'package:gift_keys/domain/repositories/key_repository.dart';
+import 'package:gift_keys/domain/repositories/launcher_repository.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/static/resources/theme.dart';
@@ -23,15 +23,15 @@ import 'package:mocktail/mocktail.dart';
 import '../../../mocks.dart';
 
 void main() {
-  final fileApi = MockFileApi();
-  final localDatabaseApi = MockLocalDatabaseApi();
-  final nativeApi = MockNativeApi();
+  final imageRepository = MockImageRepository();
+  final keyRepository = MockKeyRepository();
+  final launcherRepository = MockLauncherRepository();
 
   setUpAll(
     () => Injector.instance
-      ..registerSingleton<FileApi>(fileApi)
-      ..registerSingleton<LocalDatabaseApi>(localDatabaseApi)
-      ..registerSingleton<NativeApi>(nativeApi),
+      ..registerSingleton<ImageRepository>(imageRepository)
+      ..registerSingleton<KeyRepository>(keyRepository)
+      ..registerSingleton<LauncherRepository>(launcherRepository),
   );
 
   tearDownAll(Injector.instance.reset);
@@ -49,12 +49,12 @@ void main() {
     const screenWidth = 800;
 
     testWidgets('returns correctly after success.', (tester) async {
-      when(fileApi.pickImageFromGallery).thenAnswer((_) async => image);
+      when(imageRepository.pickImageFromGallery).thenAnswer((_) async => image);
       when(
-        () => nativeApi.compressImage(image.path, screenWidth),
+        () => imageRepository.compressImage(image.path, screenWidth),
       ).thenAnswer((_) async => compressedImage);
       when(
-        () => localDatabaseApi.saveKey(
+        () => keyRepository.saveKey(
           name: name,
           birthday: birthday,
           aid: aid,
@@ -62,7 +62,7 @@ void main() {
         ),
       ).thenAnswer((_) async => giftKey);
       when(
-        () => fileApi.moveFileToAppDir(compressedImage.path, id),
+        () => imageRepository.moveImageToAppDir(compressedImage.path, id),
       ).thenAnswer((_) => Future.value());
 
       final bloc = MockKeyMetasBloc();
@@ -120,10 +120,12 @@ void main() {
       await tester.pump();
 
       expect(goRouter.canPop(), false);
-      verify(fileApi.pickImageFromGallery).called(1);
-      verify(() => nativeApi.compressImage(image.path, screenWidth)).called(1);
+      verify(imageRepository.pickImageFromGallery).called(1);
       verify(
-        () => localDatabaseApi.saveKey(
+        () => imageRepository.compressImage(image.path, screenWidth),
+      ).called(1);
+      verify(
+        () => keyRepository.saveKey(
           name: name,
           birthday: birthday,
           aid: aid,
@@ -131,18 +133,18 @@ void main() {
         ),
       ).called(1);
       verify(
-        () => fileApi.moveFileToAppDir(compressedImage.path, id),
+        () => imageRepository.moveImageToAppDir(compressedImage.path, id),
       ).called(1);
       verify(() => bloc.add(KeyMetasAddEvent(giftKey))).called(1);
     });
 
     testWidgets('shows snack bar on error.', (tester) async {
-      when(fileApi.pickImageFromGallery).thenAnswer((_) async => image);
+      when(imageRepository.pickImageFromGallery).thenAnswer((_) async => image);
       when(
-        () => nativeApi.compressImage(image.path, screenWidth),
+        () => imageRepository.compressImage(image.path, screenWidth),
       ).thenAnswer((_) async => compressedImage);
       when(
-        () => localDatabaseApi.saveKey(
+        () => keyRepository.saveKey(
           name: name,
           birthday: birthday,
           aid: aid,
@@ -187,17 +189,19 @@ void main() {
       final snackBarWidget = tester.widget<SnackBar>(snackBar);
       expect(snackBarWidget.backgroundColor, theme.colorScheme.error);
 
-      verify(fileApi.pickImageFromGallery).called(1);
-      verify(() => nativeApi.compressImage(image.path, any())).called(1);
+      verify(imageRepository.pickImageFromGallery).called(1);
+      verify(() => imageRepository.compressImage(image.path, any())).called(1);
       verify(
-        () => localDatabaseApi.saveKey(
+        () => keyRepository.saveKey(
           name: name,
           birthday: birthday,
           aid: aid,
           password: password,
         ),
       ).called(1);
-      verifyNever(() => fileApi.moveFileToAppDir(compressedImage.path, id));
+      verifyNever(
+        () => imageRepository.moveImageToAppDir(compressedImage.path, id),
+      );
     });
   });
 }

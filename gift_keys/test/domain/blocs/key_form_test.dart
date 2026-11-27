@@ -2,22 +2,22 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/blocs/key_form/bloc.dart';
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
-import 'package:gift_keys/domain/interfaces/file.dart';
-import 'package:gift_keys/domain/interfaces/local_database.dart';
 import 'package:gift_keys/domain/models/key_meta.dart';
+import 'package:gift_keys/domain/repositories/image_repository.dart';
+import 'package:gift_keys/domain/repositories/key_repository.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../mocks.dart';
 
 void main() {
-  final fileApi = MockFileApi();
-  final localDatabaseApi = MockLocalDatabaseApi();
+  final imageRepository = MockImageRepository();
+  final keyRepository = MockKeyRepository();
 
   setUpAll(
     () => Injector.instance
-      ..registerSingleton<FileApi>(fileApi)
-      ..registerSingleton<LocalDatabaseApi>(localDatabaseApi),
+      ..registerSingleton<ImageRepository>(imageRepository)
+      ..registerSingleton<KeyRepository>(keyRepository),
   );
 
   tearDownAll(Injector.instance.reset);
@@ -32,7 +32,7 @@ void main() {
       'emits KeyFormLoadOnSuccess.',
       setUp: () {
         when(
-          () => localDatabaseApi.saveKey(
+          () => keyRepository.saveKey(
             name: 'Name',
             birthday: DateTime.utc(2025),
             aid: 'F000000001',
@@ -43,7 +43,7 @@ void main() {
               GiftKeyMeta(id: 1, name: 'Name', birthday: DateTime.utc(2025)),
         );
         when(
-          () => fileApi.moveFileToAppDir('test.webp', 1),
+          () => imageRepository.moveImageToAppDir('test.webp', 1),
         ).thenAnswer((_) => Future<void>.value());
       },
       build: KeyFormBloc.new,
@@ -64,13 +64,13 @@ void main() {
       ],
       verify: (_) {
         final verifications = verifyInOrder([
-          () => localDatabaseApi.saveKey(
+          () => keyRepository.saveKey(
             name: 'Name',
             birthday: DateTime.utc(2025),
             aid: 'F000000001',
             password: '1234',
           ),
-          () => fileApi.moveFileToAppDir('test.webp', 1),
+          () => imageRepository.moveImageToAppDir('test.webp', 1),
         ]);
 
         for (final verification in verifications) {
@@ -82,7 +82,7 @@ void main() {
     blocTest<KeyFormBloc, KeyFormState>(
       'emits KeyFormLoadOnFailure when KeyStorageException is thrown.',
       setUp: () => when(
-        () => localDatabaseApi.saveKey(
+        () => keyRepository.saveKey(
           name: 'Name',
           birthday: DateTime.utc(2025),
           aid: 'F000000001',
@@ -102,14 +102,14 @@ void main() {
       expect: () => const [KeyFormLoadInProgress(), KeyFormLoadOnFailure()],
       verify: (_) {
         verify(
-          () => localDatabaseApi.saveKey(
+          () => keyRepository.saveKey(
             name: 'Name',
             birthday: DateTime.utc(2025),
             aid: 'F000000001',
             password: '1234',
           ),
         );
-        verifyNever(() => fileApi.moveFileToAppDir('test.webp', 1));
+        verifyNever(() => imageRepository.moveImageToAppDir('test.webp', 1));
       },
     );
   });
@@ -119,7 +119,7 @@ void main() {
       'emits KeyFormLoadOnSuccess.',
       setUp: () {
         when(
-          () => localDatabaseApi.updateKey(
+          () => keyRepository.updateKey(
             id: 1,
             name: 'Name',
             birthday: DateTime.utc(2025),
@@ -131,7 +131,7 @@ void main() {
               GiftKeyMeta(id: 1, name: 'Name', birthday: DateTime.utc(2025)),
         );
         when(
-          () => fileApi.moveFileToAppDir('test.webp', 1),
+          () => imageRepository.moveImageToAppDir('test.webp', 1),
         ).thenAnswer((_) => Future<void>.value());
       },
       build: KeyFormBloc.new,
@@ -153,14 +153,14 @@ void main() {
       ],
       verify: (_) {
         final verifications = verifyInOrder([
-          () => localDatabaseApi.updateKey(
+          () => keyRepository.updateKey(
             id: 1,
             name: 'Name',
             birthday: DateTime.utc(2025),
             aid: 'F000000001',
             password: '1234',
           ),
-          () => fileApi.moveFileToAppDir('test.webp', 1),
+          () => imageRepository.moveImageToAppDir('test.webp', 1),
         ]);
 
         for (final verification in verifications) {
@@ -173,7 +173,7 @@ void main() {
       'emits KeyFormLoadOnFailure when KeyStorageException is thrown.',
       setUp: () {
         when(
-          () => localDatabaseApi.updateKey(
+          () => keyRepository.updateKey(
             id: 1,
             name: 'Name',
             birthday: DateTime.utc(2025),
@@ -196,7 +196,7 @@ void main() {
       expect: () => const [KeyFormLoadInProgress(), KeyFormLoadOnFailure()],
       verify: (_) {
         verify(
-          () => localDatabaseApi.updateKey(
+          () => keyRepository.updateKey(
             id: 1,
             name: 'Name',
             birthday: DateTime.utc(2025),
@@ -204,7 +204,7 @@ void main() {
             password: '1234',
           ),
         );
-        verifyNever(() => fileApi.moveFileToAppDir('test.webp', 1));
+        verifyNever(() => imageRepository.moveImageToAppDir('test.webp', 1));
       },
     );
   });
@@ -214,10 +214,10 @@ void main() {
       'emits KeyFormDeleteOnSuccess.',
       setUp: () {
         when(
-          () => localDatabaseApi.deleteKey(1),
+          () => keyRepository.deleteKey(1),
         ).thenAnswer((_) => Future<void>.value());
         when(
-          () => fileApi.deleteImage(1),
+          () => imageRepository.deleteImage(1),
         ).thenAnswer((_) => Future<void>.value());
       },
       build: KeyFormBloc.new,
@@ -225,8 +225,8 @@ void main() {
       expect: () => const [KeyFormLoadInProgress(), KeyFormDeleteOnSuccess(1)],
       verify: (_) {
         final verifications = verifyInOrder([
-          () => localDatabaseApi.deleteKey(1),
-          () => fileApi.deleteImage(1),
+          () => keyRepository.deleteKey(1),
+          () => imageRepository.deleteImage(1),
         ]);
 
         for (final verification in verifications) {
@@ -238,14 +238,14 @@ void main() {
     blocTest<KeyFormBloc, KeyFormState>(
       'emits KeyFormLoadOnFailure when KeyStorageException is thrown.',
       setUp: () => when(
-        () => localDatabaseApi.deleteKey(1),
+        () => keyRepository.deleteKey(1),
       ).thenThrow(const KeyStorageException()),
       build: KeyFormBloc.new,
       act: (bloc) => bloc.add(const KeyFormDeleteEvent(1)),
       expect: () => const [KeyFormLoadInProgress(), KeyFormLoadOnFailure()],
       verify: (_) {
-        verify(() => localDatabaseApi.deleteKey(1));
-        verifyNever(() => fileApi.deleteImage(1));
+        verify(() => keyRepository.deleteKey(1));
+        verifyNever(() => imageRepository.deleteImage(1));
       },
     );
   });

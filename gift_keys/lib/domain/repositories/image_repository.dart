@@ -1,11 +1,13 @@
 import 'package:file/file.dart';
 
-abstract interface class FileApi {
-  const FileApi();
+abstract interface class ImageRepository {
+  const ImageRepository();
 
   Future<File?> pickImageFromGallery();
 
-  Future<void> moveFileToAppDir(String sourcePath, int id);
+  Future<File?> compressImage(String path, int minWidth);
+
+  Future<void> moveImageToAppDir(String sourcePath, int id);
 
   File loadImage(int id);
 

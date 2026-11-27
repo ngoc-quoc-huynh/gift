@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/models/key_meta.dart';
+import 'package:gift_keys/domain/repositories/image_repository.dart';
+import 'package:gift_keys/domain/repositories/key_repository.dart';
 import 'package:gift_keys/injector.dart';
 
 part 'event.dart';
@@ -18,8 +20,8 @@ final class KeyFormBloc extends Bloc<KeyFormEvent, KeyFormState> {
     on<KeyFormDeleteEvent>(_onKeyFormDeleteEvent, transformer: droppable());
   }
 
-  static final _fileApi = Injector.instance.fileApi;
-  static final _localDatabaseApi = Injector.instance.localDatabaseApi;
+  static final _imageRepository = Injector.instance<ImageRepository>();
+  static final _keyRepository = Injector.instance<KeyRepository>();
 
   Future<void> _onKeyFormAddEvent(
     KeyFormAddEvent event,
@@ -28,13 +30,13 @@ final class KeyFormBloc extends Bloc<KeyFormEvent, KeyFormState> {
     emit(const KeyFormLoadInProgress());
 
     try {
-      final newMeta = await _localDatabaseApi.saveKey(
+      final newMeta = await _keyRepository.saveKey(
         name: event.name,
         birthday: event.birthday,
         aid: event.aid,
         password: event.password,
       );
-      await _fileApi.moveFileToAppDir(event.imagePath, newMeta.id);
+      await _imageRepository.moveImageToAppDir(event.imagePath, newMeta.id);
 
       emit(KeyFormLoadOnSuccess(newMeta));
     } on KeyStorageException {
@@ -52,14 +54,14 @@ final class KeyFormBloc extends Bloc<KeyFormEvent, KeyFormState> {
       final id = event.id;
       // ignore: avoid-dynamic, since we want to parallelize these futures.
       final [newMeta, _] = await Future.wait<dynamic>([
-        _localDatabaseApi.updateKey(
+        _keyRepository.updateKey(
           id: id,
           name: event.name,
           birthday: event.birthday,
           aid: event.aid,
           password: event.password,
         ),
-        _fileApi.moveFileToAppDir(event.imagePath, id),
+        _imageRepository.moveImageToAppDir(event.imagePath, id),
       ]);
 
       emit(KeyFormLoadOnSuccess(newMeta as GiftKeyMeta));
@@ -77,8 +79,8 @@ final class KeyFormBloc extends Bloc<KeyFormEvent, KeyFormState> {
     try {
       final id = event.id;
       await Future.wait([
-        _localDatabaseApi.deleteKey(id),
-        _fileApi.deleteImage(id),
+        _keyRepository.deleteKey(id),
+        _imageRepository.deleteImage(id),
       ]);
 
       emit(KeyFormDeleteOnSuccess(id));

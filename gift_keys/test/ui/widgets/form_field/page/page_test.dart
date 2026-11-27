@@ -3,8 +3,8 @@ import 'package:file/memory.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/blocs/key_form/bloc.dart';
-import 'package:gift_keys/domain/interfaces/file.dart';
 import 'package:gift_keys/domain/models/key.dart';
+import 'package:gift_keys/domain/repositories/image_repository.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/ui/widgets/form_field/page/page.dart';
@@ -14,9 +14,10 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../mocks.dart';
 
 void main() {
-  final fileApi = MockFileApi();
+  final imageRepository = MockImageRepository();
   setUpAll(
-    () => Injector.instance..registerSingleton<FileApi>(fileApi),
+    () =>
+        Injector.instance..registerSingleton<ImageRepository>(imageRepository),
   );
 
   tearDownAll(Injector.instance.reset);
@@ -30,7 +31,7 @@ void main() {
       initialState: const KeyFormInitial(),
     );
     final file = MemoryFileSystem().file('test.png')..createSync();
-    when(() => fileApi.loadImage(1)).thenReturn(file);
+    when(() => imageRepository.loadImage(1)).thenReturn(file);
 
     final widget = MaterialApp(
       home: BlocProvider<KeyFormBloc>(
@@ -55,6 +56,6 @@ void main() {
       TranslationProvider(child: widget),
     );
 
-    verify(() => fileApi.loadImage(1)).called(1);
+    verify(() => imageRepository.loadImage(1)).called(1);
   });
 }

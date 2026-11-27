@@ -4,7 +4,9 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gift_keys/domain/exceptions/nfc_exception.dart';
 import 'package:gift_keys/domain/models/nfc_command.dart';
+import 'package:gift_keys/domain/repositories/nfc_repository.dart';
 import 'package:gift_keys/injector.dart';
 
 part 'event.dart';
@@ -34,7 +36,7 @@ final class NfcDiscoveryBloc
     );
   }
 
-  static final _nfcApi = Injector.instance.nfcApi;
+  static final _nfcRepository = Injector.instance<NfcRepository>();
   @visibleForTesting
   StreamSubscription<String>? sub;
 
@@ -47,7 +49,7 @@ final class NfcDiscoveryBloc
     await _cancelSub();
     emit(NfcDiscoveryConnectInProgress(event.aid, event.password));
 
-    sub = _nfcApi.startDiscovery().listen(
+    sub = _nfcRepository.startDiscovery().listen(
       (_) => add(const NfcDiscoverySendCommandEvent()),
     );
   }
@@ -59,20 +61,18 @@ final class NfcDiscoveryBloc
     if (state case NfcDiscoveryConnectInProgress(:final aid, :final password)) {
       emit(NfcDiscoveryConnectInProgress(aid, password));
 
-      final selectResponse = await _nfcApi.sendCommand(SelectAidCommand(aid));
-      if (!selectResponse) {
-        emit(NfcDiscoveryConnectOnFailure(aid, password));
-        return;
-      }
+      try {
+        final isConnected =
+            await _nfcRepository.sendCommand(SelectAidCommand(aid)) &&
+            await _nfcRepository.sendCommand(VerifyPinCommand(password));
+        if (!isConnected) {
+          emit(NfcDiscoveryConnectOnFailure(aid, password));
+          return;
+        }
 
-      final verifyResponse = await _nfcApi.sendCommand(
-        VerifyPinCommand(password),
-      );
-
-      if (verifyResponse) {
         emit(NfcDiscoveryConnectOnSuccess(aid, password));
         await _cancelSub();
-      } else {
+      } on NfcConnectionException {
         emit(NfcDiscoveryConnectOnFailure(aid, password));
       }
     }

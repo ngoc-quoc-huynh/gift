@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/domain/interfaces/native.dart';
+import 'package:gift_keys/domain/repositories/launcher_repository.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/static/config.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
@@ -11,10 +11,12 @@ import '../../../../mocks.dart';
 import '../../../../utils.dart';
 
 void main() {
-  final nativeApi = MockNativeApi();
+  final launcherRepository = MockLauncherRepository();
 
   setUpAll(
-    () => Injector.instance..registerSingleton<NativeApi>(nativeApi),
+    () =>
+        Injector.instance
+          ..registerSingleton<LauncherRepository>(launcherRepository),
   );
 
   tearDownAll(Injector.instance.reset);
@@ -22,7 +24,7 @@ void main() {
   // ignore: missing-test-assertion, verify is sufficient.
   testWidgets('show returns correctly.', (tester) async {
     when(
-      () => nativeApi.launchUri(Config.githubDiscussionUri),
+      () => launcherRepository.launchUri(Config.githubDiscussionUri),
     ).thenAnswer((_) => Future<void>.value());
 
     final widget = TestGoRouter(
@@ -36,6 +38,8 @@ void main() {
     await tester.pump();
     await tester.tap(find.byType(FilledButton).last);
 
-    verify(() => nativeApi.launchUri(Config.githubDiscussionUri)).called(1);
+    verify(
+      () => launcherRepository.launchUri(Config.githubDiscussionUri),
+    ).called(1);
   });
 }

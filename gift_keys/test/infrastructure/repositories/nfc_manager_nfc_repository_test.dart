@@ -1,11 +1,9 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/domain/interfaces/logger.dart';
-import 'package:gift_keys/domain/interfaces/nfc.dart';
+import 'package:gift_keys/domain/exceptions/nfc_exception.dart';
 import 'package:gift_keys/domain/models/nfc_command.dart' as domain;
-import 'package:gift_keys/infrastructure/repositories/nfc.dart';
-import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/infrastructure/repositories/nfc_manager_nfc_repository.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:nfc_manager/nfc_manager.dart';
 
@@ -13,16 +11,8 @@ import '../../mocks.dart';
 
 void main() {
   final nfcManager = MockNfcManager();
-  final loggerApi = MockLoggerApi();
-  final repository = NfcRepository(nfcManager);
-
-  setUpAll(
-    () => Injector.instance
-      ..registerSingleton<NfcApi>(NfcRepository(nfcManager))
-      ..registerSingleton<LoggerApi>(loggerApi),
-  );
-
-  tearDownAll(Injector.instance.reset);
+  final loggerRepository = MockLoggerRepository();
+  final repository = NfcManagerNfcRepository(nfcManager, loggerRepository);
 
   group('isEnabled', () {
     test('returns true correctly.', () async {
@@ -32,7 +22,7 @@ void main() {
 
       expect(result, isTrue);
       verify(nfcManager.isNfcEnabled).called(1);
-      verify(() => loggerApi.logInfo(any())).called(1);
+      verify(() => loggerRepository.logInfo(any())).called(1);
     });
 
     test('returns false correctly.', () async {
@@ -42,7 +32,7 @@ void main() {
 
       expect(result, isFalse);
       verify(nfcManager.isNfcEnabled).called(1);
-      verify(() => loggerApi.logInfo(any())).called(1);
+      verify(() => loggerRepository.logInfo(any())).called(1);
     });
   });
 
@@ -52,7 +42,7 @@ void main() {
 
       await expectLater(repository.startDiscovery(), emitsInOrder([]));
       verify(nfcManager.startDiscovery).called(1);
-      verifyNever(() => loggerApi.logInfo(any()));
+      verifyNever(() => loggerRepository.logInfo(any()));
     });
 
     test('emits correctly when tags are discovered.', () async {
@@ -62,7 +52,7 @@ void main() {
 
       await expectLater(repository.startDiscovery(), emitsInOrder(['tag1']));
       verify(nfcManager.startDiscovery).called(1);
-      verify(() => loggerApi.logInfo(any())).called(1);
+      verify(() => loggerRepository.logInfo(any())).called(1);
     });
   });
 
@@ -89,7 +79,7 @@ void main() {
           ApduCommand.selectAid(aid.hexToBytes()),
         ),
       ).called(1);
-      verify(() => loggerApi.logInfo(any())).called(1);
+      verify(() => loggerRepository.logInfo(any())).called(1);
     });
 
     test('returns false if response is not ok.', () async {
@@ -112,28 +102,22 @@ void main() {
           ApduCommand.selectAid(aid.hexToBytes()),
         ),
       ).called(1);
-      verify(() => loggerApi.logInfo(any())).called(1);
+      verify(() => loggerRepository.logInfo(any())).called(1);
     });
 
-    test('returns false if NfcException is thrown.', () async {
+    test('throws NfcConnectionException if NfcException is thrown.', () async {
       when(
         () => nfcManager.sendCommand(
           ApduCommand.selectAid(aid.hexToBytes()),
         ),
       ).thenThrow(const TagConnectionException());
 
-      final result = await repository.sendCommand(
-        const domain.SelectAidCommand(aid),
+      await expectLater(
+        repository.sendCommand(const domain.SelectAidCommand(aid)),
+        throwsA(const NfcConnectionException()),
       );
-
-      expect(result, isFalse);
       verify(
-        () => nfcManager.sendCommand(
-          ApduCommand.selectAid(aid.hexToBytes()),
-        ),
-      ).called(1);
-      verify(
-        () => loggerApi.logException(
+        () => loggerRepository.logException(
           any(),
           exception: const TagConnectionException(),
           stackTrace: any(named: 'stackTrace'),

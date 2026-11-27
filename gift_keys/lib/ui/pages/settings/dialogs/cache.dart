@@ -1,3 +1,4 @@
+import 'package:gift_keys/domain/repositories/image_repository.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/static/resources/sizes.dart';
@@ -17,7 +18,8 @@ class SettingsCacheDialog extends StatelessWidget {
     );
 
     if (context.mounted && (delete ?? false)) {
-      await Injector.instance.fileApi.clearCache();
+      imageCache.clear();
+      await Injector.instance<ImageRepository>().clearCache();
       if (context.mounted) {
         CustomSnackBar.showSuccess(
           context,

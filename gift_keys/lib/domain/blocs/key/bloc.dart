@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/exceptions/app_exception.dart';
 import 'package:gift_keys/domain/models/key.dart';
+import 'package:gift_keys/domain/repositories/key_repository.dart';
 import 'package:gift_keys/injector.dart';
 
 part 'event.dart';
@@ -19,7 +20,7 @@ final class KeyBloc extends Bloc<KeyEvent, KeyState> {
 
   final int _id;
 
-  static final _localDatabaseApi = Injector.instance.localDatabaseApi;
+  static final _keyRepository = Injector.instance<KeyRepository>();
 
   Future<void> _onKeyInitializeEvent(
     KeyInitializeEvent event,
@@ -28,7 +29,7 @@ final class KeyBloc extends Bloc<KeyEvent, KeyState> {
     emit(const KeyLoadInProgress());
 
     try {
-      final giftKey = await _localDatabaseApi.loadKey(_id);
+      final giftKey = await _keyRepository.loadKey(_id);
       emit(KeyLoadOnSuccess(giftKey));
     } on AppException {
       emit(const KeyLoadOnFailure());

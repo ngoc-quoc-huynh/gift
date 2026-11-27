@@ -1,3 +1,4 @@
+import 'package:gift_keys/domain/repositories/launcher_repository.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/static/config.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
@@ -17,7 +18,9 @@ class SettingsFeedbackDialog extends StatelessWidget {
     );
 
     if (giveFeedback ?? false) {
-      await Injector.instance.nativeApi.launchUri(Config.githubDiscussionUri);
+      await Injector.instance<LauncherRepository>().launchUri(
+        Config.githubDiscussionUri,
+      );
     }
   }
 

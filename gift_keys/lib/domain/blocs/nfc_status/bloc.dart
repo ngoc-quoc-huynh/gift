@@ -2,6 +2,7 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gift_keys/domain/repositories/nfc_repository.dart';
 import 'package:gift_keys/injector.dart';
 
 part 'event.dart';
@@ -12,10 +13,11 @@ final class NfcStatusBloc extends Bloc<NfcStatusEvent, NfcStatusState> {
     on<NfcStatusCheckEvent>(_onNfcStatusCheckEvent, transformer: droppable());
   }
 
-  static final _nfcApi = Injector.instance.nfcApi;
+  static final _nfcRepository = Injector.instance<NfcRepository>();
 
   Future<void> _onNfcStatusCheckEvent(
     NfcStatusCheckEvent event,
     Emitter<NfcStatusState> emit,
-  ) async => emit(NfcStatusLoadOnSuccess(isEnabled: await _nfcApi.isEnabled()));
+  ) async =>
+      emit(NfcStatusLoadOnSuccess(isEnabled: await _nfcRepository.isEnabled()));
 }

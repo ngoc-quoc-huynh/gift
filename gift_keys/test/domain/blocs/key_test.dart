@@ -2,20 +2,19 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/blocs/key/bloc.dart';
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
-import 'package:gift_keys/domain/interfaces/local_database.dart';
 import 'package:gift_keys/domain/models/key.dart';
+import 'package:gift_keys/domain/repositories/key_repository.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../mocks.dart';
 
 void main() {
-  final localDatabaseApi = MockLocalDatabaseApi();
+  final keyRepository = MockKeyRepository();
   const id = 1;
 
   setUpAll(
-    () =>
-        Injector.instance.registerSingleton<LocalDatabaseApi>(localDatabaseApi),
+    () => Injector.instance.registerSingleton<KeyRepository>(keyRepository),
   );
 
   tearDownAll(Injector.instance.reset);
@@ -28,7 +27,7 @@ void main() {
   group('KeyInitializeEvent', () {
     blocTest<KeyBloc, KeyState>(
       'emits KeyLoadOnSuccess.',
-      setUp: () => when(() => localDatabaseApi.loadKey(id)).thenAnswer(
+      setUp: () => when(() => keyRepository.loadKey(id)).thenAnswer(
         (_) async => GiftKey(
           id: id,
           name: 'Name',
@@ -51,24 +50,24 @@ void main() {
           ),
         ),
       ],
-      verify: (_) => verify(() => localDatabaseApi.loadKey(id)).called(1),
+      verify: (_) => verify(() => keyRepository.loadKey(id)).called(1),
     );
 
     blocTest<KeyBloc, KeyState>(
       'emits KeyLoadOnFailure when KeyStorageException is thrown.',
       setUp: () => when(
-        () => localDatabaseApi.loadKey(id),
+        () => keyRepository.loadKey(id),
       ).thenThrow(const KeyStorageException()),
       build: () => KeyBloc(id),
       act: (bloc) => bloc.add(const KeyInitializeEvent()),
       expect: () => const [KeyLoadInProgress(), KeyLoadOnFailure()],
-      verify: (_) => verify(() => localDatabaseApi.loadKey(id)).called(1),
+      verify: (_) => verify(() => keyRepository.loadKey(id)).called(1),
     );
 
     blocTest<KeyBloc, KeyState>(
       'emits KeyLoadOnFailure when KeyNotFoundException is thrown.',
       setUp: () => when(
-        () => localDatabaseApi.loadKey(id),
+        () => keyRepository.loadKey(id),
       ).thenThrow(const KeyNotFoundException()),
       build: () => KeyBloc(id),
       act: (bloc) => bloc.add(const KeyInitializeEvent()),

@@ -2,22 +2,22 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/blocs/key_metas/bloc.dart';
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
-import 'package:gift_keys/domain/interfaces/file.dart';
-import 'package:gift_keys/domain/interfaces/local_database.dart';
 import 'package:gift_keys/domain/models/key_meta.dart';
+import 'package:gift_keys/domain/repositories/image_repository.dart';
+import 'package:gift_keys/domain/repositories/key_repository.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../mocks.dart';
 
 void main() {
-  final fileApi = MockFileApi();
-  final localDatabaseApi = MockLocalDatabaseApi();
+  final imageRepository = MockImageRepository();
+  final keyRepository = MockKeyRepository();
 
   setUpAll(
     () => Injector.instance
-      ..registerSingleton<FileApi>(fileApi)
-      ..registerSingleton<LocalDatabaseApi>(localDatabaseApi),
+      ..registerSingleton<ImageRepository>(imageRepository)
+      ..registerSingleton<KeyRepository>(keyRepository),
   );
 
   tearDownAll(Injector.instance.reset);
@@ -30,7 +30,7 @@ void main() {
   group('KeyMetasInitializeEvent', () {
     blocTest<KeyMetasBloc, KeyMetasState>(
       'emits KeyMetasLoadOnSuccess sorted correctly.',
-      setUp: () => when(localDatabaseApi.loadKeyMetas).thenAnswer(
+      setUp: () => when(keyRepository.loadKeyMetas).thenAnswer(
         (_) async => [
           GiftKeyMeta(id: 1, name: 'Name', birthday: DateTime.utc(2025)),
           GiftKeyMeta(id: 2, name: 'Name', birthday: DateTime.utc(2025, 2)),
@@ -45,18 +45,18 @@ void main() {
           GiftKeyMeta(id: 1, name: 'Name', birthday: DateTime.utc(2025)),
         ]),
       ],
-      verify: (_) => verify(localDatabaseApi.loadKeyMetas).called(1),
+      verify: (_) => verify(keyRepository.loadKeyMetas).called(1),
     );
 
     blocTest<KeyMetasBloc, KeyMetasState>(
       'emits KeyMetasLoadOnFailure when KeyStorageException is thrown.',
       setUp: () => when(
-        localDatabaseApi.loadKeyMetas,
+        keyRepository.loadKeyMetas,
       ).thenThrow(const KeyStorageException()),
       build: KeyMetasBloc.new,
       act: (bloc) => bloc.add(const KeyMetasInitializeEvent()),
       expect: () => const [KeyMetasLoadInProgress(), KeyMetasLoadOnFailure()],
-      verify: (_) => verify(localDatabaseApi.loadKeyMetas).called(1),
+      verify: (_) => verify(keyRepository.loadKeyMetas).called(1),
     );
   });
 
@@ -156,9 +156,11 @@ void main() {
       'emits KeyMetasLoadOnSuccess.',
       setUp: () {
         when(
-          localDatabaseApi.deleteKeys,
+          keyRepository.deleteKeys,
         ).thenAnswer((_) => Future<void>.value());
-        when(fileApi.deleteAllImages).thenAnswer((_) => Future<void>.value());
+        when(
+          imageRepository.deleteAllImages,
+        ).thenAnswer((_) => Future<void>.value());
       },
       build: KeyMetasBloc.new,
       seed: () => KeyMetasLoadOnSuccess([
@@ -168,8 +170,8 @@ void main() {
       expect: () => const [KeyMetasLoadInProgress(), KeyMetasLoadOnSuccess([])],
       verify: (_) {
         final verifications = verifyInOrder([
-          localDatabaseApi.deleteKeys,
-          fileApi.deleteAllImages,
+          keyRepository.deleteKeys,
+          imageRepository.deleteAllImages,
         ]);
         for (final verification in verifications) {
           verification.called(1);
@@ -181,7 +183,7 @@ void main() {
       'emits KeyMetasResetOnFailure when KeyStorageException is thrown.',
       build: KeyMetasBloc.new,
       setUp: () => when(
-        localDatabaseApi.deleteKeys,
+        keyRepository.deleteKeys,
       ).thenThrow(const KeyStorageException()),
       act: (bloc) => bloc.add(const KeyMetasResetEvent()),
       seed: () => KeyMetasLoadOnSuccess([
@@ -194,8 +196,8 @@ void main() {
         ]),
       ],
       verify: (_) {
-        verify(localDatabaseApi.deleteKeys).called(1);
-        verifyNever(fileApi.deleteAllImages);
+        verify(keyRepository.deleteKeys).called(1);
+        verifyNever(imageRepository.deleteAllImages);
       },
     );
   });
