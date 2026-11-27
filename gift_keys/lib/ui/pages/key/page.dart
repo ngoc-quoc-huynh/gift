@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/models/key.dart';
 import 'package:gift_keys/injector.dart';
@@ -28,7 +30,12 @@ class const KeyPage({required final GiftKey giftKey, super.key})
           listener: _onKeyStateChanged,
           child: Scaffold(
             appBar: AppBar(
-              leading: BackButton(onPressed: () => context.pop()),
+              // The default back does nothing on the first route of a nested
+              // navigator. This pops like system back and honors PopScope.
+              leading: BackButton(
+                onPressed: () =>
+                    unawaited(GoRouter.of(context).routerDelegate.popRoute()),
+              ),
               title: Text(context.t.pages.key.appBar),
               actions: [KeyMenuAnchor(id: giftKey.id)],
             ),
@@ -79,7 +86,7 @@ class const _Body(final GiftKey giftKey) extends StatelessWidget {
           BlocSelector<KeyFormCubit, KeyFormState, bool>(
             selector: (state) => state is KeyFormLoadInProgress,
             builder: (context, isDeleting) => PopScope(
-              canPop: isDeleting,
+              canPop: !isDeleting,
               child: const Align(
                 alignment: .topRight,
                 child: KeyNfcStatus(),
