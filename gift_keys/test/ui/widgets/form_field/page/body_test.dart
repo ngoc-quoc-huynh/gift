@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/models/key.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
+import 'package:gift_keys/ui/blocs/image_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_form_cubit.dart';
 import 'package:gift_keys/ui/blocs/value_cubit.dart';
 import 'package:gift_keys/ui/widgets/form_field/page/body.dart';
@@ -36,7 +37,7 @@ void main() {
       const Stream<KeyFormState>.empty(),
       initialState: const KeyFormInitial(),
     );
-    final fileCubit = MockValueCubit<File?>();
+    final fileCubit = MockImageCubit();
     final file = MemoryFileSystem().file('test.webp')..createSync();
     whenListen(fileCubit, const Stream<File?>.empty(), initialState: file);
     final dateCubit = MockValueCubit<DateTime?>();
@@ -57,7 +58,7 @@ void main() {
         child: MultiBlocProvider(
           providers: [
             BlocProvider<KeyFormCubit>(create: (_) => bloc),
-            BlocProvider<FileValueCubit>(create: (_) => fileCubit),
+            BlocProvider<ImageCubit>(create: (_) => fileCubit),
             BlocProvider<DateTimeValueCubit>(create: (_) => dateCubit),
           ],
           child: Form(

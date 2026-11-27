@@ -1,8 +1,7 @@
-import 'package:file/file.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/models/key.dart';
-import 'package:gift_keys/domain/repositories/image_repository.dart';
 import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/ui/blocs/image_cubit.dart';
 import 'package:gift_keys/ui/blocs/value_cubit.dart';
 import 'package:gift_keys/ui/widgets/form_field/page/body.dart';
 import 'package:gift_keys/ui/widgets/responsive_box.dart';
@@ -44,8 +43,15 @@ class FormFieldPage extends StatelessWidget {
                   BlocProvider<DateTimeValueCubit>(
                     create: (_) => DateTimeValueCubit(giftKey?.birthday),
                   ),
-                  BlocProvider<FileValueCubit>(
-                    create: (_) => FileValueCubit(_loadInitialImage()),
+                  BlocProvider<ImageCubit>(
+                    create: (_) {
+                      final cubit = Injector.instance<ImageCubit>();
+                      if (giftKey case GiftKey(:final id)) {
+                        cubit.load(id);
+                      }
+
+                      return cubit;
+                    },
                   ),
                 ],
                 child: FormFieldPageBody(
@@ -60,9 +66,4 @@ class FormFieldPage extends StatelessWidget {
       ),
     );
   }
-
-  File? _loadInitialImage() => switch (giftKey?.id) {
-    null => null,
-    final id => Injector.instance<ImageRepository>().loadImage(id),
-  };
 }

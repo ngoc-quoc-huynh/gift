@@ -3,12 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/models/key_meta.dart';
 import 'package:gift_keys/domain/models/language.dart';
-import 'package:gift_keys/domain/repositories/app_info_repository.dart';
-import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/static/resources/theme.dart';
 import 'package:gift_keys/ui/blocs/hydrated_value_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_metas_cubit.dart';
+import 'package:gift_keys/ui/blocs/settings_cubit.dart';
 import 'package:gift_keys/ui/pages/license/page.dart';
 import 'package:gift_keys/ui/pages/settings/dialogs/cache.dart';
 import 'package:gift_keys/ui/pages/settings/dialogs/design.dart';
@@ -27,13 +26,17 @@ import '../../../mocks.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  final appInfoRepository = MockAppInfoRepository();
-  when(() => appInfoRepository.version).thenReturn('1.0.0');
   final themeModeCubit = MockThemeModeHydratedValueCubit();
   when(themeModeCubit.close).thenAnswer((_) => Future.value());
   final languageOptionCubit = MockLanguageOptionHydratedValueCubit();
   when(languageOptionCubit.close).thenAnswer((_) => Future.value());
   final keyMetasBloc = MockKeyMetasCubit();
+  final settingsCubit = MockSettingsCubit();
+  whenListen(
+    settingsCubit,
+    const Stream<SettingsState>.empty(),
+    initialState: const SettingsState(version: '1.0.0'),
+  );
   final widget = MultiBlocProvider(
     providers: [
       BlocProvider<ThemeModeHydratedValueCubit>(create: (_) => themeModeCubit),
@@ -41,17 +44,10 @@ void main() {
         create: (_) => languageOptionCubit,
       ),
       BlocProvider<KeyMetasCubit>(create: (_) => keyMetasBloc),
+      BlocProvider<SettingsCubit>.value(value: settingsCubit),
     ],
     child: const SettingsPage(),
   );
-
-  setUpAll(
-    () =>
-        Injector.instance
-          ..registerSingleton<AppInfoRepository>(appInfoRepository),
-  );
-
-  tearDownAll(Injector.instance.reset);
 
   group('items', () {
     final theme = CustomTheme.lightTheme(const TextTheme());
@@ -136,7 +132,10 @@ void main() {
             GoRoute(
               name: Routes.licensePage(),
               path: '/license',
-              builder: (context, state) => const CustomLicensePage(),
+              builder: (context, state) => BlocProvider<SettingsCubit>.value(
+                value: settingsCubit,
+                child: const CustomLicensePage(),
+              ),
             ),
           ],
         ),

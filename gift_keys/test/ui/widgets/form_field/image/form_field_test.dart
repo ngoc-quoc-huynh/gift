@@ -1,15 +1,10 @@
-import 'dart:async';
-
-import 'package:bloc_test/bloc_test.dart';
-import 'package:file/file.dart';
 import 'package:file/memory.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/domain/repositories/image_repository.dart';
-import 'package:gift_keys/domain/repositories/launcher_repository.dart';
-import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/domain/use_cases/load_image_use_case.dart';
+import 'package:gift_keys/domain/use_cases/pick_image_use_case.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
-import 'package:gift_keys/ui/blocs/value_cubit.dart';
+import 'package:gift_keys/ui/blocs/image_cubit.dart';
 import 'package:gift_keys/ui/widgets/form_field/image/button.dart';
 import 'package:gift_keys/ui/widgets/form_field/image/form_field.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,38 +14,25 @@ import '../../../../mocks.dart';
 
 void main() {
   final imageRepository = MockImageRepository();
-  final launcherRepository = MockLauncherRepository();
-
-  setUpAll(
-    () => Injector.instance
-      ..registerSingleton<ImageRepository>(imageRepository)
-      ..registerSingleton<LauncherRepository>(launcherRepository),
-  );
-
-  tearDownAll(Injector.instance.reset);
 
   testWidgets('taps returns correctly.', (tester) async {
-    final cubit = MockValueCubit<File?>();
-    final controller = StreamController<File?>();
-    addTearDown(controller.close);
-    whenListen(cubit, controller.stream);
+    final cubit = ImageCubit(
+      LoadImageUseCase(imageRepository),
+      PickImageUseCase(imageRepository),
+    );
+    addTearDown(cubit.close);
     final pickedImage = MemoryFileSystem().file('test.png')..createSync();
     when(
       imageRepository.pickImageFromGallery,
     ).thenAnswer((_) async => pickedImage);
     final compressedImage = MemoryFileSystem().file('test.png')..createSync();
-    when(() => imageRepository.compressImage(pickedImage.path, 800)).thenAnswer(
-      (
-        _,
-      ) async {
-        controller.add(compressedImage);
-        return compressedImage;
-      },
-    );
+    when(
+      () => imageRepository.compressImage(pickedImage.path, 800),
+    ).thenAnswer((_) async => compressedImage);
 
     final widget = MaterialApp(
-      home: BlocProvider<FileValueCubit>(
-        create: (_) => cubit,
+      home: BlocProvider<ImageCubit>.value(
+        value: cubit,
         child: ImagePickerFormField(
           initialValue: null,
           validationMessage: 'validation',
@@ -64,6 +46,5 @@ void main() {
     await tester.pump();
 
     expect(cubit.state, compressedImage);
-    verify(() => cubit.update(compressedImage)).called(1);
   });
 }

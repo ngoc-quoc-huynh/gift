@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/models/key_meta.dart';
-import 'package:gift_keys/domain/repositories/image_repository.dart';
-import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/static/resources/sizes.dart';
 import 'package:gift_keys/ui/blocs/key_metas_cubit.dart';
 import 'package:gift_keys/ui/pages/key_metas/add_button.dart';
@@ -117,7 +115,7 @@ class _BodyState extends State<_Body> {
   }
 
   Future<void> _precacheImage(BuildContext context, int id) {
-    final file = Injector.instance<ImageRepository>().loadImage(id);
+    final file = context.read<KeyMetasCubit>().image(id);
     return precacheImage(FileImage(file), context);
   }
 }

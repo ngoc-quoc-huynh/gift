@@ -8,9 +8,14 @@ import 'package:gift_keys/domain/repositories/logger_repository.dart';
 import 'package:gift_keys/domain/repositories/nfc_repository.dart';
 import 'package:gift_keys/domain/use_cases/add_key_use_case.dart';
 import 'package:gift_keys/domain/use_cases/check_nfc_enabled_use_case.dart';
+import 'package:gift_keys/domain/use_cases/clear_cache_use_case.dart';
 import 'package:gift_keys/domain/use_cases/connect_gift_key_use_case.dart';
 import 'package:gift_keys/domain/use_cases/delete_key_use_case.dart';
+import 'package:gift_keys/domain/use_cases/load_app_version_use_case.dart';
+import 'package:gift_keys/domain/use_cases/load_image_use_case.dart';
 import 'package:gift_keys/domain/use_cases/load_key_use_case.dart';
+import 'package:gift_keys/domain/use_cases/open_uri_use_case.dart';
+import 'package:gift_keys/domain/use_cases/pick_image_use_case.dart';
 import 'package:gift_keys/domain/use_cases/reset_keys_use_case.dart';
 import 'package:gift_keys/domain/use_cases/update_key_use_case.dart';
 import 'package:gift_keys/domain/use_cases/watch_key_metas_use_case.dart';
@@ -21,11 +26,13 @@ import 'package:gift_keys/infrastructure/repositories/nfc_manager_nfc_repository
 import 'package:gift_keys/infrastructure/repositories/platform_app_info_repository.dart';
 import 'package:gift_keys/infrastructure/repositories/sqlite_key_repository.dart';
 import 'package:gift_keys/infrastructure/repositories/url_launcher_repository.dart';
+import 'package:gift_keys/ui/blocs/image_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_form_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_metas_cubit.dart';
 import 'package:gift_keys/ui/blocs/nfc_discovery_bloc.dart';
 import 'package:gift_keys/ui/blocs/nfc_status_cubit.dart';
+import 'package:gift_keys/ui/blocs/settings_cubit.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:logger/logger.dart';
@@ -96,10 +103,15 @@ final class Injector {
   static void _registerUseCases() => instance
     ..registerFactory(() => AddKeyUseCase(instance(), instance()))
     ..registerFactory(() => CheckNfcEnabledUseCase(instance()))
+    ..registerFactory(() => ClearCacheUseCase(instance()))
     ..registerFactory(() => ConnectGiftKeyUseCase(instance()))
     ..registerFactory(() => DeleteKeyUseCase(instance(), instance()))
     ..registerFactory(() => WatchKeyMetasUseCase(instance()))
+    ..registerFactory(() => LoadAppVersionUseCase(instance()))
+    ..registerFactory(() => LoadImageUseCase(instance()))
     ..registerFactory(() => LoadKeyUseCase(instance()))
+    ..registerFactory(() => OpenUriUseCase(instance()))
+    ..registerFactory(() => PickImageUseCase(instance()))
     ..registerFactory(() => ResetKeysUseCase(instance(), instance()))
     ..registerFactory(() => UpdateKeyUseCase(instance(), instance()))
     ..registerFactory(() => WatchNfcTagsUseCase(instance()));
@@ -107,7 +119,9 @@ final class Injector {
   static void _registerBlocs() => instance
     ..registerFactory(() => KeyCubit(instance()))
     ..registerFactory(() => KeyFormCubit(instance(), instance(), instance()))
-    ..registerFactory(() => KeyMetasCubit(instance(), instance()))
+    ..registerFactory(() => ImageCubit(instance(), instance()))
+    ..registerFactory(() => KeyMetasCubit(instance(), instance(), instance()))
     ..registerFactory(() => NfcDiscoveryBloc(instance(), instance()))
-    ..registerFactory(() => NfcStatusCubit(instance()));
+    ..registerFactory(() => NfcStatusCubit(instance()))
+    ..registerFactory(() => SettingsCubit(instance(), instance(), instance()));
 }

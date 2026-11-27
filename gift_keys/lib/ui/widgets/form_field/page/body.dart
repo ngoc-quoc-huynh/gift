@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/models/key.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/static/resources/sizes.dart';
+import 'package:gift_keys/ui/blocs/image_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_form_cubit.dart';
 import 'package:gift_keys/ui/blocs/value_cubit.dart';
 import 'package:gift_keys/ui/utils/form_validators.dart';
@@ -65,7 +66,7 @@ class _FormFieldPageBodyState extends State<FormFieldPageBody> {
             ),
             children: [
               ImagePickerFormField(
-                initialValue: context.read<FileValueCubit>().state,
+                initialValue: context.read<ImageCubit>().state,
                 validationMessage: context.t.widgets.form.image.validation,
               ),
               const SizedBox(height: 10),
@@ -124,7 +125,7 @@ class _FormFieldPageBodyState extends State<FormFieldPageBody> {
     if (Form.of(context).validate()) {
       FocusScope.of(context).unfocus();
       widget.onSubmitted(
-        context.read<FileValueCubit>().state!.path,
+        context.read<ImageCubit>().state!.path,
         _nameController.text,
         context.read<DateTimeValueCubit>().state!,
         _aidController.text,

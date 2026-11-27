@@ -4,8 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/models/key.dart';
 import 'package:gift_keys/domain/repositories/image_repository.dart';
+import 'package:gift_keys/domain/use_cases/load_image_use_case.dart';
+import 'package:gift_keys/domain/use_cases/pick_image_use_case.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
+import 'package:gift_keys/ui/blocs/image_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_form_cubit.dart';
 import 'package:gift_keys/ui/widgets/form_field/page/page.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,8 +19,14 @@ import '../../../../mocks.dart';
 void main() {
   final imageRepository = MockImageRepository();
   setUpAll(
-    () =>
-        Injector.instance..registerSingleton<ImageRepository>(imageRepository),
+    () => Injector.instance
+      ..registerSingleton<ImageRepository>(imageRepository)
+      ..registerFactory(
+        () => ImageCubit(
+          LoadImageUseCase(imageRepository),
+          PickImageUseCase(imageRepository),
+        ),
+      ),
   );
 
   tearDownAll(Injector.instance.reset);

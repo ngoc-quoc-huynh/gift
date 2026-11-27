@@ -1,6 +1,6 @@
-import 'package:gift_keys/domain/repositories/app_info_repository.dart';
-import 'package:gift_keys/injector.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/static/resources/sizes.dart';
+import 'package:gift_keys/ui/blocs/settings_cubit.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SettingsAppVersion extends StatelessWidget {
@@ -14,7 +14,7 @@ class SettingsAppVersion extends StatelessWidget {
         minimum: const EdgeInsets.only(bottom: Sizes.verticalPadding),
         child: Align(
           alignment: Alignment.bottomCenter,
-          child: Text(Injector.instance<AppInfoRepository>().version),
+          child: Text(context.read<SettingsCubit>().state.version),
         ),
       ),
     );

@@ -11,18 +11,25 @@ import 'package:gift_keys/domain/repositories/logger_repository.dart';
 import 'package:gift_keys/domain/repositories/nfc_repository.dart';
 import 'package:gift_keys/domain/use_cases/add_key_use_case.dart';
 import 'package:gift_keys/domain/use_cases/check_nfc_enabled_use_case.dart';
+import 'package:gift_keys/domain/use_cases/clear_cache_use_case.dart';
 import 'package:gift_keys/domain/use_cases/connect_gift_key_use_case.dart';
 import 'package:gift_keys/domain/use_cases/delete_key_use_case.dart';
+import 'package:gift_keys/domain/use_cases/load_app_version_use_case.dart';
+import 'package:gift_keys/domain/use_cases/load_image_use_case.dart';
 import 'package:gift_keys/domain/use_cases/load_key_use_case.dart';
+import 'package:gift_keys/domain/use_cases/open_uri_use_case.dart';
+import 'package:gift_keys/domain/use_cases/pick_image_use_case.dart';
 import 'package:gift_keys/domain/use_cases/reset_keys_use_case.dart';
 import 'package:gift_keys/domain/use_cases/update_key_use_case.dart';
 import 'package:gift_keys/domain/use_cases/watch_key_metas_use_case.dart';
 import 'package:gift_keys/domain/use_cases/watch_nfc_tags_use_case.dart';
 import 'package:gift_keys/ui/blocs/hydrated_value_cubit.dart';
+import 'package:gift_keys/ui/blocs/image_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_form_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_metas_cubit.dart';
 import 'package:gift_keys/ui/blocs/nfc_discovery_bloc.dart';
+import 'package:gift_keys/ui/blocs/settings_cubit.dart';
 import 'package:gift_keys/ui/blocs/value_cubit.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:image_picker/image_picker.dart';
@@ -98,3 +105,19 @@ final class MockUpdateKeyUseCase extends Mock implements UpdateKeyUseCase {}
 
 final class MockWatchNfcTagsUseCase extends Mock
     implements WatchNfcTagsUseCase {}
+
+final class MockClearCacheUseCase extends Mock implements ClearCacheUseCase {}
+
+final class MockLoadAppVersionUseCase extends Mock
+    implements LoadAppVersionUseCase {}
+
+final class MockLoadImageUseCase extends Mock implements LoadImageUseCase {}
+
+final class MockOpenUriUseCase extends Mock implements OpenUriUseCase {}
+
+final class MockPickImageUseCase extends Mock implements PickImageUseCase {}
+
+final class MockImageCubit extends MockCubit<File?> implements ImageCubit {}
+
+final class MockSettingsCubit extends MockCubit<SettingsState>
+    implements SettingsCubit {}

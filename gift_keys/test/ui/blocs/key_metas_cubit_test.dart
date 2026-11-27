@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:file/memory.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/models/key_meta.dart';
@@ -10,9 +11,10 @@ import '../../mocks.dart';
 void main() {
   final watchKeyMetas = MockWatchKeyMetasUseCase();
   final resetKeys = MockResetKeysUseCase();
+  final loadImage = MockLoadImageUseCase();
   final meta = GiftKeyMeta(id: 1, name: 'A', birthday: DateTime.utc(2025));
 
-  KeyMetasCubit build() => KeyMetasCubit(watchKeyMetas, resetKeys);
+  KeyMetasCubit build() => KeyMetasCubit(watchKeyMetas, resetKeys, loadImage);
 
   tearDown(() {
     reset(watchKeyMetas);
@@ -76,5 +78,12 @@ void main() {
         KeyMetasResetOnFailure([meta]),
       ],
     );
+  });
+
+  test('image returns the image of the key.', () {
+    final file = MemoryFileSystem().file('1.webp');
+    when(() => loadImage(1)).thenReturn(file);
+
+    expect(build().image(1), file);
   });
 }

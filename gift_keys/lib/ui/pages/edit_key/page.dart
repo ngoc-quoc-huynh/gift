@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/models/key.dart';
 import 'package:gift_keys/domain/models/key_meta.dart';
-import 'package:gift_keys/domain/repositories/image_repository.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/ui/blocs/key_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_form_cubit.dart';
+import 'package:gift_keys/ui/blocs/key_metas_cubit.dart';
 import 'package:gift_keys/ui/blocs/nfc_discovery_bloc.dart';
 import 'package:gift_keys/ui/widgets/form_field/page/page.dart';
 import 'package:gift_keys/ui/widgets/snack_bar.dart';
@@ -69,7 +69,7 @@ class EditKeyPage extends StatelessWidget {
   void _onSaved(BuildContext context, GiftKeyMeta meta) {
     unawaited(
       FileImage(
-        Injector.instance<ImageRepository>().loadImage(meta.id),
+        context.read<KeyMetasCubit>().image(meta.id),
       ).evict(),
     );
     unawaited(context.read<KeyCubit>().load(meta.id));

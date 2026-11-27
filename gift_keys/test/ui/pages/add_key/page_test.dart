@@ -10,10 +10,13 @@ import 'package:gift_keys/domain/repositories/key_repository.dart';
 import 'package:gift_keys/domain/repositories/launcher_repository.dart';
 import 'package:gift_keys/domain/use_cases/add_key_use_case.dart';
 import 'package:gift_keys/domain/use_cases/delete_key_use_case.dart';
+import 'package:gift_keys/domain/use_cases/load_image_use_case.dart';
+import 'package:gift_keys/domain/use_cases/pick_image_use_case.dart';
 import 'package:gift_keys/domain/use_cases/update_key_use_case.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/static/resources/theme.dart';
+import 'package:gift_keys/ui/blocs/image_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_form_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_metas_cubit.dart';
 import 'package:gift_keys/ui/pages/add_key/page.dart';
@@ -34,6 +37,12 @@ void main() {
   setUpAll(
     () => Injector.instance
       ..registerSingleton<ImageRepository>(imageRepository)
+      ..registerFactory(
+        () => ImageCubit(
+          LoadImageUseCase(imageRepository),
+          PickImageUseCase(imageRepository),
+        ),
+      )
       ..registerSingleton<KeyRepository>(keyRepository)
       ..registerFactory(
         () => KeyFormCubit(

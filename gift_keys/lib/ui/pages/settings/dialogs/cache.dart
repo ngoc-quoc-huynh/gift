@@ -1,7 +1,7 @@
-import 'package:gift_keys/domain/repositories/image_repository.dart';
-import 'package:gift_keys/injector.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/static/resources/sizes.dart';
+import 'package:gift_keys/ui/blocs/settings_cubit.dart';
 import 'package:gift_keys/ui/widgets/dialog/alert_action.dart';
 import 'package:gift_keys/ui/widgets/dialog/dialog.dart';
 import 'package:gift_keys/ui/widgets/snack_bar.dart';
@@ -19,7 +19,7 @@ class SettingsCacheDialog extends StatelessWidget {
 
     if (context.mounted && (delete ?? false)) {
       imageCache.clear();
-      await Injector.instance<ImageRepository>().clearCache();
+      await context.read<SettingsCubit>().clearCache();
       if (context.mounted) {
         CustomSnackBar.showSuccess(
           context,

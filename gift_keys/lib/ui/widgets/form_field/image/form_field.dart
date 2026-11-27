@@ -2,9 +2,7 @@ import 'dart:async';
 
 import 'package:file/file.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_keys/domain/repositories/image_repository.dart';
-import 'package:gift_keys/injector.dart';
-import 'package:gift_keys/ui/blocs/value_cubit.dart';
+import 'package:gift_keys/ui/blocs/image_cubit.dart';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:gift_keys/ui/widgets/form_field/image/avatar.dart';
 import 'package:gift_keys/ui/widgets/form_field/image/button.dart';
@@ -35,7 +33,7 @@ class _Body extends StatelessWidget {
 
     return Column(
       children: [
-        BlocBuilder<FileValueCubit, File?>(
+        BlocBuilder<ImageCubit, File?>(
           builder: (context, state) => switch (state) {
             null => ImagePickerAvatar.empty(onImagePicked: onImagePicked),
             final file => ImagePickerAvatar.selected(
@@ -57,23 +55,10 @@ class _Body extends StatelessWidget {
   }
 
   Future<void> _onImagePicked(BuildContext context) async {
-    final file = await Injector.instance<ImageRepository>()
-        .pickImageFromGallery();
-    if (!context.mounted || file == null) {
-      return;
+    final cubit = context.read<ImageCubit>();
+    await cubit.pick(minWidth: context.screenSize.width.toInt());
+    if (context.mounted) {
+      field.didChange(cubit.state);
     }
-
-    final compressedFile = await Injector.instance<ImageRepository>()
-        .compressImage(
-          file.path,
-          context.screenSize.width.toInt(),
-        );
-
-    if (!context.mounted || compressedFile == null) {
-      return;
-    }
-
-    field.didChange(compressedFile);
-    context.read<FileValueCubit>().update(compressedFile);
   }
 }
