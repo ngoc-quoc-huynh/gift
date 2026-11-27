@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/blocs/key_form/bloc.dart';
-import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/static/resources/sizes.dart';
 import 'package:gift_keys/ui/widgets/dialog/alert_action.dart';
 import 'package:gift_keys/ui/widgets/dialog/dialog.dart';
@@ -24,12 +24,12 @@ class KeyDeleteDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CustomDialog.alert(
-      title: _translations.title,
+      title: context.t.pages.key.deleteDialog.title,
       content: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: Sizes.horizontalPadding,
         ),
-        child: Text(_translations.content),
+        child: Text(context.t.pages.key.deleteDialog.content),
       ),
       actions: [
         const AlertDialogAction.cancel(),
@@ -37,7 +37,4 @@ class KeyDeleteDialog extends StatelessWidget {
       ],
     );
   }
-
-  static Translations$pages$key$deleteDialog$en get _translations =>
-      Injector.instance.translations.pages.key.deleteDialog;
 }

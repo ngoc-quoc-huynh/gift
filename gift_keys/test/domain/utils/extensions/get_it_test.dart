@@ -100,12 +100,4 @@ void main() {
 
     expect(Injector.instance.packageInfo, packageInfo);
   });
-
-  test('returns Translations.', () {
-    final translations = AppLocale.en.buildSync();
-    Injector.instance.registerSingleton<Translations>(translations);
-    addTearDown(Injector.instance.unregister<Translations>);
-
-    expect(Injector.instance.translations, translations);
-  });
 }

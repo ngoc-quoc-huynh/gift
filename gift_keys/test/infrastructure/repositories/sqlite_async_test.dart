@@ -20,8 +20,7 @@ void main() {
         const LocalFileSystem().directory(tmpDir.path),
         instanceName: 'appDir',
       )
-      ..registerSingleton<LoggerApi>(MockLoggerApi())
-      ..registerSingleton<Translations>(AppLocale.en.buildSync());
+      ..registerSingleton<LoggerApi>(MockLoggerApi());
     repository = await const SqliteAsyncRepository().initialize();
   });
 

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/blocs/key_metas/bloc.dart';
 import 'package:gift_keys/domain/models/key_meta.dart';
 import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/static/resources/sizes.dart';
 import 'package:gift_keys/ui/pages/key_metas/add_button.dart';
 import 'package:gift_keys/ui/pages/key_metas/error.dart';
@@ -115,7 +116,7 @@ class _BodyState extends State<_Body> {
               // Prevent delay of showing SnackBar after popping page.
               CustomSnackBar.showSuccess(
                 context,
-                _translations.deleteSuccess,
+                context.t.pages.keys.deleteSuccess,
               );
             case KeyMetasLoadOnSuccess(:final metas)
                 when state is! KeyMetasAddOnSuccess:
@@ -132,7 +133,4 @@ class _BodyState extends State<_Body> {
     final file = Injector.instance.fileApi.loadImage(id);
     return Injector.instance.nativeApi.precacheImage(context, file);
   }
-
-  static Translations$pages$keys$en get _translations =>
-      Injector.instance.translations.pages.keys;
 }

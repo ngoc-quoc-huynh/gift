@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/interfaces/native.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/static/config.dart';
+import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/ui/pages/settings/dialogs/feedback.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -13,9 +14,7 @@ void main() {
   final nativeApi = MockNativeApi();
 
   setUpAll(
-    () => Injector.instance
-      ..registerSingleton<NativeApi>(nativeApi)
-      ..registerSingleton<Translations>(AppLocale.en.buildSync()),
+    () => Injector.instance..registerSingleton<NativeApi>(nativeApi),
   );
 
   tearDownAll(Injector.instance.reset);
@@ -31,7 +30,9 @@ void main() {
         (_) => SettingsFeedbackDialog.show(context),
       ),
     );
-    await tester.pumpWidget(widget);
+    await tester.pumpWidget(
+      TranslationProvider(child: widget),
+    );
     await tester.pump();
     await tester.tap(find.byType(FilledButton).last);
 

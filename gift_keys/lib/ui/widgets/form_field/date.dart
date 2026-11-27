@@ -1,9 +1,8 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/blocs/value/cubit.dart';
-import 'package:gift_keys/domain/models/date_time_format.dart';
-import 'package:gift_keys/domain/utils/extensions/date_time.dart';
-import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/static/i18n/translations.g.dart';
+import 'package:gift_keys/ui/utils/date_time_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DateFormField extends FormField<DateTime> {
@@ -27,7 +26,7 @@ class DateFormField extends FormField<DateTime> {
       firstDate: DateTime(2025),
       lastDate: DateTime(3000),
       fieldLabelText: labelText,
-      locale: Injector.instance.translations.$meta.locale.flutterLocale,
+      locale: TranslationProvider.of(context).flutterLocale,
     );
     if (context.mounted && date != null) {
       field.didChange(date);
@@ -88,6 +87,6 @@ class _BodyState extends State<_Body> {
 
   void _onDateTimeChanged(BuildContext _, DateTime? state) {
     widget.field.didChange(state);
-    _controller.text = state?.format(DateTimeFormat.normal) ?? '';
+    _controller.text = state?.formatDate(context.t.$meta.locale) ?? '';
   }
 }

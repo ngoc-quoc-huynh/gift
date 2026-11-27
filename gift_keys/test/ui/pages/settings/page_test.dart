@@ -6,6 +6,7 @@ import 'package:gift_keys/domain/blocs/key_metas/bloc.dart';
 import 'package:gift_keys/domain/models/key_meta.dart';
 import 'package:gift_keys/domain/models/language.dart';
 import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/static/resources/theme.dart';
 import 'package:gift_keys/ui/pages/license/page.dart';
 import 'package:gift_keys/ui/pages/settings/dialogs/cache.dart';
@@ -45,9 +46,7 @@ void main() {
   );
 
   setUpAll(
-    () => Injector.instance
-      ..registerSingleton<PackageInfo>(packageInfo)
-      ..registerSingleton<Translations>(AppLocale.en.buildSync()),
+    () => Injector.instance..registerSingleton<PackageInfo>(packageInfo),
   );
 
   tearDownAll(Injector.instance.reset);
@@ -77,7 +76,9 @@ void main() {
     );
 
     testWidgets('shows SettingsDesignDialog correctly.', (tester) async {
-      await tester.pumpWidget(app);
+      await tester.pumpWidget(
+        TranslationProvider(child: app),
+      );
       await tester.tap(find.byIcon(Icons.brightness_6_rounded));
       await tester.pump();
 
@@ -85,7 +86,9 @@ void main() {
     });
 
     testWidgets('shows SettingsLanguageDialog correctly.', (tester) async {
-      await tester.pumpWidget(app);
+      await tester.pumpWidget(
+        TranslationProvider(child: app),
+      );
       await tester.tap(find.byIcon(Icons.flag_outlined));
       await tester.pump();
 
@@ -93,7 +96,9 @@ void main() {
     });
 
     testWidgets('shows SettingsCacheDialog correctly.', (tester) async {
-      await tester.pumpWidget(app);
+      await tester.pumpWidget(
+        TranslationProvider(child: app),
+      );
       await tester.tap(find.byIcon(Icons.cached_outlined));
       await tester.pump();
 
@@ -101,7 +106,9 @@ void main() {
     });
 
     testWidgets('shows SettingsResetDialog correctly.', (tester) async {
-      await tester.pumpWidget(app);
+      await tester.pumpWidget(
+        TranslationProvider(child: app),
+      );
       await tester.tap(find.byIcon(Icons.restart_alt));
       await tester.pump();
 
@@ -109,7 +116,9 @@ void main() {
     });
 
     testWidgets('shows SettingsFeedbackDialog correctly.', (tester) async {
-      await tester.pumpWidget(app);
+      await tester.pumpWidget(
+        TranslationProvider(child: app),
+      );
       await tester.tap(find.byIcon(Icons.feedback_outlined));
       await tester.pump();
 
@@ -130,7 +139,9 @@ void main() {
           ],
         ),
       );
-      await tester.pumpWidget(app);
+      await tester.pumpWidget(
+        TranslationProvider(child: app),
+      );
       await tester.tap(find.byIcon(Icons.library_books_outlined));
       await tester.pumpAndSettle();
 
@@ -161,7 +172,9 @@ void main() {
         initialState: const KeyMetasLoadOnSuccess([]),
       );
 
-      await tester.pumpWidget(app);
+      await tester.pumpWidget(
+        TranslationProvider(child: app),
+      );
       await tester.pump();
 
       final snackBar = find.byType(SnackBar);
@@ -189,7 +202,9 @@ void main() {
         initialState: const KeyMetasLoadOnSuccess([]),
       );
 
-      await tester.pumpWidget(app);
+      await tester.pumpWidget(
+        TranslationProvider(child: app),
+      );
       await tester.pump();
 
       final snackBar = find.byType(SnackBar);
@@ -219,7 +234,9 @@ void main() {
         ]),
       );
 
-      await tester.pumpWidget(app);
+      await tester.pumpWidget(
+        TranslationProvider(child: app),
+      );
       await tester.pump();
 
       final snackBar = find.byType(SnackBar);
@@ -247,7 +264,9 @@ void main() {
         initialState: const KeyMetasLoadOnSuccess([]),
       );
 
-      await tester.pumpWidget(app);
+      await tester.pumpWidget(
+        TranslationProvider(child: app),
+      );
       await tester.pump();
 
       final snackBar = find.byType(SnackBar);

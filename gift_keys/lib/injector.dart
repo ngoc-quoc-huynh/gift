@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:file/file.dart';
 import 'package:file/local.dart';
 import 'package:get_it/get_it.dart';
@@ -14,7 +12,6 @@ import 'package:gift_keys/infrastructure/repositories/logger.dart';
 import 'package:gift_keys/infrastructure/repositories/native.dart';
 import 'package:gift_keys/infrastructure/repositories/nfc.dart';
 import 'package:gift_keys/infrastructure/repositories/sqlite_async.dart';
-import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:logger/logger.dart';
@@ -23,7 +20,6 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 
 export 'package:gift_keys/domain/utils/extensions/get_it.dart';
-export 'package:gift_keys/static/i18n/translations.g.dart';
 
 final class Injector {
   const Injector._();
@@ -60,17 +56,11 @@ final class Injector {
       )
       ..registerLazySingleton<NativeApi>(NativeRepository.new)
       ..registerLazySingleton<NfcApi>(() => NfcRepository(const NfcManager()))
-      ..registerSingletonAsync<PackageInfo>(PackageInfo.fromPlatform)
-      ..registerLazySingleton<Translations>(_createTranslations);
+      ..registerSingletonAsync<PackageInfo>(PackageInfo.fromPlatform);
     await instance.allReady();
 
     HydratedBloc.storage = await HydratedStorage.build(
       storageDirectory: HydratedStorageDirectory(instance.appDir.path),
     );
   }
-
-  static Translations _createTranslations() => switch (Platform.localeName) {
-    'de_DE' => AppLocale.de,
-    _ => AppLocale.en,
-  }.buildSync();
 }

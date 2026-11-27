@@ -1,9 +1,11 @@
-import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/static/i18n/translations.g.dart';
 
 final class FormValidators {
-  const FormValidators._();
+  const FormValidators(this._translations);
 
-  static String? validateAid(String? val) {
+  final Translations$widgets$form$en _translations;
+
+  String? validateAid(String? val) {
     late final validation = _translations.aid.validation;
 
     return switch (val) {
@@ -14,15 +16,15 @@ final class FormValidators {
     };
   }
 
-  static String? validateBirthday(DateTime? val) => switch (val) {
+  String? validateBirthday(DateTime? val) => switch (val) {
     null => _translations.birthday.validation,
     DateTime() => null,
   };
 
-  static String? validateName(String? val) =>
+  String? validateName(String? val) =>
       _validateEmpty(val, _translations.name.validation);
 
-  static String? validatePassword(String? val) {
+  String? validatePassword(String? val) {
     late final validation = _translations.password.validation;
 
     return switch (val) {
@@ -37,7 +39,4 @@ final class FormValidators {
     final val when val.isEmpty => message,
     String() => null,
   };
-
-  static Translations$widgets$form$en get _translations =>
-      Injector.instance.translations.widgets.form;
 }

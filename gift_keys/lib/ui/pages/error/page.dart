@@ -1,4 +1,4 @@
-import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/static/resources/sizes.dart';
 import 'package:gift_keys/ui/widgets/error_text.dart';
 import 'package:gift_keys/ui/widgets/responsive_box.dart';
@@ -12,20 +12,17 @@ class ErrorPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_translations.appBar)),
+      appBar: AppBar(title: Text(context.t.pages.error.appBar)),
       body: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: Sizes.horizontalPadding,
         ),
         child: Center(
           child: ResponsiveBox(
-            child: ErrorText(text: _translations.content(url: url)),
+            child: ErrorText(text: context.t.pages.error.content(url: url)),
           ),
         ),
       ),
     );
   }
-
-  static Translations$pages$error$en get _translations =>
-      Injector.instance.translations.pages.error;
 }

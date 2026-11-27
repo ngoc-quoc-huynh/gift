@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/blocs/nfc_status/bloc.dart';
-import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/ui/widgets/app_lifecycle_observer.dart';
 import 'package:gift_keys/ui/widgets/snack_bar.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,13 +40,10 @@ class KeyNfcStatus extends StatelessWidget {
 
   void _onPressed(BuildContext context, {required bool isEnabled}) {
     final message = switch (isEnabled) {
-      false => _translations.nfcHintDisabled,
-      true => _translations.nfcHintEnabled,
+      false => context.t.pages.key.nfcHintDisabled,
+      true => context.t.pages.key.nfcHintEnabled,
     };
 
     CustomSnackBar.showInfo(context, message);
   }
-
-  Translations$pages$key$en get _translations =>
-      Injector.instance.translations.pages.key;
 }

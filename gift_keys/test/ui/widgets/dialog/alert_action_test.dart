@@ -1,19 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/ui/widgets/dialog/alert_action.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../utils.dart';
 
 void main() {
-  setUpAll(
-    () => Injector.instance.registerSingleton<Translations>(
-      AppLocale.en.buildSync(),
-    ),
-  );
-
-  tearDownAll(Injector.instance.reset);
-
   group('cancel', () {
     testWidgets('pops correctly.', (tester) async {
       final widget = TestGoRouter(
@@ -26,7 +18,9 @@ void main() {
         ),
       );
 
-      await tester.pumpWidget(widget);
+      await tester.pumpWidget(
+        TranslationProvider(child: widget),
+      );
       await tester.pumpAndSettle();
 
       final button = find.byType(TextButton);
@@ -54,7 +48,9 @@ void main() {
             }),
       );
 
-      await tester.pumpWidget(widget);
+      await tester.pumpWidget(
+        TranslationProvider(child: widget),
+      );
       await tester.pumpAndSettle();
 
       final button = find.byType(TextButton);

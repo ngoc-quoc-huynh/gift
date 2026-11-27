@@ -10,13 +10,17 @@ import 'package:gift_keys/ui/widgets/form_field/image/button.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ImagePickerFormField extends FormField<File> {
-  const ImagePickerFormField({required super.initialValue, super.key})
-    : super(validator: _validator, builder: _Body.new);
-
-  static String? _validator(File? value) => switch (value) {
-    null => Injector.instance.translations.widgets.form.image.validation,
-    File() => null,
-  };
+  ImagePickerFormField({
+    required super.initialValue,
+    required String validationMessage,
+    super.key,
+  }) : super(
+         validator: (value) => switch (value) {
+           null => validationMessage,
+           File() => null,
+         },
+         builder: _Body.new,
+       );
 }
 
 class _Body extends StatelessWidget {

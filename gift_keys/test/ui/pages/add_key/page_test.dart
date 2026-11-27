@@ -10,6 +10,7 @@ import 'package:gift_keys/domain/interfaces/local_database.dart';
 import 'package:gift_keys/domain/interfaces/native.dart';
 import 'package:gift_keys/domain/models/key_meta.dart';
 import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/static/resources/theme.dart';
 import 'package:gift_keys/ui/pages/add_key/page.dart';
 import 'package:gift_keys/ui/widgets/form_field/date.dart';
@@ -30,8 +31,7 @@ void main() {
     () => Injector.instance
       ..registerSingleton<FileApi>(fileApi)
       ..registerSingleton<LocalDatabaseApi>(localDatabaseApi)
-      ..registerSingleton<NativeApi>(nativeApi)
-      ..registerSingleton<Translations>(AppLocale.en.buildSync()),
+      ..registerSingleton<NativeApi>(nativeApi),
   );
 
   tearDownAll(Injector.instance.reset);
@@ -91,7 +91,9 @@ void main() {
           create: (_) => bloc,
           child: MaterialApp.router(theme: theme, routerConfig: goRouter),
         );
-        await tester.pumpWidget(widget);
+        await tester.pumpWidget(
+          TranslationProvider(child: widget),
+        );
         await tester.tap(find.byType(ImagePickerButton));
         await tester.pump();
 
@@ -151,7 +153,9 @@ void main() {
       final textFormFields = find.byType(CustomTextFormField);
       await withClock(Clock.fixed(DateTime(2025)), () async {
         final widget = MaterialApp(theme: theme, home: const AddKeyPage());
-        await tester.pumpWidget(widget);
+        await tester.pumpWidget(
+          TranslationProvider(child: widget),
+        );
 
         await tester.tap(find.byType(ImagePickerButton).first);
         await tester.pump();

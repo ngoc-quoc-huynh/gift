@@ -1,10 +1,8 @@
-import 'dart:io';
-import 'dart:ui';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/blocs/hydrated_value/cubit.dart';
 import 'package:gift_keys/domain/models/language.dart';
 import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/static/resources/theme.dart';
 import 'package:gift_keys/ui/router/config.dart';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
@@ -17,7 +15,7 @@ Future<void> main() async {
     Injector.setupDependencies(),
     RiveNative.init(),
   ]);
-  runApp(const App());
+  runApp(TranslationProvider(child: const App()));
 }
 
 class App extends StatelessWidget {
@@ -60,42 +58,27 @@ class _BodyState extends State<_Body> {
   Widget build(BuildContext context) {
     final textTheme = context.textTheme;
 
-    return BlocConsumer<LanguageOptionHydratedValueCubit, LanguageOption>(
+    return BlocListener<LanguageOptionHydratedValueCubit, LanguageOption>(
       listener: _onLanguageOptionChanged,
-      builder: (context, language) =>
-          BlocBuilder<ThemeModeHydratedValueCubit, ThemeMode>(
-            builder: (context, themeMode) => MaterialApp.router(
-              title: Injector.instance.translations.appName,
-              theme: CustomTheme.lightTheme(textTheme),
-              darkTheme: CustomTheme.darkTheme(textTheme),
-              themeMode: themeMode,
-              locale: _getLocaleByLanguageOption(language),
-              supportedLocales: AppLocaleUtils.supportedLocales,
-              localizationsDelegates: GlobalMaterialLocalizations.delegates,
-              routerConfig: GoRouterConfig.routes,
-            ),
-          ),
+      child: BlocBuilder<ThemeModeHydratedValueCubit, ThemeMode>(
+        builder: (context, themeMode) => MaterialApp.router(
+          title: context.t.appName,
+          theme: CustomTheme.lightTheme(textTheme),
+          darkTheme: CustomTheme.darkTheme(textTheme),
+          themeMode: themeMode,
+          locale: TranslationProvider.of(context).flutterLocale,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          routerConfig: GoRouterConfig.routes,
+        ),
+      ),
     );
   }
 
-  Locale _getLocaleByLanguageOption(LanguageOption language) =>
-      switch (language) {
-        LanguageOption.english => const Locale('en'),
-        LanguageOption.german => const Locale('de'),
-        LanguageOption.system => PlatformDispatcher.instance.locale,
-      };
-
   void _onLanguageOptionChanged(BuildContext _, LanguageOption option) =>
-      switch (option) {
-        LanguageOption.german => _updateTranslations(AppLocale.de),
-        LanguageOption.system when Platform.localeName.startsWith('de') =>
-          _updateTranslations(AppLocale.de),
-        LanguageOption.english ||
-        LanguageOption.system => _updateTranslations(AppLocale.en),
-      };
-
-  void _updateTranslations(AppLocale appLocale) => Injector.instance
-    // ignore: discarded_futures, the method is synchronously called.
-    ..unregister<Translations>()
-    ..registerLazySingleton<Translations>(() => appLocale.buildSync());
+      LocaleSettings.setLocaleSync(switch (option) {
+        LanguageOption.english => AppLocale.en,
+        LanguageOption.german => AppLocale.de,
+        LanguageOption.system => AppLocaleUtils.findDeviceLocale(),
+      });
 }

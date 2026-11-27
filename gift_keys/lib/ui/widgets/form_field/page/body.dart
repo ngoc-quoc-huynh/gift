@@ -2,9 +2,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/blocs/key_form/bloc.dart';
 import 'package:gift_keys/domain/blocs/value/cubit.dart';
 import 'package:gift_keys/domain/models/key.dart';
-import 'package:gift_keys/domain/utils/form_validators.dart';
-import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/static/resources/sizes.dart';
+import 'package:gift_keys/ui/utils/form_validators.dart';
 import 'package:gift_keys/ui/widgets/form_field/date.dart';
 import 'package:gift_keys/ui/widgets/form_field/image/form_field.dart';
 import 'package:gift_keys/ui/widgets/form_field/page/button.dart';
@@ -51,6 +51,7 @@ class _FormFieldPageBodyState extends State<FormFieldPageBody> {
 
   @override
   Widget build(BuildContext context) {
+    final validators = FormValidators(context.t.widgets.form);
     return BlocSelector<KeyFormBloc, KeyFormState, bool>(
       selector: (state) => state is KeyFormLoadInProgress,
       builder: (context, isLoading) => PopScope(
@@ -65,42 +66,43 @@ class _FormFieldPageBodyState extends State<FormFieldPageBody> {
             children: [
               ImagePickerFormField(
                 initialValue: context.read<FileValueCubit>().state,
+                validationMessage: context.t.widgets.form.image.validation,
               ),
               const SizedBox(height: 10),
               CustomTextFormField(
                 controller: _nameController,
                 icon: Icons.person,
-                label: _translations.name.hint,
+                label: context.t.widgets.form.name.hint,
                 autofillHints: const [AutofillHints.name],
                 keyboardType: TextInputType.name,
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.next,
-                validator: FormValidators.validateName,
+                validator: validators.validateName,
               ),
               const SizedBox(height: 10),
               DateFormField(
-                labelText: _translations.birthday.hint,
-                validator: FormValidators.validateBirthday,
+                labelText: context.t.widgets.form.birthday.hint,
+                validator: validators.validateBirthday,
               ),
               const SizedBox(height: 10),
               CustomTextFormField(
                 controller: _aidController,
-                label: _translations.aid.hint,
+                label: context.t.widgets.form.aid.hint,
                 icon: Icons.badge,
                 keyboardType: TextInputType.visiblePassword,
                 textInputAction: TextInputAction.next,
                 textCapitalization: TextCapitalization.characters,
-                validator: FormValidators.validateAid,
+                validator: validators.validateAid,
               ),
               const SizedBox(height: 10),
               CustomTextFormField(
                 controller: _passwordController,
-                label: _translations.password.hint,
+                label: context.t.widgets.form.password.hint,
                 icon: Icons.lock,
                 autofillHints: const [AutofillHints.newPassword],
                 keyboardType: TextInputType.visiblePassword,
                 textInputAction: TextInputAction.done,
-                validator: FormValidators.validatePassword,
+                validator: validators.validatePassword,
                 onSubmitted: () => _onSubmitted(context),
               ),
               const SizedBox(height: 20),
@@ -132,7 +134,4 @@ class _FormFieldPageBodyState extends State<FormFieldPageBody> {
   }
 
   GiftKey? get _giftKey => widget.giftKey;
-
-  static Translations$widgets$form$en get _translations =>
-      Injector.instance.translations.widgets.form;
 }

@@ -1,25 +1,20 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/domain/utils/form_validators.dart';
-import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/static/i18n/translations.g.dart';
+import 'package:gift_keys/ui/utils/form_validators.dart';
 
 void main() {
   final translations = AppLocale.en.buildSync();
   final formTranslations = translations.widgets.form;
-
-  setUpAll(
-    () => Injector.instance.registerSingleton<Translations>(translations),
-  );
-
-  tearDownAll(Injector.instance.reset);
+  final validators = FormValidators(formTranslations);
 
   group('validateAid', () {
     test('returns validation empty correctly.', () {
       expect(
-        FormValidators.validateAid(null),
+        validators.validateAid(null),
         formTranslations.aid.validation.empty,
       );
       expect(
-        FormValidators.validateAid(''),
+        validators.validateAid(''),
         formTranslations.aid.validation.empty,
       );
     });
@@ -27,28 +22,28 @@ void main() {
     test(
       'returns validation hex correctly.',
       () => expect(
-        FormValidators.validateAid('z'),
+        validators.validateAid('z'),
         formTranslations.aid.validation.hex,
       ),
     );
 
     test('returns validation length correctly.', () {
       expect(
-        FormValidators.validateAid('0'),
+        validators.validateAid('0'),
         formTranslations.aid.validation.length,
       );
       expect(
-        FormValidators.validateAid('0' * 33),
+        validators.validateAid('0' * 33),
         formTranslations.aid.validation.length,
       );
     });
 
     test('returns null correctly.', () {
-      expect(FormValidators.validateAid('0123456789' * 2), isNull);
-      expect(FormValidators.validateAid('abcdef' * 2), isNull);
-      expect(FormValidators.validateAid('ABCDEF' * 2), isNull);
-      expect(FormValidators.validateAid('0123456789abcdef'), isNull);
-      expect(FormValidators.validateAid('0123456789ABCDEF'), isNull);
+      expect(validators.validateAid('0123456789' * 2), isNull);
+      expect(validators.validateAid('abcdef' * 2), isNull);
+      expect(validators.validateAid('ABCDEF' * 2), isNull);
+      expect(validators.validateAid('0123456789abcdef'), isNull);
+      expect(validators.validateAid('0123456789ABCDEF'), isNull);
     });
   });
 
@@ -56,40 +51,40 @@ void main() {
     test(
       'returns validation empty correctly.',
       () => expect(
-        FormValidators.validateBirthday(null),
+        validators.validateBirthday(null),
         formTranslations.birthday.validation,
       ),
     );
 
     test(
       'returns null correctly.',
-      () => expect(FormValidators.validateBirthday(DateTime(2025)), isNull),
+      () => expect(validators.validateBirthday(DateTime(2025)), isNull),
     );
   });
 
   group('validateName', () {
     test('returns validation empty correctly.', () {
       expect(
-        FormValidators.validateName(null),
+        validators.validateName(null),
         formTranslations.name.validation,
       );
-      expect(FormValidators.validateName(''), formTranslations.name.validation);
+      expect(validators.validateName(''), formTranslations.name.validation);
     });
 
     test(
       'returns null correctly.',
-      () => expect(FormValidators.validateName('Name'), isNull),
+      () => expect(validators.validateName('Name'), isNull),
     );
   });
 
   group('validatePassword', () {
     test('returns validation empty correctly.', () {
       expect(
-        FormValidators.validatePassword(null),
+        validators.validatePassword(null),
         formTranslations.password.validation.empty,
       );
       expect(
-        FormValidators.validatePassword(''),
+        validators.validatePassword(''),
         formTranslations.password.validation.empty,
       );
     });
@@ -97,14 +92,14 @@ void main() {
     test(
       'returns validation length correctly.',
       () => expect(
-        FormValidators.validatePassword('123'),
+        validators.validatePassword('123'),
         formTranslations.password.validation.length,
       ),
     );
 
     test(
       'returns null correctly.',
-      () => expect(FormValidators.validatePassword('1234'), isNull),
+      () => expect(validators.validatePassword('1234'), isNull),
     );
   });
 }

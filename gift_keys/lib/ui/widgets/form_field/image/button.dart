@@ -1,4 +1,4 @@
-import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ImagePickerButton extends StatelessWidget {
@@ -10,7 +10,7 @@ class ImagePickerButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextButton(
       onPressed: onImagePicked,
-      child: Text(Injector.instance.translations.widgets.form.image.add),
+      child: Text(context.t.widgets.form.image.add),
     );
   }
 }

@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/blocs/key_form/bloc.dart';
 import 'package:gift_keys/domain/blocs/key_metas/bloc.dart';
-import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/ui/widgets/form_field/page/page.dart';
 import 'package:gift_keys/ui/widgets/snack_bar.dart';
 import 'package:go_router/go_router.dart';
@@ -18,8 +18,8 @@ class AddKeyPage extends StatelessWidget {
         listener: _onKeyFormStateChanged,
         child: Builder(
           builder: (context) => FormFieldPage(
-            title: _addKeyTranslations.appBar,
-            buttonTitle: _addKeyTranslations.create,
+            title: context.t.pages.addKey.appBar,
+            buttonTitle: context.t.pages.addKey.create,
             onSubmitted: (imagePath, name, birthday, aid, password) =>
                 context.read<KeyFormBloc>().add(
                   KeyFormAddEvent(
@@ -44,13 +44,8 @@ class AddKeyPage extends StatelessWidget {
             ..pop(),
         KeyFormLoadOnFailure() => CustomSnackBar.showError(
           context,
-          _translations.general.error,
+          context.t.general.error,
         ),
         _ => null,
       };
-
-  static Translations get _translations => Injector.instance.translations;
-
-  static Translations$pages$addKey$en get _addKeyTranslations =>
-      _translations.pages.addKey;
 }

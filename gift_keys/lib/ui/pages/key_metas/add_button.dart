@@ -1,4 +1,4 @@
-import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/ui/router/routes.dart';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:gift_keys/ui/widgets/fade_out.dart';
@@ -25,7 +25,7 @@ class KeyMetaAddButton extends StatelessWidget {
             const CircleAvatar(radius: 30, child: Icon(Icons.add, size: 50)),
             const SizedBox(height: 10),
             Text(
-              Injector.instance.translations.pages.keys.add,
+              context.t.pages.keys.add,
               style: context.textTheme.headlineMedium?.copyWith(
                 color: primaryColor,
               ),

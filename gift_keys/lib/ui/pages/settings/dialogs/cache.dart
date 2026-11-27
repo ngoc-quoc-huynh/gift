@@ -1,4 +1,5 @@
 import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/static/resources/sizes.dart';
 import 'package:gift_keys/ui/widgets/dialog/alert_action.dart';
 import 'package:gift_keys/ui/widgets/dialog/dialog.dart';
@@ -20,7 +21,7 @@ class SettingsCacheDialog extends StatelessWidget {
       if (context.mounted) {
         CustomSnackBar.showSuccess(
           context,
-          _translations.pages.settings.cacheUpdate,
+          context.t.pages.settings.cacheUpdate,
         );
       }
     }
@@ -29,12 +30,12 @@ class SettingsCacheDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CustomDialog.alert(
-      title: _dialogTranslations.title,
+      title: context.t.pages.settings.dialogs.cache.title,
       content: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: Sizes.horizontalPadding,
         ),
-        child: Text(_dialogTranslations.content),
+        child: Text(context.t.pages.settings.dialogs.cache.content),
       ),
       actions: [
         const AlertDialogAction.cancel(),
@@ -42,9 +43,4 @@ class SettingsCacheDialog extends StatelessWidget {
       ],
     );
   }
-
-  static Translations get _translations => Injector.instance.translations;
-
-  static Translations$pages$settings$dialogs$cache$en get _dialogTranslations =>
-      _translations.pages.settings.dialogs.cache;
 }

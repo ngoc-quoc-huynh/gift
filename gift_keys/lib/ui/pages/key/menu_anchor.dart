@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/blocs/nfc_discovery/bloc.dart';
-import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/ui/pages/key/delete_dialog.dart';
 import 'package:gift_keys/ui/router/routes.dart';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
@@ -33,17 +33,14 @@ class KeyMenuAnchor extends StatelessWidget {
               Routes.editKeyPage,
               pathParameters: {'id': id.toString()},
             ),
-          child: Text(_translations.edit),
+          child: Text(context.t.pages.key.edit),
         ),
         MenuItemButton(
           onPressed: () => unawaited(KeyDeleteDialog.show(context, id)),
-          child: Text(_translations.delete),
+          child: Text(context.t.pages.key.delete),
         ),
       ],
       child: const Icon(Icons.more_vert_outlined),
     );
   }
-
-  static Translations$pages$key$en get _translations =>
-      Injector.instance.translations.pages.key;
 }

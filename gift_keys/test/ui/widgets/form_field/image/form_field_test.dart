@@ -9,6 +9,7 @@ import 'package:gift_keys/domain/blocs/value/cubit.dart';
 import 'package:gift_keys/domain/interfaces/file.dart';
 import 'package:gift_keys/domain/interfaces/native.dart';
 import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/ui/widgets/form_field/image/button.dart';
 import 'package:gift_keys/ui/widgets/form_field/image/form_field.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,8 +24,7 @@ void main() {
   setUpAll(
     () => Injector.instance
       ..registerSingleton<FileApi>(fileApi)
-      ..registerSingleton<NativeApi>(nativeApi)
-      ..registerSingleton<Translations>(AppLocale.en.buildSync()),
+      ..registerSingleton<NativeApi>(nativeApi),
   );
 
   tearDownAll(Injector.instance.reset);
@@ -47,10 +47,15 @@ void main() {
     final widget = MaterialApp(
       home: BlocProvider<FileValueCubit>(
         create: (_) => cubit,
-        child: const ImagePickerFormField(initialValue: null),
+        child: ImagePickerFormField(
+          initialValue: null,
+          validationMessage: 'validation',
+        ),
       ),
     );
-    await tester.pumpWidget(widget);
+    await tester.pumpWidget(
+      TranslationProvider(child: widget),
+    );
     await tester.tap(find.byType(ImagePickerButton));
     await tester.pump();
 

@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/blocs/hydrated_value/cubit.dart';
 import 'package:gift_keys/domain/blocs/key_metas/bloc.dart';
 import 'package:gift_keys/domain/models/language.dart';
-import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/static/resources/sizes.dart';
 import 'package:gift_keys/ui/pages/settings/app_version.dart';
 import 'package:gift_keys/ui/pages/settings/card.dart';
@@ -25,8 +25,9 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final translations = context.t.pages.settings;
     return Scaffold(
-      appBar: AppBar(title: Text(_settingsTranslations.appBar)),
+      appBar: AppBar(title: Text(translations.appBar)),
       bottomNavigationBar: const SettingsAppVersion(),
       body: Center(
         child: ResponsiveBox(
@@ -42,7 +43,7 @@ class SettingsPage extends StatelessWidget {
                     listener: _onThemeModeChanged,
                     child: SettingsItem(
                       icon: Icons.brightness_6_rounded,
-                      title: _settingsTranslations.design,
+                      title: translations.design,
                       onTap: () => unawaited(
                         SettingsDesignDialog.show(
                           context,
@@ -58,7 +59,7 @@ class SettingsPage extends StatelessWidget {
                     listener: _onLanguageOptionChanged,
                     child: SettingsItem(
                       icon: Icons.flag_outlined,
-                      title: _settingsTranslations.language,
+                      title: translations.language,
                       onTap: () => unawaited(
                         SettingsLanguageDialog.show(
                           context,
@@ -76,14 +77,14 @@ class SettingsPage extends StatelessWidget {
                 children: [
                   SettingsItem(
                     icon: Icons.cached_outlined,
-                    title: _settingsTranslations.cache,
+                    title: translations.cache,
                     onTap: () => unawaited(SettingsCacheDialog.show(context)),
                   ),
                   BlocListener<KeyMetasBloc, KeyMetasState>(
                     listener: _onKeysStateChanged,
                     child: SettingsItem(
                       icon: Icons.restart_alt,
-                      title: _settingsTranslations.reset,
+                      title: translations.reset,
                       onTap: () => unawaited(SettingsResetDialog.show(context)),
                     ),
                   ),
@@ -94,7 +95,7 @@ class SettingsPage extends StatelessWidget {
                 children: [
                   SettingsItem(
                     icon: Icons.feedback_outlined,
-                    title: _settingsTranslations.feedback,
+                    title: translations.feedback,
                     onTap: () =>
                         unawaited(SettingsFeedbackDialog.show(context)),
                   ),
@@ -105,7 +106,7 @@ class SettingsPage extends StatelessWidget {
                 children: [
                   SettingsItem(
                     icon: Icons.library_books_outlined,
-                    title: _settingsTranslations.license,
+                    title: translations.license,
                     onTap: () => context.pushRoute(Routes.licensePage),
                   ),
                 ],
@@ -118,26 +119,27 @@ class SettingsPage extends StatelessWidget {
   }
 
   void _onLanguageOptionChanged(BuildContext context, _) =>
-      CustomSnackBar.showSuccess(context, _settingsTranslations.languageUpdate);
+      CustomSnackBar.showSuccess(
+        context,
+        context.t.pages.settings.languageUpdate,
+      );
 
   void _onThemeModeChanged(BuildContext context, _) =>
-      CustomSnackBar.showSuccess(context, _settingsTranslations.designUpdate);
+      CustomSnackBar.showSuccess(
+        context,
+        context.t.pages.settings.designUpdate,
+      );
 
   void _onKeysStateChanged(BuildContext context, KeyMetasState state) =>
       switch (state) {
         KeyMetasLoadOnSuccess() => CustomSnackBar.showSuccess(
           context,
-          _settingsTranslations.resetUpdate,
+          context.t.pages.settings.resetUpdate,
         ),
         KeyMetasResetOnFailure() => CustomSnackBar.showError(
           context,
-          _translations.general.error,
+          context.t.general.error,
         ),
         _ => null,
       };
-
-  static Translations get _translations => Injector.instance.translations;
-
-  static Translations$pages$settings$en get _settingsTranslations =>
-      _translations.pages.settings;
 }

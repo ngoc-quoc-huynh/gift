@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/blocs/key_metas/bloc.dart';
-import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/static/resources/sizes.dart';
 import 'package:gift_keys/ui/widgets/dialog/alert_action.dart';
 import 'package:gift_keys/ui/widgets/dialog/dialog.dart';
@@ -24,12 +24,12 @@ class SettingsResetDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CustomDialog.alert(
-      title: _translations.title,
+      title: context.t.pages.settings.dialogs.reset.title,
       content: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: Sizes.horizontalPadding,
         ),
-        child: Text(_translations.content),
+        child: Text(context.t.pages.settings.dialogs.reset.content),
       ),
       actions: [
         const AlertDialogAction.cancel(),
@@ -37,7 +37,4 @@ class SettingsResetDialog extends StatelessWidget {
       ],
     );
   }
-
-  static Translations$pages$settings$dialogs$reset$en get _translations =>
-      Injector.instance.translations.pages.settings.dialogs.reset;
 }

@@ -7,6 +7,7 @@ import 'package:gift_keys/domain/blocs/key_form/bloc.dart';
 import 'package:gift_keys/domain/blocs/value/cubit.dart';
 import 'package:gift_keys/domain/models/key.dart';
 import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/ui/widgets/form_field/page/body.dart';
 import 'package:gift_keys/ui/widgets/form_field/text.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,9 +16,7 @@ import '../../../../mocks.dart';
 
 void main() {
   setUpAll(
-    () =>
-        Injector.instance
-          ..registerSingleton<Translations>(AppLocale.en.buildSync()),
+    () => Injector.instance,
   );
 
   tearDownAll(Injector.instance.reset);
@@ -87,7 +86,9 @@ void main() {
     });
 
     testWidgets('text.done works correctly.', (tester) async {
-      await tester.pumpWidget(widget);
+      await tester.pumpWidget(
+        TranslationProvider(child: widget),
+      );
       await tester.enterText(find.byType(CustomTextFormField).last, '1234');
       await tester.testTextInput.receiveAction(TextInputAction.done);
 
@@ -99,7 +100,9 @@ void main() {
     });
 
     testWidgets('button works correctly.', (tester) async {
-      await tester.pumpWidget(widget);
+      await tester.pumpWidget(
+        TranslationProvider(child: widget),
+      );
       await tester.tap(find.byType(FilledButton));
 
       expect(resultImagePath, file.path);

@@ -5,7 +5,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/blocs/value/cubit.dart';
-import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/ui/widgets/form_field/date.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -14,14 +14,6 @@ import '../../../mocks.dart';
 
 void main() {
   final date = DateTime(2025);
-
-  setUpAll(
-    () => Injector.instance.registerSingleton<Translations>(
-      AppLocale.en.buildSync(),
-    ),
-  );
-
-  tearDownAll(Injector.instance.reset);
 
   testWidgets('submits correctly.', (tester) async {
     final cubit = MockValueCubit<DateTime?>();
@@ -42,7 +34,9 @@ void main() {
         ),
       );
 
-      await tester.pumpWidget(widget);
+      await tester.pumpWidget(
+        TranslationProvider(child: widget),
+      );
       await tester.tap(find.byWidget(widget));
       await tester.pump();
     });

@@ -3,15 +3,14 @@ import 'package:gift_keys/domain/blocs/key/bloc.dart';
 import 'package:gift_keys/domain/blocs/key_form/bloc.dart';
 import 'package:gift_keys/domain/blocs/key_metas/bloc.dart';
 import 'package:gift_keys/domain/blocs/nfc_discovery/bloc.dart';
-import 'package:gift_keys/domain/models/date_time_format.dart';
 import 'package:gift_keys/domain/models/key.dart';
-import 'package:gift_keys/domain/utils/extensions/date_time.dart';
-import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/static/resources/sizes.dart';
 import 'package:gift_keys/ui/pages/key/menu_anchor.dart';
 import 'package:gift_keys/ui/pages/key/nfc_status.dart';
 import 'package:gift_keys/ui/pages/key/rive.dart';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
+import 'package:gift_keys/ui/utils/date_time_extension.dart';
 import 'package:gift_keys/ui/widgets/responsive_box.dart';
 import 'package:gift_keys/ui/widgets/snack_bar.dart';
 import 'package:go_router/go_router.dart';
@@ -33,7 +32,7 @@ class KeyPage extends StatelessWidget {
           child: Scaffold(
             appBar: AppBar(
               leading: BackButton(onPressed: () => context.pop()),
-              title: Text(translations.pages.key.appBar),
+              title: Text(context.t.pages.key.appBar),
               actions: [KeyMenuAnchor(id: giftKey.id)],
             ),
             body: _Body(giftKey),
@@ -58,7 +57,7 @@ class KeyPage extends StatelessWidget {
       switch (state) {
         KeyFormLoadOnFailure() => CustomSnackBar.showError(
           context,
-          translations.general.error,
+          context.t.general.error,
         ),
         KeyFormDeleteOnSuccess(:final id) =>
           context
@@ -66,8 +65,6 @@ class KeyPage extends StatelessWidget {
             ..pop(),
         _ => null,
       };
-
-  static Translations get translations => Injector.instance.translations;
 }
 
 class _Body extends StatelessWidget {
@@ -118,7 +115,7 @@ class _Body extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      giftKey.birthday.format(DateTimeFormat.normal),
+                      giftKey.birthday.formatDate(context.t.$meta.locale),
                       style: textTheme.displaySmall?.copyWith(
                         color: primaryColor,
                       ),

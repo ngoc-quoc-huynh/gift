@@ -1,12 +1,11 @@
 import 'package:gift_keys/domain/exceptions/local_database.dart';
 import 'package:gift_keys/domain/interfaces/local_database.dart';
-import 'package:gift_keys/domain/models/date_time_format.dart';
 import 'package:gift_keys/domain/models/key.dart' as domain;
 import 'package:gift_keys/domain/models/key_meta.dart' as domain;
-import 'package:gift_keys/domain/utils/extensions/date_time.dart';
 import 'package:gift_keys/infrastructure/dtos/sqlite_async/key.dart';
 import 'package:gift_keys/infrastructure/dtos/sqlite_async/key_meta.dart';
 import 'package:gift_keys/injector.dart';
+import 'package:intl/intl.dart';
 import 'package:path/path.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:sqlite_async/sqlite_async.dart';
@@ -111,7 +110,7 @@ RETURNING
   name,
   birthday;
 ''',
-        [name, birthday.format(DateTimeFormat.dashSeparated), aid, password],
+        [name, _dateFormat.format(birthday), aid, password],
       );
 
       final meta = GiftKeyMeta.fromJson(result.first).toDomain();
@@ -200,7 +199,7 @@ RETURNING
 ''',
         [
           name,
-          birthday.format(DateTimeFormat.dashSeparated),
+          _dateFormat.format(birthday),
           aid,
           password,
           id,
@@ -223,6 +222,7 @@ RETURNING
   }
 
   static const _tableName = 'key';
+  static final _dateFormat = DateFormat('yyyy-MM-dd');
   static final _createDatabaseMigration = SqliteMigration(
     1,
     (tx) => tx.execute(_createTable),
