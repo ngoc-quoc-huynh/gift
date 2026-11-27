@@ -1,7 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_keys/domain/blocs/value/cubit.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
+import 'package:gift_keys/ui/blocs/value_cubit.dart';
 import 'package:gift_keys/ui/utils/date_time_extension.dart';
 import 'package:material_ui/material_ui.dart';
 

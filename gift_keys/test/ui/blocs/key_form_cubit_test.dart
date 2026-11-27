@@ -1,0 +1,144 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gift_keys/domain/exceptions/image_exception.dart';
+import 'package:gift_keys/domain/exceptions/key_exception.dart';
+import 'package:gift_keys/domain/models/key_meta.dart';
+import 'package:gift_keys/ui/blocs/key_form_cubit.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../mocks.dart';
+
+void main() {
+  final addKey = MockAddKeyUseCase();
+  final updateKey = MockUpdateKeyUseCase();
+  final deleteKey = MockDeleteKeyUseCase();
+  final birthday = DateTime.utc(2025);
+  final meta = GiftKeyMeta(id: 1, name: 'Name', birthday: birthday);
+
+  KeyFormCubit build() => KeyFormCubit(addKey, updateKey, deleteKey);
+
+  Future<GiftKeyMeta> add() => addKey(
+    imagePath: 'test.webp',
+    name: 'Name',
+    birthday: birthday,
+    aid: 'F000000001',
+    password: '1234',
+  );
+
+  Future<GiftKeyMeta> update() => updateKey(
+    id: 1,
+    imagePath: 'test.webp',
+    name: 'Name',
+    birthday: birthday,
+    aid: 'F000000001',
+    password: '1234',
+  );
+
+  tearDown(() {
+    reset(addKey);
+    reset(updateKey);
+    reset(deleteKey);
+  });
+
+  test(
+    'initial state is KeyFormInitial.',
+    () => expect(build().state, const KeyFormInitial()),
+  );
+
+  group('add', () {
+    blocTest<KeyFormCubit, KeyFormState>(
+      'emits KeyFormLoadOnSuccess.',
+      setUp: () => when(add).thenAnswer((_) async => meta),
+      build: build,
+      act: (cubit) => cubit.add(
+        imagePath: 'test.webp',
+        name: 'Name',
+        birthday: birthday,
+        aid: 'F000000001',
+        password: '1234',
+      ),
+      expect: () => [const KeyFormLoadInProgress(), KeyFormLoadOnSuccess(meta)],
+    );
+
+    blocTest<KeyFormCubit, KeyFormState>(
+      'emits KeyFormLoadOnFailure when the image cannot be stored.',
+      setUp: () => when(add).thenThrow(const ImageStorageException()),
+      build: build,
+      act: (cubit) => cubit.add(
+        imagePath: 'test.webp',
+        name: 'Name',
+        birthday: birthday,
+        aid: 'F000000001',
+        password: '1234',
+      ),
+      expect: () => const [KeyFormLoadInProgress(), KeyFormLoadOnFailure()],
+    );
+
+    blocTest<KeyFormCubit, KeyFormState>(
+      'ignores calls while loading.',
+      build: build,
+      seed: () => const KeyFormLoadInProgress(),
+      act: (cubit) => cubit.add(
+        imagePath: 'test.webp',
+        name: 'Name',
+        birthday: birthday,
+        aid: 'F000000001',
+        password: '1234',
+      ),
+      expect: () => const <KeyFormState>[],
+      verify: (_) => verifyNever(add),
+    );
+  });
+
+  group('update', () {
+    blocTest<KeyFormCubit, KeyFormState>(
+      'emits KeyFormLoadOnSuccess.',
+      setUp: () => when(update).thenAnswer((_) async => meta),
+      build: build,
+      act: (cubit) => cubit.update(
+        id: 1,
+        imagePath: 'test.webp',
+        name: 'Name',
+        birthday: birthday,
+        aid: 'F000000001',
+        password: '1234',
+      ),
+      expect: () => [const KeyFormLoadInProgress(), KeyFormLoadOnSuccess(meta)],
+    );
+
+    blocTest<KeyFormCubit, KeyFormState>(
+      'emits KeyFormLoadOnFailure when the key cannot be stored.',
+      setUp: () => when(update).thenThrow(const KeyStorageException()),
+      build: build,
+      act: (cubit) => cubit.update(
+        id: 1,
+        imagePath: 'test.webp',
+        name: 'Name',
+        birthday: birthday,
+        aid: 'F000000001',
+        password: '1234',
+      ),
+      expect: () => const [KeyFormLoadInProgress(), KeyFormLoadOnFailure()],
+    );
+  });
+
+  group('delete', () {
+    blocTest<KeyFormCubit, KeyFormState>(
+      'emits KeyFormDeleteOnSuccess.',
+      setUp: () =>
+          when(() => deleteKey(1)).thenAnswer((_) => Future<void>.value()),
+      build: build,
+      act: (cubit) => cubit.delete(1),
+      expect: () => const [KeyFormLoadInProgress(), KeyFormDeleteOnSuccess()],
+    );
+
+    blocTest<KeyFormCubit, KeyFormState>(
+      'emits KeyFormLoadOnFailure when the key cannot be deleted.',
+      setUp: () =>
+          when(() => deleteKey(1)).thenThrow(const KeyStorageException()),
+      build: build,
+      act: (cubit) => cubit.delete(1),
+      expect: () => const [KeyFormLoadInProgress(), KeyFormLoadOnFailure()],
+    );
+  });
+}

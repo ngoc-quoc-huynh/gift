@@ -1,4 +1,4 @@
-part of 'bloc.dart';
+part of 'nfc_discovery_bloc.dart';
 
 @immutable
 sealed class NfcDiscoveryState extends Equatable {

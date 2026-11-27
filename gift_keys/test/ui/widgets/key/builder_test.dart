@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/domain/blocs/key/bloc.dart';
+import 'package:gift_keys/ui/blocs/key_cubit.dart';
 import 'package:gift_keys/ui/widgets/key/builder.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,7 +13,7 @@ void main() {
   testWidgets('throws assertion error when state is not success.', (
     tester,
   ) async {
-    final bloc = MockKeyBloc();
+    final bloc = MockKeyCubit();
     whenListen(
       bloc,
       const Stream<KeyState>.empty(),
@@ -21,7 +21,7 @@ void main() {
     );
 
     await tester.pumpWidget(
-      BlocProvider<KeyBloc>(
+      BlocProvider<KeyCubit>(
         create: (_) => bloc,
         child: KeyPageBuilder(builder: (_) => const SizedBox.shrink()),
       ),

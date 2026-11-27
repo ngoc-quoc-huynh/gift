@@ -1,6 +1,6 @@
 import 'package:gift_keys/domain/repositories/nfc_repository.dart';
 
-final class CheckNfcEnabledUseCase {
+class CheckNfcEnabledUseCase {
   const CheckNfcEnabledUseCase(this._nfcRepository);
 
   final NfcRepository _nfcRepository;

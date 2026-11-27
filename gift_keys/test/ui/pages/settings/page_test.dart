@@ -1,14 +1,14 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/domain/blocs/hydrated_value/cubit.dart';
-import 'package:gift_keys/domain/blocs/key_metas/bloc.dart';
 import 'package:gift_keys/domain/models/key_meta.dart';
 import 'package:gift_keys/domain/models/language.dart';
 import 'package:gift_keys/domain/repositories/app_info_repository.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/static/resources/theme.dart';
+import 'package:gift_keys/ui/blocs/hydrated_value_cubit.dart';
+import 'package:gift_keys/ui/blocs/key_metas_cubit.dart';
 import 'package:gift_keys/ui/pages/license/page.dart';
 import 'package:gift_keys/ui/pages/settings/dialogs/cache.dart';
 import 'package:gift_keys/ui/pages/settings/dialogs/design.dart';
@@ -33,14 +33,14 @@ void main() {
   when(themeModeCubit.close).thenAnswer((_) => Future.value());
   final languageOptionCubit = MockLanguageOptionHydratedValueCubit();
   when(languageOptionCubit.close).thenAnswer((_) => Future.value());
-  final keyMetasBloc = MockKeyMetasBloc();
+  final keyMetasBloc = MockKeyMetasCubit();
   final widget = MultiBlocProvider(
     providers: [
       BlocProvider<ThemeModeHydratedValueCubit>(create: (_) => themeModeCubit),
       BlocProvider<LanguageOptionHydratedValueCubit>(
         create: (_) => languageOptionCubit,
       ),
-      BlocProvider<KeyMetasBloc>(create: (_) => keyMetasBloc),
+      BlocProvider<KeyMetasCubit>(create: (_) => keyMetasBloc),
     ],
     child: const SettingsPage(),
   );

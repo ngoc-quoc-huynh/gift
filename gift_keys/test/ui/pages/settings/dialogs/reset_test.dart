@@ -1,8 +1,8 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/domain/blocs/key_metas/bloc.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
+import 'package:gift_keys/ui/blocs/key_metas_cubit.dart';
 import 'package:gift_keys/ui/pages/settings/dialogs/reset.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -12,14 +12,15 @@ import '../../../../utils.dart';
 
 void main() {
   testWidgets('show returns correctly.', (tester) async {
-    final bloc = MockKeyMetasBloc();
+    final bloc = MockKeyMetasCubit();
     whenListen(
       bloc,
       const Stream<KeyMetasState>.empty(),
       initialState: const KeyMetasLoadOnSuccess([]),
     );
+    when(bloc.reset).thenAnswer((_) => Future<void>.value());
 
-    final widget = BlocProvider<KeyMetasBloc>(
+    final widget = BlocProvider<KeyMetasCubit>(
       create: (_) => bloc,
       child: TestGoRouter(
         onTestSetup: (context) => WidgetsBinding.instance.addPostFrameCallback(
@@ -34,6 +35,6 @@ void main() {
     await tester.tap(find.byType(TextButton).last);
 
     expect(bloc.state, const KeyMetasLoadOnSuccess([]));
-    verify(() => bloc.add(const KeyMetasResetEvent())).called(1);
+    verify(bloc.reset).called(1);
   });
 }

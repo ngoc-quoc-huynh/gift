@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_keys/domain/blocs/key/bloc.dart';
 import 'package:gift_keys/domain/models/key.dart';
+import 'package:gift_keys/ui/blocs/key_cubit.dart';
 import 'package:material_ui/material_ui.dart';
 
 class KeyPageBuilder extends StatelessWidget {
@@ -10,7 +10,7 @@ class KeyPageBuilder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<KeyBloc, KeyState>(
+    return BlocBuilder<KeyCubit, KeyState>(
       builder: (context, state) => switch (state) {
         KeyLoadOnSuccess(:final giftKey) => builder.call(giftKey),
         _ => throw AssertionError('At this point, the key should be loaded.'),

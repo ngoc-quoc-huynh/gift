@@ -1,7 +1,7 @@
 import 'package:gift_keys/domain/repositories/image_repository.dart';
 import 'package:gift_keys/domain/repositories/key_repository.dart';
 
-final class ResetKeysUseCase {
+class ResetKeysUseCase {
   const ResetKeysUseCase(this._keyRepository, this._imageRepository);
 
   final KeyRepository _keyRepository;

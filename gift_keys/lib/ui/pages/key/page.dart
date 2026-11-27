@@ -1,11 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_keys/domain/blocs/key/bloc.dart';
-import 'package:gift_keys/domain/blocs/key_form/bloc.dart';
-import 'package:gift_keys/domain/blocs/key_metas/bloc.dart';
-import 'package:gift_keys/domain/blocs/nfc_discovery/bloc.dart';
 import 'package:gift_keys/domain/models/key.dart';
+import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/static/resources/sizes.dart';
+import 'package:gift_keys/ui/blocs/key_cubit.dart';
+import 'package:gift_keys/ui/blocs/key_form_cubit.dart';
+import 'package:gift_keys/ui/blocs/nfc_discovery_bloc.dart';
 import 'package:gift_keys/ui/pages/key/menu_anchor.dart';
 import 'package:gift_keys/ui/pages/key/nfc_status.dart';
 import 'package:gift_keys/ui/pages/key/rive.dart';
@@ -23,11 +23,11 @@ class KeyPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<KeyFormBloc>(
-      create: (_) => KeyFormBloc(),
-      child: BlocListener<KeyFormBloc, KeyFormState>(
+    return BlocProvider<KeyFormCubit>(
+      create: (_) => Injector.instance<KeyFormCubit>(),
+      child: BlocListener<KeyFormCubit, KeyFormState>(
         listener: _onKeyFormStateChanged,
-        child: BlocListener<KeyBloc, KeyState>(
+        child: BlocListener<KeyCubit, KeyState>(
           listener: _onKeyStateChanged,
           child: Scaffold(
             appBar: AppBar(
@@ -59,12 +59,14 @@ class KeyPage extends StatelessWidget {
           context,
           context.t.general.error,
         ),
-        KeyFormDeleteOnSuccess(:final id) =>
-          context
-            ..read<KeyMetasBloc>().add(KeyMetasDeleteEvent(id))
-            ..pop(),
+        KeyFormDeleteOnSuccess() => _onDeleted(context),
         _ => null,
       };
+
+  void _onDeleted(BuildContext context) {
+    CustomSnackBar.showSuccess(context, context.t.pages.keys.deleteSuccess);
+    context.pop();
+  }
 }
 
 class _Body extends StatelessWidget {
@@ -81,7 +83,7 @@ class _Body extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          BlocSelector<KeyFormBloc, KeyFormState, bool>(
+          BlocSelector<KeyFormCubit, KeyFormState, bool>(
             selector: (state) => state is KeyFormLoadInProgress,
             builder: (context, isDeleting) => PopScope(
               canPop: isDeleting,

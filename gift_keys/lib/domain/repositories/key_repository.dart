@@ -11,7 +11,7 @@ abstract interface class KeyRepository {
     required String password,
   });
 
-  Future<List<GiftKeyMeta>> loadKeyMetas();
+  Stream<List<GiftKeyMeta>> watchKeyMetas();
 
   Future<GiftKey> loadKey(int id);
 

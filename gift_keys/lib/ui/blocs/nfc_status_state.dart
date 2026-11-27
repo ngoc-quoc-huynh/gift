@@ -1,4 +1,4 @@
-part of 'bloc.dart';
+part of 'nfc_status_cubit.dart';
 
 @immutable
 sealed class NfcStatusState extends Equatable {

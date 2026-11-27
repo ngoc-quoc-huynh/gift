@@ -3,11 +3,11 @@ import 'package:file/file.dart';
 import 'package:file/memory.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/domain/blocs/key_form/bloc.dart';
-import 'package:gift_keys/domain/blocs/value/cubit.dart';
 import 'package:gift_keys/domain/models/key.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
+import 'package:gift_keys/ui/blocs/key_form_cubit.dart';
+import 'package:gift_keys/ui/blocs/value_cubit.dart';
 import 'package:gift_keys/ui/widgets/form_field/page/body.dart';
 import 'package:gift_keys/ui/widgets/form_field/text.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,7 +30,7 @@ void main() {
       password: '1234',
     );
 
-    final bloc = MockKeyFormBloc();
+    final bloc = MockKeyFormCubit();
     whenListen(
       bloc,
       const Stream<KeyFormState>.empty(),
@@ -56,7 +56,7 @@ void main() {
       home: Material(
         child: MultiBlocProvider(
           providers: [
-            BlocProvider<KeyFormBloc>(create: (_) => bloc),
+            BlocProvider<KeyFormCubit>(create: (_) => bloc),
             BlocProvider<FileValueCubit>(create: (_) => fileCubit),
             BlocProvider<DateTimeValueCubit>(create: (_) => dateCubit),
           ],

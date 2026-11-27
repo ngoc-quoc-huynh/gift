@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_keys/domain/blocs/nfc_discovery/bloc.dart';
 import 'package:gift_keys/static/resources/assets.dart';
+import 'package:gift_keys/ui/blocs/nfc_discovery_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rive/rive.dart';
 

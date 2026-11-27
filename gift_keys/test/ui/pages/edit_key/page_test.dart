@@ -2,18 +2,22 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:file/memory.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/domain/blocs/key/bloc.dart';
-import 'package:gift_keys/domain/blocs/key_metas/bloc.dart';
-import 'package:gift_keys/domain/blocs/nfc_discovery/bloc.dart';
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/models/key.dart';
 import 'package:gift_keys/domain/models/key_meta.dart';
 import 'package:gift_keys/domain/repositories/image_repository.dart';
 import 'package:gift_keys/domain/repositories/key_repository.dart';
 import 'package:gift_keys/domain/repositories/launcher_repository.dart';
+import 'package:gift_keys/domain/use_cases/add_key_use_case.dart';
+import 'package:gift_keys/domain/use_cases/delete_key_use_case.dart';
+import 'package:gift_keys/domain/use_cases/update_key_use_case.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/static/resources/theme.dart';
+import 'package:gift_keys/ui/blocs/key_cubit.dart';
+import 'package:gift_keys/ui/blocs/key_form_cubit.dart';
+import 'package:gift_keys/ui/blocs/key_metas_cubit.dart';
+import 'package:gift_keys/ui/blocs/nfc_discovery_bloc.dart';
 import 'package:gift_keys/ui/pages/edit_key/page.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,6 +34,13 @@ void main() {
     () => Injector.instance
       ..registerSingleton<ImageRepository>(imageRepository)
       ..registerSingleton<KeyRepository>(keyRepository)
+      ..registerFactory(
+        () => KeyFormCubit(
+          AddKeyUseCase(keyRepository, imageRepository),
+          UpdateKeyUseCase(keyRepository, imageRepository),
+          DeleteKeyUseCase(keyRepository, imageRepository),
+        ),
+      )
       ..registerSingleton<LauncherRepository>(launcherRepository),
   );
 
@@ -67,18 +78,19 @@ void main() {
         () => imageRepository.moveImageToAppDir(image.path, id),
       ).thenAnswer((_) => Future.value());
 
-      final keyMetasBloc = MockKeyMetasBloc();
+      final keyMetasBloc = MockKeyMetasCubit();
       whenListen(
         keyMetasBloc,
         const Stream<KeyMetasState>.empty(),
         initialState: KeyMetasLoadOnSuccess([giftKeyMeta]),
       );
-      final keyBloc = MockKeyBloc();
+      final keyBloc = MockKeyCubit();
       whenListen(
         keyBloc,
         const Stream<KeyState>.empty(),
         initialState: KeyLoadOnSuccess(giftKey),
       );
+      when(() => keyBloc.load(id)).thenAnswer((_) => Future<void>.value());
       final nfcDiscoveryBloc = MockNfcDiscoveryBloc();
       whenListen(
         nfcDiscoveryBloc,
@@ -104,8 +116,8 @@ void main() {
 
       final widget = MultiBlocProvider(
         providers: [
-          BlocProvider<KeyMetasBloc>(create: (_) => keyMetasBloc),
-          BlocProvider<KeyBloc>(create: (_) => keyBloc),
+          BlocProvider<KeyMetasCubit>(create: (_) => keyMetasBloc),
+          BlocProvider<KeyCubit>(create: (_) => keyBloc),
           BlocProvider<NfcDiscoveryBloc>(create: (_) => nfcDiscoveryBloc),
         ],
         child: MaterialApp.router(theme: theme, routerConfig: goRouter),
@@ -118,7 +130,7 @@ void main() {
       await tester.pump();
 
       expect(goRouter.canPop(), false);
-      verify(() => imageRepository.loadImage(id)).called(1);
+      verify(() => imageRepository.loadImage(id)).called(2);
       verify(
         () => keyRepository.updateKey(
           id: id,
@@ -129,10 +141,7 @@ void main() {
         ),
       ).called(1);
       verify(() => imageRepository.moveImageToAppDir(image.path, id)).called(1);
-      verify(
-        () => keyMetasBloc.add(KeyMetasUpdateEvent(giftKeyMeta)),
-      ).called(1);
-      verify(() => keyBloc.add(const KeyInitializeEvent())).called(1);
+      verify(() => keyBloc.load(id)).called(1);
       verify(
         () => nfcDiscoveryBloc.add(const NfcDiscoveryResumeEvent()),
       ).called(1);

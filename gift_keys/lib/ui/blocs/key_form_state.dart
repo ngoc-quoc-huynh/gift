@@ -1,4 +1,4 @@
-part of 'bloc.dart';
+part of 'key_form_cubit.dart';
 
 @immutable
 sealed class KeyFormState extends Equatable {
@@ -26,12 +26,7 @@ final class KeyFormLoadOnSuccess extends KeyFormState {
 }
 
 final class KeyFormDeleteOnSuccess extends KeyFormState {
-  const KeyFormDeleteOnSuccess(this.id);
-
-  final int id;
-
-  @override
-  List<Object?> get props => [id];
+  const KeyFormDeleteOnSuccess();
 }
 
 final class KeyFormLoadOnFailure extends KeyFormState {

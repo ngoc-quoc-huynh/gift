@@ -27,28 +27,29 @@ final class SqliteKeyRepository implements KeyRepository {
   }
 
   @override
-  Future<List<domain.GiftKeyMeta>> loadKeyMetas() async {
-    try {
-      final result = await _db.getAll('''
+  Stream<List<domain.GiftKeyMeta>> watchKeyMetas() => _db
+      .watch('''
 SELECT id,
        name,
        birthday
-FROM $_tableName
-ORDER BY birthday ASC;
-    ''');
+FROM $_tableName;
+    ''')
+      .map((result) {
+        final metas = result
+            .map((json) => GiftKeyMetaDto.fromJson(json).toDomain())
+            .toList();
+        _loggerRepository.logInfo('Loaded ${metas.length} key metas.');
 
-      final metas = result
-          .map((json) => GiftKeyMetaDto.fromJson(json).toDomain())
-          .toList();
-      _loggerRepository.logInfo('Loaded ${metas.length} key metas.');
-
-      return metas;
-    } on SqliteException catch (e, stackTrace) {
-      _fail('Failed to load key metas.', e, stackTrace);
-    } on FormatException catch (e, stackTrace) {
-      _fail('Failed to load key metas.', e, stackTrace);
-    }
-  }
+        return metas;
+      })
+      .handleError(
+        (Object e, StackTrace stackTrace) => _fail(
+          'Failed to load key metas.',
+          e as Exception,
+          stackTrace,
+        ),
+        test: (e) => e is SqliteException || e is FormatException,
+      );
 
   @override
   Future<domain.GiftKey> loadKey(int id) async {

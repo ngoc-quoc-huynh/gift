@@ -3,15 +3,19 @@ import 'package:clock/clock.dart';
 import 'package:file/memory.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/domain/blocs/key_metas/bloc.dart';
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/models/key_meta.dart';
 import 'package:gift_keys/domain/repositories/image_repository.dart';
 import 'package:gift_keys/domain/repositories/key_repository.dart';
 import 'package:gift_keys/domain/repositories/launcher_repository.dart';
+import 'package:gift_keys/domain/use_cases/add_key_use_case.dart';
+import 'package:gift_keys/domain/use_cases/delete_key_use_case.dart';
+import 'package:gift_keys/domain/use_cases/update_key_use_case.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/static/resources/theme.dart';
+import 'package:gift_keys/ui/blocs/key_form_cubit.dart';
+import 'package:gift_keys/ui/blocs/key_metas_cubit.dart';
 import 'package:gift_keys/ui/pages/add_key/page.dart';
 import 'package:gift_keys/ui/widgets/form_field/date.dart';
 import 'package:gift_keys/ui/widgets/form_field/image/button.dart';
@@ -31,6 +35,13 @@ void main() {
     () => Injector.instance
       ..registerSingleton<ImageRepository>(imageRepository)
       ..registerSingleton<KeyRepository>(keyRepository)
+      ..registerFactory(
+        () => KeyFormCubit(
+          AddKeyUseCase(keyRepository, imageRepository),
+          UpdateKeyUseCase(keyRepository, imageRepository),
+          DeleteKeyUseCase(keyRepository, imageRepository),
+        ),
+      )
       ..registerSingleton<LauncherRepository>(launcherRepository),
   );
 
@@ -65,7 +76,7 @@ void main() {
         () => imageRepository.moveImageToAppDir(compressedImage.path, id),
       ).thenAnswer((_) => Future.value());
 
-      final bloc = MockKeyMetasBloc();
+      final bloc = MockKeyMetasCubit();
       whenListen(
         bloc,
         Stream.value(KeyMetasLoadOnSuccess([giftKey])),
@@ -87,7 +98,7 @@ void main() {
 
       final textFormFields = find.byType(CustomTextFormField);
       await withClock(Clock.fixed(DateTime(2025)), () async {
-        final widget = BlocProvider<KeyMetasBloc>(
+        final widget = BlocProvider<KeyMetasCubit>(
           create: (_) => bloc,
           child: MaterialApp.router(theme: theme, routerConfig: goRouter),
         );
@@ -135,7 +146,6 @@ void main() {
       verify(
         () => imageRepository.moveImageToAppDir(compressedImage.path, id),
       ).called(1);
-      verify(() => bloc.add(KeyMetasAddEvent(giftKey))).called(1);
     });
 
     testWidgets('shows snack bar on error.', (tester) async {

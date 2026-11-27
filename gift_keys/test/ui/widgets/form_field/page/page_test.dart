@@ -2,11 +2,11 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:file/memory.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/domain/blocs/key_form/bloc.dart';
 import 'package:gift_keys/domain/models/key.dart';
 import 'package:gift_keys/domain/repositories/image_repository.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
+import 'package:gift_keys/ui/blocs/key_form_cubit.dart';
 import 'package:gift_keys/ui/widgets/form_field/page/page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -24,7 +24,7 @@ void main() {
 
   // ignore: missing-test-assertion, verify is sufficient.
   testWidgets('loads image correctly if provided.', (tester) async {
-    final bloc = MockKeyFormBloc();
+    final bloc = MockKeyFormCubit();
     whenListen(
       bloc,
       const Stream<KeyFormState>.empty(),
@@ -34,7 +34,7 @@ void main() {
     when(() => imageRepository.loadImage(1)).thenReturn(file);
 
     final widget = MaterialApp(
-      home: BlocProvider<KeyFormBloc>(
+      home: BlocProvider<KeyFormCubit>(
         create: (_) => bloc,
         child: FormFieldPage(
           title: 'Title',

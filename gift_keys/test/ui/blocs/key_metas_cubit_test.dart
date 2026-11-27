@@ -1,0 +1,80 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gift_keys/domain/exceptions/key_exception.dart';
+import 'package:gift_keys/domain/models/key_meta.dart';
+import 'package:gift_keys/ui/blocs/key_metas_cubit.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../mocks.dart';
+
+void main() {
+  final watchKeyMetas = MockWatchKeyMetasUseCase();
+  final resetKeys = MockResetKeysUseCase();
+  final meta = GiftKeyMeta(id: 1, name: 'A', birthday: DateTime.utc(2025));
+
+  KeyMetasCubit build() => KeyMetasCubit(watchKeyMetas, resetKeys);
+
+  tearDown(() {
+    reset(watchKeyMetas);
+    reset(resetKeys);
+  });
+
+  test(
+    'initial state is KeyMetasLoadInProgress.',
+    () => expect(build().state, const KeyMetasLoadInProgress()),
+  );
+
+  group('watch', () {
+    blocTest<KeyMetasCubit, KeyMetasState>(
+      'emits KeyMetasLoadOnSuccess for every list.',
+      setUp: () =>
+          when(
+            watchKeyMetas.call,
+          ).thenAnswer(
+            (_) => Stream.fromIterable([
+              [],
+              [meta],
+            ]),
+          ),
+      build: build,
+      act: (cubit) => cubit.watch(),
+      expect: () => [
+        const KeyMetasLoadOnSuccess([]),
+        KeyMetasLoadOnSuccess([meta]),
+      ],
+    );
+
+    blocTest<KeyMetasCubit, KeyMetasState>(
+      'emits KeyMetasLoadOnFailure.',
+      setUp: () => when(
+        watchKeyMetas.call,
+      ).thenAnswer((_) => Stream.error(const KeyStorageException())),
+      build: build,
+      act: (cubit) => cubit.watch(),
+      expect: () => const [KeyMetasLoadOnFailure()],
+    );
+  });
+
+  group('reset', () {
+    blocTest<KeyMetasCubit, KeyMetasState>(
+      'resets the keys.',
+      setUp: () => when(resetKeys.call).thenAnswer((_) => Future<void>.value()),
+      build: build,
+      seed: () => KeyMetasLoadOnSuccess([meta]),
+      act: (cubit) => cubit.reset(),
+      expect: () => const <KeyMetasState>[],
+      verify: (_) => verify(resetKeys.call).called(1),
+    );
+
+    blocTest<KeyMetasCubit, KeyMetasState>(
+      'emits KeyMetasResetOnFailure.',
+      setUp: () => when(resetKeys.call).thenThrow(const KeyStorageException()),
+      build: build,
+      seed: () => KeyMetasLoadOnSuccess([meta]),
+      act: (cubit) => cubit.reset(),
+      expect: () => [
+        KeyMetasResetOnFailure([meta]),
+      ],
+    );
+  });
+}

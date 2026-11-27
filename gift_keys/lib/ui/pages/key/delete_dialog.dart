@@ -1,7 +1,8 @@
+import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_keys/domain/blocs/key_form/bloc.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/static/resources/sizes.dart';
+import 'package:gift_keys/ui/blocs/key_form_cubit.dart';
 import 'package:gift_keys/ui/widgets/dialog/alert_action.dart';
 import 'package:gift_keys/ui/widgets/dialog/dialog.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,7 +18,7 @@ class KeyDeleteDialog extends StatelessWidget {
     );
 
     if (context.mounted && (reset ?? false)) {
-      context.read<KeyFormBloc>().add(KeyFormDeleteEvent(id));
+      unawaited(context.read<KeyFormCubit>().delete(id));
     }
   }
 

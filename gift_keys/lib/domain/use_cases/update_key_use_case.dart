@@ -2,7 +2,7 @@ import 'package:gift_keys/domain/models/key_meta.dart';
 import 'package:gift_keys/domain/repositories/image_repository.dart';
 import 'package:gift_keys/domain/repositories/key_repository.dart';
 
-final class UpdateKeyUseCase {
+class UpdateKeyUseCase {
   const UpdateKeyUseCase(this._keyRepository, this._imageRepository);
 
   final KeyRepository _keyRepository;

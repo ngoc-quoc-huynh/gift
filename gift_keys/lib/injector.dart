@@ -6,12 +6,26 @@ import 'package:gift_keys/domain/repositories/key_repository.dart';
 import 'package:gift_keys/domain/repositories/launcher_repository.dart';
 import 'package:gift_keys/domain/repositories/logger_repository.dart';
 import 'package:gift_keys/domain/repositories/nfc_repository.dart';
+import 'package:gift_keys/domain/use_cases/add_key_use_case.dart';
+import 'package:gift_keys/domain/use_cases/check_nfc_enabled_use_case.dart';
+import 'package:gift_keys/domain/use_cases/connect_gift_key_use_case.dart';
+import 'package:gift_keys/domain/use_cases/delete_key_use_case.dart';
+import 'package:gift_keys/domain/use_cases/load_key_use_case.dart';
+import 'package:gift_keys/domain/use_cases/reset_keys_use_case.dart';
+import 'package:gift_keys/domain/use_cases/update_key_use_case.dart';
+import 'package:gift_keys/domain/use_cases/watch_key_metas_use_case.dart';
+import 'package:gift_keys/domain/use_cases/watch_nfc_tags_use_case.dart';
 import 'package:gift_keys/infrastructure/repositories/console_logger_repository.dart';
 import 'package:gift_keys/infrastructure/repositories/file_image_repository.dart';
 import 'package:gift_keys/infrastructure/repositories/nfc_manager_nfc_repository.dart';
 import 'package:gift_keys/infrastructure/repositories/platform_app_info_repository.dart';
 import 'package:gift_keys/infrastructure/repositories/sqlite_key_repository.dart';
 import 'package:gift_keys/infrastructure/repositories/url_launcher_repository.dart';
+import 'package:gift_keys/ui/blocs/key_cubit.dart';
+import 'package:gift_keys/ui/blocs/key_form_cubit.dart';
+import 'package:gift_keys/ui/blocs/key_metas_cubit.dart';
+import 'package:gift_keys/ui/blocs/nfc_discovery_bloc.dart';
+import 'package:gift_keys/ui/blocs/nfc_status_cubit.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:logger/logger.dart';
@@ -70,10 +84,30 @@ final class Injector {
           instance<LoggerRepository>(),
         ),
       );
+    _registerUseCases();
+    _registerBlocs();
     await instance.allReady();
 
     HydratedBloc.storage = await HydratedStorage.build(
       storageDirectory: HydratedStorageDirectory(appDir.path),
     );
   }
+
+  static void _registerUseCases() => instance
+    ..registerFactory(() => AddKeyUseCase(instance(), instance()))
+    ..registerFactory(() => CheckNfcEnabledUseCase(instance()))
+    ..registerFactory(() => ConnectGiftKeyUseCase(instance()))
+    ..registerFactory(() => DeleteKeyUseCase(instance(), instance()))
+    ..registerFactory(() => WatchKeyMetasUseCase(instance()))
+    ..registerFactory(() => LoadKeyUseCase(instance()))
+    ..registerFactory(() => ResetKeysUseCase(instance(), instance()))
+    ..registerFactory(() => UpdateKeyUseCase(instance(), instance()))
+    ..registerFactory(() => WatchNfcTagsUseCase(instance()));
+
+  static void _registerBlocs() => instance
+    ..registerFactory(() => KeyCubit(instance()))
+    ..registerFactory(() => KeyFormCubit(instance(), instance(), instance()))
+    ..registerFactory(() => KeyMetasCubit(instance(), instance()))
+    ..registerFactory(() => NfcDiscoveryBloc(instance(), instance()))
+    ..registerFactory(() => NfcStatusCubit(instance()));
 }

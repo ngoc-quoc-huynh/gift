@@ -1,4 +1,4 @@
-part of 'bloc.dart';
+part of 'key_metas_cubit.dart';
 
 @immutable
 sealed class KeyMetasState extends Equatable {
@@ -25,30 +25,8 @@ sealed class KeyMetasOperationState extends KeyMetasState {
   List<Object?> get props => [metas];
 }
 
-base class KeyMetasLoadOnSuccess extends KeyMetasOperationState {
+final class KeyMetasLoadOnSuccess extends KeyMetasOperationState {
   const KeyMetasLoadOnSuccess(super.metas);
-}
-
-final class KeyMetasAddOnSuccess extends KeyMetasLoadOnSuccess {
-  const KeyMetasAddOnSuccess(this.index, super.metas);
-
-  final int index;
-
-  @override
-  List<Object?> get props => [index, ...super.props];
-}
-
-final class KeyMetasUpdateOnSuccess extends KeyMetasLoadOnSuccess {
-  const KeyMetasUpdateOnSuccess(this.index, super.metas);
-
-  final int index;
-
-  @override
-  List<Object?> get props => [index, ...super.props];
-}
-
-final class KeyMetasDeleteOnSuccess extends KeyMetasLoadOnSuccess {
-  const KeyMetasDeleteOnSuccess(super.metas);
 }
 
 final class KeyMetasResetOnFailure extends KeyMetasOperationState {

@@ -1,4 +1,4 @@
-part of 'bloc.dart';
+part of 'key_cubit.dart';
 
 @immutable
 sealed class KeyState extends Equatable {

@@ -3,12 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/models/language.dart';
 import 'package:material_ui/material_ui.dart';
 
-part 'types.dart';
+typedef DateTimeValueCubit = ValueCubit<DateTime?>;
+typedef FileValueCubit = ValueCubit<File?>;
+typedef LanguageOptionValueCubit = ValueCubit<LanguageOption>;
+typedef ThemeModeValueCubit = ValueCubit<ThemeMode>;
 
-@visibleForTesting
-base mixin TestValueCubit<T> implements ValueCubit<T> {}
-
-final class ValueCubit<T> extends Cubit<T> {
+class ValueCubit<T> extends Cubit<T> {
   ValueCubit(super.initialState);
 
   void update(T newState) => emit(newState);

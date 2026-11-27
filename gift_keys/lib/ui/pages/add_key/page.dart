@@ -1,7 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_keys/domain/blocs/key_form/bloc.dart';
-import 'package:gift_keys/domain/blocs/key_metas/bloc.dart';
+import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
+import 'package:gift_keys/ui/blocs/key_form_cubit.dart';
 import 'package:gift_keys/ui/widgets/form_field/page/page.dart';
 import 'package:gift_keys/ui/widgets/snack_bar.dart';
 import 'package:go_router/go_router.dart';
@@ -12,17 +14,17 @@ class AddKeyPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<KeyFormBloc>(
-      create: (_) => KeyFormBloc(),
-      child: BlocListener<KeyFormBloc, KeyFormState>(
+    return BlocProvider<KeyFormCubit>(
+      create: (_) => Injector.instance<KeyFormCubit>(),
+      child: BlocListener<KeyFormCubit, KeyFormState>(
         listener: _onKeyFormStateChanged,
         child: Builder(
           builder: (context) => FormFieldPage(
             title: context.t.pages.addKey.appBar,
             buttonTitle: context.t.pages.addKey.create,
             onSubmitted: (imagePath, name, birthday, aid, password) =>
-                context.read<KeyFormBloc>().add(
-                  KeyFormAddEvent(
+                unawaited(
+                  context.read<KeyFormCubit>().add(
                     imagePath: imagePath,
                     name: name,
                     birthday: birthday,
@@ -38,10 +40,7 @@ class AddKeyPage extends StatelessWidget {
 
   void _onKeyFormStateChanged(BuildContext context, KeyFormState state) =>
       switch (state) {
-        KeyFormLoadOnSuccess(:final meta) =>
-          context
-            ..read<KeyMetasBloc>().add(KeyMetasAddEvent(meta))
-            ..pop(),
+        KeyFormLoadOnSuccess() => context.pop(),
         KeyFormLoadOnFailure() => CustomSnackBar.showError(
           context,
           context.t.general.error,

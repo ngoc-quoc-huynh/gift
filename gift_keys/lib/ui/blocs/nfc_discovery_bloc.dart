@@ -5,19 +5,15 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/exceptions/nfc_exception.dart';
-import 'package:gift_keys/domain/models/nfc_command.dart';
-import 'package:gift_keys/domain/repositories/nfc_repository.dart';
-import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/domain/use_cases/connect_gift_key_use_case.dart';
+import 'package:gift_keys/domain/use_cases/watch_nfc_tags_use_case.dart';
 
-part 'event.dart';
-part 'state.dart';
+part 'nfc_discovery_event.dart';
+part 'nfc_discovery_state.dart';
 
-@visibleForTesting
-base mixin TestNfcDiscoveryBlocMixin implements NfcDiscoveryBloc {}
-
-final class NfcDiscoveryBloc
-    extends Bloc<NfcDiscoveryEvent, NfcDiscoveryState> {
-  NfcDiscoveryBloc() : super(const NfcDiscoveryLoadInProgress()) {
+class NfcDiscoveryBloc extends Bloc<NfcDiscoveryEvent, NfcDiscoveryState> {
+  NfcDiscoveryBloc(this._watchNfcTags, this._connectGiftKey)
+    : super(const NfcDiscoveryLoadInProgress()) {
     on<NfcDiscoveryInitializeEvent>(
       _onNfcDiscoveryInitializeEvent,
       transformer: droppable(),
@@ -36,7 +32,9 @@ final class NfcDiscoveryBloc
     );
   }
 
-  static final _nfcRepository = Injector.instance<NfcRepository>();
+  final WatchNfcTagsUseCase _watchNfcTags;
+  final ConnectGiftKeyUseCase _connectGiftKey;
+
   @visibleForTesting
   StreamSubscription<String>? sub;
 
@@ -49,7 +47,7 @@ final class NfcDiscoveryBloc
     await _cancelSub();
     emit(NfcDiscoveryConnectInProgress(event.aid, event.password));
 
-    sub = _nfcRepository.startDiscovery().listen(
+    sub = _watchNfcTags().listen(
       (_) => add(const NfcDiscoverySendCommandEvent()),
     );
   }
@@ -62,9 +60,7 @@ final class NfcDiscoveryBloc
       emit(NfcDiscoveryConnectInProgress(aid, password));
 
       try {
-        final isConnected =
-            await _nfcRepository.sendCommand(SelectAidCommand(aid)) &&
-            await _nfcRepository.sendCommand(VerifyPinCommand(password));
+        final isConnected = await _connectGiftKey(aid: aid, password: password);
         if (!isConnected) {
           emit(NfcDiscoveryConnectOnFailure(aid, password));
           return;

@@ -1,7 +1,3 @@
-import 'dart:async';
-
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_keys/domain/blocs/key_metas/bloc.dart';
 import 'package:gift_keys/domain/repositories/image_repository.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
@@ -28,34 +24,23 @@ class _KeyMetaImageBackgroundState extends State<KeyMetaImageBackground> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<KeyMetasBloc, KeyMetasState>(
-      listener: _onKeyMetasStateChanged,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          image: DecorationImage(
-            image: _fileImage,
-            fit: BoxFit.cover,
-            colorFilter: ColorFilter.mode(
-              Colors.black.withValues(
-                alpha: switch (context.theme.brightness) {
-                  Brightness.light => 0,
-                  Brightness.dark => 0.2,
-                },
-              ),
-              BlendMode.darken,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        image: DecorationImage(
+          image: _fileImage,
+          fit: BoxFit.cover,
+          colorFilter: ColorFilter.mode(
+            Colors.black.withValues(
+              alpha: switch (context.theme.brightness) {
+                Brightness.light => 0,
+                Brightness.dark => 0.2,
+              },
             ),
+            BlendMode.darken,
           ),
         ),
-        child: widget.child,
       ),
+      child: widget.child,
     );
   }
-
-  void _onKeyMetasStateChanged(BuildContext _, KeyMetasState state) =>
-      switch (state) {
-        KeyMetasUpdateOnSuccess(:final index, :final metas)
-            when metas[index].id == widget.id =>
-          unawaited(_fileImage.evict()),
-        _ => null,
-      };
 }
