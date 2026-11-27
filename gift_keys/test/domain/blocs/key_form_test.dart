@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/blocs/key_form/bloc.dart';
+import 'package:gift_keys/domain/exceptions/image_exception.dart';
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/models/key_meta.dart';
 import 'package:gift_keys/domain/repositories/image_repository.dart';
@@ -20,6 +21,11 @@ void main() {
       ..registerSingleton<KeyRepository>(keyRepository),
   );
 
+  tearDown(() {
+    reset(imageRepository);
+    reset(keyRepository);
+  });
+
   tearDownAll(Injector.instance.reset);
 
   test(
@@ -28,6 +34,37 @@ void main() {
   );
 
   group('KeyFormAddEvent', () {
+    blocTest<KeyFormBloc, KeyFormState>(
+      'emits KeyFormLoadOnFailure when the image cannot be stored.',
+      setUp: () {
+        when(
+          () => keyRepository.saveKey(
+            name: 'Name',
+            birthday: DateTime.utc(2025),
+            aid: 'F000000001',
+            password: '1234',
+          ),
+        ).thenAnswer(
+          (_) async =>
+              GiftKeyMeta(id: 1, name: 'Name', birthday: DateTime.utc(2025)),
+        );
+        when(
+          () => imageRepository.moveImageToAppDir('test.webp', 1),
+        ).thenThrow(const ImageStorageException());
+      },
+      build: KeyFormBloc.new,
+      act: (bloc) => bloc.add(
+        KeyFormAddEvent(
+          imagePath: 'test.webp',
+          name: 'Name',
+          birthday: DateTime.utc(2025),
+          aid: 'F000000001',
+          password: '1234',
+        ),
+      ),
+      expect: () => const [KeyFormLoadInProgress(), KeyFormLoadOnFailure()],
+    );
+
     blocTest<KeyFormBloc, KeyFormState>(
       'emits KeyFormLoadOnSuccess.',
       setUp: () {

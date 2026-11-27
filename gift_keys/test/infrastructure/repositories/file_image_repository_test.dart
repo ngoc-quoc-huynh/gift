@@ -1,6 +1,7 @@
 import 'package:file/memory.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gift_keys/domain/exceptions/image_exception.dart';
 import 'package:gift_keys/infrastructure/repositories/file_image_repository.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mocktail/mocktail.dart';
@@ -109,6 +110,23 @@ void main() {
 
       await expectLater(repository.moveImageToAppDir(file.path, 1), completes);
       verify(() => loggerRepository.logWarning(any())).called(1);
+    });
+  });
+
+  group('moveImageToAppDir errors', () {
+    test('throws ImageStorageException if source does not exist.', () async {
+      addTearDown(() => imagesDir.deleteSync(recursive: true));
+      await expectLater(
+        repository.moveImageToAppDir('missing.webp', 2),
+        throwsA(const ImageStorageException()),
+      );
+      verify(
+        () => loggerRepository.logException(
+          any(),
+          exception: any(named: 'exception'),
+          stackTrace: any(named: 'stackTrace'),
+        ),
+      ).called(1);
     });
   });
 

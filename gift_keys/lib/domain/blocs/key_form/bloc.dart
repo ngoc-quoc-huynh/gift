@@ -2,7 +2,7 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_keys/domain/exceptions/key_exception.dart';
+import 'package:gift_keys/domain/exceptions/app_exception.dart';
 import 'package:gift_keys/domain/models/key_meta.dart';
 import 'package:gift_keys/domain/repositories/image_repository.dart';
 import 'package:gift_keys/domain/repositories/key_repository.dart';
@@ -39,7 +39,7 @@ final class KeyFormBloc extends Bloc<KeyFormEvent, KeyFormState> {
       await _imageRepository.moveImageToAppDir(event.imagePath, newMeta.id);
 
       emit(KeyFormLoadOnSuccess(newMeta));
-    } on KeyStorageException {
+    } on AppException {
       emit(const KeyFormLoadOnFailure());
     }
   }
@@ -65,7 +65,7 @@ final class KeyFormBloc extends Bloc<KeyFormEvent, KeyFormState> {
       ]);
 
       emit(KeyFormLoadOnSuccess(newMeta as GiftKeyMeta));
-    } on KeyStorageException {
+    } on AppException {
       emit(const KeyFormLoadOnFailure());
     }
   }
@@ -84,7 +84,7 @@ final class KeyFormBloc extends Bloc<KeyFormEvent, KeyFormState> {
       ]);
 
       emit(KeyFormDeleteOnSuccess(id));
-    } on KeyStorageException {
+    } on AppException {
       emit(const KeyFormLoadOnFailure());
     }
   }
