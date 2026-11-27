@@ -33,7 +33,8 @@
 ## Workflow
 
 - Inspect relevant code, instructions, and tests before making changes.
-- Follow CONTRIBUTING.md when preparing requested contributions.
+- Follow CONTRIBUTING.md when preparing requested contributions,
+  including commit messages and pull request titles.
 - Complete clear requests without unnecessary questions. Ask when
   ambiguity materially affects scope, safety, or design.
 - Keep reviews and diagnoses read-only unless changes are requested.

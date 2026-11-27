@@ -26,11 +26,14 @@ Before creating a pull request, please follow these steps:
 
 ## Commit messages
 
-Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) for pull request titles:
-`type: summary` or `type(scope): summary`.
+Write one short line in [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) form,
+for commits and pull request titles: `type: summary` or `type(scope): summary`, with an imperative summary.
+Scope by app (`gift_box`, `gift_keys`) or concern when useful; use `chore(deps)` for routine upgrades.
 
-Use short imperative summaries, scope by app (`gift_box`, `gift_keys`) or concern when useful, and use `chore(deps)`
-for routine dependency upgrades. Mark breaking changes with `!` or a `BREAKING CHANGE:` footer.
+Allowed types: `feat`, `fix`, `docs`, `chore`, `ci`, `test`, `refactor`, `perf`, `build`, `style`, and `revert`.
+
+Usually that line is all. Add a body only when the why is not obvious, in 1–2 sentences; never list the changes,
+since the diff shows them. Mark breaking changes with `!` and a `BREAKING CHANGE:` footer explaining the migration.
 
 ## Discussions
 
