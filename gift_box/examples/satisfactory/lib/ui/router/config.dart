@@ -98,7 +98,7 @@ final class GoRouterConfig {
                 BlocProvider<ShopItemMetasCubit>(
                   create: (_) {
                     final cubit = Injector.instance<ShopItemMetasCubit>();
-                    unawaited(cubit.load());
+                    unawaited(cubit.watch());
 
                     return cubit;
                   },

@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box_satisfactory/domain/exceptions/shop_exception.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
 import 'package:gift_box_satisfactory/infrastructure/repositories/hive_shop_repository.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../mocks.dart';
@@ -72,6 +74,44 @@ void main() {
     await expectLater(
       repository.resetPurchasedItems(),
       throwsA(isA<ShopStorageException>()),
+    );
+  });
+
+  test('watchPurchasedItemIds emits now and after every change.', () async {
+    final changes = StreamController<BoxEvent>();
+    addTearDown(changes.close);
+    var purchased = false;
+    when(box.watch).thenAnswer((_) => changes.stream);
+    when(() => box.containsKey(any<Object?>())).thenAnswer(
+      (invocation) =>
+          purchased && invocation.positionalArguments.first == 'ada',
+    );
+
+    final ids = repository.watchPurchasedItemIds();
+    final expectation = expectLater(
+      ids,
+      emitsInOrder([
+        <ShopItemId>{},
+        {ShopItemId.ada},
+      ]),
+    );
+    await Future<void>.delayed(Duration.zero);
+    purchased = true;
+    changes.add(const BoxEvent('ada', true, false));
+
+    await expectation;
+  });
+
+  test('watchMetas marks bought items as purchased.', () async {
+    when(box.watch).thenAnswer((_) => const Stream.empty());
+    when(() => box.get(any<Object?>())).thenReturn(null);
+    when(() => box.get('ada')).thenReturn(true);
+
+    final metas = await repository.watchMetas().first;
+
+    expect(
+      metas.singleWhere((meta) => meta.id == ShopItemId.ada.id).isPurchased,
+      isTrue,
     );
   });
 }

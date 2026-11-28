@@ -6,16 +6,20 @@ import 'package:mocktail/mocktail.dart';
 import '../../mocks.dart';
 
 void main() {
-  final loadPurchasedItemIds = MockLoadPurchasedItemIdsUseCase();
+  final watchPurchasedItemIds = MockWatchPurchasedItemIdsUseCase();
 
   blocTest<PurchasedItemsCubit, PurchasedItemsState>(
-    'load emits the purchased ids.',
-    setUp: () => when(
-      loadPurchasedItemIds.call,
-    ).thenAnswer((_) async => {ShopItemId.ada}),
-    build: () => PurchasedItemsCubit(loadPurchasedItemIds),
-    act: (cubit) => cubit.load(),
+    'watch emits every purchase change.',
+    setUp: () => when(watchPurchasedItemIds.call).thenAnswer(
+      (_) => Stream.fromIterable([
+        <ShopItemId>{},
+        {ShopItemId.ada},
+      ]),
+    ),
+    build: () => PurchasedItemsCubit(watchPurchasedItemIds),
+    act: (cubit) => cubit.watch(),
     expect: () => const [
+      PurchasedItemsLoadOnSuccess({}),
       PurchasedItemsLoadOnSuccess({ShopItemId.ada}),
     ],
   );

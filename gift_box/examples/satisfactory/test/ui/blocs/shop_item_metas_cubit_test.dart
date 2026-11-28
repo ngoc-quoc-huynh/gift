@@ -8,7 +8,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../mocks.dart';
 
 void main() {
-  final loadShopItemMetas = MockLoadShopItemMetasUseCase();
+  final watchShopItemMetas = MockWatchShopItemMetasUseCase();
   final buyShopItem = MockBuyShopItemUseCase();
   final resetPurchasedItems = MockResetPurchasedItemsUseCase();
   const ada = ShopItemMeta(
@@ -20,50 +20,52 @@ void main() {
   );
 
   ShopItemMetasCubit build() =>
-      ShopItemMetasCubit(loadShopItemMetas, buyShopItem, resetPurchasedItems);
+      ShopItemMetasCubit(watchShopItemMetas, buyShopItem, resetPurchasedItems);
+
+  setUp(() {
+    when(() => buyShopItem(any())).thenAnswer((_) => Future<void>.value());
+    when(resetPurchasedItems.call).thenAnswer((_) => Future<void>.value());
+  });
 
   tearDown(() {
-    reset(loadShopItemMetas);
+    reset(watchShopItemMetas);
     reset(buyShopItem);
     reset(resetPurchasedItems);
   });
 
   blocTest<ShopItemMetasCubit, ShopItemMetasState>(
-    'load emits the metas.',
-    setUp: () => when(loadShopItemMetas.call).thenAnswer((_) async => [ada]),
+    'watch emits every list.',
+    setUp: () => when(watchShopItemMetas.call).thenAnswer(
+      (_) => Stream.fromIterable([
+        [ada],
+        [ada.copyWith(isPurchased: true)],
+      ]),
+    ),
     build: build,
-    act: (cubit) => cubit.load(),
-    expect: () => const [
-      ShopItemMetasLoadOnSuccess([ada]),
-    ],
-  );
-
-  blocTest<ShopItemMetasCubit, ShopItemMetasState>(
-    'buy marks the item as purchased.',
-    setUp: () =>
-        when(() => buyShopItem('ada')).thenAnswer((_) => Future.value()),
-    build: build,
-    seed: () => const ShopItemMetasLoadOnSuccess([ada]),
-    act: (cubit) => cubit.buy('ada'),
+    act: (cubit) => cubit.watch(),
     expect: () => [
+      const ShopItemMetasLoadOnSuccess([ada]),
       ShopItemMetasLoadOnSuccess([ada.copyWith(isPurchased: true)]),
     ],
-    verify: (_) => verify(() => buyShopItem('ada')).called(1),
   );
 
   blocTest<ShopItemMetasCubit, ShopItemMetasState>(
-    'buying reset resets the purchases and reloads.',
-    setUp: () {
-      when(() => buyShopItem('reset')).thenAnswer((_) => Future.value());
-      when(resetPurchasedItems.call).thenAnswer((_) => Future.value());
-      when(loadShopItemMetas.call).thenAnswer((_) async => [ada]);
+    'buy buys the item without resetting.',
+    build: build,
+    act: (cubit) => cubit.buy('ada'),
+    verify: (_) {
+      verify(() => buyShopItem('ada')).called(1);
+      verifyNever(resetPurchasedItems.call);
     },
+  );
+
+  blocTest<ShopItemMetasCubit, ShopItemMetasState>(
+    'buying reset also resets the purchases.',
     build: build,
     act: (cubit) => cubit.buy('reset'),
-    expect: () => const [
-      ShopItemMetasLoadInProgress(),
-      ShopItemMetasLoadOnSuccess([ada]),
-    ],
-    verify: (_) => verify(resetPurchasedItems.call).called(1),
+    verify: (_) {
+      verify(() => buyShopItem('reset')).called(1);
+      verify(resetPurchasedItems.call).called(1);
+    },
   );
 }

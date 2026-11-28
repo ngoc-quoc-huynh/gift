@@ -13,13 +13,14 @@ import 'package:gift_box_satisfactory/domain/use_cases/load_app_version_use_case
 import 'package:gift_box_satisfactory/domain/use_cases/load_carousel_images_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_music_tape_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_purchased_item_ids_use_case.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/load_shop_item_metas_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_shop_item_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/open_uri_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/reset_purchased_items_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/start_emulation_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/vibrate_use_case.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/watch_purchased_item_ids_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/watch_remaining_time_use_case.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/watch_shop_item_metas_use_case.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:just_audio/just_audio.dart';
@@ -82,8 +83,11 @@ final class MockLoadMusicTapeUseCase extends Mock
 final class MockLoadPurchasedItemIdsUseCase extends Mock
     implements LoadPurchasedItemIdsUseCase {}
 
-final class MockLoadShopItemMetasUseCase extends Mock
-    implements LoadShopItemMetasUseCase {}
+final class MockWatchShopItemMetasUseCase extends Mock
+    implements WatchShopItemMetasUseCase {}
+
+final class MockWatchPurchasedItemIdsUseCase extends Mock
+    implements WatchPurchasedItemIdsUseCase {}
 
 final class MockLoadShopItemUseCase extends Mock
     implements LoadShopItemUseCase {}

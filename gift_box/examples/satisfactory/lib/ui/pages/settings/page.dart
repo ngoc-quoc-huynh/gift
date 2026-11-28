@@ -34,7 +34,7 @@ class SettingsPage extends StatelessWidget {
         child: BlocProvider<PurchasedItemsCubit>(
           create: (_) {
             final cubit = Injector.instance<PurchasedItemsCubit>();
-            unawaited(cubit.load());
+            unawaited(cubit.watch());
 
             return cubit;
           },

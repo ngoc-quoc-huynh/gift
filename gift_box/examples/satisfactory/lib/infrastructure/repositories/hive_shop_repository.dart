@@ -19,13 +19,11 @@ final class HiveShopRepository implements ShopRepository {
   final LoggerRepository _loggerRepository;
 
   @override
-  Future<List<ShopItemMeta>> loadMetas() async => ShopItemIdDto.values
-      .map(
-        (id) => _rawItems[id]!.toMeta(
-          isPurchased: _loadIsItemPurchased(id),
-        ),
-      )
-      .toList(growable: false);
+  Stream<List<ShopItemMeta>> watchMetas() => _watch(_loadMetas);
+
+  @override
+  Stream<Set<ShopItemId>> watchPurchasedItemIds() =>
+      _watch(_loadPurchasedItemIds);
 
   @override
   Future<ShopItem> loadItem(String id) async => _loadDto(id).toItem();
@@ -44,10 +42,8 @@ final class HiveShopRepository implements ShopRepository {
   Future<AdaAudio> loadAdaAudio(String id) async => _loadDto(id).audio;
 
   @override
-  Future<Set<ShopItemId>> loadPurchasedItemIds() async => {
-    for (final item in _rawItems.values)
-      if (_box.containsKey(item.id)) ShopItemIdDto.byId(item.id).toDomain(),
-  };
+  Future<Set<ShopItemId>> loadPurchasedItemIds() async =>
+      _loadPurchasedItemIds();
 
   @override
   Future<void> resetPurchasedItems() async {
@@ -63,6 +59,28 @@ final class HiveShopRepository implements ShopRepository {
       _fail('Failed to reset purchased shop items.', e, stackTrace);
     }
   }
+
+  /// Subscribes to changes first, so no change between both is missed.
+  Stream<T> _watch<T>(T Function() load) => Stream.multi((controller) {
+    final subscription = _box.watch().listen(
+      (_) => controller.add(load()),
+      onError: controller.addError,
+    );
+    controller
+      ..add(load())
+      ..onCancel = subscription.cancel;
+  });
+
+  List<ShopItemMeta> _loadMetas() => ShopItemIdDto.values
+      .map(
+        (id) => _rawItems[id]!.toMeta(isPurchased: _loadIsItemPurchased(id)),
+      )
+      .toList(growable: false);
+
+  Set<ShopItemId> _loadPurchasedItemIds() => {
+    for (final item in _rawItems.values)
+      if (_box.containsKey(item.id)) ShopItemIdDto.byId(item.id).toDomain(),
+  };
 
   ShopItemDto _loadDto(String id) {
     try {

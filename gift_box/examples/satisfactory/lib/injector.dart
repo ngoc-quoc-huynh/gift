@@ -18,13 +18,14 @@ import 'package:gift_box_satisfactory/domain/use_cases/load_app_version_use_case
 import 'package:gift_box_satisfactory/domain/use_cases/load_carousel_images_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_music_tape_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_purchased_item_ids_use_case.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/load_shop_item_metas_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_shop_item_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/open_uri_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/reset_purchased_items_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/start_emulation_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/vibrate_use_case.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/watch_purchased_item_ids_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/watch_remaining_time_use_case.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/watch_shop_item_metas_use_case.dart';
 import 'package:gift_box_satisfactory/infrastructure/repositories/bundle_asset_repository.dart';
 import 'package:gift_box_satisfactory/infrastructure/repositories/hive_shop_repository.dart';
 import 'package:gift_box_satisfactory/infrastructure/repositories/just_audio_repository.dart';
@@ -124,8 +125,11 @@ final class Injector {
     ..registerFactory<LoadPurchasedItemIdsUseCase>(
       () => LoadPurchasedItemIdsUseCase(instance<ShopRepository>()),
     )
-    ..registerFactory<LoadShopItemMetasUseCase>(
-      () => LoadShopItemMetasUseCase(instance<ShopRepository>()),
+    ..registerFactory<WatchPurchasedItemIdsUseCase>(
+      () => WatchPurchasedItemIdsUseCase(instance<ShopRepository>()),
+    )
+    ..registerFactory<WatchShopItemMetasUseCase>(
+      () => WatchShopItemMetasUseCase(instance<ShopRepository>()),
     )
     ..registerFactory<LoadShopItemUseCase>(
       () => LoadShopItemUseCase(instance<ShopRepository>()),
@@ -176,7 +180,7 @@ final class Injector {
       () => NfcStatusCubit(instance<CheckNfcEnabledUseCase>()),
     )
     ..registerFactory<PurchasedItemsCubit>(
-      () => PurchasedItemsCubit(instance<LoadPurchasedItemIdsUseCase>()),
+      () => PurchasedItemsCubit(instance<WatchPurchasedItemIdsUseCase>()),
     )
     ..registerFactory<SettingsCubit>(
       () => SettingsCubit(
@@ -189,7 +193,7 @@ final class Injector {
     )
     ..registerFactory<ShopItemMetasCubit>(
       () => ShopItemMetasCubit(
-        instance<LoadShopItemMetasUseCase>(),
+        instance<WatchShopItemMetasUseCase>(),
         instance<BuyShopItemUseCase>(),
         instance<ResetPurchasedItemsUseCase>(),
       ),

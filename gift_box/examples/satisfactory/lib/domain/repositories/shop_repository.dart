@@ -6,7 +6,8 @@ import 'package:gift_box_satisfactory/domain/models/shop_item_meta.dart';
 abstract interface class ShopRepository {
   const ShopRepository();
 
-  Future<List<ShopItemMeta>> loadMetas();
+  /// Emits the catalog now and after every purchase or reset.
+  Stream<List<ShopItemMeta>> watchMetas();
 
   Future<ShopItem> loadItem(String id);
 
@@ -15,6 +16,9 @@ abstract interface class ShopRepository {
   Future<AdaAudio> loadAdaAudio(String id);
 
   Future<Set<ShopItemId>> loadPurchasedItemIds();
+
+  /// Emits the purchased ids now and after every purchase or reset.
+  Stream<Set<ShopItemId>> watchPurchasedItemIds();
 
   Future<void> resetPurchasedItems();
 }
