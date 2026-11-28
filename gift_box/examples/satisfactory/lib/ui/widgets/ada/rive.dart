@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_box_satisfactory/domain/blocs/value/cubit.dart';
 import 'package:gift_box_satisfactory/static/resources/asset.dart';
 import 'package:gift_box_satisfactory/static/resources/sizes.dart';
+import 'package:gift_box_satisfactory/ui/blocs/value_cubit.dart';
 import 'package:gift_box_satisfactory/ui/widgets/rive_player.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rive/rive.dart';

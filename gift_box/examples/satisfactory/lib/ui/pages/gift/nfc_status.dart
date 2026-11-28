@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_box_satisfactory/domain/blocs/nfc_status/bloc.dart';
+import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
+import 'package:gift_box_satisfactory/ui/blocs/nfc_status_cubit.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:gift_box_satisfactory/ui/widgets/app_lifecycle_observer.dart';
 import 'package:gift_box_satisfactory/ui/widgets/snack_bar.dart';
@@ -14,14 +16,17 @@ class GiftNfcStatus extends StatelessWidget {
   Widget build(BuildContext context) {
     final primaryColor = context.colorScheme.primary;
 
-    return BlocProvider<NfcStatusBloc>(
-      create: (_) => NfcStatusBloc()..add(const NfcStatusCheckEvent()),
+    return BlocProvider<NfcStatusCubit>(
+      create: (_) {
+        final cubit = Injector.instance<NfcStatusCubit>();
+        unawaited(cubit.check());
+
+        return cubit;
+      },
       child: Builder(
         builder: (context) => AppLifecycleObserver(
-          onResume: () => context.read<NfcStatusBloc>().add(
-            const NfcStatusCheckEvent(),
-          ),
-          child: BlocBuilder<NfcStatusBloc, NfcStatusState>(
+          onResume: () => context.read<NfcStatusCubit>().check(),
+          child: BlocBuilder<NfcStatusCubit, NfcStatusState>(
             builder: (context, state) => switch (state) {
               NfcStatusLoadInProgress() => const SizedBox.shrink(),
               NfcStatusLoadOnSuccess(:final isEnabled) => IconButton(

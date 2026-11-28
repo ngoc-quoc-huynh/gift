@@ -1,5 +1,5 @@
-import 'package:gift_box_satisfactory/domain/repositories/app_info_repository.dart';
-import 'package:gift_box_satisfactory/injector.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gift_box_satisfactory/ui/blocs/settings_cubit.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SettingsAppVersion extends StatelessWidget {
@@ -13,7 +13,7 @@ class SettingsAppVersion extends StatelessWidget {
         height: kBottomNavigationBarHeight,
         child: Align(
           alignment: Alignment.bottomCenter,
-          child: Text(Injector.instance<AppInfoRepository>().version),
+          child: Text(context.read<SettingsCubit>().state.version),
         ),
       ),
     );

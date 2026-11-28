@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_box_satisfactory/domain/blocs/countdown/cubit.dart';
+import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/static/config.dart';
 import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
+import 'package:gift_box_satisfactory/ui/blocs/countdown_cubit.dart';
 import 'package:gift_box_satisfactory/ui/pages/timer/frosted_background.dart';
 import 'package:gift_box_satisfactory/ui/router/route.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
@@ -19,7 +21,12 @@ class TimerCountdown extends StatelessWidget {
     );
 
     return BlocProvider<CountdownCubit>(
-      create: (_) => CountdownCubit(Config.birthday)..init(),
+      create: (_) {
+        final cubit = Injector.instance<CountdownCubit>();
+        unawaited(cubit.watch(Config.birthday));
+
+        return cubit;
+      },
       child: BlocBuilder<CountdownCubit, CountdownState>(
         builder: (context, state) => switch (state) {
           CountdownLoadInProgress() => const SizedBox.shrink(),

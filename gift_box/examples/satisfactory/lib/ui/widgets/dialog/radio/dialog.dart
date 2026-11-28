@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_box_satisfactory/domain/blocs/value/cubit.dart';
+import 'package:gift_box_satisfactory/ui/blocs/value_cubit.dart';
 import 'package:gift_box_satisfactory/ui/widgets/dialog/action.dart';
 import 'package:gift_box_satisfactory/ui/widgets/dialog/dialog.dart';
 import 'package:gift_box_satisfactory/ui/widgets/dialog/radio/option.dart';

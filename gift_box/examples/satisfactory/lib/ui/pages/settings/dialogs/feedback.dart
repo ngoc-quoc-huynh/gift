@@ -1,6 +1,6 @@
-import 'package:gift_box_satisfactory/domain/repositories/launcher_repository.dart';
-import 'package:gift_box_satisfactory/injector.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
+import 'package:gift_box_satisfactory/ui/blocs/settings_cubit.dart';
 import 'package:gift_box_satisfactory/ui/widgets/dialog/dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,7 +10,10 @@ class SettingsFeedbackDialog extends StatelessWidget {
   static Future<void> show(BuildContext context) => showDialog<void>(
     context: context,
     useRootNavigator: false,
-    builder: (_) => const SettingsFeedbackDialog._(),
+    builder: (_) => BlocProvider<SettingsCubit>.value(
+      value: context.read<SettingsCubit>(),
+      child: const SettingsFeedbackDialog._(),
+    ),
   );
 
   static final _feedbackUrl = Uri.https(
@@ -27,7 +30,7 @@ class SettingsFeedbackDialog extends StatelessWidget {
       action: FilledButton(
         child: Text(translations.button),
         onPressed: () =>
-            Injector.instance<LauncherRepository>().openUri(_feedbackUrl),
+            context.read<SettingsCubit>().openFeedback(_feedbackUrl),
       ),
     );
   }

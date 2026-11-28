@@ -5,6 +5,21 @@ import 'package:gift_box_satisfactory/domain/repositories/audio_repository.dart'
 import 'package:gift_box_satisfactory/domain/repositories/haptics_repository.dart';
 import 'package:gift_box_satisfactory/domain/repositories/launcher_repository.dart';
 import 'package:gift_box_satisfactory/domain/repositories/shop_repository.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/buy_shop_item_use_case.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/check_nfc_enabled_use_case.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/create_audio_playback_use_case.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/load_ada_audio_use_case.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/load_app_version_use_case.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/load_carousel_images_use_case.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/load_music_tape_use_case.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/load_purchased_item_ids_use_case.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/load_shop_item_metas_use_case.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/load_shop_item_use_case.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/open_uri_use_case.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/reset_purchased_items_use_case.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/start_emulation_use_case.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/vibrate_use_case.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/watch_remaining_time_use_case.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:just_audio/just_audio.dart';
@@ -43,3 +58,45 @@ final class MockNfcManager extends Mock implements NfcManager {}
 final class MockBox<T> extends Mock implements Box<T> {}
 
 final class MockAppInfoRepository extends Mock implements AppInfoRepository {}
+
+final class MockBuyShopItemUseCase extends Mock implements BuyShopItemUseCase {}
+
+final class MockCheckNfcEnabledUseCase extends Mock
+    implements CheckNfcEnabledUseCase {}
+
+final class MockCreateAudioPlaybackUseCase extends Mock
+    implements CreateAudioPlaybackUseCase {}
+
+final class MockLoadAdaAudioUseCase extends Mock
+    implements LoadAdaAudioUseCase {}
+
+final class MockLoadAppVersionUseCase extends Mock
+    implements LoadAppVersionUseCase {}
+
+final class MockLoadCarouselImagesUseCase extends Mock
+    implements LoadCarouselImagesUseCase {}
+
+final class MockLoadMusicTapeUseCase extends Mock
+    implements LoadMusicTapeUseCase {}
+
+final class MockLoadPurchasedItemIdsUseCase extends Mock
+    implements LoadPurchasedItemIdsUseCase {}
+
+final class MockLoadShopItemMetasUseCase extends Mock
+    implements LoadShopItemMetasUseCase {}
+
+final class MockLoadShopItemUseCase extends Mock
+    implements LoadShopItemUseCase {}
+
+final class MockOpenUriUseCase extends Mock implements OpenUriUseCase {}
+
+final class MockResetPurchasedItemsUseCase extends Mock
+    implements ResetPurchasedItemsUseCase {}
+
+final class MockStartEmulationUseCase extends Mock
+    implements StartEmulationUseCase {}
+
+final class MockVibrateUseCase extends Mock implements VibrateUseCase {}
+
+final class MockWatchRemainingTimeUseCase extends Mock
+    implements WatchRemainingTimeUseCase {}

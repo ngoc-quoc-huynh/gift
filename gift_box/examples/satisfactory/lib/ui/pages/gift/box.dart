@@ -1,12 +1,9 @@
-import 'dart:async';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_box_satisfactory/domain/blocs/gift_box/bloc.dart';
-import 'package:gift_box_satisfactory/domain/blocs/hydrated_value/cubit.dart';
-import 'package:gift_box_satisfactory/domain/repositories/haptics_repository.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/static/config.dart';
 import 'package:gift_box_satisfactory/static/resources/asset.dart';
+import 'package:gift_box_satisfactory/ui/blocs/gift_box_bloc.dart';
+import 'package:gift_box_satisfactory/ui/blocs/hydrated_value_cubit.dart';
 import 'package:gift_box_satisfactory/ui/router/route.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:gift_box_satisfactory/ui/widgets/rive_player.dart';
@@ -23,7 +20,6 @@ class GiftBox extends StatefulWidget {
 class _GiftBoxState extends State<GiftBox> {
   BooleanInput? _isCorrect;
   BooleanInput? _isWrong;
-  static final _hapticsRepository = Injector.instance<HapticsRepository>();
 
   @override
   void dispose() {
@@ -35,10 +31,10 @@ class _GiftBoxState extends State<GiftBox> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider<GiftBoxBloc>(
-      create: (_) => GiftBoxBloc(
-        aid: Config.aid,
-        pin: Config.pin,
-      )..add(const GiftBoxInitializeEvent()),
+      create: (_) => Injector.instance<GiftBoxBloc>()
+        ..add(
+          const GiftBoxInitializeEvent(aid: Config.aid, pin: Config.pin),
+        ),
       child: BlocListener<GiftBoxBloc, GiftBoxState>(
         listener: _onGiftBoxStateChanged,
         child: RivePlayer(
@@ -67,10 +63,8 @@ class _GiftBoxState extends State<GiftBox> {
         break;
       case GiftBoxOpenOnSuccess():
         _isCorrect?.value = true;
-        unawaited(_hapticsRepository.vibrate());
       case GiftBoxOpenOnFailure():
         _isWrong?.value = true;
-        unawaited(_hapticsRepository.vibrate());
     }
   }
 

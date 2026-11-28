@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_box_satisfactory/domain/blocs/hydrated_value/cubit.dart';
-import 'package:gift_box_satisfactory/domain/blocs/value/cubit.dart';
 import 'package:gift_box_satisfactory/domain/models/locale.dart';
 import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
+import 'package:gift_box_satisfactory/ui/blocs/hydrated_value_cubit.dart';
+import 'package:gift_box_satisfactory/ui/blocs/value_cubit.dart';
 import 'package:gift_box_satisfactory/ui/widgets/dialog/radio/dialog.dart';
 import 'package:gift_box_satisfactory/ui/widgets/dialog/radio/option.dart';
 import 'package:material_ui/material_ui.dart';

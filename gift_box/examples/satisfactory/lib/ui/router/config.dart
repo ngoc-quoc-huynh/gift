@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_box_satisfactory/domain/blocs/ada_audio/bloc.dart';
-import 'package:gift_box_satisfactory/domain/blocs/hydrated_value/cubit.dart';
-import 'package:gift_box_satisfactory/domain/blocs/shop_item_metas/bloc.dart';
-import 'package:gift_box_satisfactory/domain/blocs/value/cubit.dart';
+import 'package:gift_box_satisfactory/injector.dart';
+import 'package:gift_box_satisfactory/ui/blocs/ada_audio_bloc.dart';
+import 'package:gift_box_satisfactory/ui/blocs/hydrated_value_cubit.dart';
+import 'package:gift_box_satisfactory/ui/blocs/settings_cubit.dart';
+import 'package:gift_box_satisfactory/ui/blocs/shop_item_metas_cubit.dart';
+import 'package:gift_box_satisfactory/ui/blocs/value_cubit.dart';
 import 'package:gift_box_satisfactory/ui/pages/error/page.dart';
 import 'package:gift_box_satisfactory/ui/pages/gift/page.dart';
 import 'package:gift_box_satisfactory/ui/pages/license/page.dart';
@@ -39,7 +42,7 @@ final class GoRouterConfig {
     routes: [
       ShellRoute(
         builder: (_, _, child) => BlocProvider<AdaAudioBloc>(
-          create: (_) => AdaAudioBloc(),
+          create: (_) => Injector.instance<AdaAudioBloc>(),
           child: AdaOverlay(child: child),
         ),
         routes: [
@@ -53,12 +56,18 @@ final class GoRouterConfig {
           GoRoute(
             name: AppRoute.settings(),
             path: '/settings',
-            builder: (_, _) => const SettingsPage(),
+            builder: (_, _) => BlocProvider<SettingsCubit>(
+              create: (_) => Injector.instance<SettingsCubit>(),
+              child: const SettingsPage(),
+            ),
           ),
           GoRoute(
             name: AppRoute.license(),
             path: '/license',
-            builder: (_, _) => const CustomLicensePage(),
+            builder: (_, _) => BlocProvider<SettingsCubit>(
+              create: (_) => Injector.instance<SettingsCubit>(),
+              child: const CustomLicensePage(),
+            ),
           ),
         ],
       ),
@@ -86,10 +95,13 @@ final class GoRouterConfig {
                     storageKey: 'coupon_amount',
                   ),
                 ),
-                BlocProvider<ShopItemMetasBloc>(
-                  create: (_) =>
-                      ShopItemMetasBloc()
-                        ..add(const ShopItemMetasInitializeEvent()),
+                BlocProvider<ShopItemMetasCubit>(
+                  create: (_) {
+                    final cubit = Injector.instance<ShopItemMetasCubit>();
+                    unawaited(cubit.load());
+
+                    return cubit;
+                  },
                 ),
               ],
               child: child,

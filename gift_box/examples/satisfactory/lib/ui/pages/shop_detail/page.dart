@@ -2,16 +2,17 @@ import 'dart:async';
 
 import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_box_satisfactory/domain/blocs/ada_audio/bloc.dart';
-import 'package:gift_box_satisfactory/domain/blocs/hydrated_value/cubit.dart';
-import 'package:gift_box_satisfactory/domain/blocs/music_tape/bloc.dart';
-import 'package:gift_box_satisfactory/domain/blocs/shop_item/bloc.dart';
-import 'package:gift_box_satisfactory/domain/blocs/shop_item_metas/bloc.dart';
 import 'package:gift_box_satisfactory/domain/models/locale.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
+import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/static/resources/sizes.dart';
+import 'package:gift_box_satisfactory/ui/blocs/ada_audio_bloc.dart';
+import 'package:gift_box_satisfactory/ui/blocs/hydrated_value_cubit.dart';
+import 'package:gift_box_satisfactory/ui/blocs/music_tape_bloc.dart';
+import 'package:gift_box_satisfactory/ui/blocs/shop_item_cubit.dart';
+import 'package:gift_box_satisfactory/ui/blocs/shop_item_metas_cubit.dart';
 import 'package:gift_box_satisfactory/ui/pages/shop_detail/confirmation_dialog.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:gift_box_satisfactory/ui/utils/shop_item_id_extension.dart';
@@ -32,9 +33,14 @@ class ShopDetailPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = context.textTheme;
 
-    return BlocProvider<ShopItemBloc>(
-      create: (_) => ShopItemBloc()..add(ShopItemInitializeEvent(id)),
-      child: BlocBuilder<ShopItemBloc, ShopItemState>(
+    return BlocProvider<ShopItemCubit>(
+      create: (_) {
+        final cubit = Injector.instance<ShopItemCubit>();
+        unawaited(cubit.load(id));
+
+        return cubit;
+      },
+      child: BlocBuilder<ShopItemCubit, ShopItemState>(
         builder: (context, state) => switch (state) {
           ShopItemLoadInProgress() => Scaffold(
             appBar: AppBar(),
@@ -125,8 +131,8 @@ class ShopDetailPage extends StatelessWidget {
     );
 
     if (context.mounted && hasBought) {
+      unawaited(context.read<ShopItemMetasCubit>().buy(id));
       context
-        ..read<ShopItemMetasBloc>().add(ShopItemMetasBuyEvent(id))
         ..read<AdaAudioBloc>().add(AdaAudioPlayUnlockEvent(id))
         ..pop();
 
@@ -174,7 +180,7 @@ class ShopDetailPage extends StatelessWidget {
   int getPriceIfPurchased(
     BuildContext context,
     ShopItemId id,
-  ) => switch (context.read<ShopItemMetasBloc>().state) {
+  ) => switch (context.read<ShopItemMetasCubit>().state) {
     ShopItemMetasLoadOnSuccess(:final metas) =>
       metas
               .firstWhereOrNull(

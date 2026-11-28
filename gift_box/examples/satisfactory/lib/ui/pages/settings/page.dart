@@ -1,11 +1,13 @@
+import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_box_satisfactory/domain/blocs/hydrated_value/cubit.dart';
-import 'package:gift_box_satisfactory/domain/blocs/music_tape/bloc.dart';
-import 'package:gift_box_satisfactory/domain/blocs/purchased_items/bloc.dart';
 import 'package:gift_box_satisfactory/domain/models/locale.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
+import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/static/resources/sizes.dart';
+import 'package:gift_box_satisfactory/ui/blocs/hydrated_value_cubit.dart';
+import 'package:gift_box_satisfactory/ui/blocs/music_tape_bloc.dart';
+import 'package:gift_box_satisfactory/ui/blocs/purchased_items_cubit.dart';
 import 'package:gift_box_satisfactory/ui/pages/settings/app_version.dart';
 import 'package:gift_box_satisfactory/ui/pages/settings/dialogs/design.dart';
 import 'package:gift_box_satisfactory/ui/pages/settings/dialogs/feedback.dart';
@@ -29,10 +31,14 @@ class SettingsPage extends StatelessWidget {
       ),
       bottomNavigationBar: const SettingsAppVersion(),
       body: MaxWidthBox(
-        child: BlocProvider<PurchasedItemsBloc>(
-          create: (_) =>
-              PurchasedItemsBloc()..add(const PurchasedItemsInitializeEvent()),
-          child: BlocBuilder<PurchasedItemsBloc, PurchasedItemsState>(
+        child: BlocProvider<PurchasedItemsCubit>(
+          create: (_) {
+            final cubit = Injector.instance<PurchasedItemsCubit>();
+            unawaited(cubit.load());
+
+            return cubit;
+          },
+          child: BlocBuilder<PurchasedItemsCubit, PurchasedItemsState>(
             builder: (context, state) => switch (state) {
               PurchasedItemsLoadInProgress() => const LoadingIndicator(),
               PurchasedItemsLoadOnSuccess(:final ids) => _Body(ids),

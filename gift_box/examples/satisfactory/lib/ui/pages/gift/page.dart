@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_box_satisfactory/domain/blocs/value/cubit.dart';
 import 'package:gift_box_satisfactory/static/resources/sizes.dart';
+import 'package:gift_box_satisfactory/ui/blocs/value_cubit.dart';
 import 'package:gift_box_satisfactory/ui/pages/gift/box.dart';
 import 'package:gift_box_satisfactory/ui/pages/gift/confetti.dart';
 import 'package:gift_box_satisfactory/ui/pages/gift/nfc_status.dart';

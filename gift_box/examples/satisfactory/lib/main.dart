@@ -1,10 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_box_satisfactory/domain/blocs/hydrated_value/cubit.dart';
-import 'package:gift_box_satisfactory/domain/blocs/music_tape/bloc.dart';
 import 'package:gift_box_satisfactory/domain/models/locale.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/static/resources/theme.dart';
+import 'package:gift_box_satisfactory/ui/blocs/hydrated_value_cubit.dart';
+import 'package:gift_box_satisfactory/ui/blocs/music_tape_bloc.dart';
 import 'package:gift_box_satisfactory/ui/router/config.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rive/rive.dart';
@@ -64,7 +64,9 @@ class _BodyState extends State<_Body> {
           ),
         ),
         BlocProvider<MusicTapeBloc>(
-          create: (_) => MusicTapeBloc()..add(const MusicTapeInitializeEvent()),
+          create: (_) =>
+              Injector.instance<MusicTapeBloc>()
+                ..add(const MusicTapeInitializeEvent()),
           lazy: false,
         ),
       ],
