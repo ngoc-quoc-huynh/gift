@@ -9,8 +9,8 @@ void main() {
   final useCase = WatchNfcTagsUseCase(nfcRepository);
 
   test('emits discovered tags.', () {
-    when(nfcRepository.watchTags).thenAnswer((_) => Stream.value('tag'));
+    when(nfcRepository.watchTags).thenAnswer((_) => Stream<void>.value(null));
 
-    expect(useCase(), emits('tag'));
+    expect(useCase(), emits(null));
   });
 }

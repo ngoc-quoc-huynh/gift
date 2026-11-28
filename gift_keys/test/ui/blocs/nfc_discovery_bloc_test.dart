@@ -41,7 +41,7 @@ void main() {
       'emits NfcDiscoveryConnectInProgress.',
       setUp: () => when(
         watchNfcTags.call,
-      ).thenAnswer((_) => const Stream<String>.empty()),
+      ).thenAnswer((_) => const Stream<void>.empty()),
       build: build,
       act: (bloc) => bloc.add(
         const NfcDiscoveryInitializeEvent(aid: aid, password: password),
@@ -56,7 +56,7 @@ void main() {
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
       'connects when a tag is discovered.',
       setUp: () {
-        when(watchNfcTags.call).thenAnswer((_) => Stream.value('tag'));
+        when(watchNfcTags.call).thenAnswer((_) => Stream<void>.value(null));
         when(connect).thenAnswer((_) async => true);
       },
       build: build,
@@ -148,7 +148,7 @@ void main() {
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
       'pauses discovery if state is NfcDiscoveryConnectInProgress.',
       setUp: () => when(watchNfcTags.call).thenAnswer(
-        (_) => StreamController<String>(onPause: () => isPaused = true).stream,
+        (_) => StreamController<void>(onPause: () => isPaused = true).stream,
       ),
       build: build,
       act: (bloc) async {
@@ -176,8 +176,7 @@ void main() {
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
       'resumes discovery if state is NfcDiscoveryConnectInProgress.',
       setUp: () => when(watchNfcTags.call).thenAnswer(
-        (_) =>
-            StreamController<String>(onResume: () => isResumed = true).stream,
+        (_) => StreamController<void>(onResume: () => isResumed = true).stream,
       ),
       build: build,
       act: (bloc) async {

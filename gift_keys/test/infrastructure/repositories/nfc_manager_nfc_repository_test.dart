@@ -76,7 +76,7 @@ void main() {
         nfcManager.startDiscovery,
       ).thenAnswer((_) => Stream.fromIterable(['tag1']));
 
-      await expectLater(repository.watchTags(), emitsInOrder(['tag1']));
+      await expectLater(repository.watchTags(), emitsInOrder([null]));
       verify(nfcManager.startDiscovery).called(1);
       verify(() => loggerRepository.logInfo(any())).called(1);
     });
@@ -93,7 +93,7 @@ void main() {
 
       await expectLater(
         repository.watchTags(),
-        emitsInOrder(['tag1', emitsDone]),
+        emitsInOrder([null, emitsDone]),
       );
       verify(
         () => loggerRepository.logError(

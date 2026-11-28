@@ -38,7 +38,7 @@ class NfcDiscoveryBloc(
     );
   }
 
-  StreamSubscription<String>? _sub;
+  StreamSubscription<void>? _sub;
 
   Future<void> _onNfcDiscoveryInitializeEvent(
     NfcDiscoveryInitializeEvent event,

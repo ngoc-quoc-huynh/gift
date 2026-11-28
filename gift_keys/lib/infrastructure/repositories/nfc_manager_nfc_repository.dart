@@ -30,11 +30,11 @@ final class const NfcManagerNfcRepository(
   }
 
   @override
-  Stream<String> watchTags() => _nfcManager.startDiscovery().transform(
-    StreamTransformer.fromHandlers(
-      handleData: (tag, sink) {
+  Stream<void> watchTags() => _nfcManager.startDiscovery().transform(
+    StreamTransformer<String, void>.fromHandlers(
+      handleData: (_, sink) {
         _loggerRepository.logInfo('Discovered NFC tag.');
-        sink.add(tag);
+        sink.add(null);
       },
       handleError: _onDiscoveryError,
     ),
@@ -43,7 +43,7 @@ final class const NfcManagerNfcRepository(
   void _onDiscoveryError(
     Object error,
     StackTrace stackTrace,
-    EventSink<String> sink,
+    EventSink<void> sink,
   ) {
     switch (error) {
       // Discovery keeps running after these per-tag errors. An unknown error
