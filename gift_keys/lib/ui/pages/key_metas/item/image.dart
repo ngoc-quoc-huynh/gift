@@ -3,7 +3,7 @@ import 'package:gift_keys/ui/blocs/key_metas_cubit.dart';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
-class KeyMetaImageBackground extends StatefulWidget {
+class KeyMetaImageBackground extends StatelessWidget {
   const KeyMetaImageBackground({
     required this.id,
     required this.child,
@@ -14,20 +14,11 @@ class KeyMetaImageBackground extends StatefulWidget {
   final Widget child;
 
   @override
-  State<KeyMetaImageBackground> createState() => _KeyMetaImageBackgroundState();
-}
-
-class _KeyMetaImageBackgroundState extends State<KeyMetaImageBackground> {
-  late final FileImage _fileImage = FileImage(
-    context.read<KeyMetasCubit>().image(widget.id),
-  );
-
-  @override
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
         image: DecorationImage(
-          image: _fileImage,
+          image: FileImage(context.read<KeyMetasCubit>().image(id)),
           fit: BoxFit.cover,
           colorFilter: ColorFilter.mode(
             Colors.black.withValues(
@@ -40,7 +31,7 @@ class _KeyMetaImageBackgroundState extends State<KeyMetaImageBackground> {
           ),
         ),
       ),
-      child: widget.child,
+      child: child,
     );
   }
 }
