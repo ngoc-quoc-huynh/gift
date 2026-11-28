@@ -1,7 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/domain/models/key_meta.dart';
 import 'package:gift_keys/domain/models/language.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/static/resources/theme.dart';
@@ -214,7 +213,7 @@ void main() {
       expect(snackBarWidget.backgroundColor, theme.customColors.success);
     });
 
-    testWidgets('shows success snack bar when keys state changes.', (
+    testWidgets('shows success snack bar when keys are reset.', (
       tester,
     ) async {
       whenListen(
@@ -229,10 +228,8 @@ void main() {
       );
       whenListen(
         keyMetasBloc,
-        Stream.value(const KeyMetasLoadOnSuccess([])),
-        initialState: KeyMetasLoadOnSuccess([
-          GiftKeyMeta(id: 1, name: 'Name', birthday: DateTime(2025)),
-        ]),
+        Stream.value(const KeyMetasResetOnSuccess([])),
+        initialState: const KeyMetasLoadOnSuccess([]),
       );
 
       await tester.pumpWidget(

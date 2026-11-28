@@ -132,7 +132,7 @@ class SettingsPage extends StatelessWidget {
 
   void _onKeysStateChanged(BuildContext context, KeyMetasState state) =>
       switch (state) {
-        KeyMetasLoadOnSuccess() => CustomSnackBar.showSuccess(
+        KeyMetasResetOnSuccess() => CustomSnackBar.showSuccess(
           context,
           context.t.pages.settings.resetUpdate,
         ),

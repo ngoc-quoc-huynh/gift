@@ -35,10 +35,14 @@ class KeyMetasCubit extends Cubit<KeyMetasState> {
   }
 
   Future<void> reset() async {
-    if (state case KeyMetasOperationState(:final metas)) {
-      try {
-        await _resetKeys();
-      } on AppException {
+    // The stream may emit during the reset, so read the latest list after it.
+    try {
+      await _resetKeys();
+      if (state case KeyMetasOperationState(:final metas)) {
+        emit(KeyMetasResetOnSuccess(metas));
+      }
+    } on AppException {
+      if (state case KeyMetasOperationState(:final metas)) {
         emit(KeyMetasResetOnFailure(metas));
       }
     }

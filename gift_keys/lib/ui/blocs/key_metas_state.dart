@@ -29,6 +29,10 @@ final class KeyMetasLoadOnSuccess extends KeyMetasOperationState {
   const KeyMetasLoadOnSuccess(super.metas);
 }
 
+final class KeyMetasResetOnSuccess extends KeyMetasOperationState {
+  const KeyMetasResetOnSuccess(super.metas);
+}
+
 final class KeyMetasResetOnFailure extends KeyMetasOperationState {
   const KeyMetasResetOnFailure(super.metas);
 }

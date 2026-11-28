@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:file/memory.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -59,12 +61,12 @@ void main() {
 
   group('reset', () {
     blocTest<KeyMetasCubit, KeyMetasState>(
-      'resets the keys.',
+      'emits KeyMetasResetOnSuccess even without keys.',
       setUp: () => when(resetKeys.call).thenAnswer((_) => Future<void>.value()),
       build: build,
-      seed: () => KeyMetasLoadOnSuccess([meta]),
+      seed: () => const KeyMetasLoadOnSuccess([]),
       act: (cubit) => cubit.reset(),
-      expect: () => const <KeyMetasState>[],
+      expect: () => const [KeyMetasResetOnSuccess([])],
       verify: (_) => verify(resetKeys.call).called(1),
     );
 
@@ -79,6 +81,27 @@ void main() {
       ],
     );
   });
+
+  blocTest<KeyMetasCubit, KeyMetasState>(
+    'reset failure keeps the list the stream emitted last.',
+    setUp: () {
+      final controller = StreamController<List<GiftKeyMeta>>();
+      addTearDown(controller.close);
+      when(watchKeyMetas.call).thenAnswer((_) => controller.stream);
+      when(resetKeys.call).thenAnswer((_) async {
+        controller.add([]);
+        await Future<void>.delayed(Duration.zero);
+        throw const KeyStorageException();
+      });
+    },
+    build: build,
+    seed: () => KeyMetasLoadOnSuccess([meta]),
+    act: (cubit) async {
+      await cubit.watch();
+      await cubit.reset();
+    },
+    expect: () => const [KeyMetasLoadOnSuccess([]), KeyMetasResetOnFailure([])],
+  );
 
   test('image returns the image of the key.', () {
     final file = MemoryFileSystem().file('1.webp');
