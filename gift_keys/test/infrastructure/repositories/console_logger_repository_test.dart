@@ -29,6 +29,21 @@ void main() {
     });
   });
 
+  group('logError', () {
+    test('logs at error level.', () {
+      final error = StateError('bug');
+      repository.logError(
+        'message',
+        error: error,
+        stackTrace: StackTrace.empty,
+      );
+
+      verify(
+        () => logger.e('message', error: error, stackTrace: StackTrace.empty),
+      );
+    });
+  });
+
   group('logInfo', () {
     test('returns correctly.', () {
       repository.logInfo('message');

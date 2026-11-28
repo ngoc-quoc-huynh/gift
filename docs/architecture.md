@@ -84,7 +84,7 @@ render with `BlocBuilder` and an exhaustive `switch` over the sealed state. One-
   `Error.throwWithStackTrace(const XException(), stackTrace)`.
 - Expected cases get their own exception, e.g. `UserNotFoundException`.
 - Bugs (`Error` subclasses) propagate to the handlers in `main.dart` (`PlatformDispatcher.instance.onError`,
-  `FlutterError.onError`, `BlocObserver`), which log them.
+  `FlutterError.onError`), which log them.
 
 ## Dependency injection
 

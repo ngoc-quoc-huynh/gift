@@ -47,6 +47,13 @@ final class Injector {
 
   static final GetIt instance = GetIt.instance;
 
+  /// Registers the logger first, so startup errors can be logged.
+  static void setupLogger() => instance.registerLazySingleton<LoggerRepository>(
+    () => ConsoleLoggerRepository(
+      Logger(printer: PrettyPrinter(stackTraceBeginIndex: 2, methodCount: 4)),
+    ),
+  );
+
   static Future<void> setupDependencies() async {
     final (appDirectory, tmpDirectory) = await (
       getApplicationDocumentsDirectory(),
@@ -57,13 +64,6 @@ final class Injector {
     final tmpDir = fileSystem.directory(tmpDirectory.path);
 
     instance
-      ..registerLazySingleton<LoggerRepository>(
-        () => ConsoleLoggerRepository(
-          Logger(
-            printer: PrettyPrinter(stackTraceBeginIndex: 2, methodCount: 4),
-          ),
-        ),
-      )
       ..registerSingletonAsync<AppInfoRepository>(
         () async => PlatformAppInfoRepository(await PackageInfo.fromPlatform()),
       )
