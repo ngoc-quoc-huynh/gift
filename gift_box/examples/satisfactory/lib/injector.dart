@@ -86,7 +86,10 @@ final class Injector {
         () => UrlLauncherRepository(instance<LoggerRepository>()),
       )
       ..registerLazySingleton<NfcRepository>(
-        () => const NfcManagerNfcRepository(NfcManager()),
+        () => NfcManagerNfcRepository(
+          const NfcManager(),
+          instance<LoggerRepository>(),
+        ),
       )
       ..registerLazySingleton<ShopRepository>(
         () => HiveShopRepository(hiveBox, instance<LoggerRepository>()),

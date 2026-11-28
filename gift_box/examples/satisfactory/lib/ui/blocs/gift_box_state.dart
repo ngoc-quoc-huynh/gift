@@ -19,3 +19,8 @@ final class GiftBoxOpenOnSuccess extends GiftBoxState {
 final class GiftBoxOpenOnFailure extends GiftBoxState {
   const GiftBoxOpenOnFailure();
 }
+
+/// The card emulation stopped, e.g. after too many wrong PINs.
+final class GiftBoxEmulationOnFailure extends GiftBoxState {
+  const GiftBoxEmulationOnFailure();
+}

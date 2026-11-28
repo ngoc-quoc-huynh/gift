@@ -27,22 +27,41 @@ class GiftBoxBloc extends Bloc<GiftBoxEvent, GiftBoxState> {
       transformer: droppable(),
     );
     on<GiftBoxIdleEvent>(_onGiftBoxIdleEvent, transformer: droppable());
+    on<GiftBoxEmulationFailedEvent>(_onGiftBoxEmulationFailedEvent);
   }
 
   final StartEmulationUseCase _startEmulation;
   final VibrateUseCase _vibrate;
   StreamSubscription<NfcStatus>? _sub;
 
-  void _onGiftBoxInitializeEvent(
+  Future<void> _onGiftBoxInitializeEvent(
     GiftBoxInitializeEvent event,
     Emitter<GiftBoxState> emit,
-  ) => _sub = _startEmulation(aid: event.aid, pin: event.pin).listen(
-    (status) => switch (status) {
-      NfcStatus.error => add(const GiftBoxOpenWrongEvent()),
-      NfcStatus.idle => add(const GiftBoxIdleEvent()),
-      NfcStatus.success => add(const GiftBoxOpenCorrectEvent()),
-    },
-  );
+  ) async {
+    // nfc_manager allows only one emulation at a time.
+    await _stopEmulation();
+    _sub = _startEmulation(aid: event.aid, pin: event.pin).listen(
+      (status) => switch (status) {
+        NfcStatus.error => add(const GiftBoxOpenWrongEvent()),
+        NfcStatus.idle => add(const GiftBoxIdleEvent()),
+        NfcStatus.success => add(const GiftBoxOpenCorrectEvent()),
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        if (error is! AppException) {
+          addError(error, stackTrace);
+        }
+        add(const GiftBoxEmulationFailedEvent());
+      },
+    );
+  }
+
+  Future<void> _onGiftBoxEmulationFailedEvent(
+    GiftBoxEmulationFailedEvent event,
+    Emitter<GiftBoxState> emit,
+  ) async {
+    await _stopEmulation();
+    emit(const GiftBoxEmulationOnFailure());
+  }
 
   Future<void> _onGiftBoxOpenCorrectEvent(
     GiftBoxOpenCorrectEvent event,

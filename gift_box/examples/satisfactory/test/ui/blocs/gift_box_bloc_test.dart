@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box/domain.dart';
@@ -56,4 +58,46 @@ void main() {
     act: (bloc) => bloc.add(const GiftBoxInitializeEvent(aid: aid, pin: pin)),
     expect: () => const [GiftBoxIdle()],
   );
+
+  blocTest<GiftBoxBloc, GiftBoxState>(
+    'emits GiftBoxEmulationOnFailure when the emulation stops.',
+    setUp: () => when(
+      () => startEmulation(aid: aid, pin: pin),
+    ).thenAnswer((_) => Stream.error(const NfcEmulationException())),
+    build: build,
+    act: (bloc) => bloc.add(const GiftBoxInitializeEvent(aid: aid, pin: pin)),
+    expect: () => const [GiftBoxEmulationOnFailure()],
+  );
+
+  test('initialize cancels the previous emulation.', () async {
+    var cancelled = 0;
+    when(() => startEmulation(aid: aid, pin: pin)).thenAnswer(
+      (_) => StreamController<NfcStatus>(onCancel: () => cancelled++).stream,
+    );
+    final bloc = build()..add(const GiftBoxInitializeEvent(aid: aid, pin: pin));
+    await Future<void>.delayed(Duration.zero);
+    bloc.add(const GiftBoxInitializeEvent(aid: aid, pin: pin));
+    await Future<void>.delayed(Duration.zero);
+
+    expect(cancelled, 1);
+    await bloc.close();
+  });
+
+  test('an emulation error stops the emulation.', () async {
+    var cancelled = 0;
+    final controller = StreamController<NfcStatus>(
+      onCancel: () => cancelled++,
+    );
+    addTearDown(controller.close);
+    when(
+      () => startEmulation(aid: aid, pin: pin),
+    ).thenAnswer((_) => controller.stream);
+    final bloc = build()..add(const GiftBoxInitializeEvent(aid: aid, pin: pin));
+    await Future<void>.delayed(Duration.zero);
+    controller.addError(const NfcEmulationException());
+    await Future<void>.delayed(Duration.zero);
+
+    expect(cancelled, 1);
+    await bloc.close();
+  });
 }

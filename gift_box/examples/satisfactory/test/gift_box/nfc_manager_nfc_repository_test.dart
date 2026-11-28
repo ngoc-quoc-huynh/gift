@@ -9,9 +9,14 @@ import '../mocks.dart';
 
 void main() {
   final nfcManager = MockNfcManager();
-  final repository = NfcManagerNfcRepository(nfcManager);
+  final logger = MockLoggerRepository();
+  final repository = NfcManagerNfcRepository(nfcManager, logger);
 
-  setUpAll(() => registerFallbackValue(Uint8List(0)));
+  setUpAll(() {
+    registerFallbackValue(Uint8List(0));
+    registerFallbackValue(const FormatException());
+    registerFallbackValue(StackTrace.empty);
+  });
 
   tearDown(() => reset(nfcManager));
 
@@ -61,6 +66,42 @@ void main() {
     expect(
       await repository.startEmulation(aid: 'F000000001', pin: '1234').toList(),
       [NfcStatus.error, NfcStatus.error, NfcStatus.success, NfcStatus.idle],
+    );
+  });
+
+  test(
+    'startEmulation logs NFC errors and turns them into NfcEmulationException.',
+    () async {
+      const error = NfcUnknownException(code: 'PIN_BLOCKED');
+      stubEmulation(Stream.error(error));
+
+      await expectLater(
+        repository.startEmulation(aid: 'F000000001', pin: '1234'),
+        emitsError(isA<NfcEmulationException>()),
+      );
+      verify(
+        () => logger.logException(
+          any(),
+          exception: error,
+          stackTrace: any(named: 'stackTrace'),
+        ),
+      ).called(1);
+    },
+  );
+
+  test('startEmulation passes other errors through unlogged.', () async {
+    stubEmulation(Stream.error(StateError('bug')));
+
+    await expectLater(
+      repository.startEmulation(aid: 'F000000001', pin: '1234'),
+      emitsError(isA<StateError>()),
+    );
+    verifyNever(
+      () => logger.logException(
+        any(),
+        exception: any(named: 'exception'),
+        stackTrace: any(named: 'stackTrace'),
+      ),
     );
   });
 }

@@ -70,6 +70,7 @@ pages:
     openMe: 'Tap to open'
     nfcHintEnabled: 'Look out for a key to open the gift.'
     nfcHintDisabled: 'Activate NFC to open the gift.'
+    emulationStopped: 'Too many wrong keys. Restart the app to try again.'
   settings:
     appBar: 'Settings'
     section1: 'Appearance & Behavior'

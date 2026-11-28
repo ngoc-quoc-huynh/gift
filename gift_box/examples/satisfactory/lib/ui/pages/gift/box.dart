@@ -1,12 +1,14 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/static/config.dart';
+import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/static/resources/asset.dart';
 import 'package:gift_box_satisfactory/ui/blocs/gift_box_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/hydrated_value_cubit.dart';
 import 'package:gift_box_satisfactory/ui/router/route.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:gift_box_satisfactory/ui/widgets/rive_player.dart';
+import 'package:gift_box_satisfactory/ui/widgets/snack_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rive/rive.dart';
 
@@ -65,6 +67,11 @@ class _GiftBoxState extends State<GiftBox> {
         _isCorrect?.value = true;
       case GiftBoxOpenOnFailure():
         _isWrong?.value = true;
+      case GiftBoxEmulationOnFailure():
+        CustomSnackBar.showInfo(
+          context,
+          context.t.pages.gift.emulationStopped,
+        );
     }
   }
 

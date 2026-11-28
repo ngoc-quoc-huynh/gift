@@ -23,3 +23,7 @@ final class GiftBoxOpenWrongEvent extends GiftBoxEvent {
 final class GiftBoxIdleEvent extends GiftBoxEvent {
   const GiftBoxIdleEvent();
 }
+
+final class GiftBoxEmulationFailedEvent extends GiftBoxEvent {
+  const GiftBoxEmulationFailedEvent();
+}

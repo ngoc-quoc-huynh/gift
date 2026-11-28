@@ -1,15 +1,18 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:gift_box/src/domain/exceptions/nfc_exception.dart';
 import 'package:gift_box/src/domain/models/nfc_status.dart';
+import 'package:gift_box/src/domain/repositories/logger_repository.dart';
 import 'package:gift_box/src/domain/repositories/nfc_repository.dart';
 import 'package:nfc_manager/nfc_manager.dart';
 
 @immutable
 final class NfcManagerNfcRepository implements NfcRepository {
-  const NfcManagerNfcRepository(this._nfcManager);
+  const NfcManagerNfcRepository(this._nfcManager, this._loggerRepository);
 
   final NfcManager _nfcManager;
+  final LoggerRepository _loggerRepository;
 
   @override
   Future<bool> isEnabled() => _nfcManager.isNfcEnabled();
@@ -33,5 +36,16 @@ final class NfcManagerNfcRepository implements NfcRepository {
           HostCardEmulationStatus.pinVerified => NfcStatus.success,
           _ => NfcStatus.idle,
         },
+      )
+      .handleError(
+        (Object e, StackTrace stackTrace) {
+          _loggerRepository.logException(
+            'Card emulation stopped.',
+            exception: e as NfcException,
+            stackTrace: stackTrace,
+          );
+          Error.throwWithStackTrace(const NfcEmulationException(), stackTrace);
+        },
+        test: (e) => e is NfcException,
       );
 }
