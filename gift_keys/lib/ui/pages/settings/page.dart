@@ -15,7 +15,6 @@ import 'package:gift_keys/ui/pages/settings/dialogs/language.dart';
 import 'package:gift_keys/ui/pages/settings/dialogs/reset.dart';
 import 'package:gift_keys/ui/pages/settings/item.dart';
 import 'package:gift_keys/ui/resources/sizes.dart';
-import 'package:gift_keys/ui/router/routes.dart';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:gift_keys/ui/widgets/responsive_box.dart';
 import 'package:gift_keys/ui/widgets/snack_bar.dart';
@@ -109,7 +108,7 @@ class const SettingsPage({super.key}) extends StatelessWidget {
                     SettingsItem(
                       icon: Icons.library_books_outlined,
                       title: translations.license,
-                      onTap: () => context.pushRoute(Routes.licensePage),
+                      onTap: () => context.pushRoute(.licensePage),
                     ),
                   ],
                 ),

@@ -11,11 +11,11 @@ import 'package:gift_keys/ui/pages/key/page.dart';
 import 'package:gift_keys/ui/pages/key_metas/page.dart';
 import 'package:gift_keys/ui/pages/license/page.dart';
 import 'package:gift_keys/ui/pages/settings/page.dart';
-import 'package:gift_keys/ui/router/routes.dart';
+import 'package:gift_keys/ui/router/route.dart';
 import 'package:gift_keys/ui/widgets/key/builder.dart';
 import 'package:gift_keys/ui/widgets/key/provider.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Route;
 
 final class const GoRouterConfig._() {
   static final _rootNavigatorKey = GlobalKey<NavigatorState>(
@@ -39,12 +39,12 @@ final class const GoRouterConfig._() {
         ),
         routes: [
           GoRoute(
-            name: Routes.keysPage(),
+            name: Route.keysPage.name,
             path: '/keys',
             builder: (_, _) => const KeyMetasPage(),
             routes: [
               GoRoute(
-                name: Routes.addKeyPage(),
+                name: Route.addKeyPage.name,
                 path: 'new',
                 builder: (_, _) => const AddKeyPage(),
               ),
@@ -55,7 +55,7 @@ final class const GoRouterConfig._() {
                 ),
                 routes: [
                   GoRoute(
-                    name: Routes.keyPage(),
+                    name: Route.keyPage.name,
                     path: ':id',
                     builder: (context, state) => KeyPageBuilder(
                       builder: (keyWithImage) =>
@@ -63,7 +63,7 @@ final class const GoRouterConfig._() {
                     ),
                     routes: [
                       GoRoute(
-                        name: Routes.editKeyPage(),
+                        name: Route.editKeyPage.name,
                         path: 'edit',
                         builder: (_, state) => KeyPageBuilder(
                           builder: (keyWithImage) => EditKeyPage(
@@ -79,7 +79,7 @@ final class const GoRouterConfig._() {
             ],
           ),
           GoRoute(
-            name: Routes.licensePage(),
+            name: Route.licensePage.name,
             path: '/license',
             builder: (_, _) => BlocProvider<SettingsCubit>(
               create: (_) => Injector.instance<SettingsCubit>(),
@@ -87,7 +87,7 @@ final class const GoRouterConfig._() {
             ),
           ),
           GoRoute(
-            name: Routes.settingsPage(),
+            name: Route.settingsPage.name,
             path: '/settings',
             builder: (_, _) => BlocProvider<SettingsCubit>(
               create: (_) => Injector.instance<SettingsCubit>(),

@@ -18,7 +18,7 @@ extension BuildContextExtension on BuildContext {
   void goRoute(
     Route route, {
     Map<String, String> pathParameters = const {},
-  }) => goNamed(route(), pathParameters: pathParameters);
+  }) => goNamed(route.name, pathParameters: pathParameters);
 
-  void pushRoute(Route route) => unawaited(pushNamed(route()));
+  void pushRoute(Route route) => unawaited(pushNamed(route.name));
 }

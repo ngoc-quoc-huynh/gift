@@ -2,7 +2,6 @@ import 'package:file/file.dart';
 import 'package:gift_keys/domain/models/gift_key_meta.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/pages/key_metas/item/image.dart';
-import 'package:gift_keys/ui/router/routes.dart';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:gift_keys/ui/utils/date_time_extension.dart';
 import 'package:gift_keys/ui/widgets/fade_out.dart';
@@ -28,7 +27,7 @@ class const KeyMetaItem({
 
     return InkWell(
       onTap: () => context.goRoute(
-        Routes.keyPage,
+        .keyPage,
         pathParameters: {'id': meta.id.toString()},
       ),
       child: KeyMetaImageBackground(

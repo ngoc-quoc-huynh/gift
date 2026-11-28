@@ -128,9 +128,9 @@ void main() {
 }
 
 final class const _Routes._() {
-  static final pageA = Route('page-a');
-  static final pageB = Route('page-b');
-  static final pageC = Route('page-c');
+  static const pageA = Route('page-a');
+  static const pageB = Route('page-b');
+  static const pageC = Route('page-c');
 }
 
 class const _App(final void Function(BuildContext) onPressed)
@@ -143,7 +143,7 @@ class const _App(final void Function(BuildContext) onPressed)
         routes: [
           GoRoute(
             path: '/a',
-            name: _Routes.pageA(),
+            name: _Routes.pageA.name,
             builder: (context, _) => Scaffold(
               appBar: AppBar(title: const Text('A')),
               floatingActionButton: FloatingActionButton(
@@ -153,13 +153,13 @@ class const _App(final void Function(BuildContext) onPressed)
           ),
           GoRoute(
             path: '/b',
-            name: _Routes.pageB(),
+            name: _Routes.pageB.name,
             builder: (_, state) =>
                 Scaffold(appBar: AppBar(title: const Text('B'))),
           ),
           GoRoute(
             path: '/:id',
-            name: _Routes.pageC(),
+            name: _Routes.pageC.name,
             builder: (_, state) => Scaffold(
               appBar: AppBar(title: Text(state.pathParameters['id']!)),
             ),

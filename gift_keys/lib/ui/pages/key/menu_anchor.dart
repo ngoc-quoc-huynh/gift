@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/ui/blocs/nfc_discovery/nfc_discovery_bloc.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/pages/key/delete_dialog.dart';
-import 'package:gift_keys/ui/router/routes.dart';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,7 +26,7 @@ class const KeyMenuAnchor({required final int id, super.key})
               const NfcDiscoveryPauseEvent(),
             )
             ..goRoute(
-              Routes.editKeyPage,
+              .editKeyPage,
               pathParameters: {'id': id.toString()},
             ),
           child: Text(context.t.pages.key.edit),

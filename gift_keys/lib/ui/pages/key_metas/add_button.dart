@@ -1,5 +1,4 @@
 import 'package:gift_keys/ui/i18n/translations.g.dart';
-import 'package:gift_keys/ui/router/routes.dart';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:gift_keys/ui/widgets/fade_out.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,7 +10,7 @@ class const KeyMetaAddButton({super.key}) extends StatelessWidget {
 
     return FadeBox(
       child: ActionChip(
-        onPressed: () => context.goRoute(Routes.addKeyPage),
+        onPressed: () => context.goRoute(.addKeyPage),
         shape: RoundedRectangleBorder(
           side: BorderSide(color: primaryColor),
           borderRadius: const .all(.circular(16)),

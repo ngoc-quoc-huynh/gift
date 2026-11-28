@@ -14,10 +14,10 @@ import 'package:gift_keys/ui/pages/settings/dialogs/language.dart';
 import 'package:gift_keys/ui/pages/settings/dialogs/reset.dart';
 import 'package:gift_keys/ui/pages/settings/page.dart';
 import 'package:gift_keys/ui/resources/custom_theme.dart';
-import 'package:gift_keys/ui/router/routes.dart';
+import 'package:gift_keys/ui/router/route.dart';
 import 'package:gift_keys/ui/utils/theme_data_extension.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Route;
 import 'package:mocktail/mocktail.dart';
 
 import '../../../mocks.dart';
@@ -129,7 +129,7 @@ void main() {
           routes: [
             GoRoute(path: '/', builder: (context, state) => widget),
             GoRoute(
-              name: Routes.licensePage(),
+              name: Route.licensePage.name,
               path: '/license',
               builder: (context, state) => BlocProvider<SettingsCubit>.value(
                 value: settingsCubit,
