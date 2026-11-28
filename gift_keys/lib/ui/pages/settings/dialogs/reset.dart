@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_keys/ui/blocs/key_metas_cubit.dart';
+import 'package:gift_keys/ui/blocs/key_metas/key_metas_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/resources/sizes.dart';
 import 'package:gift_keys/ui/widgets/dialog/dialog.dart';

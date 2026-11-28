@@ -5,10 +5,10 @@ import 'package:file/file.dart';
 import 'package:file/memory.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/exceptions/image_exception.dart';
-import 'package:gift_keys/ui/blocs/image_cubit.dart';
+import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
 import 'package:mocktail/mocktail.dart';
 
-import '../../mocks.dart';
+import '../../../mocks.dart';
 
 void main() {
   final loadImage = MockLoadImageUseCase();

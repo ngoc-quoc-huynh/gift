@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_keys/ui/blocs/key_metas_cubit.dart';
+import 'package:gift_keys/ui/blocs/key_metas/key_metas_cubit.dart';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:material_ui/material_ui.dart';
 

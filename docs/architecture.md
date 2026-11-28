@@ -24,9 +24,9 @@ lib/
     dtos/              <model>_dto.dart
     repositories/      <technology>_<concept>_repository.dart
   ui/
-    blocs/             <name>_cubit.dart (+ part <name>_state.dart)
+    blocs/<name>/      <name>_cubit.dart (+ part <name>_state.dart)
                        <name>_bloc.dart (+ part <name>_event.dart, <name>_state.dart)
-                       <preference>.dart for UI preference types
+    blocs/             <preference>.dart for UI preference types
     i18n/              <locale>.i18n.yaml + generated slang translations
     pages/<name>/      <name>_page.dart, page-specific widgets
     resources/         build-time constants: assets, config, sizes, theme
@@ -102,7 +102,7 @@ class const WatchUserUseCase(final UserRepository _userRepository) {
   Stream<User> call(int id) => _userRepository.watchUser(id);
 }
 
-// ui/blocs/user_cubit.dart
+// ui/blocs/user/user_cubit.dart
 class UserCubit(final WatchUserUseCase _watchUser) extends Cubit<UserState> {
   this : super(const UserLoadInProgress());
 

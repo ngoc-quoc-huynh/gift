@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/models/gift_key_meta.dart';
-import 'package:gift_keys/ui/blocs/key_metas_cubit.dart';
+import 'package:gift_keys/ui/blocs/key_metas/key_metas_cubit.dart';
 import 'package:gift_keys/ui/pages/key_metas/add_button.dart';
 import 'package:gift_keys/ui/pages/key_metas/error.dart';
 import 'package:gift_keys/ui/pages/key_metas/item/item.dart';

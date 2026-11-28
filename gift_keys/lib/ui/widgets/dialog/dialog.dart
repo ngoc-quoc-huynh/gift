@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_keys/ui/blocs/value_cubit.dart';
+import 'package:gift_keys/ui/blocs/value/value_cubit.dart';
 import 'package:gift_keys/ui/resources/sizes.dart';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:gift_keys/ui/widgets/dialog/alert_action.dart';

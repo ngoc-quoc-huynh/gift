@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/use_cases/clear_cache_use_case.dart';
 import 'package:gift_keys/domain/use_cases/load_app_version_use_case.dart';
 import 'package:gift_keys/domain/use_cases/open_uri_use_case.dart';
-import 'package:gift_keys/ui/blocs/settings_cubit.dart';
+import 'package:gift_keys/ui/blocs/settings/settings_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/pages/settings/dialogs/cache.dart';
 import 'package:material_ui/material_ui.dart';

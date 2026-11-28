@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_keys/ui/blocs/nfc_discovery_bloc.dart';
+import 'package:gift_keys/ui/blocs/nfc_discovery/nfc_discovery_bloc.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/pages/key/delete_dialog.dart';
 import 'package:gift_keys/ui/router/routes.dart';

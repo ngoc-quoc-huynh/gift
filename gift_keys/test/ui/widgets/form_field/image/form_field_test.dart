@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/use_cases/load_image_use_case.dart';
 import 'package:gift_keys/domain/use_cases/pick_image_use_case.dart';
-import 'package:gift_keys/ui/blocs/image_cubit.dart';
+import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/widgets/form_field/image/button.dart';
 import 'package:gift_keys/ui/widgets/form_field/image/form_field.dart';

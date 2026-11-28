@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_keys/ui/blocs/hydrated_value_cubit.dart';
+import 'package:gift_keys/ui/blocs/hydrated_value/hydrated_value_cubit.dart';
 import 'package:gift_keys/ui/blocs/language_option.dart';
-import 'package:gift_keys/ui/blocs/value_cubit.dart';
+import 'package:gift_keys/ui/blocs/value/value_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/widgets/dialog/dialog.dart';
 import 'package:gift_keys/ui/widgets/dialog/radio_option.dart';

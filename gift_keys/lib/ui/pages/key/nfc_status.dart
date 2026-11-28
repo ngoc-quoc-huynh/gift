@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/injector.dart';
-import 'package:gift_keys/ui/blocs/nfc_status_cubit.dart';
+import 'package:gift_keys/ui/blocs/nfc_status/nfc_status_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/widgets/app_lifecycle_observer.dart';
 import 'package:gift_keys/ui/widgets/snack_bar.dart';

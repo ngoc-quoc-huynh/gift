@@ -1,6 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/ui/blocs/value_cubit.dart';
+import 'package:gift_keys/ui/blocs/value/value_cubit.dart';
 
 void main() {
   test(

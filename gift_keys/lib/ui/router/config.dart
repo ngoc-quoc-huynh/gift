@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/injector.dart';
-import 'package:gift_keys/ui/blocs/key_metas_cubit.dart';
-import 'package:gift_keys/ui/blocs/settings_cubit.dart';
+import 'package:gift_keys/ui/blocs/key_metas/key_metas_cubit.dart';
+import 'package:gift_keys/ui/blocs/settings/settings_cubit.dart';
 import 'package:gift_keys/ui/pages/add_key/page.dart';
 import 'package:gift_keys/ui/pages/edit_key/page.dart';
 import 'package:gift_keys/ui/pages/error/page.dart';

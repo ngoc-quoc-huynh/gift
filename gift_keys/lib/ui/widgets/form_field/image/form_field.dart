@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:file/file.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_keys/ui/blocs/image_cubit.dart';
+import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:gift_keys/ui/widgets/form_field/image/avatar.dart';
 import 'package:gift_keys/ui/widgets/form_field/image/button.dart';
