@@ -34,8 +34,7 @@ class NfcDiscoveryBloc(
     );
   }
 
-  @visibleForTesting
-  StreamSubscription<String>? sub;
+  StreamSubscription<String>? _sub;
 
   Future<void> _onNfcDiscoveryInitializeEvent(
     NfcDiscoveryInitializeEvent event,
@@ -46,7 +45,7 @@ class NfcDiscoveryBloc(
     await _cancelSub();
     emit(NfcDiscoveryConnectInProgress(event.aid, event.password));
 
-    sub = _watchNfcTags().listen(
+    _sub = _watchNfcTags().listen(
       (_) => add(const NfcDiscoverySendCommandEvent()),
     );
   }
@@ -79,7 +78,7 @@ class NfcDiscoveryBloc(
   ) {
     if (state is NfcDiscoveryConnectInProgress &&
         state is! NfcDiscoveryConnectOnSuccess) {
-      sub?.pause();
+      _sub?.pause();
     }
   }
 
@@ -89,13 +88,13 @@ class NfcDiscoveryBloc(
   ) {
     if (state is NfcDiscoveryConnectInProgress &&
         state is! NfcDiscoveryConnectOnSuccess) {
-      sub?.resume();
+      _sub?.resume();
     }
   }
 
   Future<void> _cancelSub() async {
-    await sub?.cancel();
-    sub = null;
+    await _sub?.cancel();
+    _sub = null;
   }
 
   @override

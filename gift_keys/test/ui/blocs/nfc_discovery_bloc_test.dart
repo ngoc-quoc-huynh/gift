@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/exceptions/nfc_exception.dart';
@@ -16,7 +18,15 @@ void main() {
 
   Future<bool> connect() => connectGiftKey(aid: aid, password: password);
 
+  void initialize(NfcDiscoveryBloc bloc) =>
+      bloc.add(const NfcDiscoveryInitializeEvent(aid: aid, password: password));
+
+  var isPaused = false;
+  var isResumed = false;
+
   tearDown(() {
+    isPaused = false;
+    isResumed = false;
     reset(watchNfcTags);
     reset(connectGiftKey);
   });
@@ -120,23 +130,22 @@ void main() {
       expect: () => const <NfcDiscoveryState>[],
     );
 
-    final sub = MockStreamSubscription<String>();
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
       'pauses discovery if state is NfcDiscoveryConnectInProgress.',
-      setUp: () {
-        when(sub.pause).thenAnswer((_) => Future<void>.value());
-        when(sub.cancel).thenAnswer((_) => Future<void>.value());
+      setUp: () => when(watchNfcTags.call).thenAnswer(
+        (_) => StreamController<String>(onPause: () => isPaused = true).stream,
+      ),
+      build: build,
+      act: (bloc) async {
+        initialize(bloc);
+        await pumpEventQueue();
+        bloc.add(const NfcDiscoveryPauseEvent());
       },
-      build: () => build()..sub = sub,
-      seed: () => const NfcDiscoveryConnectInProgress(aid, password),
-      act: (bloc) => bloc.add(const NfcDiscoveryPauseEvent()),
-      expect: () => const <NfcDiscoveryState>[],
-      verify: (_) {
-        final verifications = verifyInOrder([sub.pause, sub.cancel]);
-        for (final verification in verifications) {
-          verification.called(1);
-        }
-      },
+      expect: () => const [
+        NfcDiscoveryLoadInProgress(),
+        NfcDiscoveryConnectInProgress(aid, password),
+      ],
+      verify: (_) => expect(isPaused, isTrue),
     );
   });
 
@@ -149,23 +158,25 @@ void main() {
       expect: () => const <NfcDiscoveryState>[],
     );
 
-    final sub = MockStreamSubscription<String>();
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
       'resumes discovery if state is NfcDiscoveryConnectInProgress.',
-      setUp: () {
-        when(sub.resume).thenAnswer((_) => Future<void>.value());
-        when(sub.cancel).thenAnswer((_) => Future<void>.value());
+      setUp: () => when(watchNfcTags.call).thenAnswer(
+        (_) =>
+            StreamController<String>(onResume: () => isResumed = true).stream,
+      ),
+      build: build,
+      act: (bloc) async {
+        initialize(bloc);
+        await pumpEventQueue();
+        bloc
+          ..add(const NfcDiscoveryPauseEvent())
+          ..add(const NfcDiscoveryResumeEvent());
       },
-      build: () => build()..sub = sub,
-      seed: () => const NfcDiscoveryConnectInProgress(aid, password),
-      act: (bloc) => bloc.add(const NfcDiscoveryResumeEvent()),
-      expect: () => const <NfcDiscoveryState>[],
-      verify: (_) {
-        final verifications = verifyInOrder([sub.resume, sub.cancel]);
-        for (final verification in verifications) {
-          verification.called(1);
-        }
-      },
+      expect: () => const [
+        NfcDiscoveryLoadInProgress(),
+        NfcDiscoveryConnectInProgress(aid, password),
+      ],
+      verify: (_) => expect(isResumed, isTrue),
     );
   });
 }

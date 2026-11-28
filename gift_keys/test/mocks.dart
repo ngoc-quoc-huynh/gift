@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:bloc_test/bloc_test.dart';
 import 'package:file/file.dart';
 import 'package:gift_keys/domain/models/language.dart';
@@ -59,10 +57,6 @@ final class MockNfcManager() extends Mock implements NfcManager;
 final class MockAppInfoRepository() extends Mock implements AppInfoRepository;
 
 final class MockStorage() extends Mock implements Storage;
-
-final class MockStreamSubscription<T>()
-    extends Mock
-    implements StreamSubscription<T>;
 
 final class MockKeyCubit() extends MockCubit<KeyState> implements KeyCubit;
 
