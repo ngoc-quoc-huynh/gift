@@ -87,12 +87,18 @@ class ShopDetailPage extends StatelessWidget {
                         SizedBox(
                           width: double.infinity,
                           child: FilledButton(
-                            onPressed: () => _onPressed(
-                              context: context,
-                              id: id,
-                              name: name,
-                              price: price,
-                            ),
+                            onPressed:
+                                context.select(
+                                      (HydratedIntCubit cubit) => cubit.state,
+                                    ) <
+                                    price
+                                ? null
+                                : () => _onPressed(
+                                    context: context,
+                                    id: id,
+                                    name: name,
+                                    price: price,
+                                  ),
                             child: Text(_translations.checkOut),
                           ),
                         ),

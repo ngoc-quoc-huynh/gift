@@ -1,5 +1,6 @@
 import 'package:gift_box/gift_box.dart';
 import 'package:gift_box_satisfactory/domain/interfaces/native.dart';
+import 'package:gift_box_satisfactory/domain/interfaces/shop.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:logger/logger.dart';
@@ -20,3 +21,5 @@ final class MockStorage extends Mock implements Storage {}
 
 // ignore: avoid_implementing_value_types, for mocking
 final class MockPackageInfo extends Mock implements PackageInfo {}
+
+final class MockShopApi extends Mock implements ShopApi {}
