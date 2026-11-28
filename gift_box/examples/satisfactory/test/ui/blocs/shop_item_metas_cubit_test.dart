@@ -76,4 +76,19 @@ void main() {
     act: (cubit) => cubit.watch(),
     expect: () => const [ShopItemMetasLoadOnFailure()],
   );
+
+  test('buy returns false when the purchase cannot be saved.', () async {
+    when(() => buyShopItem('ada')).thenThrow(const ShopStorageException());
+    final cubit = build();
+    addTearDown(cubit.close);
+
+    expect(await cubit.buy('ada'), isFalse);
+  });
+
+  test('buy returns true when the purchase is saved.', () async {
+    final cubit = build();
+    addTearDown(cubit.close);
+
+    expect(await cubit.buy('ada'), isTrue);
+  });
 }

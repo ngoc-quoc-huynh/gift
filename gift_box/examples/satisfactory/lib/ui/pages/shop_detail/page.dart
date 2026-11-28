@@ -20,6 +20,7 @@ import 'package:gift_box_satisfactory/ui/utils/shop_item_id_extension.dart';
 import 'package:gift_box_satisfactory/ui/widgets/asset_image.dart';
 import 'package:gift_box_satisfactory/ui/widgets/coupon_display.dart';
 import 'package:gift_box_satisfactory/ui/widgets/max_width_box.dart';
+import 'package:gift_box_satisfactory/ui/widgets/snack_bar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -134,17 +135,25 @@ class ShopDetailPage extends StatelessWidget {
       price: price,
     );
 
-    if (context.mounted && hasBought) {
-      unawaited(context.read<ShopItemMetasCubit>().buy(id));
-      context
-        ..read<AdaAudioBloc>().add(AdaAudioPlayUnlockEvent(id))
-        ..pop();
-
-      final cubit = context.read<HydratedIntCubit>();
-      cubit.update(cubit.state - price);
-
-      _applyShopItemEffect(context, id);
+    if (!context.mounted || !hasBought) {
+      return;
     }
+
+    // Charge coupons and apply the effect only once the purchase is saved.
+    final hasSaved = await context.read<ShopItemMetasCubit>().buy(id);
+    if (!context.mounted) {
+      return;
+    }
+    if (!hasSaved) {
+      return CustomSnackBar.showInfo(context, context.t.general.error);
+    }
+
+    final cubit = context.read<HydratedIntCubit>();
+    cubit.update(cubit.state - price);
+    _applyShopItemEffect(context, id);
+    context
+      ..read<AdaAudioBloc>().add(AdaAudioPlayUnlockEvent(id))
+      ..pop();
   }
 
   void _applyShopItemEffect(BuildContext context, String id) {

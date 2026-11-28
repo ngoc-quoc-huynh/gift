@@ -37,11 +37,18 @@ class ShopItemMetasCubit extends Cubit<ShopItemMetasState> {
     );
   }
 
-  /// Buys the item. Buying the reset item also resets other purchases.
-  Future<void> buy(String id) async {
-    await _buyShopItem(id);
-    if (ShopItemId.byId(id) == ShopItemId.reset) {
-      await _resetPurchasedItems();
+  /// Buys the item and returns whether it was saved. Buying the reset item
+  /// also resets other purchases.
+  Future<bool> buy(String id) async {
+    try {
+      await _buyShopItem(id);
+      if (ShopItemId.byId(id) == ShopItemId.reset) {
+        await _resetPurchasedItems();
+      }
+
+      return true;
+    } on AppException {
+      return false;
     }
   }
 
