@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gift_keys/domain/exceptions/image_exception.dart';
 import 'package:gift_keys/domain/models/gift_key_meta.dart';
 import 'package:gift_keys/domain/use_cases/add_key_use_case.dart';
 import 'package:mocktail/mocktail.dart';
@@ -9,6 +10,11 @@ void main() {
   final keyRepository = MockKeyRepository();
   final imageRepository = MockImageRepository();
   final useCase = AddKeyUseCase(keyRepository, imageRepository);
+
+  tearDown(() {
+    reset(keyRepository);
+    reset(imageRepository);
+  });
 
   test('saves the key and moves its image.', () async {
     final meta = GiftKeyMeta(id: 1, name: 'Name', birthday: DateTime(2025));
@@ -34,5 +40,35 @@ void main() {
 
     expect(result, meta);
     verify(() => imageRepository.saveImage('image.webp', id: 1)).called(1);
+  });
+
+  test('deletes the key and rethrows if moving its image fails.', () async {
+    final meta = GiftKeyMeta(id: 1, name: 'Name', birthday: DateTime(2025));
+    when(
+      () => keyRepository.saveKey(
+        name: 'Name',
+        birthday: DateTime(2025),
+        aid: 'F000000001',
+        password: '1234',
+      ),
+    ).thenAnswer((_) async => meta);
+    when(
+      () => imageRepository.saveImage('image.webp', id: 1),
+    ).thenThrow(const ImageStorageException());
+    when(
+      () => keyRepository.deleteKey(1),
+    ).thenAnswer((_) => Future<void>.value());
+
+    await expectLater(
+      useCase(
+        imagePath: 'image.webp',
+        name: 'Name',
+        birthday: DateTime(2025),
+        aid: 'F000000001',
+        password: '1234',
+      ),
+      throwsA(const ImageStorageException()),
+    );
+    verify(() => keyRepository.deleteKey(1)).called(1);
   });
 }

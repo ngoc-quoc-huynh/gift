@@ -1,3 +1,4 @@
+import 'package:gift_keys/domain/exceptions/app_exception.dart';
 import 'package:gift_keys/domain/models/gift_key_meta.dart';
 import 'package:gift_keys/domain/repositories/image_repository.dart';
 import 'package:gift_keys/domain/repositories/key_repository.dart';
@@ -19,7 +20,13 @@ class const AddKeyUseCase(
       aid: aid,
       password: password,
     );
-    await _imageRepository.saveImage(imagePath, id: meta.id);
+    try {
+      await _imageRepository.saveImage(imagePath, id: meta.id);
+    } on AppException {
+      // Remove the key, so a retry does not add a duplicate without an image.
+      await _keyRepository.deleteKey(meta.id);
+      rethrow;
+    }
 
     return meta;
   }
