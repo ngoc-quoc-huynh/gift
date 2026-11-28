@@ -23,7 +23,7 @@ import 'package:gift_keys/domain/use_cases/watch_nfc_tags_use_case.dart';
 import 'package:gift_keys/infrastructure/repositories/console_logger_repository.dart';
 import 'package:gift_keys/infrastructure/repositories/file_image_repository.dart';
 import 'package:gift_keys/infrastructure/repositories/nfc_manager_nfc_repository.dart';
-import 'package:gift_keys/infrastructure/repositories/platform_app_info_repository.dart';
+import 'package:gift_keys/infrastructure/repositories/package_info_app_info_repository.dart';
 import 'package:gift_keys/infrastructure/repositories/sqlite_key_repository.dart';
 import 'package:gift_keys/infrastructure/repositories/url_launcher_repository.dart';
 import 'package:gift_keys/ui/blocs/image_cubit.dart';
@@ -63,7 +63,8 @@ final class const Injector._() {
 
     instance
       ..registerSingletonAsync<AppInfoRepository>(
-        () async => PlatformAppInfoRepository(await PackageInfo.fromPlatform()),
+        () async =>
+            PackageInfoAppInfoRepository(await PackageInfo.fromPlatform()),
       )
       ..registerLazySingleton<ImageRepository>(
         () => FileImageRepository(
