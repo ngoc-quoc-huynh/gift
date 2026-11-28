@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gift_box/domain.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_app_version_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/open_uri_use_case.dart';
 
@@ -12,5 +13,14 @@ class SettingsCubit extends Cubit<SettingsState> {
 
   final OpenUriUseCase _openUri;
 
-  Future<void> openFeedback(Uri uri) => _openUri(uri);
+  /// Opens the feedback page and returns whether it could be opened.
+  Future<bool> openFeedback(Uri uri) async {
+    try {
+      await _openUri(uri);
+
+      return true;
+    } on AppException {
+      return false;
+    }
+  }
 }
