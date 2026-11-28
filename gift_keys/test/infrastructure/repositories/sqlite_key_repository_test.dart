@@ -6,6 +6,7 @@ import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/models/key_meta.dart';
 import 'package:gift_keys/infrastructure/repositories/sqlite_key_repository.dart';
 import 'package:path/path.dart';
+import 'package:sqlite3/sqlite3.dart';
 import 'package:sqlite_async/sqlite_async.dart';
 
 import '../../mocks.dart';
@@ -65,4 +66,21 @@ void main() {
     ]);
     await repository.deleteKeys();
   });
+
+  test(
+    'withoutParameters drops statement parameters from SqliteException.',
+    () {
+      final exception = SqliteException(
+        extendedResultCode: 1,
+        message: 'error',
+        causingStatement: 'INSERT INTO key VALUES (?)',
+        parametersToStatement: ['secret'],
+      );
+
+      final result = SqliteKeyRepository.withoutParameters(exception);
+
+      expect(result.toString(), isNot(contains('secret')));
+      expect(result.toString(), contains('error'));
+    },
+  );
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/models/key.dart' as domain;
 import 'package:gift_keys/domain/models/key_meta.dart' as domain;
@@ -198,11 +199,23 @@ RETURNING
   Never _fail(String message, Exception e, StackTrace stackTrace) {
     _loggerRepository.logException(
       message,
-      exception: e,
+      exception: withoutParameters(e),
       stackTrace: stackTrace,
     );
     Error.throwWithStackTrace(const KeyStorageException(), stackTrace);
   }
+
+  /// Removes statement parameters, which can contain the key password.
+  @visibleForTesting
+  static Exception withoutParameters(Exception e) => switch (e) {
+    SqliteException() => SqliteException(
+      extendedResultCode: e.extendedResultCode,
+      message: e.message,
+      explanation: e.explanation,
+      operation: e.operation,
+    ),
+    _ => e,
+  };
 
   static const _tableName = 'key';
   static final _dateFormat = DateFormat('yyyy-MM-dd');
