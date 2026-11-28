@@ -116,4 +116,21 @@ void main() {
       });
     });
   });
+
+  test('storageToken uses the storage key, not the runtime type.', () {
+    expect(
+      HydratedIntCubit(
+        initialState: 0,
+        storageKey: 'coupon_amount',
+      ).storageToken,
+      'hydrated_value.coupon_amount',
+    );
+    expect(
+      HydratedBoolCubit(
+        initialState: false,
+        storageKey: 'has_opened_gift',
+      ).storageToken,
+      'hydrated_value.has_opened_gift',
+    );
+  });
 }

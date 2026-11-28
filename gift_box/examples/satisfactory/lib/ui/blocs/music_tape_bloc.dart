@@ -80,6 +80,11 @@ class MusicTapeBloc extends HydratedBloc<MusicTapeEvent, bool> {
     _playback = null;
   }
 
+  // A fixed prefix, because --obfuscate renames the runtime type between
+  // builds.
+  @override
+  String get storagePrefix => _storageKey;
+
   @override
   bool fromJson(Map<String, dynamic> json) => json[_storageKey] as bool;
 

@@ -10,6 +10,14 @@ base class HydratedValueCubit<T> extends HydratedCubit<T> {
 
   final String storageKey;
 
+  // A fixed prefix, because --obfuscate renames the runtime type between
+  // builds. The key keeps cubits of the same type apart.
+  @override
+  String get storagePrefix => 'hydrated_value.';
+
+  @override
+  String get id => storageKey;
+
   @mustCallSuper
   void update(T newState) => emit(newState);
 

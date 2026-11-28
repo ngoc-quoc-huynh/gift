@@ -72,4 +72,9 @@ void main() {
     wait: Duration.zero,
     verify: (_) => verify(() => playback.playLoop(paths)).called(1),
   );
+
+  test(
+    'storageToken does not depend on the runtime type.',
+    () => expect(build().storageToken, 'music_tape'),
+  );
 }
