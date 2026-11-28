@@ -6,7 +6,7 @@ class const CustomThemeColors({final Color success = Colors.green})
     extends ThemeExtension<CustomThemeColors>
     with Equatable {
   @override
-  CustomThemeColors copyWith({Color? success, Color? warning}) =>
+  CustomThemeColors copyWith({Color? success}) =>
       CustomThemeColors(success: success ?? this.success);
 
   @override
