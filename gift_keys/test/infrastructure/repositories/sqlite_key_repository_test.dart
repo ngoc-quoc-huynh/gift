@@ -25,7 +25,7 @@ void main() {
 
   tearDownAll(() => tmpDir.deleteSync(recursive: true));
 
-  test('deleteKeys removes all keys.', () async {
+  test('deleteAllKeys removes all keys.', () async {
     await repository.saveKey(
       name: 'name',
       birthday: .utc(2025),
@@ -33,7 +33,7 @@ void main() {
       password: '1234',
     );
 
-    await repository.deleteKeys();
+    await repository.deleteAllKeys();
 
     expect(await repository.watchKeyMetas().first, isEmpty);
   });
@@ -64,7 +64,7 @@ void main() {
     expect(metas.current, [
       isA<GiftKeyMeta>().having((m) => m.name, 'name', 'name'),
     ]);
-    await repository.deleteKeys();
+    await repository.deleteAllKeys();
   });
 
   test(

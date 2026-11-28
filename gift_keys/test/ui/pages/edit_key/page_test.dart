@@ -81,11 +81,13 @@ void main() {
       when(() => imageRepository.imageFile(id)).thenReturn(image);
       when(
         () => keyRepository.updateKey(
-          id: id,
-          name: name,
-          birthday: birthday,
-          aid: aid,
-          password: password,
+          GiftKey(
+            id: id,
+            name: name,
+            birthday: birthday,
+            aid: aid,
+            password: password,
+          ),
         ),
       ).thenAnswer((_) async => giftKeyMeta);
       when(
@@ -148,11 +150,13 @@ void main() {
       verify(() => imageRepository.imageFile(id)).called(1);
       verify(
         () => keyRepository.updateKey(
-          id: id,
-          name: name,
-          birthday: birthday,
-          aid: aid,
-          password: password,
+          GiftKey(
+            id: id,
+            name: name,
+            birthday: birthday,
+            aid: aid,
+            password: password,
+          ),
         ),
       ).called(1);
       verify(() => imageRepository.saveImage(image.path, id: id)).called(1);
@@ -166,11 +170,13 @@ void main() {
       when(() => imageRepository.imageFile(id)).thenReturn(image);
       when(
         () => keyRepository.updateKey(
-          id: id,
-          name: name,
-          birthday: birthday,
-          aid: aid,
-          password: password,
+          GiftKey(
+            id: id,
+            name: name,
+            birthday: birthday,
+            aid: aid,
+            password: password,
+          ),
         ),
       ).thenThrow(const KeyStorageException());
       when(
@@ -196,11 +202,13 @@ void main() {
       verify(() => imageRepository.imageFile(id)).called(1);
       verify(
         () => keyRepository.updateKey(
-          id: id,
-          name: name,
-          birthday: birthday,
-          aid: aid,
-          password: password,
+          GiftKey(
+            id: id,
+            name: name,
+            birthday: birthday,
+            aid: aid,
+            password: password,
+          ),
         ),
       ).called(1);
       verify(() => imageRepository.saveImage(image.path, id: id)).called(1);

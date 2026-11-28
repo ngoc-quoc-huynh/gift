@@ -7,7 +7,7 @@ class const ResetKeysUseCase(
 ) {
   Future<void> call() async {
     await Future.wait([
-      _keyRepository.deleteKeys(),
+      _keyRepository.deleteAllKeys(),
       _imageRepository.deleteAllImages(),
     ]);
   }

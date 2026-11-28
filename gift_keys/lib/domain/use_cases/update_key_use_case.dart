@@ -1,3 +1,4 @@
+import 'package:gift_keys/domain/models/gift_key.dart';
 import 'package:gift_keys/domain/models/gift_key_meta.dart';
 import 'package:gift_keys/domain/repositories/image_repository.dart';
 import 'package:gift_keys/domain/repositories/key_repository.dart';
@@ -18,11 +19,13 @@ class const UpdateKeyUseCase(
     await _imageRepository.saveImage(imagePath, id: id);
 
     return await _keyRepository.updateKey(
-      id: id,
-      name: name,
-      birthday: birthday,
-      aid: aid,
-      password: password,
+      GiftKey(
+        id: id,
+        name: name,
+        birthday: birthday,
+        aid: aid,
+        password: password,
+      ),
     );
   }
 }

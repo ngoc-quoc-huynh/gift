@@ -11,21 +11,21 @@ void main() {
   final useCase = ResetKeysUseCase(keyRepository, imageRepository);
 
   test('deletes all keys and images.', () async {
-    when(keyRepository.deleteKeys).thenAnswer((_) => Future<void>.value());
+    when(keyRepository.deleteAllKeys).thenAnswer((_) => Future<void>.value());
     when(
       imageRepository.deleteAllImages,
     ).thenAnswer((_) => Future<void>.value());
 
     await expectLater(useCase(), completes);
 
-    verify(keyRepository.deleteKeys).called(1);
+    verify(keyRepository.deleteAllKeys).called(1);
     verify(imageRepository.deleteAllImages).called(1);
   });
 
   test('rethrows the original exception.', () async {
     reset(keyRepository);
     when(
-      keyRepository.deleteKeys,
+      keyRepository.deleteAllKeys,
     ).thenAnswer((_) => Future.error(const KeyStorageException()));
     when(
       imageRepository.deleteAllImages,

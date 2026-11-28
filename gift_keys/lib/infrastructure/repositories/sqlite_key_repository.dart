@@ -118,19 +118,39 @@ RETURNING
   }
 
   @override
-  Future<void> deleteKeys() async {
+  Future<domain.GiftKeyMeta> updateKey(domain.GiftKey key) async {
     try {
-      await _db.writeTransaction((tx) async {
-        await tx.execute('DELETE FROM $_tableName;');
-        await tx.execute(
-          'DELETE FROM sqlite_sequence WHERE name = ?;',
-          [_tableName],
-        );
-      });
+      final result = await _db.execute(
+        '''
+UPDATE $_tableName
+SET 
+  name = ?,
+  birthday = ?,
+  aid = ?,
+  password = ?
+WHERE id = ?
+RETURNING 
+  id,
+  name,
+  birthday;
+''',
+        [
+          key.name,
+          _dateFormat.format(key.birthday),
+          key.aid,
+          key.password,
+          key.id,
+        ],
+      );
 
-      _loggerRepository.logInfo('Deleted all keys.');
+      final meta = GiftKeyMetaDto.fromJson(result.first).toDomain();
+      _loggerRepository.logInfo('Updated key meta: $meta');
+
+      return meta;
     } on SqliteException catch (e, stackTrace) {
-      _fail('Failed to delete all keys.', e, stackTrace);
+      _fail('Failed to update key meta: ${key.id}.', e, stackTrace);
+    } on FormatException catch (e, stackTrace) {
+      _fail('Failed to update key meta: ${key.id}.', e, stackTrace);
     }
   }
 
@@ -152,45 +172,19 @@ RETURNING
   }
 
   @override
-  Future<domain.GiftKeyMeta> updateKey({
-    required int id,
-    required String name,
-    required DateTime birthday,
-    required String aid,
-    required String password,
-  }) async {
+  Future<void> deleteAllKeys() async {
     try {
-      final result = await _db.execute(
-        '''
-UPDATE $_tableName
-SET 
-  name = ?,
-  birthday = ?,
-  aid = ?,
-  password = ?
-WHERE id = ?
-RETURNING 
-  id,
-  name,
-  birthday;
-''',
-        [
-          name,
-          _dateFormat.format(birthday),
-          aid,
-          password,
-          id,
-        ],
-      );
+      await _db.writeTransaction((tx) async {
+        await tx.execute('DELETE FROM $_tableName;');
+        await tx.execute(
+          'DELETE FROM sqlite_sequence WHERE name = ?;',
+          [_tableName],
+        );
+      });
 
-      final meta = GiftKeyMetaDto.fromJson(result.first).toDomain();
-      _loggerRepository.logInfo('Updated key meta: $meta');
-
-      return meta;
+      _loggerRepository.logInfo('Deleted all keys.');
     } on SqliteException catch (e, stackTrace) {
-      _fail('Failed to update key meta: $id.', e, stackTrace);
-    } on FormatException catch (e, stackTrace) {
-      _fail('Failed to update key meta: $id.', e, stackTrace);
+      _fail('Failed to delete all keys.', e, stackTrace);
     }
   }
 
