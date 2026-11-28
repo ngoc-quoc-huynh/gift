@@ -13,3 +13,5 @@ final class const NfcStatusLoadOnSuccess({required final bool isEnabled})
   @override
   List<Object?> get props => [isEnabled];
 }
+
+final class const NfcStatusLoadOnFailure() extends NfcStatusState;

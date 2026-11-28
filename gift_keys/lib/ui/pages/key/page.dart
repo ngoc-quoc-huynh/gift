@@ -24,23 +24,28 @@ class const KeyPage({required final GiftKey giftKey, super.key})
   Widget build(BuildContext context) {
     return BlocProvider<KeyFormCubit>(
       create: (_) => Injector.instance<KeyFormCubit>(),
-      child: BlocListener<KeyFormCubit, KeyFormState>(
-        listener: _onKeyFormStateChanged,
-        child: BlocListener<KeyCubit, KeyState>(
-          listener: _onKeyStateChanged,
-          child: Scaffold(
-            appBar: AppBar(
-              // The default back does nothing on the first route of a nested
-              // navigator. This pops like system back and honors PopScope.
-              leading: BackButton(
-                onPressed: () =>
-                    unawaited(GoRouter.of(context).routerDelegate.popRoute()),
-              ),
-              title: Text(context.t.pages.key.appBar),
-              actions: [KeyMenuAnchor(id: giftKey.id)],
-            ),
-            body: _Body(giftKey),
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<KeyFormCubit, KeyFormState>(
+            listener: _onKeyFormStateChanged,
           ),
+          BlocListener<KeyCubit, KeyState>(listener: _onKeyStateChanged),
+          BlocListener<NfcDiscoveryBloc, NfcDiscoveryState>(
+            listener: _onNfcDiscoveryStateChanged,
+          ),
+        ],
+        child: Scaffold(
+          appBar: AppBar(
+            // The default back does nothing on the first route of a nested
+            // navigator. This pops like system back and honors PopScope.
+            leading: BackButton(
+              onPressed: () =>
+                  unawaited(GoRouter.of(context).routerDelegate.popRoute()),
+            ),
+            title: Text(context.t.pages.key.appBar),
+            actions: [KeyMenuAnchor(id: giftKey.id)],
+          ),
+          body: _Body(giftKey),
         ),
       ),
     );
@@ -66,6 +71,17 @@ class const KeyPage({required final GiftKey giftKey, super.key})
         KeyFormDeleteOnSuccess() => _onDeleted(context),
         _ => null,
       };
+
+  void _onNfcDiscoveryStateChanged(
+    BuildContext context,
+    NfcDiscoveryState state,
+  ) => switch (state) {
+    NfcDiscoveryLoadOnFailure() => CustomSnackBar.showError(
+      context,
+      context.t.general.error,
+    ),
+    _ => null,
+  };
 
   void _onDeleted(BuildContext context) {
     CustomSnackBar.showSuccess(context, context.t.pages.keys.deleteSuccess);

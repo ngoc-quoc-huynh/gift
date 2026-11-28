@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:gift_keys/domain/exceptions/nfc_exception.dart';
 import 'package:gift_keys/domain/models/nfc_command.dart';
 import 'package:gift_keys/domain/repositories/logger_repository.dart';
@@ -11,17 +14,59 @@ final class const NfcManagerNfcRepository(
 ) implements NfcRepository {
   @override
   Future<bool> isEnabled() async {
-    final isEnabled = await _nfcManager.isNfcEnabled();
-    _loggerRepository.logInfo('Checked if NFC is enabled: $isEnabled');
+    try {
+      final isEnabled = await _nfcManager.isNfcEnabled();
+      _loggerRepository.logInfo('Checked if NFC is enabled: $isEnabled');
 
-    return isEnabled;
+      return isEnabled;
+    } on PlatformException catch (e, stackTrace) {
+      _loggerRepository.logError(
+        'Checking if NFC is enabled failed.',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      Error.throwWithStackTrace(const NfcUnavailableException(), stackTrace);
+    }
   }
 
   @override
-  Stream<String> watchTags() => _nfcManager.startDiscovery().map((tag) {
-    _loggerRepository.logInfo('Discovered NFC tag: $tag');
-    return tag;
-  });
+  Stream<String> watchTags() => _nfcManager.startDiscovery().transform(
+    StreamTransformer.fromHandlers(
+      handleData: (tag, sink) {
+        _loggerRepository.logInfo('Discovered NFC tag.');
+        sink.add(tag);
+      },
+      handleError: _onDiscoveryError,
+    ),
+  );
+
+  void _onDiscoveryError(
+    Object error,
+    StackTrace stackTrace,
+    EventSink<String> sink,
+  ) {
+    switch (error) {
+      // Discovery keeps running after these per-tag errors. An unknown error
+      // can also mean discovery could not start; the stream then closes.
+      case TagConnectionException() ||
+          IsoDepNotSupportedException() ||
+          NfcUnknownException():
+        _loggerRepository.logError(
+          'NFC reader reported an error.',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      case NfcException():
+        _loggerRepository.logError(
+          'NFC discovery failed.',
+          error: error,
+          stackTrace: stackTrace,
+        );
+        sink.addError(const NfcUnavailableException(), stackTrace);
+      default:
+        sink.addError(error, stackTrace);
+    }
+  }
 
   @override
   Future<bool> sendCommand(NfcCommand command) async {

@@ -35,6 +35,11 @@ class const KeyNfcStatus({super.key}) extends StatelessWidget {
                   },
                 ),
               ),
+              NfcStatusLoadOnFailure() => IconButton(
+                onPressed: () =>
+                    CustomSnackBar.showError(context, context.t.general.error),
+                icon: const Icon(Icons.nfc, color: Colors.red),
+              ),
             },
           ),
         ),

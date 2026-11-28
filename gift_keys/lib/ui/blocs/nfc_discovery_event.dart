@@ -13,3 +13,5 @@ final class const NfcDiscoverySendCommandEvent() extends NfcDiscoveryEvent;
 final class const NfcDiscoveryPauseEvent() extends NfcDiscoveryEvent;
 
 final class const NfcDiscoveryResumeEvent() extends NfcDiscoveryEvent;
+
+final class const NfcDiscoveryFailEvent() extends NfcDiscoveryEvent;

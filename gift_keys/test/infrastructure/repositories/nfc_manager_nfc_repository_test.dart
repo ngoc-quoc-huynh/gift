@@ -1,5 +1,6 @@
-import 'dart:typed_data';
+import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/exceptions/nfc_exception.dart';
 import 'package:gift_keys/domain/models/nfc_command.dart';
@@ -13,6 +14,11 @@ void main() {
   final nfcManager = MockNfcManager();
   final loggerRepository = MockLoggerRepository();
   final repository = NfcManagerNfcRepository(nfcManager, loggerRepository);
+
+  tearDown(() {
+    reset(nfcManager);
+    reset(loggerRepository);
+  });
 
   group('isEnabled', () {
     test('returns true correctly.', () async {
@@ -34,6 +40,26 @@ void main() {
       verify(nfcManager.isNfcEnabled).called(1);
       verify(() => loggerRepository.logInfo(any())).called(1);
     });
+
+    test(
+      'throws NfcUnavailableException if PlatformException is thrown.',
+      () async {
+        final exception = PlatformException(code: 'error');
+        when(nfcManager.isNfcEnabled).thenThrow(exception);
+
+        await expectLater(
+          repository.isEnabled(),
+          throwsA(const NfcUnavailableException()),
+        );
+        verify(
+          () => loggerRepository.logError(
+            any(),
+            error: exception,
+            stackTrace: any(named: 'stackTrace'),
+          ),
+        ).called(1);
+      },
+    );
   });
 
   group('watchTags', () {
@@ -53,6 +79,64 @@ void main() {
       await expectLater(repository.watchTags(), emitsInOrder(['tag1']));
       verify(nfcManager.startDiscovery).called(1);
       verify(() => loggerRepository.logInfo(any())).called(1);
+    });
+
+    test('logs and skips per-tag errors.', () async {
+      final controller = StreamController<String>()
+        ..addError(const TagConnectionException())
+        ..addError(const IsoDepNotSupportedException())
+        // The plugin also reports other per-tag reader errors this way.
+        ..addError(const NfcUnknownException(code: 'NFC_ERROR'))
+        ..add('tag1');
+      unawaited(controller.close());
+      when(nfcManager.startDiscovery).thenAnswer((_) => controller.stream);
+
+      await expectLater(
+        repository.watchTags(),
+        emitsInOrder(['tag1', emitsDone]),
+      );
+      verify(
+        () => loggerRepository.logError(
+          any(),
+          error: any(named: 'error', that: isA<NfcException>()),
+          stackTrace: any(named: 'stackTrace'),
+        ),
+      ).called(3);
+    });
+
+    test(
+      'emits NfcUnavailableException if discovery cannot start.',
+      () async {
+        when(nfcManager.startDiscovery).thenAnswer(
+          (_) => Stream.error(const NfcNotSupportedException()),
+        );
+
+        await expectLater(
+          repository.watchTags(),
+          emitsError(const NfcUnavailableException()),
+        );
+        verify(
+          () => loggerRepository.logError(
+            any(),
+            error: const NfcNotSupportedException(),
+            stackTrace: any(named: 'stackTrace'),
+          ),
+        ).called(1);
+      },
+    );
+
+    test('forwards errors that are not NfcException.', () async {
+      final error = StateError('error');
+      when(nfcManager.startDiscovery).thenAnswer((_) => Stream.error(error));
+
+      await expectLater(repository.watchTags(), emitsError(error));
+      verifyNever(
+        () => loggerRepository.logError(
+          any(),
+          error: any(named: 'error'),
+          stackTrace: any(named: 'stackTrace'),
+        ),
+      );
     });
   });
 

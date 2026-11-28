@@ -8,6 +8,8 @@ sealed class const NfcDiscoveryState() extends Equatable {
 
 final class const NfcDiscoveryLoadInProgress() extends NfcDiscoveryState;
 
+final class const NfcDiscoveryLoadOnFailure() extends NfcDiscoveryState;
+
 final class const NfcDiscoveryConnectInProgress(
   final String aid,
   final String password,

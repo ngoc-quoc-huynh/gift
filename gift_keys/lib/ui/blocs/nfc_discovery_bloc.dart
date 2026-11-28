@@ -32,6 +32,10 @@ class NfcDiscoveryBloc(
       _onNfcDiscoveryResumeEvent,
       transformer: droppable(),
     );
+    on<NfcDiscoveryFailEvent>(
+      _onNfcDiscoveryFailEvent,
+      transformer: droppable(),
+    );
   }
 
   StreamSubscription<String>? _sub;
@@ -47,7 +51,16 @@ class NfcDiscoveryBloc(
 
     _sub = _watchNfcTags().listen(
       (_) => add(const NfcDiscoverySendCommandEvent()),
+      onError: _onWatchNfcTagsError,
     );
+  }
+
+  void _onWatchNfcTagsError(Object error, StackTrace stackTrace) {
+    if (error is! NfcUnavailableException) {
+      Error.throwWithStackTrace(error, stackTrace);
+    }
+
+    add(const NfcDiscoveryFailEvent());
   }
 
   Future<void> _onNfcDiscoverySendCommandEvent(
@@ -90,6 +103,14 @@ class NfcDiscoveryBloc(
         state is! NfcDiscoveryConnectOnSuccess) {
       _sub?.resume();
     }
+  }
+
+  Future<void> _onNfcDiscoveryFailEvent(
+    NfcDiscoveryFailEvent event,
+    Emitter<NfcDiscoveryState> emit,
+  ) async {
+    await _cancelSub();
+    emit(const NfcDiscoveryLoadOnFailure());
   }
 
   Future<void> _cancelSub() async {

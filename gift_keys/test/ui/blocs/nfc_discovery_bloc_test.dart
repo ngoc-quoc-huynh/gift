@@ -70,6 +70,21 @@ void main() {
       ],
       verify: (_) => verify(connect).called(1),
     );
+
+    blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
+      'emits NfcDiscoveryLoadOnFailure if NFC is unavailable.',
+      setUp: () => when(watchNfcTags.call).thenAnswer(
+        (_) => Stream.error(const NfcUnavailableException()),
+      ),
+      build: build,
+      act: initialize,
+      expect: () => const [
+        NfcDiscoveryLoadInProgress(),
+        NfcDiscoveryConnectInProgress(aid, password),
+        NfcDiscoveryLoadOnFailure(),
+      ],
+      verify: (_) => verifyNever(connect),
+    );
   });
 
   group('NfcDiscoverySendCommandEvent', () {

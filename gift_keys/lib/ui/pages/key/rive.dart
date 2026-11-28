@@ -63,6 +63,8 @@ class _RiveKeyState() extends State<RiveKey> {
       switch (state) {
         NfcDiscoveryConnectOnSuccess() => _isCorrect?.value = true,
         NfcDiscoveryConnectOnFailure() => _isWrong?.value = true,
-        NfcDiscoveryLoadInProgress() || NfcDiscoveryConnectInProgress() => null,
+        NfcDiscoveryLoadInProgress() ||
+        NfcDiscoveryLoadOnFailure() ||
+        NfcDiscoveryConnectInProgress() => null,
       };
 }
