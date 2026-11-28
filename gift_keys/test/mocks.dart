@@ -36,6 +36,8 @@ import 'package:logger/logger.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:nfc_manager/nfc_manager.dart';
+import 'package:plugin_platform_interface/plugin_platform_interface.dart';
+import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 final class MockDirectory() extends Mock implements Directory;
 
@@ -54,6 +56,11 @@ final class MockLogger() extends Mock implements Logger;
 final class MockLoggerRepository() extends Mock implements LoggerRepository;
 
 final class MockLauncherRepository() extends Mock implements LauncherRepository;
+
+final class MockUrlLauncherPlatform()
+    extends Mock
+    with MockPlatformInterfaceMixin
+    implements UrlLauncherPlatform;
 
 final class MockNfcRepository() extends Mock implements NfcRepository;
 

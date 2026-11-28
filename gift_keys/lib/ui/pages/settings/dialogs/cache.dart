@@ -3,7 +3,6 @@ import 'package:gift_keys/ui/blocs/settings_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/resources/sizes.dart';
 import 'package:gift_keys/ui/widgets/dialog/dialog.dart';
-import 'package:gift_keys/ui/widgets/snack_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
 class const SettingsCacheDialog({super.key}) extends StatelessWidget {
@@ -17,12 +16,6 @@ class const SettingsCacheDialog({super.key}) extends StatelessWidget {
     if (context.mounted && (delete ?? false)) {
       imageCache.clear();
       await context.read<SettingsCubit>().clearCache();
-      if (context.mounted) {
-        CustomSnackBar.showSuccess(
-          context,
-          context.t.pages.settings.cacheUpdate,
-        );
-      }
     }
   }
 

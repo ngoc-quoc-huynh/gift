@@ -34,7 +34,7 @@ void main() {
   whenListen(
     settingsCubit,
     const Stream<SettingsState>.empty(),
-    initialState: const SettingsState(version: '1.0.0'),
+    initialState: const SettingsInitial(version: '1.0.0'),
   );
   final widget = MultiBlocProvider(
     providers: [
@@ -310,5 +310,63 @@ void main() {
       final snackBarWidget = tester.widget<SnackBar>(snackBar);
       expect(snackBarWidget.backgroundColor, theme.colorScheme.error);
     });
+
+    for (final (description, state, color) in [
+      (
+        'success snack bar when cache is cleared',
+        const SettingsCacheOnSuccess(version: '1.0.0'),
+        theme.customColors.success,
+      ),
+      (
+        'error snack bar when cache cannot be cleared',
+        const SettingsCacheOnFailure(version: '1.0.0'),
+        theme.colorScheme.error,
+      ),
+      (
+        'error snack bar when feedback cannot be opened',
+        const SettingsFeedbackOnFailure(version: '1.0.0'),
+        theme.colorScheme.error,
+      ),
+    ]) {
+      testWidgets('shows $description.', (tester) async {
+        whenListen(
+          themeModeCubit,
+          const Stream<ThemeMode>.empty(),
+          initialState: ThemeMode.light,
+        );
+        whenListen(
+          languageOptionCubit,
+          const Stream<LanguageOption>.empty(),
+          initialState: LanguageOption.english,
+        );
+        whenListen(
+          keyMetasBloc,
+          const Stream<KeyMetasState>.empty(),
+          initialState: const KeyMetasLoadOnSuccess([]),
+        );
+        whenListen(
+          settingsCubit,
+          Stream.value(state),
+          initialState: const SettingsInitial(version: '1.0.0'),
+        );
+        addTearDown(
+          () => whenListen(
+            settingsCubit,
+            const Stream<SettingsState>.empty(),
+            initialState: const SettingsInitial(version: '1.0.0'),
+          ),
+        );
+
+        await tester.pumpWidget(
+          TranslationProvider(child: app),
+        );
+        await tester.pump();
+
+        final snackBar = find.byType(SnackBar);
+        expect(snackBar, findsOneWidget);
+        final snackBarWidget = tester.widget<SnackBar>(snackBar);
+        expect(snackBarWidget.backgroundColor, color);
+      });
+    }
   });
 }
