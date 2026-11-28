@@ -5,14 +5,17 @@ final class const GiftKeyMeta({
   required final String name,
   required final DateTime birthday,
 }) extends Equatable implements Comparable<GiftKeyMeta> {
-  /// Sorts younger birthdays first, then by name.
+  /// Sorts the youngest first, then by name ignoring case, then by id.
   @override
-  int compareTo(GiftKeyMeta other) => switch (other.birthday.compareTo(
-    birthday,
-  )) {
-    0 => name.compareTo(other.name),
-    final result => result,
-  };
+  int compareTo(GiftKeyMeta other) {
+    final byBirthday = other.birthday.compareTo(birthday);
+    if (byBirthday != 0) return byBirthday;
+
+    final byName = name.toLowerCase().compareTo(other.name.toLowerCase());
+    if (byName != 0) return byName;
+
+    return id.compareTo(other.id);
+  }
 
   @override
   List<Object?> get props => [id, name, birthday];

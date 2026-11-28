@@ -16,5 +16,19 @@ void main() {
 
       expect([b, a]..sort(), [a, b]);
     });
+
+    test('ignores case when sorting by name.', () {
+      final bob = GiftKeyMeta(id: 1, name: 'Bob', birthday: DateTime(2025));
+      final anna = GiftKeyMeta(id: 2, name: 'anna', birthday: DateTime(2025));
+
+      expect([bob, anna]..sort(), [anna, bob]);
+    });
+
+    test('sorts by id on equal birthdays and names.', () {
+      final second = GiftKeyMeta(id: 2, name: 'A', birthday: DateTime(2025));
+      final first = GiftKeyMeta(id: 1, name: 'a', birthday: DateTime(2025));
+
+      expect([second, first]..sort(), [first, second]);
+    });
   });
 }
