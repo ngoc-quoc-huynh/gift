@@ -1,11 +1,5 @@
 abstract interface class LoggerRepository {
-  void logException(
-    String message, {
-    required Exception exception,
-    StackTrace? stackTrace,
-  });
-
-  /// Logs an unexpected error, e.g. a bug.
+  /// Logs a caught exception or an unexpected error, e.g. a bug.
   void logError(
     String message, {
     required Object error,

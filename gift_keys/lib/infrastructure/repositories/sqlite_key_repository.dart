@@ -189,9 +189,9 @@ RETURNING
   }
 
   Never _fail(String message, Exception e, StackTrace stackTrace) {
-    _loggerRepository.logException(
+    _loggerRepository.logError(
       message,
-      exception: withoutParameters(e),
+      error: withoutParameters(e),
       stackTrace: stackTrace,
     );
     Error.throwWithStackTrace(const KeyStorageException(), stackTrace);

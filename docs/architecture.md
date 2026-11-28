@@ -153,7 +153,7 @@ final class SqliteUserRepository implements UserRepository {
   }
 
   Never _fail(String message, Exception e, StackTrace stackTrace) {
-    _loggerRepository.logException(message, exception: e, stackTrace: stackTrace);
+    _loggerRepository.logError(message, error: e, stackTrace: stackTrace);
     Error.throwWithStackTrace(const UserStorageException(), stackTrace);
   }
 }

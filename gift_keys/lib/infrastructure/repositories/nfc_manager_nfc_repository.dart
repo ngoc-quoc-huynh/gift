@@ -43,9 +43,9 @@ final class const NfcManagerNfcRepository(
   }
 
   Never _fail(Exception e, StackTrace stackTrace) {
-    _loggerRepository.logException(
+    _loggerRepository.logError(
       'Sent NFC command failed.',
-      exception: e,
+      error: e,
       stackTrace: stackTrace,
     );
     Error.throwWithStackTrace(const NfcConnectionException(), stackTrace);

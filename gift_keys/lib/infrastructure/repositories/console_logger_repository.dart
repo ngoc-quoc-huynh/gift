@@ -1,17 +1,8 @@
-import 'package:flutter/foundation.dart';
 import 'package:gift_keys/domain/repositories/logger_repository.dart';
 import 'package:logger/logger.dart';
 
-@immutable
 final class const ConsoleLoggerRepository(final Logger _logger)
     implements LoggerRepository {
-  @override
-  void logException(
-    String message, {
-    required Exception exception,
-    StackTrace? stackTrace,
-  }) => _logger.e(message, error: exception, stackTrace: stackTrace);
-
   @override
   void logError(
     String message, {

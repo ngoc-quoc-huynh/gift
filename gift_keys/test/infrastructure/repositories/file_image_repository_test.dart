@@ -79,9 +79,9 @@ void main() {
 
       final verifications = verifyInOrder([
         () => imagePicker.pickImage(source: .gallery),
-        () => loggerRepository.logException(
+        () => loggerRepository.logError(
           any(),
-          exception: any(named: 'exception'),
+          error: any(named: 'error'),
           stackTrace: any(named: 'stackTrace'),
         ),
       ]);
@@ -120,9 +120,9 @@ void main() {
         throwsA(const ImageStorageException()),
       );
       verify(
-        () => loggerRepository.logException(
+        () => loggerRepository.logError(
           any(),
-          exception: any(named: 'exception'),
+          error: any(named: 'error'),
           stackTrace: any(named: 'stackTrace'),
         ),
       ).called(1);

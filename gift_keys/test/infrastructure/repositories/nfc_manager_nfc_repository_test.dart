@@ -117,9 +117,9 @@ void main() {
         throwsA(const NfcConnectionException()),
       );
       verify(
-        () => loggerRepository.logException(
+        () => loggerRepository.logError(
           any(),
-          exception: const TagConnectionException(),
+          error: const TagConnectionException(),
           stackTrace: any(named: 'stackTrace'),
         ),
       ).called(1);
@@ -133,9 +133,9 @@ void main() {
           throwsA(const NfcConnectionException()),
         );
         verify(
-          () => loggerRepository.logException(
+          () => loggerRepository.logError(
             any(),
-            exception: const FormatException('Invalid NFC command data.'),
+            error: const FormatException('Invalid NFC command data.'),
             stackTrace: any(named: 'stackTrace'),
           ),
         ).called(1);

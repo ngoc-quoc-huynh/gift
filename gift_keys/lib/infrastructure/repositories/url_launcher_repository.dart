@@ -15,9 +15,9 @@ final class const UrlLauncherRepository(
         _loggerRepository.logWarning('No app could launch $uri');
       }
     } on PlatformException catch (e, stackTrace) {
-      _loggerRepository.logException(
+      _loggerRepository.logError(
         'Could not launch $uri',
-        exception: e,
+        error: e,
         stackTrace: stackTrace,
       );
     }

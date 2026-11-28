@@ -146,9 +146,9 @@ final class FileImageRepository({
     StackTrace stackTrace, {
     AppException exception = const ImageStorageException(),
   }) {
-    _loggerRepository.logException(
+    _loggerRepository.logError(
       message,
-      exception: e,
+      error: e,
       stackTrace: stackTrace,
     );
     Error.throwWithStackTrace(exception, stackTrace);
