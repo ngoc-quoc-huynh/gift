@@ -1,5 +1,4 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:file/file.dart';
 import 'package:file/memory.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,7 +6,6 @@ import 'package:gift_keys/domain/models/gift_key.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
-import 'package:gift_keys/ui/blocs/value/value_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/widgets/form_field/page/body.dart';
 import 'package:gift_keys/ui/widgets/form_field/text.dart';
@@ -39,12 +37,10 @@ void main() {
     );
     final fileCubit = MockImageCubit();
     final file = MemoryFileSystem().file('test.webp')..createSync();
-    whenListen(fileCubit, const Stream<File?>.empty(), initialState: file);
-    final dateCubit = MockValueCubit<DateTime?>();
     whenListen(
-      dateCubit,
-      const Stream<DateTime>.empty(),
-      initialState: DateTime(2025),
+      fileCubit,
+      const Stream<ImageState>.empty(),
+      initialState: ImageLoadOnSuccess(file),
     );
 
     String? resultImagePath;
@@ -59,7 +55,6 @@ void main() {
           providers: [
             BlocProvider<KeyFormCubit>(create: (_) => bloc),
             BlocProvider<ImageCubit>(create: (_) => fileCubit),
-            BlocProvider<DateTimeValueCubit>(create: (_) => dateCubit),
           ],
           child: Form(
             child: FormFieldPageBody(

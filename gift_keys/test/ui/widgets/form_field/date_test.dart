@@ -1,58 +1,55 @@
-import 'dart:async';
-
-import 'package:bloc_test/bloc_test.dart';
 import 'package:clock/clock.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/ui/blocs/value/value_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/widgets/form_field/date.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mocktail/mocktail.dart';
-
-import '../../../mocks.dart';
 
 void main() {
   final date = DateTime(2025);
 
-  testWidgets('submits correctly.', (tester) async {
-    final cubit = MockValueCubit<DateTime?>();
-    // ignore: close_sinks, otherwise the test will freeze. See https://github.com/dart-lang/tools/issues/2074
-    final controller = StreamController<DateTime?>();
-    // addTearDown(controller.close);
-
-    whenListen(cubit, const Stream<DateTime>.empty());
-    when(() => cubit.update(date)).thenAnswer((_) => controller.add(date));
-
-    await withClock(.fixed(date), () async {
-      final widget = MaterialApp(
-        home: Material(
-          child: BlocProvider<DateTimeValueCubit>(
-            create: (_) => cubit,
-            child: DateFormField(labelText: 'Date'),
+  Widget build(GlobalKey<FormFieldState<DateTime>> key, {DateTime? initial}) =>
+      TranslationProvider(
+        child: MaterialApp(
+          home: Material(
+            child: DateFormField(
+              key: key,
+              labelText: 'Date',
+              initialValue: initial,
+            ),
           ),
         ),
       );
 
-      await tester.pumpWidget(
-        TranslationProvider(child: widget),
-      );
-      await tester.tap(find.byWidget(widget));
+  testWidgets('shows the initial value.', (tester) async {
+    final key = GlobalKey<FormFieldState<DateTime>>();
+    await tester.pumpWidget(build(key, initial: date));
+
+    expect(key.currentState!.value, date);
+    final text = tester.widget<TextField>(find.byType(TextField));
+    expect(text.controller!.text, '01/01/2025');
+  });
+
+  testWidgets('updates the value when a date is picked.', (tester) async {
+    final key = GlobalKey<FormFieldState<DateTime>>();
+    await withClock(.fixed(date), () async {
+      await tester.pumpWidget(build(key));
+      await tester.tap(find.byType(TextField));
       await tester.pump();
     });
 
     expect(find.byType(DatePickerDialog), findsOneWidget);
-    final dataCell = find.descendant(
-      of: find.byType(DatePickerDialog),
-      matching: find.text('1'),
+    await tester.tap(
+      find.descendant(
+        of: find.byType(DatePickerDialog),
+        matching: find.text('2'),
+      ),
     );
-    expect(dataCell, findsOneWidget);
-    await tester.tap(dataCell);
     await tester.pump();
     await tester.tap(find.text('OK'));
     await tester.pump();
 
-    // Verify cubit state is updated
-    verify(() => cubit.update(date));
+    expect(key.currentState!.value, DateTime(2025, 1, 2));
+    final text = tester.widget<TextField>(find.byType(TextField));
+    expect(text.controller!.text, '01/02/2025');
   });
 }

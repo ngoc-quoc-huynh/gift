@@ -22,45 +22,57 @@ void main() {
     reset(pickImage);
   });
 
-  test('initial state is null.', () => expect(build().state, isNull));
+  test(
+    'initial state is ImageInitial.',
+    () => expect(build().state, const ImageInitial()),
+  );
 
-  blocTest<ImageCubit, File?>(
+  blocTest<ImageCubit, ImageState>(
     'load emits the stored image.',
     setUp: () => when(() => loadImage(1)).thenReturn(file),
     build: build,
     act: (cubit) => cubit.load(1),
-    expect: () => [file],
+    expect: () => [ImageLoadOnSuccess(file)],
   );
 
   group('pick', () {
-    blocTest<ImageCubit, File?>(
+    blocTest<ImageCubit, ImageState>(
       'emits the picked image.',
       setUp: () =>
           when(() => pickImage(minWidth: 800)).thenAnswer((_) async => file),
       build: build,
       act: (cubit) => cubit.pick(minWidth: 800),
-      expect: () => [file],
+      expect: () => [const ImagePickInProgress(), ImagePickOnSuccess(file)],
     );
 
-    blocTest<ImageCubit, File?>(
-      'keeps the image when nothing is picked.',
+    blocTest<ImageCubit, ImageState>(
+      'returns to initial when nothing is picked.',
       setUp: () =>
           when(() => pickImage(minWidth: 800)).thenAnswer((_) async => null),
       build: build,
-      seed: () => file,
       act: (cubit) => cubit.pick(minWidth: 800),
-      expect: () => const <File?>[],
+      expect: () => const [ImagePickInProgress(), ImageInitial()],
     );
 
-    blocTest<ImageCubit, File?>(
-      'keeps the image when picking fails.',
+    blocTest<ImageCubit, ImageState>(
+      'emits a failure when picking fails.',
       setUp: () => when(
         () => pickImage(minWidth: 800),
       ).thenThrow(const ImagePickException()),
       build: build,
-      seed: () => file,
       act: (cubit) => cubit.pick(minWidth: 800),
-      expect: () => const <File?>[],
+      expect: () => const [ImagePickInProgress(), ImagePickOnFailure()],
+    );
+
+    blocTest<ImageCubit, ImageState>(
+      'ignores a pick while one is in progress.',
+      setUp: () =>
+          when(() => pickImage(minWidth: 800)).thenAnswer((_) async => file),
+      build: build,
+      seed: () => const ImagePickInProgress(),
+      act: (cubit) => cubit.pick(minWidth: 800),
+      expect: () => const <ImageState>[],
+      verify: (_) => verifyNever(() => pickImage(minWidth: 800)),
     );
 
     test('ignores the picked image after close.', () async {
@@ -73,7 +85,20 @@ void main() {
       picked.complete(file);
 
       await expectLater(pick, completes);
-      expect(cubit.state, isNull);
+      expect(cubit.state, const ImagePickInProgress());
+    });
+
+    test('ignores a failure after close.', () async {
+      final picked = Completer<File?>();
+      when(() => pickImage(minWidth: 800)).thenAnswer((_) => picked.future);
+      final cubit = build();
+
+      final pick = cubit.pick(minWidth: 800);
+      await cubit.close();
+      picked.completeError(const ImagePickException());
+
+      await expectLater(pick, completes);
+      expect(cubit.state, const ImagePickInProgress());
     });
   });
 }

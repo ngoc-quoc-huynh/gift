@@ -3,15 +3,18 @@ import 'dart:async';
 import 'package:file/file.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
+import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:gift_keys/ui/widgets/form_field/image/avatar.dart';
 import 'package:gift_keys/ui/widgets/form_field/image/button.dart';
+import 'package:gift_keys/ui/widgets/snack_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ImagePickerFormField extends FormField<File> {
   new({
     required super.initialValue,
     required String validationMessage,
+    super.onSaved,
     super.key,
   }) : super(
          validator: (value) => switch (value) {
@@ -25,36 +28,42 @@ class ImagePickerFormField extends FormField<File> {
 class const _Body(final FormFieldState<File?> field) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    void onImagePicked() => unawaited(_onImagePicked(context));
+    void onImagePicked() => unawaited(
+      context.read<ImageCubit>().pick(
+        minWidth: context.screenSize.width.toInt(),
+      ),
+    );
 
-    return Column(
-      children: [
-        BlocBuilder<ImageCubit, File?>(
-          builder: (context, state) => switch (state) {
+    return BlocListener<ImageCubit, ImageState>(
+      listener: (context, state) => switch (state) {
+        ImagePickOnSuccess(:final file) => field.didChange(file),
+        ImagePickOnFailure() => CustomSnackBar.showError(
+          context,
+          context.t.general.error,
+        ),
+        ImageInitial() || ImageLoadOnSuccess() || ImagePickInProgress() => null,
+      },
+      child: Column(
+        children: [
+          switch (field.value) {
             null => ImagePickerAvatar.empty(onImagePicked: onImagePicked),
             final file => ImagePickerAvatar.selected(
               file: file,
               onImagePicked: onImagePicked,
             ),
           },
-        ),
-        switch (field.errorText) {
-          null => const SizedBox.shrink(),
-          final errorText => Text(
-            errorText,
-            style: TextStyle(color: Theme.of(field.context).colorScheme.error),
-          ),
-        },
-        ImagePickerButton(onImagePicked: onImagePicked),
-      ],
+          switch (field.errorText) {
+            null => const SizedBox.shrink(),
+            final errorText => Text(
+              errorText,
+              style: TextStyle(
+                color: Theme.of(field.context).colorScheme.error,
+              ),
+            ),
+          },
+          ImagePickerButton(onImagePicked: onImagePicked),
+        ],
+      ),
     );
-  }
-
-  Future<void> _onImagePicked(BuildContext context) async {
-    final cubit = context.read<ImageCubit>();
-    await cubit.pick(minWidth: context.screenSize.width.toInt());
-    if (context.mounted) {
-      field.didChange(cubit.state);
-    }
   }
 }

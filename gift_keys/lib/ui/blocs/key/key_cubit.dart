@@ -11,12 +11,11 @@ class KeyCubit(final LoadKeyUseCase _loadKey) extends Cubit<KeyState> {
   this : super(const KeyLoadInProgress());
 
   Future<void> load(int id) async {
-    emit(const KeyLoadInProgress());
-
     try {
-      emit(KeyLoadOnSuccess(await _loadKey(id)));
+      final giftKey = await _loadKey(id);
+      if (!isClosed) emit(KeyLoadOnSuccess(giftKey));
     } on AppException {
-      emit(const KeyLoadOnFailure());
+      if (!isClosed) emit(const KeyLoadOnFailure());
     }
   }
 }

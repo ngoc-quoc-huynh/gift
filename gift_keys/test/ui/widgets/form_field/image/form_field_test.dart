@@ -1,6 +1,8 @@
+import 'package:file/file.dart';
 import 'package:file/memory.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gift_keys/domain/exceptions/image_exception.dart';
 import 'package:gift_keys/domain/use_cases/load_image_use_case.dart';
 import 'package:gift_keys/domain/use_cases/pick_image_use_case.dart';
 import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
@@ -14,37 +16,69 @@ import '../../../../mocks.dart';
 
 void main() {
   final imageRepository = MockImageRepository();
+  final pickedImage = MemoryFileSystem().file('picked.png')..createSync();
 
-  testWidgets('taps returns correctly.', (tester) async {
+  tearDown(() => reset(imageRepository));
+
+  Future<GlobalKey<FormFieldState<File>>> pump(
+    WidgetTester tester, {
+    File? initialValue,
+  }) async {
     final cubit = ImageCubit(
       LoadImageUseCase(imageRepository),
       PickImageUseCase(imageRepository),
     );
     addTearDown(cubit.close);
-    final pickedImage = MemoryFileSystem().file('test.png')..createSync();
-    when(
-      imageRepository.pickImageFromGallery,
-    ).thenAnswer((_) async => pickedImage);
-    final compressedImage = MemoryFileSystem().file('test.png')..createSync();
-    when(
-      () => imageRepository.compressImage(pickedImage.path, minWidth: 800),
-    ).thenAnswer((_) async => compressedImage);
-
-    final widget = MaterialApp(
-      home: BlocProvider<ImageCubit>.value(
-        value: cubit,
-        child: ImagePickerFormField(
-          initialValue: null,
-          validationMessage: 'validation',
+    final fieldKey = GlobalKey<FormFieldState<File>>();
+    await tester.pumpWidget(
+      TranslationProvider(
+        child: MaterialApp(
+          home: Scaffold(
+            body: BlocProvider<ImageCubit>.value(
+              value: cubit,
+              child: ImagePickerFormField(
+                key: fieldKey,
+                initialValue: initialValue,
+                validationMessage: 'validation',
+              ),
+            ),
+          ),
         ),
       ),
     );
-    await tester.pumpWidget(
-      TranslationProvider(child: widget),
-    );
+
+    return fieldKey;
+  }
+
+  testWidgets('sets the picked image as the field value.', (tester) async {
+    final compressedImage = MemoryFileSystem().file('compressed.webp')
+      ..createSync();
+    when(
+      imageRepository.pickImageFromGallery,
+    ).thenAnswer((_) async => pickedImage);
+    when(
+      () => imageRepository.compressImage(pickedImage.path, minWidth: 800),
+    ).thenAnswer((_) async => compressedImage);
+    final fieldKey = await pump(tester);
+
     await tester.tap(find.byType(ImagePickerButton));
     await tester.pump();
 
-    expect(cubit.state, compressedImage);
+    expect(fieldKey.currentState!.value, compressedImage);
+  });
+
+  testWidgets('keeps the value and shows an error when picking fails.', (
+    tester,
+  ) async {
+    when(
+      imageRepository.pickImageFromGallery,
+    ).thenThrow(const ImagePickException());
+    final fieldKey = await pump(tester, initialValue: pickedImage);
+
+    await tester.tap(find.byType(ImagePickerButton));
+    await tester.pump();
+
+    expect(fieldKey.currentState!.value, pickedImage);
+    expect(find.byType(SnackBar), findsOneWidget);
   });
 }

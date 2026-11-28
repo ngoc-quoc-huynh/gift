@@ -90,9 +90,9 @@ render with `BlocBuilder` and an exhaustive `switch` over the sealed state. One-
 
 get_it, registered in `injector.dart` and read only there, in `main.dart` and in `BlocProvider.create`. Every other
 class receives its dependencies via constructor. Repositories are lazy singletons, or async singletons awaited with
-`allReady()` when they need initialization. Use cases, cubits and blocs are factories. Cubits without dependencies (form
-values, UI preferences) are created directly in `BlocProvider.create`. Runtime parameters (e.g. an id) are passed to a
-method, not the constructor.
+`allReady()` when they need initialization. Use cases, cubits and blocs are factories. Cubits without dependencies (UI
+preferences) are created directly in `BlocProvider.create`. Short-lived form and dialog state stays in the widget
+(`FormField`, `StatefulWidget`). Runtime parameters (e.g. an id) are passed to a method, not the constructor.
 
 ## Example
 

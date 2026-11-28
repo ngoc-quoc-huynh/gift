@@ -1,8 +1,8 @@
+import 'package:file/file.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/models/gift_key.dart';
 import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
-import 'package:gift_keys/ui/blocs/value/value_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/resources/sizes.dart';
 import 'package:gift_keys/ui/utils/form_validators.dart';
@@ -27,6 +27,8 @@ class _FormFieldPageBodyState() extends State<FormFieldPageBody> {
   late final TextEditingController _aidController;
   late final TextEditingController _nameController;
   late final TextEditingController _passwordController;
+  DateTime? _birthday;
+  File? _image;
 
   @override
   void initState() {
@@ -60,8 +62,12 @@ class _FormFieldPageBodyState() extends State<FormFieldPageBody> {
             ),
             children: [
               ImagePickerFormField(
-                initialValue: context.read<ImageCubit>().state,
+                initialValue: switch (context.read<ImageCubit>().state) {
+                  ImageLoadOnSuccess(:final file) => file,
+                  _ => null,
+                },
                 validationMessage: context.t.widgets.form.image.validation,
+                onSaved: (image) => _image = image,
               ),
               const SizedBox(height: 10),
               CustomTextFormField(
@@ -77,6 +83,8 @@ class _FormFieldPageBodyState() extends State<FormFieldPageBody> {
               const SizedBox(height: 10),
               DateFormField(
                 labelText: context.t.widgets.form.birthday.hint,
+                initialValue: _giftKey?.birthday,
+                onSaved: (date) => _birthday = date,
                 validator: validators.validateBirthday,
               ),
               const SizedBox(height: 10),
@@ -116,12 +124,14 @@ class _FormFieldPageBodyState() extends State<FormFieldPageBody> {
   }
 
   void _onSubmitted(BuildContext context) {
-    if (Form.of(context).validate()) {
+    final form = Form.of(context);
+    if (form.validate()) {
+      form.save();
       FocusScope.of(context).unfocus();
       widget.onSubmitted(
-        context.read<ImageCubit>().state!.path,
+        _image!.path,
         _nameController.text,
-        context.read<DateTimeValueCubit>().state!,
+        _birthday!,
         _aidController.text,
         _passwordController.text,
       );

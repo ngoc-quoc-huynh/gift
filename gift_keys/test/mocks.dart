@@ -29,7 +29,6 @@ import 'package:gift_keys/ui/blocs/key_metas/key_metas_cubit.dart';
 import 'package:gift_keys/ui/blocs/language_option.dart';
 import 'package:gift_keys/ui/blocs/nfc_discovery/nfc_discovery_bloc.dart';
 import 'package:gift_keys/ui/blocs/settings/settings_cubit.dart';
-import 'package:gift_keys/ui/blocs/value/value_cubit.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:logger/logger.dart';
@@ -84,8 +83,6 @@ final class MockNfcDiscoveryBloc()
     extends MockBloc<NfcDiscoveryEvent, NfcDiscoveryState>
     implements NfcDiscoveryBloc;
 
-final class MockValueCubit<T>() extends MockCubit<T> implements ValueCubit<T>;
-
 final class MockLanguageOptionHydratedValueCubit()
     extends MockCubit<LanguageOption>
     implements LanguageOptionHydratedValueCubit;
@@ -132,7 +129,9 @@ final class MockOpenUriUseCase() extends Mock implements OpenUriUseCase;
 
 final class MockPickImageUseCase() extends Mock implements PickImageUseCase;
 
-final class MockImageCubit() extends MockCubit<File?> implements ImageCubit;
+final class MockImageCubit()
+    extends MockCubit<ImageState>
+    implements ImageCubit;
 
 final class MockSettingsCubit()
     extends MockCubit<SettingsState>
