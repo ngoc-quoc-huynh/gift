@@ -1,5 +1,8 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:gift_box/gift_box.dart';
+import 'package:gift_box_satisfactory/domain/exceptions/shop_exception.dart';
 import 'package:gift_box_satisfactory/domain/models/ada_audio.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
@@ -11,9 +14,10 @@ import 'package:gift_box_satisfactory/static/resources/asset.dart';
 import 'package:hive_ce/hive.dart';
 
 final class HiveShopRepository implements ShopRepository {
-  const HiveShopRepository(this._box);
+  const HiveShopRepository(this._box, this._loggerRepository);
 
   final Box<bool> _box;
+  final LoggerRepository _loggerRepository;
 
   @override
   FutureOr<List<ShopItemMeta>> loadMetas() => ShopItemIdDto.values
@@ -25,15 +29,20 @@ final class HiveShopRepository implements ShopRepository {
       .toList(growable: false);
 
   @override
-  FutureOr<ShopItem> loadItem(String id) =>
-      _rawItems[ShopItemIdDto.byId(id)]!.toItem();
+  FutureOr<ShopItem> loadItem(String id) => _loadDto(id).toItem();
 
   @override
-  Future<void> buyItem(String id) => _box.put(id, true);
+  Future<void> buyItem(String id) async {
+    try {
+      await _box.put(id, true);
+      _loggerRepository.logInfo('Bought shop item: $id');
+    } on FileSystemException catch (e, stackTrace) {
+      _fail('Failed to buy shop item: $id', e, stackTrace);
+    }
+  }
 
   @override
-  FutureOr<AdaAudio> loadAdaAudio(String id) =>
-      _rawItems[ShopItemIdDto.byId(id)]!.audio;
+  FutureOr<AdaAudio> loadAdaAudio(String id) => _loadDto(id).audio;
 
   @override
   FutureOr<Set<ShopItemId>> loadPurchasedItemIds() => {
@@ -42,14 +51,41 @@ final class HiveShopRepository implements ShopRepository {
   };
 
   @override
-  Future<void> resetPurchasedItems() => _box.deleteAll(
-    [
-      ShopItemIdDto.darkMode.id,
-      ShopItemIdDto.germanDrive.id,
-      ShopItemIdDto.reset.id,
-      ShopItemIdDto.musicTape.id,
-    ],
-  );
+  Future<void> resetPurchasedItems() async {
+    try {
+      await _box.deleteAll([
+        ShopItemIdDto.darkMode.id,
+        ShopItemIdDto.germanDrive.id,
+        ShopItemIdDto.reset.id,
+        ShopItemIdDto.musicTape.id,
+      ]);
+      _loggerRepository.logInfo('Reset purchased shop items.');
+    } on FileSystemException catch (e, stackTrace) {
+      _fail('Failed to reset purchased shop items.', e, stackTrace);
+    }
+  }
+
+  ShopItemDto _loadDto(String id) {
+    try {
+      return _rawItems[ShopItemIdDto.byId(id)]!;
+    } on FormatException catch (e, stackTrace) {
+      _loggerRepository.logException(
+        'Unknown shop item: $id',
+        exception: e,
+        stackTrace: stackTrace,
+      );
+      Error.throwWithStackTrace(const ShopItemNotFoundException(), stackTrace);
+    }
+  }
+
+  Never _fail(String message, Exception e, StackTrace stackTrace) {
+    _loggerRepository.logException(
+      message,
+      exception: e,
+      stackTrace: stackTrace,
+    );
+    Error.throwWithStackTrace(const ShopStorageException(), stackTrace);
+  }
 
   static final _rawItems = <ShopItemIdDto, ShopItemDto>{
     ShopItemIdDto.ada: ShopItemDto(

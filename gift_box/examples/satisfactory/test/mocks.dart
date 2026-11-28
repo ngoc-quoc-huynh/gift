@@ -4,6 +4,7 @@ import 'package:gift_box_satisfactory/domain/repositories/audio_repository.dart'
 import 'package:gift_box_satisfactory/domain/repositories/haptics_repository.dart';
 import 'package:gift_box_satisfactory/domain/repositories/launcher_repository.dart';
 import 'package:gift_box_satisfactory/domain/repositories/shop_repository.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:logger/logger.dart';
@@ -37,3 +38,5 @@ final class MockPackageInfo extends Mock implements PackageInfo {}
 final class MockShopRepository extends Mock implements ShopRepository {}
 
 final class MockNfcManager extends Mock implements NfcManager {}
+
+final class MockBox<T> extends Mock implements Box<T> {}

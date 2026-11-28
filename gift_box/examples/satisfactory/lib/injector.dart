@@ -48,10 +48,13 @@ final class Injector {
         () => BundleAssetRepository(rootBundle),
       )
       ..registerLazySingleton<AudioRepository>(
-        () => const JustAudioRepository(AudioPlayer.new),
+        () => JustAudioRepository(
+          AudioPlayer.new,
+          instance<LoggerRepository>(),
+        ),
       )
       ..registerLazySingleton<HapticsRepository>(
-        VibrationHapticsRepository.new,
+        () => VibrationHapticsRepository(instance<LoggerRepository>()),
       )
       ..registerLazySingleton<LauncherRepository>(
         () => UrlLauncherRepository(instance<LoggerRepository>()),
@@ -60,7 +63,7 @@ final class Injector {
         () => const NfcManagerNfcRepository(NfcManager()),
       )
       ..registerLazySingleton<ShopRepository>(
-        () => HiveShopRepository(hiveBox),
+        () => HiveShopRepository(hiveBox, instance<LoggerRepository>()),
       )
       ..registerLazySingleton<Random>(Random.new)
       ..registerFactoryParam<Timer, Duration, void Function(Timer timer)>(

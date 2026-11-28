@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gift_box_satisfactory/domain/exceptions/audio_exception.dart';
 import 'package:gift_box_satisfactory/infrastructure/repositories/just_audio_repository.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
@@ -7,9 +8,14 @@ import '../../mocks.dart';
 
 void main() {
   final player = MockAudioPlayer();
-  final playback = JustAudioPlayback(player);
+  final logger = MockLoggerRepository();
+  final playback = JustAudioPlayback(player, logger);
 
-  setUpAll(() => registerFallbackValue(<AudioSource>[]));
+  setUpAll(() {
+    registerFallbackValue(<AudioSource>[]);
+    registerFallbackValue(const FormatException());
+    registerFallbackValue(StackTrace.empty);
+  });
 
   tearDown(() => reset(player));
 
@@ -18,7 +24,7 @@ void main() {
     JustAudioRepository(() {
       created++;
       return player;
-    }).createPlayback();
+    }, logger).createPlayback();
 
     expect(created, 1);
   });
@@ -36,6 +42,24 @@ void main() {
     await playback.play('assets/a.mp3');
 
     verifyInOrder([() => player.setAsset('assets/a.mp3'), player.play]);
+  });
+
+  test('play throws AudioPlaybackException when loading fails.', () async {
+    when(
+      () => player.setAsset(any()),
+    ).thenThrow(PlayerException(0, 'broken', 0));
+
+    await expectLater(
+      playback.play('assets/a.mp3'),
+      throwsA(isA<AudioPlaybackException>()),
+    );
+    verify(
+      () => logger.logException(
+        any(),
+        exception: any(named: 'exception'),
+        stackTrace: any(named: 'stackTrace'),
+      ),
+    ).called(1);
   });
 
   test('playLoop loops all tracks.', () async {
