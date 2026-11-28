@@ -7,7 +7,7 @@ Three layers. Dependencies point toward `domain`.
 | Layer            | Contains                                                      | May import                                                                                              |
 |------------------|---------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
 | `domain`         | models, repository interfaces, use cases, exceptions          | Dart SDK, pure Dart packages (`equatable`, `collection`, `meta`, `clock`, `file`)                       |
-| `infrastructure` | repository implementations, DTOs                              | `domain`, `equatable`, sqlite, `nfc_manager`, `file`, plugins                                           |
+| `infrastructure` | repository implementations, DTOs                              | `domain`, any package or plugin (not `ui`)                                                              |
 | `ui`             | cubits, blocs, pages, widgets, router, utils, resources, i18n | `domain`, Flutter, bloc, `material_ui`, `injector.dart` (only in `main.dart` and `BlocProvider.create`) |
 
 `injector.dart` is the only file that knows all layers.
@@ -98,19 +98,14 @@ method, not the constructor.
 
 ```dart
 // domain/use_cases/watch_user_use_case.dart
-class WatchUserUseCase {
-  const WatchUserUseCase(this._userRepository);
-
-  final UserRepository _userRepository;
-
+class const WatchUserUseCase(final UserRepository _userRepository) {
   Stream<User> call(int id) => _userRepository.watchUser(id);
 }
 
 // ui/blocs/user_cubit.dart
-class UserCubit extends Cubit<UserState> {
-  UserCubit(this._watchUser) : super(const UserLoadInProgress());
+class UserCubit(final WatchUserUseCase _watchUser) extends Cubit<UserState> {
+  this : super(const UserLoadInProgress());
 
-  final WatchUserUseCase _watchUser;
   StreamSubscription<User>? _subscription;
 
   Future<void> watch(int id) async {
@@ -132,12 +127,10 @@ class UserCubit extends Cubit<UserState> {
 }
 
 // infrastructure/repositories/sqlite_user_repository.dart
-final class SqliteUserRepository implements UserRepository {
-  const SqliteUserRepository(this._db, this._loggerRepository);
-
-  final SqliteDatabase _db;
-  final LoggerRepository _loggerRepository;
-
+final class const SqliteUserRepository(
+  final SqliteDatabase _db,
+  final LoggerRepository _loggerRepository,
+) implements UserRepository {
   @override
   Future<User> loadUser(int id) async {
     try {
