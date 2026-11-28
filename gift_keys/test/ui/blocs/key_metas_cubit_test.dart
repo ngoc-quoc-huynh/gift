@@ -57,6 +57,22 @@ void main() {
       act: (cubit) => cubit.watch(),
       expect: () => const [KeyMetasLoadOnFailure()],
     );
+
+    test(
+      'emits KeyMetasLoadOnFailure and rethrows unexpected errors.',
+      () async {
+        when(watchKeyMetas.call).thenAnswer((_) => Stream.error(TypeError()));
+        final cubit = build();
+        addTearDown(cubit.close);
+        final errors = <Object>[];
+
+        await runZonedGuarded(cubit.watch, (error, _) => errors.add(error));
+        await pumpEventQueue();
+
+        expect(cubit.state, const KeyMetasLoadOnFailure());
+        expect(errors, [isA<TypeError>()]);
+      },
+    );
   });
 
   group('reset', () {

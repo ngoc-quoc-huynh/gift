@@ -26,10 +26,10 @@ class KeyMetasCubit extends Cubit<KeyMetasState> {
     _subscription = _watchKeyMetas().listen(
       (metas) => emit(KeyMetasLoadOnSuccess(metas)),
       onError: (Object error, StackTrace stackTrace) {
+        emit(const KeyMetasLoadOnFailure());
         if (error is! AppException) {
           Error.throwWithStackTrace(error, stackTrace);
         }
-        emit(const KeyMetasLoadOnFailure());
       },
     );
   }
