@@ -1,4 +1,5 @@
 import 'package:gift_box/gift_box.dart';
+import 'package:gift_box_satisfactory/domain/repositories/app_info_repository.dart';
 import 'package:gift_box_satisfactory/domain/repositories/asset_repository.dart';
 import 'package:gift_box_satisfactory/domain/repositories/audio_repository.dart';
 import 'package:gift_box_satisfactory/domain/repositories/haptics_repository.dart';
@@ -40,3 +41,5 @@ final class MockShopRepository extends Mock implements ShopRepository {}
 final class MockNfcManager extends Mock implements NfcManager {}
 
 final class MockBox<T> extends Mock implements Box<T> {}
+
+final class MockAppInfoRepository extends Mock implements AppInfoRepository {}

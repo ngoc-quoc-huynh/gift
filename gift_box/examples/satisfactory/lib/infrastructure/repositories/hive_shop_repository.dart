@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:gift_box/gift_box.dart';
@@ -20,7 +19,7 @@ final class HiveShopRepository implements ShopRepository {
   final LoggerRepository _loggerRepository;
 
   @override
-  FutureOr<List<ShopItemMeta>> loadMetas() => ShopItemIdDto.values
+  Future<List<ShopItemMeta>> loadMetas() async => ShopItemIdDto.values
       .map(
         (id) => _rawItems[id]!.toMeta(
           isPurchased: _loadIsItemPurchased(id),
@@ -29,7 +28,7 @@ final class HiveShopRepository implements ShopRepository {
       .toList(growable: false);
 
   @override
-  FutureOr<ShopItem> loadItem(String id) => _loadDto(id).toItem();
+  Future<ShopItem> loadItem(String id) async => _loadDto(id).toItem();
 
   @override
   Future<void> buyItem(String id) async {
@@ -42,10 +41,10 @@ final class HiveShopRepository implements ShopRepository {
   }
 
   @override
-  FutureOr<AdaAudio> loadAdaAudio(String id) => _loadDto(id).audio;
+  Future<AdaAudio> loadAdaAudio(String id) async => _loadDto(id).audio;
 
   @override
-  FutureOr<Set<ShopItemId>> loadPurchasedItemIds() => {
+  Future<Set<ShopItemId>> loadPurchasedItemIds() async => {
     for (final item in _rawItems.values)
       if (_box.containsKey(item.id)) ShopItemIdDto.byId(item.id).toDomain(),
   };

@@ -33,7 +33,7 @@ void main() {
   test(
     'loadItem throws ShopItemNotFoundException for an unknown id.',
     () => expect(
-      () => repository.loadItem('unknown'),
+      repository.loadItem('unknown'),
       throwsA(isA<ShopItemNotFoundException>()),
     ),
   );
@@ -41,7 +41,7 @@ void main() {
   test(
     'loadAdaAudio throws ShopItemNotFoundException for an unknown id.',
     () => expect(
-      () => repository.loadAdaAudio('unknown'),
+      repository.loadAdaAudio('unknown'),
       throwsA(isA<ShopItemNotFoundException>()),
     ),
   );
