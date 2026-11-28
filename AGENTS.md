@@ -2,13 +2,13 @@
 
 ## Repository
 
-- `gift_box/` receives and unlocks gifts and emulates a card using NFC Host Card
-  Emulation (HCE). `gift_keys/` manages keys and reads that card. Android is the
-  supported platform.
+- `gift_box/` is the gift. It emulates a card using NFC Host Card Emulation (HCE)
+  and opens when a valid key is presented. `gift_keys/` manages keys and
+  presents them by reading that card. Android is the supported platform.
 - For NFC or HCE changes, inspect both apps for affected behavior.
-- `gift_box` responds to APDUs; `gift_keys` sends them and validates the
-  responses. Change protocol or APDU handling in both apps together. Keep key
-  material and APDU payloads out of logs.
+- `gift_keys` sends APDUs and validates the responses; `gift_box` responds and
+  validates the PIN. Change protocol or APDU handling in both apps together.
+  Keep key material and APDU payloads out of logs.
 
 ## Approach
 

@@ -4,10 +4,10 @@ Three layers. Dependencies point toward `domain`.
 
 ## Layers
 
-| Layer            | Contains                                                      | May import                                                                                                                                                 |
-|------------------|---------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `domain`         | models, repository interfaces, use cases, exceptions          | Dart SDK, pure Dart packages (`equatable`, `collection`, `meta`, `clock`, `file`)                                                                          |
-| `infrastructure` | repository implementations, DTOs                              | `domain`, any package or plugin (not `ui`)                                                                                                                 |
+| Layer            | Contains                                                      | May import                                                                                                                                                   |
+|------------------|---------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `domain`         | models, repository interfaces, use cases, exceptions          | Dart SDK, pure Dart packages (`equatable`, `collection`, `meta`, `clock`, `file`), a shared package's pure entry point (e.g. `package:gift_box/domain.dart`) |
+| `infrastructure` | repository implementations, DTOs                              | `domain`, any package or plugin (not `ui`)                                                                                                                   |
 | `ui`             | cubits, blocs, pages, widgets, router, utils, resources, i18n | `domain`, Flutter and UI packages, `file` (types from `domain`), `injector.dart` (only in `main.dart` and `BlocProvider.create`) |
 
 `injector.dart` is the only file that knows all layers.
@@ -49,7 +49,7 @@ feature logic belongs in its building block.
 | Database, files, NFC, platform, logging     | Repository                                 |
 | Rows or JSON to model                       | DTO                                        |
 | Business rule, sorting, validation          | Domain model or `domain/utils`             |
-| Any action or observed stream a cubit needs | Use case                                   |
+| Cubit action or stream (exceptions below)   | Use case                                   |
 | Data shared between cubits                  | Repository `Stream`, observed via use case |
 | Loading, success, failure state             | Cubit or bloc                              |
 | Text, color, icon, size, formatting         | UI                                         |
@@ -60,24 +60,25 @@ feature logic belongs in its building block.
 
 **Repository:** Interface named after the domain concept (`<Concept>Repository`), implementation prefixed with its
 technology (`<Technology><Concept>Repository`). Converts DTOs to models, logs failures, and translates every technical
-error to an `AppException`. Streams emit the current value on listen. Repositories depend only on `LoggerRepository`; use
-cases combine them.
+exception to an `AppException`. Streams emit the current value on listen. Repositories depend only on
+`LoggerRepository`; use cases combine them.
 
 **DTO:** Suffix `Dto`, `Equatable`. Fields plus `fromJson` and `toDomain`; `toJson` and `fromDomain` only when a write
 goes through the DTO. `fromJson` validates with pattern matching and throws `FormatException`.
 
 **Model:** Business data and rules, `Equatable`. Knows no JSON or rows.
 
-**Use case:** Every cubit action and every stream a cubit observes goes through a use case. One action per class with a
-single `call()`. Depends on repository interfaces only. Use cases, cubits and blocs are plain `class`es so tests can
-mock them.
+**Use case:** Every cubit action and every stream a cubit observes goes through a use case, except UI preferences,
+pure UI timing (e.g. a carousel) and calls on a handle a use case created (e.g. `AudioPlayback`). One action per class
+with a single `call()`. Depends on repository interfaces and injected pure-Dart services like `Clock` or `Random`. Use
+cases, cubits and blocs are plain `class`es so tests can mock them.
 
 **Cubit / bloc:** Cubit by default. Bloc when events need a transformer (`droppable`, `restartable`, debounce), e.g. NFC
 streams. Receives use cases via constructor. Exposes only state: public methods are actions that emit states and return
-no data. Emits sealed states and catches `AppException` subtypes. A cubit whose state cannot fail, like the app
-version, may emit a plain value. Text, navigation
-and `BuildContext` stay in the UI. Cubits communicate only through repository streams. UI preferences (theme,
-language) use `HydratedCubit` directly, without use case or repository. Their types live in `ui/blocs/` (e.g.
+no data. Emits sealed states and catches `AppException` subtypes. A cubit whose state cannot fail, like the app version,
+may emit a plain value. Text, navigation and `BuildContext` stay in the UI. Cubits communicate only through repository
+streams. UI preferences (theme, language) use `HydratedCubit` directly, without use case or repository; they override
+`storagePrefix` with a fixed string, because `--obfuscate` renames types. Their types live in `ui/blocs/` (e.g.
 `LanguageOption`), or come from Flutter (e.g. `ThemeMode`).
 
 **UI:** Provide each cubit with `BlocProvider(create: (_) => Injector.instance<XCubit>())` at the lowest widget that
