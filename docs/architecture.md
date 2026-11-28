@@ -26,6 +26,7 @@ lib/
   ui/
     blocs/             <name>_cubit.dart (+ part <name>_state.dart)
                        <name>_bloc.dart (+ part <name>_event.dart, <name>_state.dart)
+                       <preference>.dart for UI preference types
     i18n/              <locale>.i18n.yaml + generated slang translations
     pages/<name>/      <name>_page.dart, page-specific widgets
     resources/         build-time constants: assets, config, sizes, theme
@@ -70,7 +71,8 @@ mock them.
 **Cubit / bloc:** Cubit by default. Bloc when events need a transformer (`droppable`, `restartable`, debounce), e.g. NFC
 streams. Receives use cases via constructor. Emits sealed states and catches `AppException` subtypes. Text, navigation
 and `BuildContext` stay in the UI. Cubits communicate only through repository streams. UI preferences (theme,
-language) use `HydratedCubit` directly, without use case or repository.
+language) use `HydratedCubit` directly, without use case or repository. Their types live in `ui/blocs/` (e.g.
+`LanguageOption`), or come from Flutter (e.g. `ThemeMode`).
 
 **UI:** The page provides the cubit via `BlocProvider(create: (_) => Injector.instance<XCubit>())`. Widgets
 render with `BlocBuilder` and an exhaustive `switch` over the sealed state. One-off actions use `BlocListener`.

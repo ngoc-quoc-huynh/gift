@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_keys/domain/models/language.dart';
 import 'package:gift_keys/ui/blocs/hydrated_value_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_metas_cubit.dart';
+import 'package:gift_keys/ui/blocs/language_option.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/pages/settings/app_version.dart';
 import 'package:gift_keys/ui/pages/settings/card.dart';

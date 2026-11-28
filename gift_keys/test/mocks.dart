@@ -1,6 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:file/file.dart';
-import 'package:gift_keys/domain/models/language.dart';
 import 'package:gift_keys/domain/repositories/app_info_repository.dart';
 import 'package:gift_keys/domain/repositories/image_repository.dart';
 import 'package:gift_keys/domain/repositories/key_repository.dart';
@@ -26,6 +25,7 @@ import 'package:gift_keys/ui/blocs/image_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_form_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_metas_cubit.dart';
+import 'package:gift_keys/ui/blocs/language_option.dart';
 import 'package:gift_keys/ui/blocs/nfc_discovery_bloc.dart';
 import 'package:gift_keys/ui/blocs/settings_cubit.dart';
 import 'package:gift_keys/ui/blocs/value_cubit.dart';

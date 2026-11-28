@@ -1,4 +1,4 @@
-import 'package:gift_keys/domain/models/language.dart';
+import 'package:gift_keys/ui/blocs/language_option.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
