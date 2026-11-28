@@ -76,20 +76,21 @@ final class const NfcManagerNfcRepository(
       );
 
       final result = response.isSuccess;
-      _loggerRepository.logInfo('Sent NFC command with response: $result');
+      _loggerRepository.logInfo(
+        'Sent ${command.runtimeType} with response: $result',
+      );
 
       return result;
     } on NfcException catch (e, stackTrace) {
-      _fail(e, stackTrace);
-    } on FormatException catch (_, stackTrace) {
-      // The original message contains the command data, e.g. the AID.
-      _fail(const FormatException('Invalid NFC command data.'), stackTrace);
+      _failSendCommand(e, stackTrace);
+    } on FormatException catch (e, stackTrace) {
+      _failSendCommand(e, stackTrace);
     }
   }
 
-  Never _fail(Exception e, StackTrace stackTrace) {
+  Never _failSendCommand(Exception e, StackTrace stackTrace) {
     _loggerRepository.logError(
-      'Sent NFC command failed.',
+      'Sending NFC command failed.',
       error: e,
       stackTrace: stackTrace,
     );

@@ -219,7 +219,7 @@ void main() {
         verify(
           () => loggerRepository.logError(
             any(),
-            error: const FormatException('Invalid NFC command data.'),
+            error: any(named: 'error', that: isA<FormatException>()),
             stackTrace: any(named: 'stackTrace'),
           ),
         ).called(1);
