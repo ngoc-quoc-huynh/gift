@@ -25,7 +25,7 @@ void main() {
       create: (_) => cubit,
       child: TestGoRouter(
         onTestSetup: (context) => WidgetsBinding.instance.addPostFrameCallback(
-          (_) => SettingsLanguageDialog.show(context, LanguageOption.english),
+          (_) => SettingsLanguageDialog.show(context, .english),
         ),
       ),
     );
@@ -36,6 +36,6 @@ void main() {
     await tester.tap(find.byType(TextButton).last);
 
     expect(cubit.state, LanguageOption.english);
-    verify(() => cubit.update(LanguageOption.english)).called(1);
+    verify(() => cubit.update(.english)).called(1);
   });
 }

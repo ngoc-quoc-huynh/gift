@@ -9,7 +9,7 @@ import 'package:gift_keys/ui/widgets/form_field/image/button.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ImagePickerFormField extends FormField<File> {
-  ImagePickerFormField({
+  new({
     required super.initialValue,
     required String validationMessage,
     super.key,
@@ -22,11 +22,7 @@ class ImagePickerFormField extends FormField<File> {
        );
 }
 
-class _Body extends StatelessWidget {
-  const _Body(this.field);
-
-  final FormFieldState<File?> field;
-
+class const _Body(final FormFieldState<File?> field) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     void onImagePicked() => unawaited(_onImagePicked(context));

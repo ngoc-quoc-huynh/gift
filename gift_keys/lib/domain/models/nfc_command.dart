@@ -1,18 +1,10 @@
 import 'package:equatable/equatable.dart';
 
-sealed class NfcCommand extends Equatable {
-  const NfcCommand(this.data);
-
-  final String data;
-
+sealed class const NfcCommand(final String data) extends Equatable {
   @override
   List<Object?> get props => [data];
 }
 
-final class SelectAidCommand extends NfcCommand {
-  const SelectAidCommand(super.data);
-}
+final class const SelectAidCommand(super.data) extends NfcCommand;
 
-final class VerifyPinCommand extends NfcCommand {
-  const VerifyPinCommand(super.data);
-}
+final class const VerifyPinCommand(super.data) extends NfcCommand;

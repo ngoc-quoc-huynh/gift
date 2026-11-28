@@ -28,7 +28,7 @@ void main() {
   test('deleteKeys removes all keys.', () async {
     await repository.saveKey(
       name: 'name',
-      birthday: DateTime.utc(2025),
+      birthday: .utc(2025),
       aid: 'F000000001',
       password: '1234',
     );
@@ -55,7 +55,7 @@ void main() {
 
     await repository.saveKey(
       name: 'name',
-      birthday: DateTime.utc(2025),
+      birthday: .utc(2025),
       aid: 'F000000001',
       password: '1234',
     );

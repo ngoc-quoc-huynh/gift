@@ -14,7 +14,7 @@ void main() {
   final watchKeyMetas = MockWatchKeyMetasUseCase();
   final resetKeys = MockResetKeysUseCase();
   final loadImage = MockLoadImageUseCase();
-  final meta = GiftKeyMeta(id: 1, name: 'A', birthday: DateTime.utc(2025));
+  final meta = GiftKeyMeta(id: 1, name: 'A', birthday: .utc(2025));
 
   KeyMetasCubit build() => KeyMetasCubit(watchKeyMetas, resetKeys, loadImage);
 
@@ -106,7 +106,7 @@ void main() {
       when(watchKeyMetas.call).thenAnswer((_) => controller.stream);
       when(resetKeys.call).thenAnswer((_) async {
         controller.add([]);
-        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(.zero);
         throw const KeyStorageException();
       });
     },

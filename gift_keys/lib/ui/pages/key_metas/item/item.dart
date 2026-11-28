@@ -9,11 +9,8 @@ import 'package:gift_keys/ui/widgets/frosted_card.dart';
 import 'package:gift_keys/ui/widgets/responsive_box.dart';
 import 'package:material_ui/material_ui.dart';
 
-class KeyMetaItem extends StatelessWidget {
-  const KeyMetaItem({required this.meta, super.key});
-
-  final GiftKeyMeta meta;
-
+class const KeyMetaItem({required final GiftKeyMeta meta, super.key})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
@@ -21,8 +18,8 @@ class KeyMetaItem extends StatelessWidget {
     final textTheme = theme.textTheme;
     final colorScheme = theme.colorScheme;
     final textColor = switch (brightness) {
-      Brightness.light => colorScheme.surface,
-      Brightness.dark => colorScheme.inverseSurface,
+      .light => colorScheme.surface,
+      .dark => colorScheme.inverseSurface,
     };
 
     return InkWell(
@@ -37,7 +34,7 @@ class KeyMetaItem extends StatelessWidget {
             child: ResponsiveBox(
               child: FrostedCard(
                 child: Column(
-                  mainAxisSize: MainAxisSize.min,
+                  mainAxisSize: .min,
                   children: [
                     Text(
                       meta.name,

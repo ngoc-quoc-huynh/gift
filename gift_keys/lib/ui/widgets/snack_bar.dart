@@ -2,12 +2,12 @@ import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:gift_keys/ui/utils/theme_data_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
-final class CustomSnackBar extends SnackBar {
-  const CustomSnackBar({
-    required super.content,
-    required super.backgroundColor,
-    super.key,
-  }) : super(behavior: SnackBarBehavior.floating);
+final class const CustomSnackBar({
+  required super.content,
+  required super.backgroundColor,
+  super.key,
+}) extends SnackBar {
+  this : super(behavior: .floating);
 
   static void showSuccess(BuildContext context, String text) => _show(
     context: context,

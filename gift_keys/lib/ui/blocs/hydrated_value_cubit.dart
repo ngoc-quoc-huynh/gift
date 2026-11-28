@@ -2,15 +2,13 @@ import 'package:gift_keys/domain/models/language.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-abstract class HydratedValueCubit<T> extends HydratedCubit<T> {
-  HydratedValueCubit(super.state);
-
+abstract class HydratedValueCubit<T>(super.state) extends HydratedCubit<T> {
   void update(T newState) => emit(newState);
 }
 
-class LanguageOptionHydratedValueCubit
+class LanguageOptionHydratedValueCubit()
     extends HydratedValueCubit<LanguageOption> {
-  LanguageOptionHydratedValueCubit() : super(LanguageOption.system);
+  this : super(.system);
 
   @override
   LanguageOption? fromJson(Map<String, dynamic> json) =>
@@ -22,8 +20,8 @@ class LanguageOptionHydratedValueCubit
   };
 }
 
-class ThemeModeHydratedValueCubit extends HydratedValueCubit<ThemeMode> {
-  ThemeModeHydratedValueCubit() : super(ThemeMode.system);
+class ThemeModeHydratedValueCubit() extends HydratedValueCubit<ThemeMode> {
+  this : super(.system);
 
   @override
   ThemeMode? fromJson(Map<String, dynamic> json) =>

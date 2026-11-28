@@ -12,7 +12,7 @@ void main() {
   final giftKey = GiftKey(
     id: 1,
     name: 'Name',
-    birthday: DateTime.utc(2025),
+    birthday: .utc(2025),
     aid: 'F000000001',
     password: '1234',
   );

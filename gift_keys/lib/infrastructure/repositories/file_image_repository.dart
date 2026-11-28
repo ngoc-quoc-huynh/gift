@@ -7,30 +7,22 @@ import 'package:gift_keys/domain/repositories/logger_repository.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart';
 
-final class FileImageRepository implements ImageRepository {
-  FileImageRepository({
-    required ImagePicker imagePicker,
-    required FileSystem fileSystem,
-    required Directory appDir,
-    required Directory tmpDir,
-    required LoggerRepository loggerRepository,
-  }) : _imagePicker = imagePicker,
-       _fileSystem = fileSystem,
-       _imagesDir = fileSystem.directory(join(appDir.path, 'images')),
-       _tmpDir = tmpDir,
-       _loggerRepository = loggerRepository;
-
-  final ImagePicker _imagePicker;
-  final FileSystem _fileSystem;
-  final Directory _imagesDir;
-  final Directory _tmpDir;
-  final LoggerRepository _loggerRepository;
+final class FileImageRepository({
+  required final ImagePicker _imagePicker,
+  required final FileSystem _fileSystem,
+  required Directory appDir,
+  required final Directory _tmpDir,
+  required final LoggerRepository _loggerRepository,
+}) implements ImageRepository {
+  final Directory _imagesDir = _fileSystem.directory(
+    join(appDir.path, 'images'),
+  );
 
   @override
   Future<File?> pickImageFromGallery() async {
     try {
       final pickedFile = await _imagePicker.pickImage(
-        source: ImageSource.gallery,
+        source: .gallery,
       );
       final result = switch (pickedFile) {
         null => null,
@@ -56,7 +48,7 @@ final class FileImageRepository implements ImageRepository {
       final compressedImage = await FlutterImageCompress.compressAndGetFile(
         path,
         join(_tmpDir.path, 'compressed.webp'),
-        format: CompressFormat.webp,
+        format: .webp,
         minWidth: minWidth,
         quality: 85,
       );

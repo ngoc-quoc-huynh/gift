@@ -1,11 +1,10 @@
 import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ImagePickerButton extends StatelessWidget {
-  const ImagePickerButton({required this.onImagePicked, super.key});
-
-  final VoidCallback onImagePicked;
-
+class const ImagePickerButton({
+  required final VoidCallback onImagePicked,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TextButton(

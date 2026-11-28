@@ -4,23 +4,21 @@ import 'package:gift_keys/ui/pages/key_metas/settings_button.dart';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
-class KeyMetasErrorView extends StatelessWidget {
-  const KeyMetasErrorView({super.key});
-
+class const KeyMetasErrorView({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
       child: Stack(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(
+            padding: const .symmetric(
               horizontal: Sizes.horizontalPadding,
               vertical: Sizes.verticalPadding,
             ),
             child: Center(
               child: Text(
                 context.t.pages.keys.error.load,
-                textAlign: TextAlign.center,
+                textAlign: .center,
                 style: context.textTheme.bodyLarge,
               ),
             ),

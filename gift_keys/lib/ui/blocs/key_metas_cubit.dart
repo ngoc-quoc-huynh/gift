@@ -12,13 +12,13 @@ import 'package:gift_keys/domain/use_cases/watch_key_metas_use_case.dart';
 
 part 'key_metas_state.dart';
 
-class KeyMetasCubit extends Cubit<KeyMetasState> {
-  KeyMetasCubit(this._watchKeyMetas, this._resetKeys, this._loadImage)
-    : super(const KeyMetasLoadInProgress());
+class KeyMetasCubit(
+  final WatchKeyMetasUseCase _watchKeyMetas,
+  final ResetKeysUseCase _resetKeys,
+  final LoadImageUseCase _loadImage,
+) extends Cubit<KeyMetasState> {
+  this : super(const KeyMetasLoadInProgress());
 
-  final WatchKeyMetasUseCase _watchKeyMetas;
-  final ResetKeysUseCase _resetKeys;
-  final LoadImageUseCase _loadImage;
   StreamSubscription<List<GiftKeyMeta>>? _subscription;
 
   Future<void> watch() async {

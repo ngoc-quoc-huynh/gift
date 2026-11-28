@@ -5,11 +5,11 @@ import 'package:gift_keys/domain/use_cases/load_image_use_case.dart';
 import 'package:gift_keys/domain/use_cases/pick_image_use_case.dart';
 
 /// Holds the image selected in the key form.
-class ImageCubit extends Cubit<File?> {
-  ImageCubit(this._loadImage, this._pickImage) : super(null);
-
-  final LoadImageUseCase _loadImage;
-  final PickImageUseCase _pickImage;
+class ImageCubit(
+  final LoadImageUseCase _loadImage,
+  final PickImageUseCase _pickImage,
+) extends Cubit<File?> {
+  this : super(null);
 
   void load(int id) => emit(_loadImage(id));
 

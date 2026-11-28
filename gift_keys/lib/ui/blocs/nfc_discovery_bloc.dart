@@ -11,9 +11,11 @@ import 'package:gift_keys/domain/use_cases/watch_nfc_tags_use_case.dart';
 part 'nfc_discovery_event.dart';
 part 'nfc_discovery_state.dart';
 
-class NfcDiscoveryBloc extends Bloc<NfcDiscoveryEvent, NfcDiscoveryState> {
-  NfcDiscoveryBloc(this._watchNfcTags, this._connectGiftKey)
-    : super(const NfcDiscoveryLoadInProgress()) {
+class NfcDiscoveryBloc(
+  final WatchNfcTagsUseCase _watchNfcTags,
+  final ConnectGiftKeyUseCase _connectGiftKey,
+) extends Bloc<NfcDiscoveryEvent, NfcDiscoveryState> {
+  this : super(const NfcDiscoveryLoadInProgress()) {
     on<NfcDiscoveryInitializeEvent>(
       _onNfcDiscoveryInitializeEvent,
       transformer: droppable(),
@@ -31,9 +33,6 @@ class NfcDiscoveryBloc extends Bloc<NfcDiscoveryEvent, NfcDiscoveryState> {
       transformer: droppable(),
     );
   }
-
-  final WatchNfcTagsUseCase _watchNfcTags;
-  final ConnectGiftKeyUseCase _connectGiftKey;
 
   @visibleForTesting
   StreamSubscription<String>? sub;

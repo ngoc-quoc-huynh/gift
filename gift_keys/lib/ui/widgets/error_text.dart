@@ -1,17 +1,14 @@
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ErrorText extends StatelessWidget {
-  const ErrorText({required this.text, super.key});
-
-  final String text;
-
+class const ErrorText({required final String text, super.key})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
       child: Text(
         text,
-        textAlign: TextAlign.center,
+        textAlign: .center,
         style: context.textTheme.bodyLarge,
       ),
     );

@@ -10,12 +10,10 @@ import 'package:intl/intl.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:sqlite_async/sqlite_async.dart';
 
-final class SqliteKeyRepository implements KeyRepository {
-  const SqliteKeyRepository(this._db, this._loggerRepository);
-
-  final SqliteDatabase _db;
-  final LoggerRepository _loggerRepository;
-
+final class const SqliteKeyRepository(
+  final SqliteDatabase _db,
+  final LoggerRepository _loggerRepository,
+) implements KeyRepository {
   Future<SqliteKeyRepository> initialize() async {
     await _db.initialize();
     final migrations = SqliteMigrations()

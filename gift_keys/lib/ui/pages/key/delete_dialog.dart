@@ -1,15 +1,13 @@
 import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/static/resources/sizes.dart';
 import 'package:gift_keys/ui/blocs/key_form_cubit.dart';
-import 'package:gift_keys/ui/widgets/dialog/alert_action.dart';
 import 'package:gift_keys/ui/widgets/dialog/dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
-class KeyDeleteDialog extends StatelessWidget {
-  const KeyDeleteDialog({super.key});
-
+class const KeyDeleteDialog({super.key}) extends StatelessWidget {
   static Future<void> show(BuildContext context, int id) async {
     final reset = await showDialog<bool>(
       context: context,
@@ -27,14 +25,14 @@ class KeyDeleteDialog extends StatelessWidget {
     return CustomDialog.alert(
       title: context.t.pages.key.deleteDialog.title,
       content: Padding(
-        padding: const EdgeInsets.symmetric(
+        padding: const .symmetric(
           horizontal: Sizes.horizontalPadding,
         ),
         child: Text(context.t.pages.key.deleteDialog.content),
       ),
       actions: [
-        const AlertDialogAction.cancel(),
-        AlertDialogAction.confirm(result: () => true),
+        const .cancel(),
+        .confirm(result: () => true),
       ],
     );
   }

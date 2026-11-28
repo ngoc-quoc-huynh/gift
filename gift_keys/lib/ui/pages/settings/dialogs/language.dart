@@ -7,9 +7,7 @@ import 'package:gift_keys/ui/widgets/dialog/dialog.dart';
 import 'package:gift_keys/ui/widgets/dialog/radio_option.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SettingsLanguageDialog extends StatelessWidget {
-  const SettingsLanguageDialog({super.key});
-
+class const SettingsLanguageDialog({super.key}) extends StatelessWidget {
   static Future<void> show(
     BuildContext context,
     LanguageOption currentOption,

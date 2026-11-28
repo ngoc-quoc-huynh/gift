@@ -6,7 +6,7 @@ import 'package:gift_keys/ui/utils/date_time_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DateFormField extends FormField<DateTime> {
-  DateFormField({required String labelText, super.validator, super.key})
+  new({required String labelText, super.validator, super.key})
     : super(
         builder: (field) => _Body(
           field: field,
@@ -35,22 +35,16 @@ class DateFormField extends FormField<DateTime> {
   }
 }
 
-class _Body extends StatefulWidget {
-  const _Body({
-    required this.field,
-    required this.labelText,
-    required this.onTap,
-  });
-
-  final String labelText;
-  final FormFieldState<DateTime> field;
-  final VoidCallback onTap;
-
+class const _Body({
+  required final FormFieldState<DateTime> field,
+  required final String labelText,
+  required final VoidCallback onTap,
+}) extends StatefulWidget {
   @override
   State<_Body> createState() => _BodyState();
 }
 
-class _BodyState extends State<_Body> {
+class _BodyState() extends State<_Body> {
   final _controller = TextEditingController();
 
   @override

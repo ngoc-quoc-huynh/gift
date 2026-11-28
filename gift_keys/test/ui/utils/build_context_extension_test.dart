@@ -127,19 +127,14 @@ void main() {
   });
 }
 
-final class _Routes {
-  const _Routes._();
-
+final class const _Routes._() {
   static final pageA = Route('page-a');
   static final pageB = Route('page-b');
   static final pageC = Route('page-c');
 }
 
-class _App extends StatelessWidget {
-  const _App(this.onPressed);
-
-  final void Function(BuildContext) onPressed;
-
+class const _App(final void Function(BuildContext) onPressed)
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(

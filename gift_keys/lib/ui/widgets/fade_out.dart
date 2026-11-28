@@ -3,11 +3,8 @@ import 'dart:math';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
-class FadeBox extends StatelessWidget {
-  const FadeBox({required this.child, super.key});
-
-  final Widget child;
-
+class const FadeBox({required final Widget child, super.key})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final screenWidth = context.screenSize.width;

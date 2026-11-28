@@ -1,11 +1,7 @@
 import 'package:file/file.dart';
 import 'package:gift_keys/domain/repositories/image_repository.dart';
 
-class PickImageUseCase {
-  const PickImageUseCase(this._imageRepository);
-
-  final ImageRepository _imageRepository;
-
+class const PickImageUseCase(final ImageRepository _imageRepository) {
   /// Returns the picked image compressed to [minWidth], or `null` if none was
   /// picked.
   Future<File?> call({required int minWidth}) async {

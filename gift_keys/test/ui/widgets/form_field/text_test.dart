@@ -10,7 +10,7 @@ void main() {
         child: CustomTextFormField(
           icon: Icons.person,
           label: 'Name',
-          textInputAction: TextInputAction.done,
+          textInputAction: .done,
           validator: (_) => null,
           onSubmitted: () => submitted = true,
         ),
@@ -18,7 +18,7 @@ void main() {
     );
     await tester.pumpWidget(widget);
     await tester.enterText(find.byType(TextField), 'test');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.testTextInput.receiveAction(.done);
 
     expect(submitted, isTrue);
   });

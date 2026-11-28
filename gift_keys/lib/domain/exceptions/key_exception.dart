@@ -1,9 +1,5 @@
 import 'package:gift_keys/domain/exceptions/app_exception.dart';
 
-final class KeyStorageException extends AppException {
-  const KeyStorageException();
-}
+final class const KeyStorageException() extends AppException;
 
-final class KeyNotFoundException extends AppException {
-  const KeyNotFoundException();
-}
+final class const KeyNotFoundException() extends AppException;

@@ -6,8 +6,6 @@ typedef DateTimeValueCubit = ValueCubit<DateTime?>;
 typedef LanguageOptionValueCubit = ValueCubit<LanguageOption>;
 typedef ThemeModeValueCubit = ValueCubit<ThemeMode>;
 
-class ValueCubit<T> extends Cubit<T> {
-  ValueCubit(super.initialState);
-
+class ValueCubit<T>(super.initialState) extends Cubit<T> {
   void update(T newState) => emit(newState);
 }

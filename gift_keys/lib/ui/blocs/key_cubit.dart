@@ -7,10 +7,8 @@ import 'package:gift_keys/domain/use_cases/load_key_use_case.dart';
 
 part 'key_state.dart';
 
-class KeyCubit extends Cubit<KeyState> {
-  KeyCubit(this._loadKey) : super(const KeyLoadInProgress());
-
-  final LoadKeyUseCase _loadKey;
+class KeyCubit(final LoadKeyUseCase _loadKey) extends Cubit<KeyState> {
+  this : super(const KeyLoadInProgress());
 
   Future<void> load(int id) async {
     emit(const KeyLoadInProgress());

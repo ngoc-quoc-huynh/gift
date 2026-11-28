@@ -1,28 +1,15 @@
 part of 'nfc_discovery_bloc.dart';
 
 @immutable
-sealed class NfcDiscoveryEvent {
-  const NfcDiscoveryEvent();
-}
+sealed class const NfcDiscoveryEvent();
 
-final class NfcDiscoveryInitializeEvent extends NfcDiscoveryEvent {
-  const NfcDiscoveryInitializeEvent({
-    required this.aid,
-    required this.password,
-  });
+final class const NfcDiscoveryInitializeEvent({
+  required final String aid,
+  required final String password,
+}) extends NfcDiscoveryEvent;
 
-  final String aid;
-  final String password;
-}
+final class const NfcDiscoverySendCommandEvent() extends NfcDiscoveryEvent;
 
-final class NfcDiscoverySendCommandEvent extends NfcDiscoveryEvent {
-  const NfcDiscoverySendCommandEvent();
-}
+final class const NfcDiscoveryPauseEvent() extends NfcDiscoveryEvent;
 
-final class NfcDiscoveryPauseEvent extends NfcDiscoveryEvent {
-  const NfcDiscoveryPauseEvent();
-}
-
-final class NfcDiscoveryResumeEvent extends NfcDiscoveryEvent {
-  const NfcDiscoveryResumeEvent();
-}
+final class const NfcDiscoveryResumeEvent() extends NfcDiscoveryEvent;

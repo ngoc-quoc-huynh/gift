@@ -107,7 +107,7 @@ void main() {
       );
 
       final textFormFields = find.byType(CustomTextFormField);
-      await withClock(Clock.fixed(DateTime(2025)), () async {
+      await withClock(.fixed(DateTime(2025)), () async {
         final widget = BlocProvider<KeyMetasCubit>(
           create: (_) => bloc,
           child: MaterialApp.router(theme: theme, routerConfig: goRouter),
@@ -173,7 +173,7 @@ void main() {
       ).thenThrow(const KeyStorageException());
 
       final textFormFields = find.byType(CustomTextFormField);
-      await withClock(Clock.fixed(DateTime(2025)), () async {
+      await withClock(.fixed(DateTime(2025)), () async {
         final widget = MaterialApp(theme: theme, home: const AddKeyPage());
         await tester.pumpWidget(
           TranslationProvider(child: widget),

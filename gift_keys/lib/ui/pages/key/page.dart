@@ -16,11 +16,8 @@ import 'package:gift_keys/ui/widgets/snack_bar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class KeyPage extends StatelessWidget {
-  const KeyPage({required this.giftKey, super.key});
-
-  final GiftKey giftKey;
-
+class const KeyPage({required final GiftKey giftKey, super.key})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider<KeyFormCubit>(
@@ -69,11 +66,7 @@ class KeyPage extends StatelessWidget {
   }
 }
 
-class _Body extends StatelessWidget {
-  const _Body(this.giftKey);
-
-  final GiftKey giftKey;
-
+class const _Body(final GiftKey giftKey) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = context.textTheme;
@@ -81,27 +74,27 @@ class _Body extends StatelessWidget {
 
     return SafeArea(
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.end,
+        mainAxisAlignment: .end,
         children: [
           BlocSelector<KeyFormCubit, KeyFormState, bool>(
             selector: (state) => state is KeyFormLoadInProgress,
             builder: (context, isDeleting) => PopScope(
               canPop: isDeleting,
               child: const Align(
-                alignment: Alignment.topRight,
+                alignment: .topRight,
                 child: KeyNfcStatus(),
               ),
             ),
           ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.symmetric(
+              padding: const .symmetric(
                 horizontal: Sizes.horizontalPadding,
                 vertical: Sizes.verticalPadding,
               ),
               child: ResponsiveBox(
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
+                  mainAxisAlignment: .end,
                   children: [
                     Expanded(
                       child: RiveKey(

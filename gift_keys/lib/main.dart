@@ -40,9 +40,7 @@ void _registerErrorHandlers(LoggerRepository loggerRepository) {
   };
 }
 
-class App extends StatelessWidget {
-  const App({super.key});
-
+class const App({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
@@ -59,14 +57,12 @@ class App extends StatelessWidget {
   }
 }
 
-class _Body extends StatefulWidget {
-  const _Body();
-
+class const _Body() extends StatefulWidget {
   @override
   State<_Body> createState() => _BodyState();
 }
 
-class _BodyState extends State<_Body> {
+class _BodyState() extends State<_Body> {
   @override
   void initState() {
     super.initState();
@@ -99,8 +95,8 @@ class _BodyState extends State<_Body> {
 
   void _onLanguageOptionChanged(BuildContext _, LanguageOption option) =>
       LocaleSettings.setLocaleSync(switch (option) {
-        LanguageOption.english => AppLocale.en,
-        LanguageOption.german => AppLocale.de,
-        LanguageOption.system => AppLocaleUtils.findDeviceLocale(),
+        .english => .en,
+        .german => .de,
+        .system => AppLocaleUtils.findDeviceLocale(),
       });
 }

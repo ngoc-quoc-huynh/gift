@@ -91,7 +91,7 @@ void main() {
         TranslationProvider(child: widget),
       );
       await tester.enterText(find.byType(CustomTextFormField).last, '1234');
-      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.testTextInput.receiveAction(.done);
 
       expect(resultImagePath, file.path);
       expect(resultName, giftKey.name);

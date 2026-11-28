@@ -187,7 +187,7 @@ void main() {
     testWidgets('shows language snack bar in the new language.', (
       tester,
     ) async {
-      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.en));
+      addTearDown(() => LocaleSettings.setLocaleSync(.en));
       whenListen(
         themeModeCubit,
         const Stream<ThemeMode>.empty(),
@@ -208,7 +208,7 @@ void main() {
       final localeListener =
           BlocListener<LanguageOptionHydratedValueCubit, LanguageOption>(
             bloc: languageOptionCubit,
-            listener: (_, _) => LocaleSettings.setLocaleSync(AppLocale.de),
+            listener: (_, _) => LocaleSettings.setLocaleSync(.de),
             child: app,
           );
       await tester.pumpWidget(TranslationProvider(child: localeListener));

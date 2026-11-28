@@ -1,17 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-class SettingsItem extends StatelessWidget {
-  const SettingsItem({
-    required this.icon,
-    required this.title,
-    required this.onTap,
-    super.key,
-  });
-
-  final IconData icon;
-  final String title;
-  final VoidCallback onTap;
-
+class const SettingsItem({
+  required final IconData icon,
+  required final String title,
+  required final VoidCallback onTap,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(

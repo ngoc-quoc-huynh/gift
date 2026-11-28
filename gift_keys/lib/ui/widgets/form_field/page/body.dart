@@ -13,23 +13,17 @@ import 'package:gift_keys/ui/widgets/form_field/page/page.dart';
 import 'package:gift_keys/ui/widgets/form_field/text.dart';
 import 'package:material_ui/material_ui.dart';
 
-class FormFieldPageBody extends StatefulWidget {
-  const FormFieldPageBody({
-    required this.buttonTitle,
-    required this.giftKey,
-    required this.onSubmitted,
-    super.key,
-  });
-
-  final String buttonTitle;
-  final GiftKey? giftKey;
-  final FormFieldSubmitCallback onSubmitted;
-
+class const FormFieldPageBody({
+  required final String buttonTitle,
+  required final GiftKey? giftKey,
+  required final FormFieldSubmitCallback onSubmitted,
+  super.key,
+}) extends StatefulWidget {
   @override
   State<FormFieldPageBody> createState() => _FormFieldPageBodyState();
 }
 
-class _FormFieldPageBodyState extends State<FormFieldPageBody> {
+class _FormFieldPageBodyState() extends State<FormFieldPageBody> {
   late final TextEditingController _aidController;
   late final TextEditingController _nameController;
   late final TextEditingController _passwordController;
@@ -60,7 +54,7 @@ class _FormFieldPageBodyState extends State<FormFieldPageBody> {
         child: IgnorePointer(
           ignoring: isLoading,
           child: ListView(
-            padding: const EdgeInsets.symmetric(
+            padding: const .symmetric(
               horizontal: Sizes.horizontalPadding,
               vertical: Sizes.verticalPadding,
             ),
@@ -75,9 +69,9 @@ class _FormFieldPageBodyState extends State<FormFieldPageBody> {
                 icon: Icons.person,
                 label: context.t.widgets.form.name.hint,
                 autofillHints: const [AutofillHints.name],
-                keyboardType: TextInputType.name,
-                textCapitalization: TextCapitalization.words,
-                textInputAction: TextInputAction.next,
+                keyboardType: .name,
+                textCapitalization: .words,
+                textInputAction: .next,
                 validator: validators.validateName,
               ),
               const SizedBox(height: 10),
@@ -90,9 +84,9 @@ class _FormFieldPageBodyState extends State<FormFieldPageBody> {
                 controller: _aidController,
                 label: context.t.widgets.form.aid.hint,
                 icon: Icons.badge,
-                keyboardType: TextInputType.visiblePassword,
-                textInputAction: TextInputAction.next,
-                textCapitalization: TextCapitalization.characters,
+                keyboardType: .visiblePassword,
+                textInputAction: .next,
+                textCapitalization: .characters,
                 validator: validators.validateAid,
               ),
               const SizedBox(height: 10),
@@ -101,8 +95,8 @@ class _FormFieldPageBodyState extends State<FormFieldPageBody> {
                 label: context.t.widgets.form.password.hint,
                 icon: Icons.lock,
                 autofillHints: const [AutofillHints.newPassword],
-                keyboardType: TextInputType.visiblePassword,
-                textInputAction: TextInputAction.done,
+                keyboardType: .visiblePassword,
+                textInputAction: .done,
                 validator: validators.validatePassword,
                 onSubmitted: () => _onSubmitted(context),
               ),

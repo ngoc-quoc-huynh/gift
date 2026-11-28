@@ -11,9 +11,7 @@ import 'package:gift_keys/ui/pages/key_metas/settings_button.dart';
 import 'package:gift_keys/ui/widgets/loading_indicator.dart';
 import 'package:material_ui/material_ui.dart';
 
-class KeyMetasPage extends StatelessWidget {
-  const KeyMetasPage({super.key});
-
+class const KeyMetasPage({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -28,16 +26,12 @@ class KeyMetasPage extends StatelessWidget {
   }
 }
 
-class _Body extends StatefulWidget {
-  const _Body(this.metas);
-
-  final List<GiftKeyMeta> metas;
-
+class const _Body(final List<GiftKeyMeta> metas) extends StatefulWidget {
   @override
   State<_Body> createState() => _BodyState();
 }
 
-class _BodyState extends State<_Body> {
+class _BodyState() extends State<_Body> {
   late final CarouselController _controller;
 
   @override
@@ -79,8 +73,8 @@ class _BodyState extends State<_Body> {
   Widget build(BuildContext context) {
     return CarouselView(
       controller: _controller,
-      itemExtent: double.infinity,
-      padding: EdgeInsets.zero,
+      itemExtent: .infinity,
+      padding: .zero,
       shape: const RoundedRectangleBorder(),
       enableSplash: false,
       itemSnapping: true,
@@ -89,7 +83,7 @@ class _BodyState extends State<_Body> {
           child: Stack(
             children: [
               Padding(
-                padding: EdgeInsets.symmetric(
+                padding: .symmetric(
                   horizontal: Sizes.horizontalPadding,
                 ),
                 child: KeyMetaAddButton(),

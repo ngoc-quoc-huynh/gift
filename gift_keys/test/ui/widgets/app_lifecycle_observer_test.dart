@@ -14,7 +14,7 @@ void main() {
         ),
       ),
     );
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    tester.binding.handleAppLifecycleStateChanged(.resumed);
     await tester.pump();
 
     expect(wasCalled, isTrue);

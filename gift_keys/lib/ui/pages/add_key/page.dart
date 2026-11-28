@@ -11,9 +11,7 @@ import 'package:gift_keys/ui/widgets/snack_bar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class AddKeyPage extends StatelessWidget {
-  const AddKeyPage({super.key});
-
+class const AddKeyPage({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider<KeyFormCubit>(

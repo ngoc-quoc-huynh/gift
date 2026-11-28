@@ -1,31 +1,23 @@
 part of 'nfc_discovery_bloc.dart';
 
 @immutable
-sealed class NfcDiscoveryState extends Equatable {
-  const NfcDiscoveryState();
-
+sealed class const NfcDiscoveryState() extends Equatable {
   @override
   List<Object?> get props => [];
 }
 
-final class NfcDiscoveryLoadInProgress extends NfcDiscoveryState {
-  const NfcDiscoveryLoadInProgress();
-}
+final class const NfcDiscoveryLoadInProgress() extends NfcDiscoveryState;
 
-final class NfcDiscoveryConnectInProgress extends NfcDiscoveryState {
-  const NfcDiscoveryConnectInProgress(this.aid, this.password);
-
-  final String aid;
-  final String password;
-
+final class const NfcDiscoveryConnectInProgress(
+  final String aid,
+  final String password,
+) extends NfcDiscoveryState {
   @override
   List<Object?> get props => [aid, password];
 }
 
-final class NfcDiscoveryConnectOnSuccess extends NfcDiscoveryConnectInProgress {
-  const NfcDiscoveryConnectOnSuccess(super.aid, super.password);
-}
+final class const NfcDiscoveryConnectOnSuccess(super.aid, super.password)
+    extends NfcDiscoveryConnectInProgress;
 
-final class NfcDiscoveryConnectOnFailure extends NfcDiscoveryConnectInProgress {
-  const NfcDiscoveryConnectOnFailure(super.aid, super.password);
-}
+final class const NfcDiscoveryConnectOnFailure(super.aid, super.password)
+    extends NfcDiscoveryConnectInProgress;

@@ -17,9 +17,7 @@ import 'package:gift_keys/ui/widgets/key/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-final class GoRouterConfig {
-  const GoRouterConfig._();
-
+final class const GoRouterConfig._() {
   static final _rootNavigatorKey = GlobalKey<NavigatorState>(
     debugLabel: 'root',
   );

@@ -3,11 +3,8 @@ import 'package:gift_keys/domain/repositories/logger_repository.dart';
 import 'package:logger/logger.dart';
 
 @immutable
-final class ConsoleLoggerRepository implements LoggerRepository {
-  const ConsoleLoggerRepository(this._logger);
-
-  final Logger _logger;
-
+final class const ConsoleLoggerRepository(final Logger _logger)
+    implements LoggerRepository {
   @override
   void logException(
     String message, {

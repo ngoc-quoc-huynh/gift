@@ -3,27 +3,25 @@ import 'package:gift_keys/static/resources/sizes.dart';
 import 'package:gift_keys/static/resources/theme_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
-final class CustomTheme {
-  const CustomTheme._();
-
+final class const CustomTheme._() {
   static ThemeData lightTheme(TextTheme textTheme) =>
-      _themeData(Brightness.light, textTheme);
+      _themeData(.light, textTheme);
 
   static ThemeData darkTheme(TextTheme textTheme) =>
-      _themeData(Brightness.dark, textTheme);
+      _themeData(.dark, textTheme);
 
   static ThemeData _themeData(Brightness brightness, TextTheme textTheme) {
     final colorScheme = _colorScheme(brightness);
     return ThemeData(
       colorScheme: colorScheme,
       dialogTheme: const DialogThemeData(
-        actionsPadding: EdgeInsets.only(
+        actionsPadding: .only(
           left: Sizes.horizontalPadding,
           right: Sizes.horizontalPadding,
           bottom: Sizes.verticalPadding / 2,
         ),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(12)),
+          borderRadius: .all(.circular(12)),
         ),
       ),
       extensions: [const CustomThemeColors().harmonized(colorScheme)],
@@ -31,7 +29,7 @@ final class CustomTheme {
         border: OutlineInputBorder(),
       ),
       pageTransitionsTheme: PageTransitionsTheme(
-        builders: Map.fromEntries(
+        builders: .fromEntries(
           TargetPlatform.values.map(
             (platform) =>
                 MapEntry(platform, const FadeForwardsPageTransitionsBuilder()),
@@ -47,9 +45,8 @@ final class CustomTheme {
     );
   }
 
-  static ColorScheme _colorScheme(Brightness brightness) =>
-      ColorScheme.fromSeed(
-        brightness: brightness,
-        seedColor: Colors.purple,
-      ).harmonized();
+  static ColorScheme _colorScheme(Brightness brightness) => .fromSeed(
+    brightness: brightness,
+    seedColor: Colors.purple,
+  ).harmonized();
 }

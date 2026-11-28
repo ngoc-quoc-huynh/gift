@@ -1,26 +1,16 @@
 part of 'key_cubit.dart';
 
 @immutable
-sealed class KeyState extends Equatable {
-  const KeyState();
-
+sealed class const KeyState() extends Equatable {
   @override
   List<Object?> get props => [];
 }
 
-final class KeyLoadInProgress extends KeyState {
-  const KeyLoadInProgress();
-}
+final class const KeyLoadInProgress() extends KeyState;
 
-final class KeyLoadOnSuccess extends KeyState {
-  const KeyLoadOnSuccess(this.giftKey);
-
-  final GiftKey giftKey;
-
+final class const KeyLoadOnSuccess(final GiftKey giftKey) extends KeyState {
   @override
   List<Object?> get props => [giftKey];
 }
 
-final class KeyLoadOnFailure extends KeyState {
-  const KeyLoadOnFailure();
-}
+final class const KeyLoadOnFailure() extends KeyState;

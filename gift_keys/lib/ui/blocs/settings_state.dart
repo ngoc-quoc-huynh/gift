@@ -1,11 +1,8 @@
 part of 'settings_cubit.dart';
 
 @immutable
-final class SettingsState extends Equatable {
-  const SettingsState({required this.version});
-
-  final String version;
-
+final class const SettingsState({required final String version})
+    extends Equatable {
   @override
   List<Object?> get props => [version];
 }

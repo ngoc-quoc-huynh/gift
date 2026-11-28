@@ -8,9 +8,7 @@ import 'package:gift_keys/ui/widgets/app_lifecycle_observer.dart';
 import 'package:gift_keys/ui/widgets/snack_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
-class KeyNfcStatus extends StatelessWidget {
-  const KeyNfcStatus({super.key});
-
+class const KeyNfcStatus({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider<NfcStatusCubit>(

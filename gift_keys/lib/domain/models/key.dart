@@ -1,20 +1,12 @@
 import 'package:equatable/equatable.dart';
 
-final class GiftKey extends Equatable {
-  const GiftKey({
-    required this.id,
-    required this.name,
-    required this.birthday,
-    required this.aid,
-    required this.password,
-  });
-
-  final int id;
-  final String name;
-  final DateTime birthday;
-  final String aid;
-  final String password;
-
+final class const GiftKey({
+  required final int id,
+  required final String name,
+  required final DateTime birthday,
+  required final String aid,
+  required final String password,
+}) extends Equatable {
   @override
   List<Object?> get props => [id, name, birthday, aid, password];
 }

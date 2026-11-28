@@ -8,15 +8,12 @@ import 'package:gift_keys/static/config.dart';
 
 part 'settings_state.dart';
 
-class SettingsCubit extends Cubit<SettingsState> {
-  SettingsCubit(
-    this._clearCache,
-    this._openUri,
-    LoadAppVersionUseCase loadAppVersion,
-  ) : super(SettingsState(version: loadAppVersion()));
-
-  final ClearCacheUseCase _clearCache;
-  final OpenUriUseCase _openUri;
+class SettingsCubit(
+  final ClearCacheUseCase _clearCache,
+  final OpenUriUseCase _openUri,
+  LoadAppVersionUseCase loadAppVersion,
+) extends Cubit<SettingsState> {
+  this : super(SettingsState(version: loadAppVersion()));
 
   Future<void> clearCache() => _clearCache();
 

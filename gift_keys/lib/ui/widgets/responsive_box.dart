@@ -1,10 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-class ResponsiveBox extends StatelessWidget {
-  const ResponsiveBox({required this.child, super.key});
-
-  final Widget child;
-
+class const ResponsiveBox({required final Widget child, super.key})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ConstrainedBox(

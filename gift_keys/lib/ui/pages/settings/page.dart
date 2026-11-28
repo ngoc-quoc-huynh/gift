@@ -20,9 +20,7 @@ import 'package:gift_keys/ui/widgets/responsive_box.dart';
 import 'package:gift_keys/ui/widgets/snack_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key});
-
+class const SettingsPage({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final translations = context.t.pages.settings;
@@ -32,7 +30,7 @@ class SettingsPage extends StatelessWidget {
       body: Center(
         child: ResponsiveBox(
           child: ListView(
-            padding: const EdgeInsets.symmetric(
+            padding: const .symmetric(
               horizontal: Sizes.horizontalPadding,
               vertical: Sizes.verticalPadding,
             ),

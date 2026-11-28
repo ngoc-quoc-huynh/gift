@@ -1,16 +1,10 @@
 import 'package:equatable/equatable.dart';
 
-final class GiftKeyMeta extends Equatable implements Comparable<GiftKeyMeta> {
-  const GiftKeyMeta({
-    required this.id,
-    required this.name,
-    required this.birthday,
-  });
-
-  final int id;
-  final String name;
-  final DateTime birthday;
-
+final class const GiftKeyMeta({
+  required final int id,
+  required final String name,
+  required final DateTime birthday,
+}) extends Equatable implements Comparable<GiftKeyMeta> {
   /// Sorts younger birthdays first, then by name.
   @override
   int compareTo(GiftKeyMeta other) => switch (other.birthday.compareTo(

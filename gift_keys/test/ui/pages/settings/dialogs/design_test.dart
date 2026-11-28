@@ -24,7 +24,7 @@ void main() {
       create: (_) => cubit,
       child: TestGoRouter(
         onTestSetup: (context) => WidgetsBinding.instance.addPostFrameCallback(
-          (_) => SettingsDesignDialog.show(context, ThemeMode.light),
+          (_) => SettingsDesignDialog.show(context, .light),
         ),
       ),
     );
@@ -35,6 +35,6 @@ void main() {
     await tester.tap(find.byType(TextButton).last);
 
     expect(cubit.state, ThemeMode.light);
-    verify(() => cubit.update(ThemeMode.light)).called(1);
+    verify(() => cubit.update(.light)).called(1);
   });
 }

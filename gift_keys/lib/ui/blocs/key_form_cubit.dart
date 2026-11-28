@@ -9,13 +9,12 @@ import 'package:gift_keys/domain/use_cases/update_key_use_case.dart';
 
 part 'key_form_state.dart';
 
-class KeyFormCubit extends Cubit<KeyFormState> {
-  KeyFormCubit(this._addKey, this._updateKey, this._deleteKey)
-    : super(const KeyFormInitial());
-
-  final AddKeyUseCase _addKey;
-  final UpdateKeyUseCase _updateKey;
-  final DeleteKeyUseCase _deleteKey;
+class KeyFormCubit(
+  final AddKeyUseCase _addKey,
+  final UpdateKeyUseCase _updateKey,
+  final DeleteKeyUseCase _deleteKey,
+) extends Cubit<KeyFormState> {
+  this : super(const KeyFormInitial());
 
   Future<void> add({
     required String imagePath,

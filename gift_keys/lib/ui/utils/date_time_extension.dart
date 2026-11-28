@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 
 extension DateTimeExtension on DateTime {
   String formatDate(AppLocale locale) => DateFormat(switch (locale) {
-    AppLocale.de => 'dd.MM.yyyy',
-    AppLocale.en => 'MM/dd/yyyy',
+    .de => 'dd.MM.yyyy',
+    .en => 'MM/dd/yyyy',
   }).format(this);
 }

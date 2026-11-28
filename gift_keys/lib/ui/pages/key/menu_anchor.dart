@@ -8,11 +8,8 @@ import 'package:gift_keys/ui/router/routes.dart';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
-class KeyMenuAnchor extends StatelessWidget {
-  const KeyMenuAnchor({required this.id, super.key});
-
-  final int id;
-
+class const KeyMenuAnchor({required final int id, super.key})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MenuAnchor(

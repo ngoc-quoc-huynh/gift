@@ -3,11 +3,10 @@ import 'package:gift_keys/domain/models/key.dart';
 import 'package:gift_keys/ui/blocs/key_cubit.dart';
 import 'package:material_ui/material_ui.dart';
 
-class KeyPageBuilder extends StatelessWidget {
-  const KeyPageBuilder({required this.builder, super.key});
-
-  final Widget Function(GiftKey) builder;
-
+class const KeyPageBuilder({
+  required final Widget Function(GiftKey) builder,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<KeyCubit, KeyState>(

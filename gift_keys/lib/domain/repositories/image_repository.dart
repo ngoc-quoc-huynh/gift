@@ -1,8 +1,6 @@
 import 'package:file/file.dart';
 
 abstract interface class ImageRepository {
-  const ImageRepository();
-
   Future<File?> pickImageFromGallery();
 
   Future<File?> compressImage(String path, int minWidth);

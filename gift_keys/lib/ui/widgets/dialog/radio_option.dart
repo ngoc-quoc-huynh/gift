@@ -1,20 +1,15 @@
 import 'package:gift_keys/static/resources/sizes.dart';
 import 'package:material_ui/material_ui.dart';
 
-class RadioDialogOption<T> extends StatelessWidget {
-  const RadioDialogOption({
-    required this.title,
-    required this.value,
-    super.key,
-  });
-
-  final String title;
-  final T value;
-
+class const RadioDialogOption<T>({
+  required final String title,
+  required final T value,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return RadioListTile<T>(
-      contentPadding: const EdgeInsets.symmetric(
+      contentPadding: const .symmetric(
         horizontal: Sizes.horizontalPadding,
       ),
       title: Text(title),

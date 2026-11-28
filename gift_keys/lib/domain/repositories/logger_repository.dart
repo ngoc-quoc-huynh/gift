@@ -1,6 +1,4 @@
 abstract interface class LoggerRepository {
-  const LoggerRepository();
-
   void logException(
     String message, {
     required Exception exception,

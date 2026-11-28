@@ -14,11 +14,8 @@ import 'package:gift_keys/ui/widgets/snack_bar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class EditKeyPage extends StatelessWidget {
-  const EditKeyPage({required this.giftKey, super.key});
-
-  final GiftKey giftKey;
-
+class const EditKeyPage({required final GiftKey giftKey, super.key})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PopScope<bool>(

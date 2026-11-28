@@ -2,12 +2,10 @@ import 'package:gift_keys/domain/models/key_meta.dart';
 import 'package:gift_keys/domain/repositories/image_repository.dart';
 import 'package:gift_keys/domain/repositories/key_repository.dart';
 
-class UpdateKeyUseCase {
-  const UpdateKeyUseCase(this._keyRepository, this._imageRepository);
-
-  final KeyRepository _keyRepository;
-  final ImageRepository _imageRepository;
-
+class const UpdateKeyUseCase(
+  final KeyRepository _keyRepository,
+  final ImageRepository _imageRepository,
+) {
   Future<GiftKeyMeta> call({
     required int id,
     required String imagePath,

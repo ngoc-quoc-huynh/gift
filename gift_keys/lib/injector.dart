@@ -42,10 +42,8 @@ import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqlite_async/sqlite_async.dart';
 
-final class Injector {
-  const Injector._();
-
-  static final GetIt instance = GetIt.instance;
+final class const Injector._() {
+  static final GetIt instance = .instance;
 
   /// Registers the logger first, so startup errors can be logged.
   static void setupLogger() => instance.registerLazySingleton<LoggerRepository>(

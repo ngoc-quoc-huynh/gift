@@ -1,10 +1,8 @@
 import 'package:gift_keys/static/i18n/translations.g.dart';
 
-final class FormValidators {
-  const FormValidators(this._translations);
-
-  final Translations$widgets$form$en _translations;
-
+final class const FormValidators(
+  final Translations$widgets$form$en _translations,
+) {
   String? validateAid(String? val) {
     late final validation = _translations.aid.validation;
 

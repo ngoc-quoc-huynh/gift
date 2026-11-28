@@ -2,8 +2,6 @@ import 'package:gift_keys/domain/models/key.dart';
 import 'package:gift_keys/domain/models/key_meta.dart';
 
 abstract interface class KeyRepository {
-  const KeyRepository();
-
   Future<GiftKeyMeta> saveKey({
     required String name,
     required DateTime birthday,

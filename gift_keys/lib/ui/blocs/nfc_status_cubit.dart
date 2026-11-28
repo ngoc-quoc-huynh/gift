@@ -5,11 +5,9 @@ import 'package:gift_keys/domain/use_cases/check_nfc_enabled_use_case.dart';
 
 part 'nfc_status_state.dart';
 
-class NfcStatusCubit extends Cubit<NfcStatusState> {
-  NfcStatusCubit(this._checkNfcEnabled)
-    : super(const NfcStatusLoadInProgress());
-
-  final CheckNfcEnabledUseCase _checkNfcEnabled;
+class NfcStatusCubit(final CheckNfcEnabledUseCase _checkNfcEnabled)
+    extends Cubit<NfcStatusState> {
+  this : super(const NfcStatusLoadInProgress());
 
   Future<void> check() async =>
       emit(NfcStatusLoadOnSuccess(isEnabled: await _checkNfcEnabled()));

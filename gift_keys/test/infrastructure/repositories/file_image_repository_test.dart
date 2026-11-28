@@ -33,7 +33,7 @@ void main() {
     test('returns correctly when file is picked.', () async {
       final file = XFile(join(tmpDir.path, 'test.jpg'));
       when(
-        () => imagePicker.pickImage(source: ImageSource.gallery),
+        () => imagePicker.pickImage(source: .gallery),
       ).thenAnswer((_) async => file);
       final result = await repository.pickImageFromGallery();
 
@@ -41,7 +41,7 @@ void main() {
       expect(result!.path, file.path);
 
       final verifications = verifyInOrder([
-        () => imagePicker.pickImage(source: ImageSource.gallery),
+        () => imagePicker.pickImage(source: .gallery),
         () => loggerRepository.logInfo(any()),
       ]);
       for (final verification in verifications) {
@@ -51,7 +51,7 @@ void main() {
 
     test('returns correctly when no file is picked.', () async {
       when(
-        () => imagePicker.pickImage(source: ImageSource.gallery),
+        () => imagePicker.pickImage(source: .gallery),
       ).thenAnswer((_) async => null);
 
       final result = await repository.pickImageFromGallery();
@@ -59,7 +59,7 @@ void main() {
       expect(result, isNull);
 
       final verifications = verifyInOrder([
-        () => imagePicker.pickImage(source: ImageSource.gallery),
+        () => imagePicker.pickImage(source: .gallery),
         () => loggerRepository.logInfo(any()),
       ]);
       for (final verification in verifications) {
@@ -69,7 +69,7 @@ void main() {
 
     test('returns correctly PlatformException is thrown.', () async {
       when(
-        () => imagePicker.pickImage(source: ImageSource.gallery),
+        () => imagePicker.pickImage(source: .gallery),
       ).thenThrow(PlatformException(code: 'code'));
 
       final result = await repository.pickImageFromGallery();
@@ -77,7 +77,7 @@ void main() {
       expect(result, isNull);
 
       final verifications = verifyInOrder([
-        () => imagePicker.pickImage(source: ImageSource.gallery),
+        () => imagePicker.pickImage(source: .gallery),
         () => loggerRepository.logException(
           any(),
           exception: any(named: 'exception'),

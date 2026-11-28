@@ -2,12 +2,9 @@ import 'package:dynamic_color/dynamic_color.dart';
 import 'package:equatable/equatable.dart';
 import 'package:material_ui/material_ui.dart';
 
-class CustomThemeColors extends ThemeExtension<CustomThemeColors>
+class const CustomThemeColors({final Color success = Colors.green})
+    extends ThemeExtension<CustomThemeColors>
     with Equatable {
-  const CustomThemeColors({this.success = Colors.green});
-
-  final Color success;
-
   @override
   CustomThemeColors copyWith({Color? success, Color? warning}) =>
       CustomThemeColors(success: success ?? this.success);

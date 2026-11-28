@@ -1,10 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-class SettingsCard extends StatelessWidget {
-  const SettingsCard({required this.children, super.key});
-
-  final List<Widget> children;
-
+class const SettingsCard({required final List<Widget> children, super.key})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(

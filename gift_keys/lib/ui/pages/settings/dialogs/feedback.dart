@@ -6,9 +6,7 @@ import 'package:gift_keys/ui/widgets/dialog/dialog.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SettingsFeedbackDialog extends StatelessWidget {
-  const SettingsFeedbackDialog({super.key});
-
+class const SettingsFeedbackDialog({super.key}) extends StatelessWidget {
   static Future<void> show(BuildContext context) async {
     final giveFeedback = await showDialog<bool>(
       context: context,
@@ -27,7 +25,7 @@ class SettingsFeedbackDialog extends StatelessWidget {
     return CustomDialog.normal(
       title: translations.title,
       content: Padding(
-        padding: const EdgeInsets.symmetric(
+        padding: const .symmetric(
           horizontal: Sizes.horizontalPadding,
         ),
         child: Text(translations.content),

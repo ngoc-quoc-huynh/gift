@@ -2,14 +2,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/static/resources/sizes.dart';
 import 'package:gift_keys/ui/blocs/settings_cubit.dart';
-import 'package:gift_keys/ui/widgets/dialog/alert_action.dart';
 import 'package:gift_keys/ui/widgets/dialog/dialog.dart';
 import 'package:gift_keys/ui/widgets/snack_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SettingsCacheDialog extends StatelessWidget {
-  const SettingsCacheDialog({super.key});
-
+class const SettingsCacheDialog({super.key}) extends StatelessWidget {
   static Future<void> show(BuildContext context) async {
     final delete = await showDialog<bool>(
       context: context,
@@ -34,14 +31,14 @@ class SettingsCacheDialog extends StatelessWidget {
     return CustomDialog.alert(
       title: context.t.pages.settings.dialogs.cache.title,
       content: Padding(
-        padding: const EdgeInsets.symmetric(
+        padding: const .symmetric(
           horizontal: Sizes.horizontalPadding,
         ),
         child: Text(context.t.pages.settings.dialogs.cache.content),
       ),
       actions: [
-        const AlertDialogAction.cancel(),
-        AlertDialogAction.confirm(result: () => true),
+        const .cancel(),
+        .confirm(result: () => true),
       ],
     );
   }

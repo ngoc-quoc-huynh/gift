@@ -1,22 +1,15 @@
 part of 'nfc_status_cubit.dart';
 
 @immutable
-sealed class NfcStatusState extends Equatable {
-  const NfcStatusState();
-
+sealed class const NfcStatusState() extends Equatable {
   @override
   List<Object?> get props => [];
 }
 
-final class NfcStatusLoadInProgress extends NfcStatusState {
-  const NfcStatusLoadInProgress();
-}
+final class const NfcStatusLoadInProgress() extends NfcStatusState;
 
-final class NfcStatusLoadOnSuccess extends NfcStatusState {
-  const NfcStatusLoadOnSuccess({required this.isEnabled});
-
-  final bool isEnabled;
-
+final class const NfcStatusLoadOnSuccess({required final bool isEnabled})
+    extends NfcStatusState {
   @override
   List<Object?> get props => [isEnabled];
 }

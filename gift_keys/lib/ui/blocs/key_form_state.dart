@@ -1,34 +1,21 @@
 part of 'key_form_cubit.dart';
 
 @immutable
-sealed class KeyFormState extends Equatable {
-  const KeyFormState();
-
+sealed class const KeyFormState() extends Equatable {
   @override
   List<Object?> get props => [];
 }
 
-final class KeyFormInitial extends KeyFormState {
-  const KeyFormInitial();
-}
+final class const KeyFormInitial() extends KeyFormState;
 
-final class KeyFormLoadInProgress extends KeyFormState {
-  const KeyFormLoadInProgress();
-}
+final class const KeyFormLoadInProgress() extends KeyFormState;
 
-final class KeyFormLoadOnSuccess extends KeyFormState {
-  const KeyFormLoadOnSuccess(this.meta);
-
-  final GiftKeyMeta meta;
-
+final class const KeyFormLoadOnSuccess(final GiftKeyMeta meta)
+    extends KeyFormState {
   @override
   List<Object?> get props => [meta];
 }
 
-final class KeyFormDeleteOnSuccess extends KeyFormState {
-  const KeyFormDeleteOnSuccess();
-}
+final class const KeyFormDeleteOnSuccess() extends KeyFormState;
 
-final class KeyFormLoadOnFailure extends KeyFormState {
-  const KeyFormLoadOnFailure();
-}
+final class const KeyFormLoadOnFailure() extends KeyFormState;

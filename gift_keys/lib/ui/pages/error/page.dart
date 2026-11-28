@@ -4,17 +4,14 @@ import 'package:gift_keys/ui/widgets/error_text.dart';
 import 'package:gift_keys/ui/widgets/responsive_box.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ErrorPage extends StatelessWidget {
-  const ErrorPage({required this.url, super.key});
-
-  final String url;
-
+class const ErrorPage({required final String url, super.key})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(context.t.pages.error.appBar)),
       body: Padding(
-        padding: const EdgeInsets.symmetric(
+        padding: const .symmetric(
           horizontal: Sizes.horizontalPadding,
         ),
         child: Center(

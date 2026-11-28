@@ -4,9 +4,7 @@ import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:gift_keys/ui/widgets/fade_out.dart';
 import 'package:material_ui/material_ui.dart';
 
-class KeyMetaAddButton extends StatelessWidget {
-  const KeyMetaAddButton({super.key});
-
+class const KeyMetaAddButton({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final primaryColor = context.colorScheme.primary;
@@ -16,11 +14,11 @@ class KeyMetaAddButton extends StatelessWidget {
         onPressed: () => context.goRoute(Routes.addKeyPage),
         shape: RoundedRectangleBorder(
           side: BorderSide(color: primaryColor),
-          borderRadius: const BorderRadius.all(Radius.circular(16)),
+          borderRadius: const .all(.circular(16)),
         ),
-        padding: const EdgeInsets.all(20),
+        padding: const .all(20),
         label: Column(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: .min,
           children: [
             const CircleAvatar(radius: 30, child: Icon(Icons.add, size: 50)),
             const SizedBox(height: 10),
@@ -29,7 +27,7 @@ class KeyMetaAddButton extends StatelessWidget {
               style: context.textTheme.headlineMedium?.copyWith(
                 color: primaryColor,
               ),
-              textAlign: TextAlign.center,
+              textAlign: .center,
             ),
           ],
         ),

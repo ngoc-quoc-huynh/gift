@@ -5,12 +5,10 @@ import 'package:gift_keys/domain/repositories/nfc_repository.dart';
 import 'package:gift_keys/infrastructure/dtos/apdu_command_extension.dart';
 import 'package:nfc_manager/nfc_manager.dart';
 
-final class NfcManagerNfcRepository implements NfcRepository {
-  const NfcManagerNfcRepository(this._nfcManager, this._loggerRepository);
-
-  final NfcManager _nfcManager;
-  final LoggerRepository _loggerRepository;
-
+final class const NfcManagerNfcRepository(
+  final NfcManager _nfcManager,
+  final LoggerRepository _loggerRepository,
+) implements NfcRepository {
   @override
   Future<bool> isEnabled() async {
     final isEnabled = await _nfcManager.isNfcEnabled();

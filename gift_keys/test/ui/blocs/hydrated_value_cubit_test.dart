@@ -32,7 +32,7 @@ void main() {
       blocTest<LanguageOptionHydratedValueCubit, LanguageOption>(
         'emits new state correctly.',
         build: LanguageOptionHydratedValueCubit.new,
-        act: (cubit) => cubit.update(LanguageOption.english),
+        act: (cubit) => cubit.update(.english),
         expect: () => [LanguageOption.english],
       );
     });
@@ -49,7 +49,7 @@ void main() {
     group('toJson', () {
       test('returns correctly.', () {
         final result = LanguageOptionHydratedValueCubit().toJson(
-          LanguageOption.system,
+          .system,
         );
         expect(result, {'option': 'system'});
       });
@@ -66,7 +66,7 @@ void main() {
       blocTest<ThemeModeHydratedValueCubit, ThemeMode>(
         'emits new state correctly..',
         build: ThemeModeHydratedValueCubit.new,
-        act: (cubit) => cubit.update(ThemeMode.dark),
+        act: (cubit) => cubit.update(.dark),
         expect: () => [ThemeMode.dark],
       );
     });
@@ -82,7 +82,7 @@ void main() {
 
     group('toJson', () {
       test('returns correctly.', () {
-        final result = ThemeModeHydratedValueCubit().toJson(ThemeMode.system);
+        final result = ThemeModeHydratedValueCubit().toJson(.system);
         expect(result, {'theme_mode': 'system'});
       });
     });

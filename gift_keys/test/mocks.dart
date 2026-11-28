@@ -38,86 +38,96 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:nfc_manager/nfc_manager.dart';
 
-final class MockDirectory extends Mock implements Directory {}
+final class MockDirectory() extends Mock implements Directory;
 
-final class MockImageRepository extends Mock implements ImageRepository {}
+final class MockImageRepository() extends Mock implements ImageRepository;
 
-final class MockImagePicker extends Mock implements ImagePicker {}
+final class MockImagePicker() extends Mock implements ImagePicker;
 
-final class MockKeyRepository extends Mock implements KeyRepository {}
+final class MockKeyRepository() extends Mock implements KeyRepository;
 
-final class MockLogger extends Mock implements Logger {}
+final class MockLogger() extends Mock implements Logger;
 
-final class MockLoggerRepository extends Mock implements LoggerRepository {}
+final class MockLoggerRepository() extends Mock implements LoggerRepository;
 
-final class MockLauncherRepository extends Mock implements LauncherRepository {}
+final class MockLauncherRepository() extends Mock implements LauncherRepository;
 
-final class MockNfcRepository extends Mock implements NfcRepository {}
+final class MockNfcRepository() extends Mock implements NfcRepository;
 
-final class MockNfcManager extends Mock implements NfcManager {}
+final class MockNfcManager() extends Mock implements NfcManager;
 
-final class MockAppInfoRepository extends Mock implements AppInfoRepository {}
+final class MockAppInfoRepository() extends Mock implements AppInfoRepository;
 
-final class MockStorage extends Mock implements Storage {}
+final class MockStorage() extends Mock implements Storage;
 
-final class MockStreamSubscription<T> extends Mock
-    implements StreamSubscription<T> {}
+final class MockStreamSubscription<T>()
+    extends Mock
+    implements StreamSubscription<T>;
 
-final class MockKeyCubit extends MockCubit<KeyState> implements KeyCubit {}
+final class MockKeyCubit() extends MockCubit<KeyState> implements KeyCubit;
 
-final class MockKeyFormCubit extends MockCubit<KeyFormState>
-    implements KeyFormCubit {}
+final class MockKeyFormCubit()
+    extends MockCubit<KeyFormState>
+    implements KeyFormCubit;
 
-final class MockKeyMetasCubit extends MockCubit<KeyMetasState>
-    implements KeyMetasCubit {}
+final class MockKeyMetasCubit()
+    extends MockCubit<KeyMetasState>
+    implements KeyMetasCubit;
 
-final class MockNfcDiscoveryBloc
+final class MockNfcDiscoveryBloc()
     extends MockBloc<NfcDiscoveryEvent, NfcDiscoveryState>
-    implements NfcDiscoveryBloc {}
+    implements NfcDiscoveryBloc;
 
-final class MockValueCubit<T> extends MockCubit<T> implements ValueCubit<T> {}
+final class MockValueCubit<T>() extends MockCubit<T> implements ValueCubit<T>;
 
-final class MockLanguageOptionHydratedValueCubit
+final class MockLanguageOptionHydratedValueCubit()
     extends MockCubit<LanguageOption>
-    implements LanguageOptionHydratedValueCubit {}
+    implements LanguageOptionHydratedValueCubit;
 
-final class MockThemeModeHydratedValueCubit extends MockCubit<ThemeMode>
-    implements ThemeModeHydratedValueCubit {}
+final class MockThemeModeHydratedValueCubit()
+    extends MockCubit<ThemeMode>
+    implements ThemeModeHydratedValueCubit;
 
-final class MockAddKeyUseCase extends Mock implements AddKeyUseCase {}
+final class MockAddKeyUseCase() extends Mock implements AddKeyUseCase;
 
-final class MockCheckNfcEnabledUseCase extends Mock
-    implements CheckNfcEnabledUseCase {}
+final class MockCheckNfcEnabledUseCase()
+    extends Mock
+    implements CheckNfcEnabledUseCase;
 
-final class MockConnectGiftKeyUseCase extends Mock
-    implements ConnectGiftKeyUseCase {}
+final class MockConnectGiftKeyUseCase()
+    extends Mock
+    implements ConnectGiftKeyUseCase;
 
-final class MockDeleteKeyUseCase extends Mock implements DeleteKeyUseCase {}
+final class MockDeleteKeyUseCase() extends Mock implements DeleteKeyUseCase;
 
-final class MockWatchKeyMetasUseCase extends Mock
-    implements WatchKeyMetasUseCase {}
+final class MockWatchKeyMetasUseCase()
+    extends Mock
+    implements WatchKeyMetasUseCase;
 
-final class MockLoadKeyUseCase extends Mock implements LoadKeyUseCase {}
+final class MockLoadKeyUseCase() extends Mock implements LoadKeyUseCase;
 
-final class MockResetKeysUseCase extends Mock implements ResetKeysUseCase {}
+final class MockResetKeysUseCase() extends Mock implements ResetKeysUseCase;
 
-final class MockUpdateKeyUseCase extends Mock implements UpdateKeyUseCase {}
+final class MockUpdateKeyUseCase() extends Mock implements UpdateKeyUseCase;
 
-final class MockWatchNfcTagsUseCase extends Mock
-    implements WatchNfcTagsUseCase {}
+final class MockWatchNfcTagsUseCase()
+    extends Mock
+    implements WatchNfcTagsUseCase;
 
-final class MockClearCacheUseCase extends Mock implements ClearCacheUseCase {}
+final class MockClearCacheUseCase() extends Mock implements ClearCacheUseCase;
 
-final class MockLoadAppVersionUseCase extends Mock
-    implements LoadAppVersionUseCase {}
+final class MockLoadAppVersionUseCase()
+    extends Mock
+    implements LoadAppVersionUseCase;
 
-final class MockLoadImageUseCase extends Mock implements LoadImageUseCase {}
+final class MockLoadImageUseCase() extends Mock implements LoadImageUseCase;
 
-final class MockOpenUriUseCase extends Mock implements OpenUriUseCase {}
+final class MockOpenUriUseCase() extends Mock implements OpenUriUseCase;
 
-final class MockPickImageUseCase extends Mock implements PickImageUseCase {}
+final class MockPickImageUseCase() extends Mock implements PickImageUseCase;
 
-final class MockImageCubit extends MockCubit<File?> implements ImageCubit {}
+final class MockImageCubit() extends MockCubit<File?> implements ImageCubit;
 
-final class MockSettingsCubit extends MockCubit<SettingsState>
-    implements SettingsCubit {}
+final class MockSettingsCubit()
+    extends MockCubit<SettingsState>
+    implements SettingsCubit;

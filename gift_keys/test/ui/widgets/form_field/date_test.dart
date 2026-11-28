@@ -24,7 +24,7 @@ void main() {
     whenListen(cubit, const Stream<DateTime>.empty());
     when(() => cubit.update(date)).thenAnswer((_) => controller.add(date));
 
-    await withClock(Clock.fixed(date), () async {
+    await withClock(.fixed(date), () async {
       final widget = MaterialApp(
         home: Material(
           child: BlocProvider<DateTimeValueCubit>(

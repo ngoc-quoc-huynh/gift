@@ -6,9 +6,7 @@ import 'package:gift_keys/ui/widgets/dialog/dialog.dart';
 import 'package:gift_keys/ui/widgets/dialog/radio_option.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SettingsDesignDialog extends StatelessWidget {
-  const SettingsDesignDialog({super.key});
-
+class const SettingsDesignDialog({super.key}) extends StatelessWidget {
   static Future<void> show(
     BuildContext context,
     ThemeMode currentThemeMode,
@@ -34,7 +32,7 @@ class SettingsDesignDialog extends StatelessWidget {
       title: translations.title,
       options: [
         RadioDialogOption<ThemeMode>(
-          value: ThemeMode.light,
+          value: .light,
           title: translations.bright,
         ),
         RadioDialogOption(

@@ -3,17 +3,15 @@ import 'package:gift_keys/static/resources/sizes.dart';
 import 'package:gift_keys/ui/blocs/settings_cubit.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SettingsAppVersion extends StatelessWidget {
-  const SettingsAppVersion({super.key});
-
+class const SettingsAppVersion({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       height: kBottomNavigationBarHeight,
       child: SafeArea(
-        minimum: const EdgeInsets.only(bottom: Sizes.verticalPadding),
+        minimum: const .only(bottom: Sizes.verticalPadding),
         child: Align(
-          alignment: Alignment.bottomCenter,
+          alignment: .bottomCenter,
           child: Text(context.read<SettingsCubit>().state.version),
         ),
       ),

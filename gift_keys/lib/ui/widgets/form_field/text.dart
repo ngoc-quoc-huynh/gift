@@ -1,29 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
-class CustomTextFormField extends StatelessWidget {
-  const CustomTextFormField({
-    required this.icon,
-    required this.label,
-    required this.textInputAction,
-    required this.validator,
-    this.textCapitalization = TextCapitalization.none,
-    this.autofillHints,
-    this.controller,
-    this.keyboardType,
-    this.onSubmitted,
-    super.key,
-  });
-
-  final IconData icon;
-  final String label;
-  final TextCapitalization textCapitalization;
-  final TextInputAction textInputAction;
-  final TextEditingController? controller;
-  final List<String>? autofillHints;
-  final TextInputType? keyboardType;
-  final FormFieldValidator<String> validator;
-  final VoidCallback? onSubmitted;
-
+class const CustomTextFormField({
+  required final IconData icon,
+  required final String label,
+  required final TextInputAction textInputAction,
+  required final FormFieldValidator<String> validator,
+  final TextCapitalization textCapitalization = .none,
+  final List<String>? autofillHints,
+  final TextEditingController? controller,
+  final TextInputType? keyboardType,
+  final VoidCallback? onSubmitted,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TextFormField(

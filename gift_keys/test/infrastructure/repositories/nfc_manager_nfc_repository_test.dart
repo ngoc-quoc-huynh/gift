@@ -62,7 +62,7 @@ void main() {
     test('returns true if response is ok.', () async {
       when(
         () => nfcManager.sendCommand(
-          ApduCommand.selectAid(aid.hexToBytes()),
+          .selectAid(aid.hexToBytes()),
         ),
       ).thenAnswer(
         (_) async =>
@@ -76,7 +76,7 @@ void main() {
       expect(result, isTrue);
       verify(
         () => nfcManager.sendCommand(
-          ApduCommand.selectAid(aid.hexToBytes()),
+          .selectAid(aid.hexToBytes()),
         ),
       ).called(1);
       verify(() => loggerRepository.logInfo(any())).called(1);
@@ -85,7 +85,7 @@ void main() {
     test('returns false if response is not ok.', () async {
       when(
         () => nfcManager.sendCommand(
-          ApduCommand.selectAid(aid.hexToBytes()),
+          .selectAid(aid.hexToBytes()),
         ),
       ).thenAnswer(
         (_) async =>
@@ -99,7 +99,7 @@ void main() {
       expect(result, isFalse);
       verify(
         () => nfcManager.sendCommand(
-          ApduCommand.selectAid(aid.hexToBytes()),
+          .selectAid(aid.hexToBytes()),
         ),
       ).called(1);
       verify(() => loggerRepository.logInfo(any())).called(1);
@@ -108,7 +108,7 @@ void main() {
     test('throws NfcConnectionException if NfcException is thrown.', () async {
       when(
         () => nfcManager.sendCommand(
-          ApduCommand.selectAid(aid.hexToBytes()),
+          .selectAid(aid.hexToBytes()),
         ),
       ).thenThrow(const TagConnectionException());
 

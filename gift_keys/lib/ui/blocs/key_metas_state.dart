@@ -1,38 +1,26 @@
 part of 'key_metas_cubit.dart';
 
 @immutable
-sealed class KeyMetasState extends Equatable {
-  const KeyMetasState();
-
+sealed class const KeyMetasState() extends Equatable {
   @override
   List<Object?> get props => [];
 }
 
-final class KeyMetasLoadInProgress extends KeyMetasState {
-  const KeyMetasLoadInProgress();
-}
+final class const KeyMetasLoadInProgress() extends KeyMetasState;
 
-final class KeyMetasLoadOnFailure extends KeyMetasState {
-  const KeyMetasLoadOnFailure();
-}
+final class const KeyMetasLoadOnFailure() extends KeyMetasState;
 
-sealed class KeyMetasOperationState extends KeyMetasState {
-  const KeyMetasOperationState(this.metas);
-
-  final List<GiftKeyMeta> metas;
-
+sealed class const KeyMetasOperationState(final List<GiftKeyMeta> metas)
+    extends KeyMetasState {
   @override
   List<Object?> get props => [metas];
 }
 
-final class KeyMetasLoadOnSuccess extends KeyMetasOperationState {
-  const KeyMetasLoadOnSuccess(super.metas);
-}
+final class const KeyMetasLoadOnSuccess(super.metas)
+    extends KeyMetasOperationState;
 
-final class KeyMetasResetOnSuccess extends KeyMetasOperationState {
-  const KeyMetasResetOnSuccess(super.metas);
-}
+final class const KeyMetasResetOnSuccess(super.metas)
+    extends KeyMetasOperationState;
 
-final class KeyMetasResetOnFailure extends KeyMetasOperationState {
-  const KeyMetasResetOnFailure(super.metas);
-}
+final class const KeyMetasResetOnFailure(super.metas)
+    extends KeyMetasOperationState;

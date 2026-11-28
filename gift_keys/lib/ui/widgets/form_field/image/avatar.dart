@@ -4,40 +4,35 @@ import 'package:file/file.dart';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
-sealed class ImagePickerAvatar extends StatefulWidget {
-  const ImagePickerAvatar({required this.onImagePicked, super.key});
-
-  const factory ImagePickerAvatar.selected({
+sealed class const ImagePickerAvatar({
+  required final VoidCallback onImagePicked,
+  super.key,
+}) extends StatefulWidget {
+  const factory selected({
     required File file,
     required VoidCallback onImagePicked,
     Key? key,
   }) = _Selected;
 
-  const factory ImagePickerAvatar.empty({
+  const factory empty({
     required VoidCallback onImagePicked,
     Key? key,
   }) = _Empty;
-
-  final VoidCallback onImagePicked;
 
   @protected
   static const radius = 50.0;
 }
 
-class _Selected extends ImagePickerAvatar {
-  const _Selected({
-    required this.file,
-    required super.onImagePicked,
-    super.key,
-  });
-
-  final File file;
-
+class const _Selected({
+  required final File file,
+  required super.onImagePicked,
+  super.key,
+}) extends ImagePickerAvatar {
   @override
   State<StatefulWidget> createState() => _SelectedState();
 }
 
-class _SelectedState extends State<_Selected> {
+class _SelectedState() extends State<_Selected> {
   late ImageProvider _imageProvider;
   late DateTime _lastModified;
 
@@ -88,7 +83,7 @@ class _SelectedState extends State<_Selected> {
       child: Material(
         shape: const CircleBorder(),
         color: Colors.transparent,
-        clipBehavior: Clip.hardEdge,
+        clipBehavior: .hardEdge,
         child: InkWell(onTap: widget.onImagePicked),
       ),
     );
@@ -100,14 +95,13 @@ class _SelectedState extends State<_Selected> {
   }
 }
 
-class _Empty extends ImagePickerAvatar {
-  const _Empty({required super.onImagePicked, super.key});
-
+class const _Empty({required super.onImagePicked, super.key})
+    extends ImagePickerAvatar {
   @override
   State<StatefulWidget> createState() => _EmptyState();
 }
 
-class _EmptyState extends State<_Empty> {
+class _EmptyState() extends State<_Empty> {
   @override
   Widget build(BuildContext context) {
     return Stack(
@@ -119,7 +113,7 @@ class _EmptyState extends State<_Empty> {
         ),
         Material(
           shape: const CircleBorder(),
-          clipBehavior: Clip.hardEdge,
+          clipBehavior: .hardEdge,
           color: Colors.transparent,
           child: SizedBox(
             width: ImagePickerAvatar.radius * 2,

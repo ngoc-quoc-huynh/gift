@@ -4,17 +4,16 @@ import 'package:gift_keys/ui/blocs/nfc_discovery_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rive/rive.dart';
 
-class RiveKey extends StatefulWidget {
-  const RiveKey({required this.aid, required this.password, super.key});
-
-  final String aid;
-  final String password;
-
+class const RiveKey({
+  required final String aid,
+  required final String password,
+  super.key,
+}) extends StatefulWidget {
   @override
   State<RiveKey> createState() => _RiveKeyState();
 }
 
-class _RiveKeyState extends State<RiveKey> {
+class _RiveKeyState() extends State<RiveKey> {
   BooleanInput? _isCorrect;
   BooleanInput? _isWrong;
 
@@ -30,9 +29,9 @@ class _RiveKeyState extends State<RiveKey> {
     return BlocListener<NfcDiscoveryBloc, NfcDiscoveryState>(
       listener: _onNfcDiscoveryStateChanged,
       child: RiveWidgetBuilder(
-        fileLoader: FileLoader.fromAsset(
+        fileLoader: .fromAsset(
           Assets.key(),
-          riveFactory: Factory.rive,
+          riveFactory: .rive,
         ),
         onLoaded: _onLoaded,
         builder: (context, state) => switch (state) {

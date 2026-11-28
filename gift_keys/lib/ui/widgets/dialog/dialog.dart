@@ -7,17 +7,15 @@ import 'package:gift_keys/ui/widgets/dialog/radio_option.dart';
 import 'package:gift_keys/ui/widgets/responsive_box.dart';
 import 'package:material_ui/material_ui.dart';
 
-sealed class CustomDialog extends StatelessWidget {
-  const CustomDialog({super.key});
-
-  const factory CustomDialog.alert({
+sealed class const CustomDialog({super.key}) extends StatelessWidget {
+  const factory alert({
     required String title,
     required Widget content,
     required List<AlertDialogAction> actions,
     Key? key,
   }) = _Alert;
 
-  const factory CustomDialog.normal({
+  const factory normal({
     required String title,
     required Widget content,
     required Widget action,
@@ -44,18 +42,12 @@ sealed class CustomDialog extends StatelessWidget {
   );
 }
 
-final class _Alert extends CustomDialog {
-  const _Alert({
-    required this.title,
-    required this.content,
-    required this.actions,
-    super.key,
-  });
-
-  final String title;
-  final Widget content;
-  final List<AlertDialogAction> actions;
-
+final class const _Alert({
+  required final String title,
+  required final Widget content,
+  required final List<AlertDialogAction> actions,
+  super.key,
+}) extends CustomDialog {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
@@ -68,29 +60,23 @@ final class _Alert extends CustomDialog {
   }
 }
 
-final class _Normal extends CustomDialog {
-  const _Normal({
-    required this.title,
-    required this.content,
-    required this.action,
-    super.key,
-  });
-
-  final String title;
-  final Widget content;
-  final Widget action;
-
+final class const _Normal({
+  required final String title,
+  required final Widget content,
+  required final Widget action,
+  super.key,
+}) extends CustomDialog {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
       contentPadding: CustomDialog.contentPadding,
       titlePadding: CustomDialog.titlePadding,
       title: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        mainAxisAlignment: .spaceBetween,
         children: [Text(title), const CloseButton()],
       ),
       content: ResponsiveBox(child: content),
-      actionsAlignment: MainAxisAlignment.center,
+      actionsAlignment: .center,
       actionsPadding: context.dialogTheme.actionsPadding?.add(
         const EdgeInsets.only(bottom: Sizes.verticalPadding / 2),
       ),
@@ -99,12 +85,11 @@ final class _Normal extends CustomDialog {
   }
 }
 
-final class _Radio<T extends Object> extends CustomDialog {
-  const _Radio({required this.title, required this.options, super.key});
-
-  final String title;
-  final List<RadioDialogOption<T>> options;
-
+final class const _Radio<T extends Object>({
+  required final String title,
+  required final List<RadioDialogOption<T>> options,
+  super.key,
+}) extends CustomDialog {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
@@ -117,7 +102,7 @@ final class _Radio<T extends Object> extends CustomDialog {
             onChanged: (value) => context.read<ValueCubit<T>>().update(value!),
             groupValue: option,
             child: Column(
-              mainAxisSize: MainAxisSize.min,
+              mainAxisSize: .min,
               children: options,
             ),
           ),

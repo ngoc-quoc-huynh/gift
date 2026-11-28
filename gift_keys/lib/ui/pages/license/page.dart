@@ -4,9 +4,7 @@ import 'package:gift_keys/static/resources/assets.dart';
 import 'package:gift_keys/ui/blocs/settings_cubit.dart';
 import 'package:material_ui/material_ui.dart';
 
-class CustomLicensePage extends StatelessWidget {
-  const CustomLicensePage({super.key});
-
+class const CustomLicensePage({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LicensePage(
