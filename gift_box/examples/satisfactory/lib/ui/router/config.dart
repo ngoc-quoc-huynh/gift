@@ -4,7 +4,6 @@ import 'package:gift_box_satisfactory/domain/blocs/ada_audio/bloc.dart';
 import 'package:gift_box_satisfactory/domain/blocs/hydrated_value/cubit.dart';
 import 'package:gift_box_satisfactory/domain/blocs/shop_item_metas/bloc.dart';
 import 'package:gift_box_satisfactory/domain/blocs/value/cubit.dart';
-import 'package:gift_box_satisfactory/domain/models/locale.dart';
 import 'package:gift_box_satisfactory/ui/pages/error/page.dart';
 import 'package:gift_box_satisfactory/ui/pages/gift/page.dart';
 import 'package:gift_box_satisfactory/ui/pages/license/page.dart';
@@ -93,12 +92,7 @@ final class GoRouterConfig {
                         ..add(const ShopItemMetasInitializeEvent()),
                 ),
               ],
-              child: BlocListener<TranslationLocaleCubit, TranslationLocale>(
-                listener: (context, _) =>
-                    context.read<ShopItemMetasBloc>()
-                      ..add(const ShopItemMetasInitializeEvent()),
-                child: child,
-              ),
+              child: child,
             ),
             routes: [
               StatefulShellRoute(

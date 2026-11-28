@@ -1,7 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:gift_box_satisfactory/domain/interfaces/native.dart';
-import 'package:gift_box_satisfactory/domain/models/locale.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vibration/vibration.dart';
@@ -17,18 +16,6 @@ final class NativeRepository implements NativeApi {
   static const _imageType = '.webp';
   static const _musicTapePath = 'assets/audios/music_tape';
   static const _musicType = '.mp3';
-
-  @override
-  TranslationLocale get locale {
-    final locale = WidgetsBinding.instance.platformDispatcher.locale;
-    final translationsLocale = switch (locale.languageCode) {
-      final code when code.startsWith('de') => TranslationLocale.german,
-      _ => TranslationLocale.english,
-    };
-    _loggerRepository.logInfo('Retrieved system locale: $translationsLocale.');
-
-    return translationsLocale;
-  }
 
   @override
   Future<void> openUrl(Uri uri) async {

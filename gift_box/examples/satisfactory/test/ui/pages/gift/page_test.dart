@@ -11,9 +11,7 @@ void main() {
   final nfcRepository = MockNfcRepository();
 
   setUpAll(
-    () => Injector.instance
-      ..registerSingleton<NfcRepository>(nfcRepository)
-      ..registerSingleton<Translations>(AppLocale.en.buildSync()),
+    () => Injector.instance.registerSingleton<NfcRepository>(nfcRepository),
   );
 
   tearDownAll(Injector.instance.reset);

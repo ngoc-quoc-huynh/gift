@@ -1,5 +1,5 @@
 import 'package:animated_text_kit/animated_text_kit.dart';
-import 'package:gift_box_satisfactory/injector.dart';
+import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/static/resources/asset.dart';
 import 'package:gift_box_satisfactory/static/resources/colors.dart';
 import 'package:gift_box_satisfactory/static/resources/sizes.dart';
@@ -44,12 +44,12 @@ class ShopPage extends StatelessWidget {
                       pause: const Duration(seconds: 3),
                       animatedTexts: [
                         TyperAnimatedText(
-                          _translations.volumeUp,
+                          context.t.pages.shop.volumeUp,
                           textStyle: textStyle,
                           speed: _typerAnimationSpeed,
                         ),
                         TyperAnimatedText(
-                          _translations.tap,
+                          context.t.pages.shop.tap,
                           textAlign: TextAlign.center,
                           textStyle: textStyle,
                           speed: _typerAnimationSpeed,
@@ -65,7 +65,4 @@ class ShopPage extends StatelessWidget {
       ),
     );
   }
-
-  static Translations$pages$shop$en get _translations =>
-      Injector.instance.translations.pages.shop;
 }

@@ -18,7 +18,6 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 
 export 'package:gift_box_satisfactory/domain/utils/extensions/get_it.dart';
-export 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 
 final class Injector {
   const Injector._();

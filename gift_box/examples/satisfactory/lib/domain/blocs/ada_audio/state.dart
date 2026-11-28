@@ -13,10 +13,13 @@ final class AdaAudioIdle extends AdaAudioState {
 }
 
 final class AdaAudioPlaying extends AdaAudioState {
-  const AdaAudioPlaying(this.text);
+  const AdaAudioPlaying(this.id, this.segment);
 
-  final String text;
+  final ShopItemId id;
+
+  /// The index of the current transcript segment.
+  final int segment;
 
   @override
-  List<Object?> get props => [text];
+  List<Object?> get props => [id, segment];
 }

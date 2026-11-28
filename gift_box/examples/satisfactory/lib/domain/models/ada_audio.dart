@@ -11,12 +11,13 @@ final class AdaAudio extends Equatable {
   List<Object?> get props => [asset, transcript];
 }
 
+/// A part of the transcript, starting at [offset]. Its text is looked up in
+/// the UI by its index.
 final class TranscriptSegment extends Equatable {
-  const TranscriptSegment(this.text, [this.offset = Duration.zero]);
+  const TranscriptSegment([this.offset = Duration.zero]);
 
-  final String text;
   final Duration offset;
 
   @override
-  List<Object?> get props => [text, offset];
+  List<Object?> get props => [offset];
 }

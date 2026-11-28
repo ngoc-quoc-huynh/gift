@@ -2,10 +2,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box_satisfactory/domain/blocs/hydrated_value/cubit.dart';
 import 'package:gift_box_satisfactory/domain/blocs/music_tape/bloc.dart';
 import 'package:gift_box_satisfactory/domain/blocs/purchased_items/bloc.dart';
-import 'package:gift_box_satisfactory/domain/blocs/value/cubit.dart';
 import 'package:gift_box_satisfactory/domain/models/locale.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
-import 'package:gift_box_satisfactory/injector.dart';
+import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/static/resources/sizes.dart';
 import 'package:gift_box_satisfactory/ui/pages/settings/app_version.dart';
 import 'package:gift_box_satisfactory/ui/pages/settings/dialogs/design.dart';
@@ -24,31 +23,25 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<TranslationLocaleCubit, TranslationLocale>(
-      builder: (context, _) => Scaffold(
-        appBar: AppBar(
-          title: Text(_translations.appBar),
-        ),
-        bottomNavigationBar: const SettingsAppVersion(),
-        body: MaxWidthBox(
-          child: BlocProvider<PurchasedItemsBloc>(
-            create: (_) =>
-                PurchasedItemsBloc()
-                  ..add(const PurchasedItemsInitializeEvent()),
-            child: BlocBuilder<PurchasedItemsBloc, PurchasedItemsState>(
-              builder: (context, state) => switch (state) {
-                PurchasedItemsLoadInProgress() => const LoadingIndicator(),
-                PurchasedItemsLoadOnSuccess(:final ids) => _Body(ids),
-              },
-            ),
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(context.t.pages.settings.appBar),
+      ),
+      bottomNavigationBar: const SettingsAppVersion(),
+      body: MaxWidthBox(
+        child: BlocProvider<PurchasedItemsBloc>(
+          create: (_) =>
+              PurchasedItemsBloc()..add(const PurchasedItemsInitializeEvent()),
+          child: BlocBuilder<PurchasedItemsBloc, PurchasedItemsState>(
+            builder: (context, state) => switch (state) {
+              PurchasedItemsLoadInProgress() => const LoadingIndicator(),
+              PurchasedItemsLoadOnSuccess(:final ids) => _Body(ids),
+            },
           ),
         ),
       ),
     );
   }
-
-  Translations$pages$settings$en get _translations =>
-      Injector.instance.translations.pages.settings;
 }
 
 class _Body extends StatelessWidget {
@@ -58,6 +51,7 @@ class _Body extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final translations = context.t.pages.settings;
     final isDesignModeUnlocked = ids.contains(ShopItemId.darkMode);
     final isLanguageUnlocked = ids.contains(ShopItemId.germanDrive);
     final isMusicModeUnlocked = ids.contains(ShopItemId.musicTape);
@@ -71,17 +65,17 @@ class _Body extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(bottom: 20),
           child: SettingsSection(
-            title: _translations.section1,
+            title: translations.section1,
             items: [
               BlocBuilder<HydratedThemeModeCubit, ThemeMode>(
                 builder: (context, themeMode) => SettingsItem(
                   icon: Icons.palette_outlined,
                   iconColor: Colors.deepOrange,
-                  title: _translations.design.label,
+                  title: translations.design.label,
                   subtitle: switch (themeMode) {
-                    ThemeMode.dark => _translations.design.dark,
-                    ThemeMode.light => _translations.design.light,
-                    ThemeMode.system => _translations.design.system,
+                    ThemeMode.dark => translations.design.dark,
+                    ThemeMode.light => translations.design.light,
+                    ThemeMode.system => translations.design.system,
                   },
                   onPressed: () => SettingsDesignDialog.show(context),
                   enabled: isDesignModeUnlocked,
@@ -94,14 +88,14 @@ class _Body extends StatelessWidget {
                 builder: (context, locale) => SettingsItem(
                   icon: Icons.language_outlined,
                   iconColor: Colors.blue,
-                  title: _translations.language.label,
+                  title: translations.language.label,
                   subtitle: switch (locale) {
                     TranslationLocalePreference.english =>
-                      _translations.language.english,
+                      translations.language.english,
                     TranslationLocalePreference.german =>
-                      _translations.language.german,
+                      translations.language.german,
                     TranslationLocalePreference.system =>
-                      _translations.language.system,
+                      translations.language.system,
                   },
                   onPressed: () => SettingsLanguageDialog.show(context),
                   enabled: isLanguageUnlocked,
@@ -111,10 +105,10 @@ class _Body extends StatelessWidget {
                 builder: (context, isEnabled) => SettingsItem(
                   icon: Icons.music_note_outlined,
                   iconColor: Colors.green,
-                  title: _translations.music.label,
+                  title: translations.music.label,
                   subtitle: switch (isEnabled) {
-                    false => _translations.music.disabled,
-                    true => _translations.music.enabled,
+                    false => translations.music.disabled,
+                    true => translations.music.enabled,
                   },
                   enabled: isMusicModeUnlocked,
                   trailing: Switch(
@@ -134,19 +128,19 @@ class _Body extends StatelessWidget {
         ),
 
         SettingsSection(
-          title: _translations.section2,
+          title: translations.section2,
           items: [
             SettingsItem(
               icon: Icons.feedback_outlined,
               iconColor: Colors.orange,
-              title: _translations.feedback.label,
-              subtitle: _translations.feedback.subtitle,
+              title: translations.feedback.label,
+              subtitle: translations.feedback.subtitle,
               onPressed: () => SettingsFeedbackDialog.show(context),
             ),
             SettingsItem(
               icon: Icons.description_outlined,
               iconColor: Colors.grey,
-              title: _translations.license.label,
+              title: translations.license.label,
               onPressed: () => context.pushRoute(AppRoute.license),
             ),
           ],
@@ -162,7 +156,4 @@ class _Body extends StatelessWidget {
           true => const MusicTapePlayEvent(),
         },
       );
-
-  Translations$pages$settings$en get _translations =>
-      Injector.instance.translations.pages.settings;
 }

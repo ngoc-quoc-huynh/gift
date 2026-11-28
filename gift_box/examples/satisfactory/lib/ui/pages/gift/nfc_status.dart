@@ -1,7 +1,7 @@
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box_satisfactory/domain/blocs/nfc_status/bloc.dart';
-import 'package:gift_box_satisfactory/injector.dart';
+import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:gift_box_satisfactory/ui/widgets/app_lifecycle_observer.dart';
 import 'package:gift_box_satisfactory/ui/widgets/snack_bar.dart';
@@ -43,13 +43,10 @@ class GiftNfcStatus extends StatelessWidget {
 
   void _onPressed(BuildContext context, {required bool isEnabled}) {
     final message = switch (isEnabled) {
-      false => _translations.nfcHintDisabled,
-      true => _translations.nfcHintEnabled,
+      false => context.t.pages.gift.nfcHintDisabled,
+      true => context.t.pages.gift.nfcHintEnabled,
     };
 
     CustomSnackBar.showInfo(context, message);
   }
-
-  Translations$pages$gift$en get _translations =>
-      Injector.instance.translations.pages.gift;
 }

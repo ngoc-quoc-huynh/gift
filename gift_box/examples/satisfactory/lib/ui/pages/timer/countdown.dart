@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box_satisfactory/domain/blocs/countdown/cubit.dart';
 import 'package:gift_box_satisfactory/injector.dart';
+import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/pages/timer/frosted_background.dart';
 import 'package:gift_box_satisfactory/ui/router/route.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
@@ -56,7 +57,7 @@ class _Button extends StatelessWidget {
       onPressed: () => context.goRoute(AppRoute.gift),
       child: FrostedBackground(
         child: Text(
-          Injector.instance.translations.pages.timer.tapMe,
+          context.t.pages.timer.tapMe,
           style: textStyle,
         ),
       ),

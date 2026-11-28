@@ -1,4 +1,5 @@
 import 'package:gift_box_satisfactory/injector.dart';
+import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/static/resources/asset.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,9 +9,9 @@ class CustomLicensePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LicensePage(
-      applicationName: _translations.appName,
+      applicationName: context.t.appName,
       applicationVersion: Injector.instance.packageInfo.version,
-      applicationLegalese: _translations.pages.settings.license.legalese,
+      applicationLegalese: context.t.pages.settings.license.legalese,
       applicationIcon: Image.asset(
         Asset.launcherIcon(),
         width: 75,
@@ -18,6 +19,4 @@ class CustomLicensePage extends StatelessWidget {
       ),
     );
   }
-
-  Translations get _translations => Injector.instance.translations;
 }

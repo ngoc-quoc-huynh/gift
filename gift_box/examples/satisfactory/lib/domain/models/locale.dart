@@ -7,8 +7,3 @@ enum TranslationLocalePreference {
 
   final String? code;
 }
-
-enum TranslationLocale {
-  german,
-  english,
-}

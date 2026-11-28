@@ -7,8 +7,6 @@ import 'package:gift_box_satisfactory/static/resources/asset.dart';
 final class RawShopItem extends Equatable {
   const RawShopItem({
     required this.id,
-    required this.name,
-    required this.description,
     required this.price,
     required this.asset,
     required this.metaHeight,
@@ -17,8 +15,6 @@ final class RawShopItem extends Equatable {
   });
 
   final String id;
-  final String name;
-  final String description;
   final int price;
   final Asset asset;
   final double metaHeight;
@@ -27,7 +23,6 @@ final class RawShopItem extends Equatable {
 
   ShopItemMeta toMeta({required bool isPurchased}) => ShopItemMeta(
     id: id,
-    name: name,
     price: price,
     asset: asset,
     height: metaHeight,
@@ -36,8 +31,6 @@ final class RawShopItem extends Equatable {
 
   ShopItem toItem() => ShopItem(
     id: id,
-    name: name,
-    description: description,
     price: price,
     asset: asset,
     height: height,
@@ -46,8 +39,6 @@ final class RawShopItem extends Equatable {
   @override
   List<Object?> get props => [
     id,
-    name,
-    description,
     price,
     asset,
     metaHeight,

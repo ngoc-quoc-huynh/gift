@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box_satisfactory/domain/blocs/hydrated_value/cubit.dart';
-import 'package:gift_box_satisfactory/injector.dart';
+import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/static/resources/sizes.dart';
 import 'package:gift_box_satisfactory/ui/pages/shop_catalog/welcome.dart';
 import 'package:gift_box_satisfactory/ui/router/route.dart';
@@ -21,17 +21,18 @@ class ShopCatalogPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final translations = context.t.pages.shopCatalog;
     return WelcomeOverlay(
       child: Scaffold(
         appBar: AppBar(
           leading: BackButton(
             onPressed: () => context.pop(),
           ),
-          title: Text(_translations.appBar),
+          title: Text(translations.appBar),
           actions: [
             IconButton(
               icon: const Icon(Icons.settings),
-              tooltip: _translations.settingsTooltip,
+              tooltip: translations.settingsTooltip,
               onPressed: () => context.pushRoute(AppRoute.settings),
             ),
           ],
@@ -46,20 +47,20 @@ class ShopCatalogPage extends StatelessWidget {
             NavigationDestination(
               icon: const Icon(Icons.local_offer_outlined),
               selectedIcon: const Icon(Icons.local_offer_rounded),
-              label: _translations.navigationBar.specials,
-              tooltip: _translations.navigationBar.specials,
+              label: translations.navigationBar.specials,
+              tooltip: translations.navigationBar.specials,
             ),
             NavigationDestination(
               icon: const Icon(Icons.palette_outlined),
               selectedIcon: const Icon(Icons.palette_rounded),
-              label: _translations.navigationBar.customizer,
-              tooltip: _translations.navigationBar.customizer,
+              label: translations.navigationBar.customizer,
+              tooltip: translations.navigationBar.customizer,
             ),
             NavigationDestination(
               icon: const Icon(Icons.local_cafe_outlined),
               selectedIcon: const Icon(Icons.local_cafe_rounded),
-              label: _translations.navigationBar.equipment,
-              tooltip: _translations.navigationBar.equipment,
+              label: translations.navigationBar.equipment,
+              tooltip: translations.navigationBar.equipment,
             ),
           ],
         ),
@@ -85,7 +86,4 @@ class ShopCatalogPage extends StatelessWidget {
       ),
     );
   }
-
-  Translations$pages$shopCatalog$en get _translations =>
-      Injector.instance.translations.pages.shopCatalog;
 }

@@ -1,4 +1,4 @@
-import 'package:gift_box_satisfactory/injector.dart';
+import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,7 +19,7 @@ class ShopCatalogPurchased extends StatelessWidget {
           color: primaryColor,
         ),
         Text(
-          Injector.instance.translations.pages.shopCatalog.purchased,
+          context.t.pages.shopCatalog.purchased,
           style: theme.textTheme.bodyLarge?.copyWith(
             color: primaryColor,
             fontWeight: FontWeight.w600,

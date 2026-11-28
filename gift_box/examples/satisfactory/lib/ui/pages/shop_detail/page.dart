@@ -10,10 +10,11 @@ import 'package:gift_box_satisfactory/domain/blocs/shop_item_metas/bloc.dart';
 import 'package:gift_box_satisfactory/domain/models/locale.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
-import 'package:gift_box_satisfactory/injector.dart';
+import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/static/resources/sizes.dart';
 import 'package:gift_box_satisfactory/ui/pages/shop_detail/confirmation_dialog.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
+import 'package:gift_box_satisfactory/ui/utils/shop_item_id_extension.dart';
 import 'package:gift_box_satisfactory/ui/widgets/asset_image.dart';
 import 'package:gift_box_satisfactory/ui/widgets/coupon_display.dart';
 import 'package:gift_box_satisfactory/ui/widgets/max_width_box.dart';
@@ -41,8 +42,6 @@ class ShopDetailPage extends StatelessWidget {
           ShopItemLoadOnSuccess(
             item: ShopItem(
               :final id,
-              :final name,
-              :final description,
               :final price,
               :final asset,
               :final height,
@@ -50,7 +49,7 @@ class ShopDetailPage extends StatelessWidget {
           ) =>
             Scaffold(
               appBar: AppBar(
-                title: Text(name),
+                title: Text(ShopItemId.byId(id).name(context.t)),
               ),
               body: SafeArea(
                 child: Padding(
@@ -70,7 +69,7 @@ class ShopDetailPage extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          description,
+                          ShopItemId.byId(id).description(context.t),
                           style: textTheme.bodyLarge,
                         ),
                         const Spacer(),
@@ -78,7 +77,7 @@ class ShopDetailPage extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              _translations.price,
+                              context.t.pages.shopItem.price,
                               style: textTheme.headlineMedium,
                             ),
                             CouponDisplay.large(amount: price),
@@ -96,10 +95,10 @@ class ShopDetailPage extends StatelessWidget {
                                 : () => _onPressed(
                                     context: context,
                                     id: id,
-                                    name: name,
+                                    name: ShopItemId.byId(id).name(context.t),
                                     price: price,
                                   ),
-                            child: Text(_translations.checkOut),
+                            child: Text(context.t.pages.shopItem.checkOut),
                           ),
                         ),
                       ],
@@ -144,11 +143,9 @@ class ShopDetailPage extends StatelessWidget {
       case ShopItemId.darkMode:
         context.read<HydratedThemeModeCubit>().update(ThemeMode.dark);
       case ShopItemId.germanDrive:
-        context
-          ..read<HydratedTranslationLocalePreferenceCubit>().update(
-            TranslationLocalePreference.german,
-          )
-          ..read<ShopItemMetasBloc>().add(const ShopItemMetasInitializeEvent());
+        context.read<HydratedTranslationLocalePreferenceCubit>().update(
+          TranslationLocalePreference.german,
+        );
       case ShopItemId.musicTape:
         context.read<MusicTapeBloc>().add(const MusicTapePlayEvent());
       case ShopItemId.reset:
@@ -187,7 +184,4 @@ class ShopDetailPage extends StatelessWidget {
           0,
     ShopItemMetasLoadInProgress() => 0,
   };
-
-  static Translations$pages$shopItem$en get _translations =>
-      Injector.instance.translations.pages.shopItem;
 }

@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box_satisfactory/domain/blocs/value/cubit.dart';
-import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/static/config.dart';
+import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/static/resources/colors.dart';
 import 'package:gift_box_satisfactory/ui/widgets/max_width_box.dart';
 import 'package:material_ui/material_ui.dart';
@@ -128,7 +128,7 @@ class _OverlayState extends State<_Overlay>
               child: FadeTransition(
                 opacity: _textOpacity,
                 child: Text.rich(
-                  _translations.welcomeBack(
+                  context.t.pages.shopCatalog.welcomeBack(
                     name: TextSpan(
                       text: Config.name,
                       style: theme.textTheme.headlineSmall?.copyWith(
@@ -155,7 +155,4 @@ class _OverlayState extends State<_Overlay>
       widget.onAnimationEnd.call();
     }
   }
-
-  static Translations$pages$shopCatalog$en get _translations =>
-      Injector.instance.translations.pages.shopCatalog;
 }

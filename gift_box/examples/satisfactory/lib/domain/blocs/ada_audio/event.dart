@@ -16,7 +16,7 @@ final class AdaAudioPlayMainEvent extends AdaAudioEvent {
 }
 
 final class AdaAudioUpdateTranscript extends AdaAudioEvent {
-  const AdaAudioUpdateTranscript(this.text);
+  const AdaAudioUpdateTranscript(this.segment);
 
-  final String text;
+  final int segment;
 }

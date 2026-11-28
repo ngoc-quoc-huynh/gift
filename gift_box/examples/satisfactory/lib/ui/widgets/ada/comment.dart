@@ -2,8 +2,10 @@ import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box_satisfactory/domain/blocs/ada_audio/bloc.dart';
 import 'package:gift_box_satisfactory/domain/blocs/value/cubit.dart';
+import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/static/resources/sizes.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
+import 'package:gift_box_satisfactory/ui/utils/shop_item_id_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AdaComment extends StatelessWidget {
@@ -24,7 +26,9 @@ class AdaComment extends StatelessWidget {
         duration: Sizes.adaAnimationDuration,
         child: BlocBuilder<AdaAudioBloc, AdaAudioState>(
           builder: (context, state) => switch (state) {
-            AdaAudioPlaying(:final text) => _Body(text),
+            AdaAudioPlaying(:final id, :final segment) => _Body(
+              id.comment(context.t, segment),
+            ),
             _ => const SizedBox.shrink(),
           },
         ),

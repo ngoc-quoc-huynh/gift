@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box_satisfactory/domain/blocs/hydrated_value/cubit.dart';
 import 'package:gift_box_satisfactory/domain/blocs/value/cubit.dart';
-import 'package:gift_box_satisfactory/injector.dart';
+import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/widgets/dialog/radio/dialog.dart';
 import 'package:gift_box_satisfactory/ui/widgets/dialog/radio/option.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,28 +26,26 @@ class SettingsDesignDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final translations = context.t.pages.settings.design;
     return BlocProvider<ThemeModeCubit>(
       create: (_) => ThemeModeCubit(_themeMode),
       child: RadioDialog<ThemeMode>(
-        title: _translations.title,
+        title: translations.title,
         options: [
           RadioDialogOption(
-            title: _translations.light,
+            title: translations.light,
             value: ThemeMode.light,
           ),
           RadioDialogOption(
-            title: _translations.dark,
+            title: translations.dark,
             value: ThemeMode.dark,
           ),
           RadioDialogOption(
-            title: _translations.system,
+            title: translations.system,
             value: ThemeMode.system,
           ),
         ],
       ),
     );
   }
-
-  static Translations$pages$settings$design$en get _translations =>
-      Injector.instance.translations.pages.settings.design;
 }

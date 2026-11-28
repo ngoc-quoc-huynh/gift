@@ -1,7 +1,10 @@
+import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_meta.dart';
+import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/pages/shop_catalog/purchased.dart';
 import 'package:gift_box_satisfactory/ui/router/route.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
+import 'package:gift_box_satisfactory/ui/utils/shop_item_id_extension.dart';
 import 'package:gift_box_satisfactory/ui/widgets/asset_image.dart';
 import 'package:gift_box_satisfactory/ui/widgets/coupon_display.dart';
 import 'package:material_ui/material_ui.dart' hide Route;
@@ -43,7 +46,7 @@ class ShopCatalogItem extends StatelessWidget {
                       children: [
                         SizedBox(height: meta.height / 2),
                         Text(
-                          meta.name,
+                          ShopItemId.byId(meta.id).name(context.t),
                           style: textTheme.titleLarge?.copyWith(
                             fontWeight: fontWeight,
                           ),

@@ -3,9 +3,9 @@ import 'package:gift_box_satisfactory/domain/blocs/hydrated_value/cubit.dart';
 import 'package:gift_box_satisfactory/domain/blocs/music_tape/bloc.dart';
 import 'package:gift_box_satisfactory/domain/models/locale.dart';
 import 'package:gift_box_satisfactory/injector.dart';
+import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/static/resources/theme.dart';
 import 'package:gift_box_satisfactory/ui/router/config.dart';
-import 'package:gift_box_satisfactory/ui/widgets/translations_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rive/rive.dart';
 
@@ -15,7 +15,7 @@ Future<void> main() async {
     Injector.setupDependencies(),
     RiveNative.init(),
   ]);
-  runApp(const App());
+  runApp(TranslationProvider(child: const App()));
 }
 
 class App extends StatelessWidget {
@@ -68,32 +68,75 @@ class _BodyState extends State<_Body> {
           lazy: false,
         ),
       ],
-      child:
-          BlocBuilder<
-            HydratedTranslationLocalePreferenceCubit,
-            TranslationLocalePreference
-          >(
-            builder: (context, localePreference) => TranslationsProvider(
-              localePreference: localePreference,
-              builder: (context, locale) =>
-                  BlocBuilder<HydratedThemeModeCubit, ThemeMode>(
-                    builder: (context, themeMode) => MaterialApp.router(
-                      title: Injector.instance.translations.appName,
-                      theme: CustomTheme.light,
-                      darkTheme: CustomTheme.dark,
-                      themeMode: themeMode,
-                      locale: switch (locale) {
-                        TranslationLocale.german => const Locale('de'),
-                        TranslationLocale.english => const Locale('en'),
-                      },
-                      supportedLocales: AppLocaleUtils.supportedLocales,
-                      localizationsDelegates:
-                          GlobalMaterialLocalizations.delegates,
-                      routerConfig: _routerConfig,
-                    ),
-                  ),
-            ),
+      child: _LocaleListener(
+        child: BlocBuilder<HydratedThemeModeCubit, ThemeMode>(
+          builder: (context, themeMode) => MaterialApp.router(
+            title: context.t.appName,
+            theme: CustomTheme.light,
+            darkTheme: CustomTheme.dark,
+            themeMode: themeMode,
+            locale: TranslationProvider.of(context).flutterLocale,
+            supportedLocales: AppLocaleUtils.supportedLocales,
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            routerConfig: _routerConfig,
           ),
+        ),
+      ),
     );
   }
+}
+
+/// Applies the language preference and follows device locale changes.
+class _LocaleListener extends StatefulWidget {
+  const _LocaleListener({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_LocaleListener> createState() => _LocaleListenerState();
+}
+
+class _LocaleListenerState extends State<_LocaleListener>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _applyPreference(
+      context,
+      context.read<HydratedTranslationLocalePreferenceCubit>().state,
+    );
+  }
+
+  @override
+  void didChangeLocales(List<Locale>? locales) {
+    super.didChangeLocales(locales);
+    _applyPreference(
+      context,
+      context.read<HydratedTranslationLocalePreferenceCubit>().state,
+    );
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocListener<
+      HydratedTranslationLocalePreferenceCubit,
+      TranslationLocalePreference
+    >(listener: _applyPreference, child: widget.child);
+  }
+
+  void _applyPreference(
+    BuildContext _,
+    TranslationLocalePreference preference,
+  ) => LocaleSettings.setLocaleSync(switch (preference) {
+    TranslationLocalePreference.german => AppLocale.de,
+    TranslationLocalePreference.english => AppLocale.en,
+    TranslationLocalePreference.system => AppLocaleUtils.findDeviceLocale(),
+  });
 }

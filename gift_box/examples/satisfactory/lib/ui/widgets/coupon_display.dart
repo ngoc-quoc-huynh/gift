@@ -1,5 +1,5 @@
 import 'package:animated_flip_counter/animated_flip_counter.dart';
-import 'package:gift_box_satisfactory/injector.dart';
+import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/static/resources/asset.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:gift_box_satisfactory/ui/widgets/asset_image.dart';
@@ -24,10 +24,6 @@ sealed class CouponDisplay extends StatelessWidget {
   }) = _Large;
 
   final int amount;
-
-  @protected
-  static Translations$widgets$couponDisplay$en get translations =>
-      Injector.instance.translations.widgets.couponDisplay;
 }
 
 class _Body extends StatelessWidget {
@@ -68,7 +64,7 @@ class _Animated extends CouponDisplay {
       assetHeight: 40,
       builder: (style) => AnimatedFlipCounter(
         value: amount,
-        prefix: '${CouponDisplay.translations.prefix} ',
+        prefix: '${context.t.widgets.couponDisplay.prefix} ',
         textStyle: style,
         curve: Curves.easeInOutQuad,
         duration: const Duration(seconds: 1),
@@ -85,7 +81,7 @@ class _Small extends CouponDisplay {
     return _Body(
       assetHeight: 30,
       builder: (style) => Text(
-        CouponDisplay.translations.amount(n: amount),
+        context.t.widgets.couponDisplay.amount(n: amount),
         style: style,
       ),
     );
@@ -100,7 +96,7 @@ class _Large extends CouponDisplay {
     return _Body(
       assetHeight: 40,
       builder: (style) => Text(
-        CouponDisplay.translations.amount(n: amount),
+        context.t.widgets.couponDisplay.amount(n: amount),
         style: style,
       ),
     );

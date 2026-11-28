@@ -1,4 +1,5 @@
 import 'package:gift_box_satisfactory/injector.dart';
+import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/widgets/dialog/dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,16 +19,14 @@ class SettingsFeedbackDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final translations = context.t.pages.settings.feedback;
     return CustomDialog.normal(
-      title: _translations.title,
-      content: Text(_translations.description),
+      title: translations.title,
+      content: Text(translations.description),
       action: FilledButton(
-        child: Text(_translations.button),
+        child: Text(translations.button),
         onPressed: () => Injector.instance.nativeApi.openUrl(_feedbackUrl),
       ),
     );
   }
-
-  static Translations$pages$settings$feedback$en get _translations =>
-      Injector.instance.translations.pages.settings.feedback;
 }
