@@ -48,7 +48,7 @@ void main() {
       ),
       expect: () => const [
         NfcDiscoveryLoadInProgress(),
-        NfcDiscoveryConnectInProgress(aid, password),
+        NfcDiscoveryConnectInProgress(aid: aid, password: password),
       ],
       verify: (_) => verify(watchNfcTags.call).called(1),
     );
@@ -65,8 +65,8 @@ void main() {
       ),
       expect: () => const [
         NfcDiscoveryLoadInProgress(),
-        NfcDiscoveryConnectInProgress(aid, password),
-        NfcDiscoveryConnectOnSuccess(aid, password),
+        NfcDiscoveryConnectInProgress(aid: aid, password: password),
+        NfcDiscoveryConnectOnSuccess(aid: aid, password: password),
       ],
       verify: (_) => verify(connect).called(1),
     );
@@ -80,7 +80,7 @@ void main() {
       act: initialize,
       expect: () => const [
         NfcDiscoveryLoadInProgress(),
-        NfcDiscoveryConnectInProgress(aid, password),
+        NfcDiscoveryConnectInProgress(aid: aid, password: password),
         NfcDiscoveryLoadOnFailure(),
       ],
       verify: (_) => verifyNever(connect),
@@ -92,38 +92,48 @@ void main() {
       'emits NfcDiscoveryConnectOnSuccess.',
       setUp: () => when(connect).thenAnswer((_) async => true),
       build: build,
-      seed: () => const NfcDiscoveryConnectInProgress(aid, password),
+      seed: () =>
+          const NfcDiscoveryConnectInProgress(aid: aid, password: password),
       act: (bloc) => bloc.add(const NfcDiscoverySendCommandEvent()),
-      expect: () => const [NfcDiscoveryConnectOnSuccess(aid, password)],
+      expect: () => const [
+        NfcDiscoveryConnectOnSuccess(aid: aid, password: password),
+      ],
     );
 
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
       'emits NfcDiscoveryConnectOnFailure when the key is rejected.',
       setUp: () => when(connect).thenAnswer((_) async => false),
       build: build,
-      seed: () => const NfcDiscoveryConnectInProgress(aid, password),
+      seed: () =>
+          const NfcDiscoveryConnectInProgress(aid: aid, password: password),
       act: (bloc) => bloc.add(const NfcDiscoverySendCommandEvent()),
-      expect: () => const [NfcDiscoveryConnectOnFailure(aid, password)],
+      expect: () => const [
+        NfcDiscoveryConnectOnFailure(aid: aid, password: password),
+      ],
     );
 
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
       'emits NfcDiscoveryConnectOnFailure when the tag connection fails.',
       setUp: () => when(connect).thenThrow(const NfcConnectionException()),
       build: build,
-      seed: () => const NfcDiscoveryConnectInProgress(aid, password),
+      seed: () =>
+          const NfcDiscoveryConnectInProgress(aid: aid, password: password),
       act: (bloc) => bloc.add(const NfcDiscoverySendCommandEvent()),
-      expect: () => const [NfcDiscoveryConnectOnFailure(aid, password)],
+      expect: () => const [
+        NfcDiscoveryConnectOnFailure(aid: aid, password: password),
+      ],
     );
 
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
       'retries after a failure.',
       setUp: () => when(connect).thenAnswer((_) async => true),
       build: build,
-      seed: () => const NfcDiscoveryConnectOnFailure(aid, password),
+      seed: () =>
+          const NfcDiscoveryConnectOnFailure(aid: aid, password: password),
       act: (bloc) => bloc.add(const NfcDiscoverySendCommandEvent()),
       expect: () => const [
-        NfcDiscoveryConnectInProgress(aid, password),
-        NfcDiscoveryConnectOnSuccess(aid, password),
+        NfcDiscoveryConnectInProgress(aid: aid, password: password),
+        NfcDiscoveryConnectOnSuccess(aid: aid, password: password),
       ],
     );
 
@@ -140,7 +150,8 @@ void main() {
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
       'emits nothing if state is NfcDiscoveryConnectOnSuccess.',
       build: build,
-      seed: () => const NfcDiscoveryConnectOnSuccess(aid, password),
+      seed: () =>
+          const NfcDiscoveryConnectOnSuccess(aid: aid, password: password),
       act: (bloc) => bloc.add(const NfcDiscoveryPauseEvent()),
       expect: () => const <NfcDiscoveryState>[],
     );
@@ -158,7 +169,7 @@ void main() {
       },
       expect: () => const [
         NfcDiscoveryLoadInProgress(),
-        NfcDiscoveryConnectInProgress(aid, password),
+        NfcDiscoveryConnectInProgress(aid: aid, password: password),
       ],
       verify: (_) => expect(isPaused, isTrue),
     );
@@ -168,7 +179,8 @@ void main() {
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
       'emits nothing if state is NfcDiscoveryConnectOnSuccess.',
       build: build,
-      seed: () => const NfcDiscoveryConnectOnSuccess(aid, password),
+      seed: () =>
+          const NfcDiscoveryConnectOnSuccess(aid: aid, password: password),
       act: (bloc) => bloc.add(const NfcDiscoveryResumeEvent()),
       expect: () => const <NfcDiscoveryState>[],
     );
@@ -188,7 +200,7 @@ void main() {
       },
       expect: () => const [
         NfcDiscoveryLoadInProgress(),
-        NfcDiscoveryConnectInProgress(aid, password),
+        NfcDiscoveryConnectInProgress(aid: aid, password: password),
       ],
       verify: (_) => expect(isResumed, isTrue),
     );

@@ -47,7 +47,9 @@ class NfcDiscoveryBloc(
     emit(const NfcDiscoveryLoadInProgress());
 
     await _cancelSub();
-    emit(NfcDiscoveryConnectInProgress(event.aid, event.password));
+    emit(
+      NfcDiscoveryConnectInProgress(aid: event.aid, password: event.password),
+    );
 
     _sub = _watchNfcTags().listen(
       (_) => add(const NfcDiscoverySendCommandEvent()),
@@ -68,19 +70,19 @@ class NfcDiscoveryBloc(
     Emitter<NfcDiscoveryState> emit,
   ) async {
     if (state case NfcDiscoveryConnectInProgress(:final aid, :final password)) {
-      emit(NfcDiscoveryConnectInProgress(aid, password));
+      emit(NfcDiscoveryConnectInProgress(aid: aid, password: password));
 
       try {
         final isConnected = await _connectGiftKey(aid: aid, password: password);
         if (!isConnected) {
-          emit(NfcDiscoveryConnectOnFailure(aid, password));
+          emit(NfcDiscoveryConnectOnFailure(aid: aid, password: password));
           return;
         }
 
-        emit(NfcDiscoveryConnectOnSuccess(aid, password));
+        emit(NfcDiscoveryConnectOnSuccess(aid: aid, password: password));
         await _cancelSub();
       } on NfcConnectionException {
-        emit(NfcDiscoveryConnectOnFailure(aid, password));
+        emit(NfcDiscoveryConnectOnFailure(aid: aid, password: password));
       }
     }
   }

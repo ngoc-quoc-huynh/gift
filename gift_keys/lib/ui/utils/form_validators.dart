@@ -20,8 +20,10 @@ final class const FormValidators(
     DateTime() => null,
   };
 
-  String? validateName(String? val) =>
-      _validateEmpty(val, _translations.name.validation);
+  String? validateName(String? val) => _validateEmpty(
+    value: val,
+    message: _translations.name.validation,
+  );
 
   String? validatePassword(String? val) {
     late final validation = _translations.password.validation;
@@ -33,9 +35,11 @@ final class const FormValidators(
     };
   }
 
-  static String? _validateEmpty(String? val, String message) => switch (val) {
-    null => message,
-    final val when val.isEmpty => message,
+  static String? _validateEmpty({
+    required String? value,
+    required String message,
+  }) => switch (value) {
+    null || '' => message,
     String() => null,
   };
 }

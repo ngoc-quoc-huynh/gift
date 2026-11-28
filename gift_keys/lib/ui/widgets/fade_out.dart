@@ -13,13 +13,18 @@ class const FadeBox({required final Widget child, super.key})
       builder: (context, constraints) => OverflowBox(
         maxWidth: screenWidth,
         child: Opacity(
-          opacity: _computeOpacity(constraints.maxWidth, screenWidth),
+          opacity: _computeOpacity(
+            maxWidth: constraints.maxWidth,
+            screenWidth: screenWidth,
+          ),
           child: child,
         ),
       ),
     );
   }
 
-  double _computeOpacity(double maxWidth, double screenWidth) =>
-      max(0, maxWidth + screenWidth - screenWidth) / screenWidth;
+  double _computeOpacity({
+    required double maxWidth,
+    required double screenWidth,
+  }) => max(0, maxWidth + screenWidth - screenWidth) / screenWidth;
 }

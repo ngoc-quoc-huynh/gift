@@ -24,7 +24,7 @@ void main() {
   tearDownAll(Injector.instance.reset);
 
   when(
-    () => nfcApi.startEmulation(aid, pin),
+    () => nfcApi.startEmulation(aid: aid, pin: pin),
   ).thenAnswer((_) => const Stream<NfcStatus>.empty());
 
   // TODO: Currently no possible to test due to this issue: https://github.com/rive-app/rive-flutter/issues/354

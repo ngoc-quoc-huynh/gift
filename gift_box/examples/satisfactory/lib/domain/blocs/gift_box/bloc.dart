@@ -37,7 +37,7 @@ final class GiftBoxBloc extends Bloc<GiftBoxEvent, GiftBoxState> {
     GiftBoxInitializeEvent event,
     Emitter<GiftBoxState> emit,
   ) => _sub = _nfcApi
-      .startEmulation(aid, pin)
+      .startEmulation(aid: aid, pin: pin)
       .listen(
         (status) => switch (status) {
           NfcStatus.error => add(const GiftBoxOpenWrongEvent()),

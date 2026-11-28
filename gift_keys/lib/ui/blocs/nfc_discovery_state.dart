@@ -10,16 +10,20 @@ final class const NfcDiscoveryLoadInProgress() extends NfcDiscoveryState;
 
 final class const NfcDiscoveryLoadOnFailure() extends NfcDiscoveryState;
 
-final class const NfcDiscoveryConnectInProgress(
-  final String aid,
-  final String password,
-) extends NfcDiscoveryState {
+final class const NfcDiscoveryConnectInProgress({
+  required final String aid,
+  required final String password,
+}) extends NfcDiscoveryState {
   @override
   List<Object?> get props => [aid, password];
 }
 
-final class const NfcDiscoveryConnectOnSuccess(super.aid, super.password)
-    extends NfcDiscoveryConnectInProgress;
+final class const NfcDiscoveryConnectOnSuccess({
+  required super.aid,
+  required super.password,
+}) extends NfcDiscoveryConnectInProgress;
 
-final class const NfcDiscoveryConnectOnFailure(super.aid, super.password)
-    extends NfcDiscoveryConnectInProgress;
+final class const NfcDiscoveryConnectOnFailure({
+  required super.aid,
+  required super.password,
+}) extends NfcDiscoveryConnectInProgress;

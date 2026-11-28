@@ -7,5 +7,8 @@ abstract interface class NfcApi {
 
   Future<bool> isEnabled();
 
-  Stream<NfcStatus> startEmulation(Uint8List aid, Uint8List pin);
+  Stream<NfcStatus> startEmulation({
+    required Uint8List aid,
+    required Uint8List pin,
+  });
 }

@@ -28,39 +28,42 @@ void main() {
       'emits GiftBoxOpenWrongEvent when NfcStatus is error.',
       setUp: () {
         when(
-          () => nfcApi.startEmulation(aid, pin),
+          () => nfcApi.startEmulation(aid: aid, pin: pin),
         ).thenAnswer((_) => Stream.value(NfcStatus.error));
       },
       build: () => GiftBoxBloc(aid: aid, pin: pin),
       act: (bloc) => bloc.add(const GiftBoxInitializeEvent()),
       expect: () => const [GiftBoxOpenOnFailure(), GiftBoxIdle()],
-      verify: (_) => verify(() => nfcApi.startEmulation(aid, pin)).called(1),
+      verify: (_) =>
+          verify(() => nfcApi.startEmulation(aid: aid, pin: pin)).called(1),
     );
 
     blocTest<GiftBoxBloc, GiftBoxState>(
       'emits GiftBoxOpenWrongEvent when NfcStatus is idle.',
       setUp: () {
         when(
-          () => nfcApi.startEmulation(aid, pin),
+          () => nfcApi.startEmulation(aid: aid, pin: pin),
         ).thenAnswer((_) => Stream.value(NfcStatus.idle));
       },
       build: () => GiftBoxBloc(aid: aid, pin: pin),
       act: (bloc) => bloc.add(const GiftBoxInitializeEvent()),
       expect: () => const [GiftBoxIdle()],
-      verify: (_) => verify(() => nfcApi.startEmulation(aid, pin)).called(1),
+      verify: (_) =>
+          verify(() => nfcApi.startEmulation(aid: aid, pin: pin)).called(1),
     );
 
     blocTest<GiftBoxBloc, GiftBoxState>(
       'emits GiftBoxOpenCorrectEvent when NfcStatus is success.',
       setUp: () {
         when(
-          () => nfcApi.startEmulation(aid, pin),
+          () => nfcApi.startEmulation(aid: aid, pin: pin),
         ).thenAnswer((_) => Stream.value(NfcStatus.success));
       },
       build: () => GiftBoxBloc(aid: aid, pin: pin),
       act: (bloc) => bloc.add(const GiftBoxInitializeEvent()),
       expect: () => const [GiftBoxOpenOnSuccess(), GiftBoxIdle()],
-      verify: (_) => verify(() => nfcApi.startEmulation(aid, pin)).called(1),
+      verify: (_) =>
+          verify(() => nfcApi.startEmulation(aid: aid, pin: pin)).called(1),
     );
   });
 
