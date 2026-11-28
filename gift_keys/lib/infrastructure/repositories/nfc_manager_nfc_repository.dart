@@ -18,16 +18,16 @@ final class const NfcManagerNfcRepository(
   }
 
   @override
-  Stream<String> startDiscovery() => _nfcManager.startDiscovery().map((tag) {
+  Stream<String> watchTags() => _nfcManager.startDiscovery().map((tag) {
     _loggerRepository.logInfo('Discovered NFC tag: $tag');
     return tag;
   });
 
   @override
-  Future<bool> sendCommand(domain.NfcCommand nfcCommand) async {
+  Future<bool> sendCommand(domain.NfcCommand command) async {
     try {
       final response = await _nfcManager.sendCommand(
-        ApduCommandExtension.fromDomain(nfcCommand),
+        ApduCommandExtension.fromDomain(command),
       );
 
       final result = response.isSuccess;

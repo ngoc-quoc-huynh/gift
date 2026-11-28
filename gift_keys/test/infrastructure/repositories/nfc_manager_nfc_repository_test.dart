@@ -36,11 +36,11 @@ void main() {
     });
   });
 
-  group('startDiscovery', () {
+  group('watchTags', () {
     test('emits nothing if no tags are discovered.', () async {
       when(nfcManager.startDiscovery).thenAnswer((_) => const Stream.empty());
 
-      await expectLater(repository.startDiscovery(), emitsInOrder([]));
+      await expectLater(repository.watchTags(), emitsInOrder([]));
       verify(nfcManager.startDiscovery).called(1);
       verifyNever(() => loggerRepository.logInfo(any()));
     });
@@ -50,7 +50,7 @@ void main() {
         nfcManager.startDiscovery,
       ).thenAnswer((_) => Stream.fromIterable(['tag1']));
 
-      await expectLater(repository.startDiscovery(), emitsInOrder(['tag1']));
+      await expectLater(repository.watchTags(), emitsInOrder(['tag1']));
       verify(nfcManager.startDiscovery).called(1);
       verify(() => loggerRepository.logInfo(any())).called(1);
     });

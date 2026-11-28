@@ -3,7 +3,9 @@ import 'package:gift_keys/domain/models/nfc_command.dart';
 abstract interface class NfcRepository {
   Future<bool> isEnabled();
 
-  Stream<String> startDiscovery();
+  Stream<String> watchTags();
 
-  Future<bool> sendCommand(NfcCommand nfcCommand);
+  /// Returns `false` when the card rejects [command] and throws
+  /// `NfcConnectionException` when the connection fails.
+  Future<bool> sendCommand(NfcCommand command);
 }
