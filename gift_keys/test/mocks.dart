@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:file/file.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:gift_keys/domain/repositories/app_info_repository.dart';
 import 'package:gift_keys/domain/repositories/image_repository.dart';
 import 'package:gift_keys/domain/repositories/key_repository.dart';
@@ -41,6 +42,10 @@ final class MockDirectory() extends Mock implements Directory;
 final class MockImageRepository() extends Mock implements ImageRepository;
 
 final class MockImagePicker() extends Mock implements ImagePicker;
+
+final class MockFlutterImageCompressPlatform()
+    extends Mock
+    implements FlutterImageCompressPlatform;
 
 final class MockKeyRepository() extends Mock implements KeyRepository;
 

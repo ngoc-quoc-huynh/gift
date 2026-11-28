@@ -1,9 +1,10 @@
+import 'package:file/file.dart';
 import 'package:file/memory.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/exceptions/image_exception.dart';
 import 'package:gift_keys/infrastructure/repositories/file_image_repository.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart';
 
@@ -13,6 +14,7 @@ void main() {
   final fileSystem = MemoryFileSystem();
   final imagePicker = MockImagePicker();
   final loggerRepository = MockLoggerRepository();
+  final compressPlatform = MockFlutterImageCompressPlatform();
   final appDir = fileSystem.directory('app');
   final tmpDir = fileSystem.directory('tmp');
   final imagesDir = fileSystem.directory(join(appDir.path, 'images'));
@@ -27,7 +29,10 @@ void main() {
   setUpAll(() {
     registerFallbackValue(PlatformException(code: 'code'));
     registerFallbackValue(StackTrace.empty);
+    FlutterImageCompressPlatform.instance = compressPlatform;
   });
+
+  tearDown(() => clearInteractions(loggerRepository));
 
   group('pickImageFromGallery', () {
     test('returns correctly when file is picked.', () async {
@@ -92,7 +97,52 @@ void main() {
   });
 
   group('compressImage', () {
-    // TODO: Check how to mock FlutterImageCompress.compressAndGetFile.
+    final targetPath = join(tmpDir.path, 'compressed.webp');
+    Future<XFile?> compress() => compressPlatform.compressAndGetFile(
+      'picked.jpg',
+      targetPath,
+      minWidth: 800,
+      quality: 85,
+      format: .webp,
+    );
+
+    test('returns the compressed file.', () async {
+      when(compress).thenAnswer((_) async => XFile(targetPath));
+
+      final result = await repository.compressImage(
+        'picked.jpg',
+        minWidth: 800,
+      );
+
+      expect(result.path, targetPath);
+      verify(() => loggerRepository.logInfo(any())).called(1);
+    });
+
+    test('throws ImagePickException if no image is produced.', () async {
+      when(compress).thenAnswer((_) async => null);
+
+      await expectLater(
+        repository.compressImage('picked.jpg', minWidth: 800),
+        throwsA(const ImagePickException()),
+      );
+      verify(() => loggerRepository.logWarning(any())).called(1);
+    });
+
+    test('throws ImagePickException if compressing fails.', () async {
+      when(compress).thenThrow(CompressError('failed', code: 'decode_failed'));
+
+      await expectLater(
+        repository.compressImage('picked.jpg', minWidth: 800),
+        throwsA(const ImagePickException()),
+      );
+      verify(
+        () => loggerRepository.logError(
+          any(),
+          error: any(named: 'error'),
+          stackTrace: any(named: 'stackTrace'),
+        ),
+      ).called(1);
+    });
   });
 
   group('saveImage', () {
@@ -110,7 +160,7 @@ void main() {
         ..createSync(recursive: true);
 
       await expectLater(repository.saveImage(file.path, id: 1), completes);
-      verify(() => loggerRepository.logWarning(any())).called(1);
+      verify(() => loggerRepository.logInfo(any())).called(1);
     });
 
     test('throws ImageStorageException if source does not exist.', () async {
@@ -194,6 +244,33 @@ void main() {
       await expectLater(repository.clearCache(), completes);
 
       verify(() => loggerRepository.logWarning(any())).called(1);
+    });
+
+    test('throws ImageStorageException if deletion fails.', () async {
+      final failingTmpDir = MockDirectory();
+      when(failingTmpDir.existsSync).thenReturn(true);
+      when(
+        () => failingTmpDir.delete(recursive: true),
+      ).thenThrow(const FileSystemException('failed'));
+      final failingRepository = FileImageRepository(
+        imagePicker: imagePicker,
+        fileSystem: fileSystem,
+        appDir: appDir,
+        tmpDir: failingTmpDir,
+        loggerRepository: loggerRepository,
+      );
+
+      await expectLater(
+        failingRepository.clearCache(),
+        throwsA(const ImageStorageException()),
+      );
+      verify(
+        () => loggerRepository.logError(
+          any(),
+          error: any(named: 'error'),
+          stackTrace: any(named: 'stackTrace'),
+        ),
+      ).called(1);
     });
   });
 }

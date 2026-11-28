@@ -43,7 +43,7 @@ final class FileImageRepository({
   }
 
   @override
-  Future<File?> compressImage(String path, {required int minWidth}) async {
+  Future<File> compressImage(String path, {required int minWidth}) async {
     try {
       final compressedImage = await FlutterImageCompress.compressAndGetFile(
         path,
@@ -52,14 +52,17 @@ final class FileImageRepository({
         minWidth: minWidth,
         quality: 85,
       );
-      final result = switch (compressedImage) {
-        null => null,
-        XFile(:final path) => _fileSystem.file(path),
-      };
-      _loggerRepository.logInfo('Compressed image: ${result?.path}');
+      if (compressedImage == null) {
+        _loggerRepository.logWarning('Compressing produced no image.');
+        throw const ImagePickException();
+      }
+      _loggerRepository.logInfo('Compressed image: ${compressedImage.path}');
 
-      return result;
-    } on PlatformException catch (e, stackTrace) {
+      return _fileSystem.file(compressedImage.path);
+      // The plugin reports native and input failures as CompressError, an
+      // Error subclass, so they are runtime failures here, not bugs.
+      // ignore: avoid_catching_errors
+    } on CompressError catch (e, stackTrace) {
       _fail(
         'Could not compress image.',
         e,
@@ -73,17 +76,15 @@ final class FileImageRepository({
   Future<void> saveImage(String sourcePath, {required int id}) async {
     try {
       final file = imageFile(id);
-      // Only create the directory, so readers never see an empty image.
-      _imagesDir.createSync(recursive: true);
+      // Create only the directory, not the target file, so a failed rename
+      // never leaves an empty image.
+      await _imagesDir.create(recursive: true);
 
       if (file.path != sourcePath) {
         await _fileSystem.file(sourcePath).rename(file.path);
         _loggerRepository.logInfo('Moved file to app dir: ${file.path}');
       } else {
-        _loggerRepository.logWarning(
-          'Source path $sourcePath does already exist in app directory, '
-          'skipping movement.',
-        );
+        _loggerRepository.logInfo('Image $id unchanged, skipping move.');
       }
     } on FileSystemException catch (e, stackTrace) {
       _fail('Failed to move image: $id', e, stackTrace);
@@ -117,7 +118,7 @@ final class FileImageRepository({
 
       if (file.existsSync()) {
         await file.delete();
-        _loggerRepository.logInfo('Deleting image: ${file.path}');
+        _loggerRepository.logInfo('Deleted image: ${file.path}');
       } else {
         _loggerRepository.logWarning(
           'Image: ${file.path} not found, skipping deletion.',
@@ -130,19 +131,23 @@ final class FileImageRepository({
 
   @override
   Future<void> clearCache() async {
-    if (_tmpDir.existsSync()) {
-      await _tmpDir.delete(recursive: true);
-      _loggerRepository.logInfo('Clearing cache.');
-    } else {
-      _loggerRepository.logWarning(
-        'Temporary directory not found, skipping deletion.',
-      );
+    try {
+      if (_tmpDir.existsSync()) {
+        await _tmpDir.delete(recursive: true);
+        _loggerRepository.logInfo('Cleared cache.');
+      } else {
+        _loggerRepository.logWarning(
+          'Temporary directory not found, skipping deletion.',
+        );
+      }
+    } on FileSystemException catch (e, stackTrace) {
+      _fail('Failed to clear cache.', e, stackTrace);
     }
   }
 
   Never _fail(
     String message,
-    Exception e,
+    Object e,
     StackTrace stackTrace, {
     AppException exception = const ImageStorageException(),
   }) {

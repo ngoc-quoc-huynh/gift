@@ -7,11 +7,10 @@ abstract interface class ImageRepository {
   /// Throws [ImagePickException] if picking fails.
   Future<File?> pickImageFromGallery();
 
-  /// Returns the image at [path] compressed to [minWidth], or `null` if none
-  /// was produced.
+  /// Returns the image at [path] compressed to [minWidth].
   ///
-  /// Throws [ImagePickException] if compressing fails.
-  Future<File?> compressImage(String path, {required int minWidth});
+  /// Throws [ImagePickException] if compressing fails or produces no image.
+  Future<File> compressImage(String path, {required int minWidth});
 
   Future<void> saveImage(String sourcePath, {required int id});
 
