@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/domain/models/nfc_command.dart' as domain;
+import 'package:gift_keys/domain/models/nfc_command.dart';
 import 'package:gift_keys/infrastructure/dtos/apdu_command_extension.dart';
 import 'package:nfc_manager/nfc_manager.dart';
 
@@ -25,7 +25,7 @@ void main() {
       test(
         'returns correctly for SelectAidCommand.',
         () => expect(
-          ApduCommandExtension.fromDomain(const domain.SelectAidCommand(aid)),
+          ApduCommandExtension.fromDomain(const SelectAidCommand(aid)),
           ApduCommand.selectAid(aidBytes),
         ),
       );
@@ -34,7 +34,7 @@ void main() {
         'returns correctly for VerifyPinCommand.',
         () => expect(
           ApduCommandExtension.fromDomain(
-            const domain.VerifyPinCommand(password),
+            const VerifyPinCommand(password),
           ),
           ApduCommand.verifyPin(passwordBytes),
         ),
@@ -43,7 +43,7 @@ void main() {
       test(
         'encodes a non-ASCII PIN as hex of its UTF-8 bytes.',
         () => expect(
-          ApduCommandExtension.fromDomain(const domain.VerifyPinCommand('ä1')),
+          ApduCommandExtension.fromDomain(const VerifyPinCommand('ä1')),
           ApduCommand.verifyPin(Uint8List.fromList('C3A431'.codeUnits)),
         ),
       );

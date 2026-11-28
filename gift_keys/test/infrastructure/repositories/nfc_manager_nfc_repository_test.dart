@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/exceptions/nfc_exception.dart';
-import 'package:gift_keys/domain/models/nfc_command.dart' as domain;
+import 'package:gift_keys/domain/models/nfc_command.dart';
 import 'package:gift_keys/infrastructure/repositories/nfc_manager_nfc_repository.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:nfc_manager/nfc_manager.dart';
@@ -70,7 +70,7 @@ void main() {
       );
 
       final result = await repository.sendCommand(
-        const domain.SelectAidCommand(aid),
+        const SelectAidCommand(aid),
       );
 
       expect(result, isTrue);
@@ -93,7 +93,7 @@ void main() {
       );
 
       final result = await repository.sendCommand(
-        const domain.SelectAidCommand(aid),
+        const SelectAidCommand(aid),
       );
 
       expect(result, isFalse);
@@ -113,7 +113,7 @@ void main() {
       ).thenThrow(const TagConnectionException());
 
       await expectLater(
-        repository.sendCommand(const domain.SelectAidCommand(aid)),
+        repository.sendCommand(const SelectAidCommand(aid)),
         throwsA(const NfcConnectionException()),
       );
       verify(
@@ -129,7 +129,7 @@ void main() {
       'throws NfcConnectionException if command data is invalid.',
       () async {
         await expectLater(
-          repository.sendCommand(const domain.SelectAidCommand('F00000000')),
+          repository.sendCommand(const SelectAidCommand('F00000000')),
           throwsA(const NfcConnectionException()),
         );
         verify(

@@ -1,5 +1,5 @@
 import 'package:gift_keys/domain/exceptions/nfc_exception.dart';
-import 'package:gift_keys/domain/models/nfc_command.dart' as domain;
+import 'package:gift_keys/domain/models/nfc_command.dart';
 import 'package:gift_keys/domain/repositories/logger_repository.dart';
 import 'package:gift_keys/domain/repositories/nfc_repository.dart';
 import 'package:gift_keys/infrastructure/dtos/apdu_command_extension.dart';
@@ -24,7 +24,7 @@ final class const NfcManagerNfcRepository(
   });
 
   @override
-  Future<bool> sendCommand(domain.NfcCommand command) async {
+  Future<bool> sendCommand(NfcCommand command) async {
     try {
       final response = await _nfcManager.sendCommand(
         ApduCommandExtension.fromDomain(command),
