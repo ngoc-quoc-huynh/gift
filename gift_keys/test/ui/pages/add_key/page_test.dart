@@ -91,6 +91,7 @@ void main() {
         Stream.value(KeyMetasLoadOnSuccess([giftKey])),
         initialState: const KeyMetasLoadOnSuccess([]),
       );
+      when(() => bloc.image(id)).thenReturn(compressedImage);
 
       final goRouter = GoRouter(
         initialLocation: '/add-key',

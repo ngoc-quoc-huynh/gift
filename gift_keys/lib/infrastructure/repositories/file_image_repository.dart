@@ -81,7 +81,9 @@ final class FileImageRepository implements ImageRepository {
   @override
   Future<void> moveImageToAppDir(String sourcePath, int id) async {
     try {
-      final file = loadImage(id)..createSync(recursive: true);
+      final file = loadImage(id);
+      // Only create the directory, so readers never see an empty image.
+      _imagesDir.createSync(recursive: true);
 
       if (file.path != sourcePath) {
         await _fileSystem.file(sourcePath).rename(file.path);

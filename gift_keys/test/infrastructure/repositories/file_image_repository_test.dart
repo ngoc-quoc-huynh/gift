@@ -130,6 +130,16 @@ void main() {
     });
   });
 
+  test('moveImageToAppDir never leaves an empty target file.', () async {
+    addTearDown(() => imagesDir.deleteSync(recursive: true));
+
+    await expectLater(
+      repository.moveImageToAppDir('missing.webp', 4),
+      throwsA(const ImageStorageException()),
+    );
+    expect(repository.loadImage(4).existsSync(), isFalse);
+  });
+
   group('loadImage', () {
     test('returns correctly', () {
       expect(repository.loadImage(1).path, join(imagesDir.path, '1.webp'));

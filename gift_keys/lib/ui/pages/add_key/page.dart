@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gift_keys/domain/models/key_meta.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/static/i18n/translations.g.dart';
 import 'package:gift_keys/ui/blocs/key_form_cubit.dart';
+import 'package:gift_keys/ui/blocs/key_metas_cubit.dart';
 import 'package:gift_keys/ui/widgets/form_field/page/page.dart';
 import 'package:gift_keys/ui/widgets/snack_bar.dart';
 import 'package:go_router/go_router.dart';
@@ -40,11 +42,17 @@ class AddKeyPage extends StatelessWidget {
 
   void _onKeyFormStateChanged(BuildContext context, KeyFormState state) =>
       switch (state) {
-        KeyFormLoadOnSuccess() => context.pop(),
+        KeyFormLoadOnSuccess(:final meta) => _onSaved(context, meta),
         KeyFormLoadOnFailure() => CustomSnackBar.showError(
           context,
           context.t.general.error,
         ),
         _ => null,
       };
+
+  void _onSaved(BuildContext context, GiftKeyMeta meta) {
+    // The list may have resolved the image before it was moved.
+    unawaited(FileImage(context.read<KeyMetasCubit>().image(meta.id)).evict());
+    context.pop();
+  }
 }
