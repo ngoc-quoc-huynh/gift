@@ -1,4 +1,4 @@
-import 'package:gift_keys/domain/models/key.dart';
+import 'package:gift_keys/domain/models/gift_key.dart';
 import 'package:gift_keys/domain/repositories/key_repository.dart';
 
 class const LoadKeyUseCase(final KeyRepository _keyRepository) {

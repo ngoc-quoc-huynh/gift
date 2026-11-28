@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_keys/domain/models/key.dart';
+import 'package:gift_keys/domain/models/gift_key.dart';
 import 'package:gift_keys/ui/blocs/image_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_form_cubit.dart';
 import 'package:gift_keys/ui/blocs/value_cubit.dart';

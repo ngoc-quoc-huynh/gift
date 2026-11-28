@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
-import 'package:gift_keys/domain/models/key.dart' as domain;
-import 'package:gift_keys/domain/models/key_meta.dart' as domain;
+import 'package:gift_keys/domain/models/gift_key.dart' as domain;
+import 'package:gift_keys/domain/models/gift_key_meta.dart' as domain;
 import 'package:gift_keys/domain/repositories/key_repository.dart';
 import 'package:gift_keys/domain/repositories/logger_repository.dart';
 import 'package:gift_keys/infrastructure/dtos/gift_key_dto.dart';

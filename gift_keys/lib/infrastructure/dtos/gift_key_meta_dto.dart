@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:gift_keys/domain/models/key_meta.dart' as domain;
+import 'package:gift_keys/domain/models/gift_key_meta.dart' as domain;
 
 final class const GiftKeyMetaDto({
   required final int id,

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/domain/models/key.dart' as domain;
+import 'package:gift_keys/domain/models/gift_key.dart' as domain;
 import 'package:gift_keys/infrastructure/dtos/gift_key_dto.dart';
 
 void main() {
@@ -59,5 +59,18 @@ void main() {
         ),
       ),
     );
+  });
+
+  test('toString hides the aid and password.', () {
+    final dto = GiftKeyDto(
+      id: 1,
+      name: 'A',
+      birthday: DateTime(2025),
+      aid: 'F0010203040506',
+      password: 'secret',
+    );
+
+    expect(dto.toString(), isNot(contains('F0010203040506')));
+    expect(dto.toString(), isNot(contains('secret')));
   });
 }

@@ -3,7 +3,7 @@ import 'package:file/file.dart';
 import 'package:file/memory.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/domain/models/key.dart';
+import 'package:gift_keys/domain/models/gift_key.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/image_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_form_cubit.dart';

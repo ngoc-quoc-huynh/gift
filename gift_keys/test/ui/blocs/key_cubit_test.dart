@@ -1,7 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
-import 'package:gift_keys/domain/models/key.dart';
+import 'package:gift_keys/domain/models/gift_key.dart';
 import 'package:gift_keys/ui/blocs/key_cubit.dart';
 import 'package:mocktail/mocktail.dart';
 

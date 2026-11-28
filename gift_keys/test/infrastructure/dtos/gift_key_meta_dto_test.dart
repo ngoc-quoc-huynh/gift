@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/domain/models/key_meta.dart' as domain;
+import 'package:gift_keys/domain/models/gift_key_meta.dart' as domain;
 import 'package:gift_keys/infrastructure/dtos/gift_key_meta_dto.dart';
 
 void main() {

@@ -3,7 +3,7 @@ import 'dart:io' as io;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
-import 'package:gift_keys/domain/models/key_meta.dart';
+import 'package:gift_keys/domain/models/gift_key_meta.dart';
 import 'package:gift_keys/infrastructure/repositories/sqlite_key_repository.dart';
 import 'package:path/path.dart';
 import 'package:sqlite3/sqlite3.dart';

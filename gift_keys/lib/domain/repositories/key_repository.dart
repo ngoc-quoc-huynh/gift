@@ -1,5 +1,5 @@
-import 'package:gift_keys/domain/models/key.dart';
-import 'package:gift_keys/domain/models/key_meta.dart';
+import 'package:gift_keys/domain/models/gift_key.dart';
+import 'package:gift_keys/domain/models/gift_key_meta.dart';
 
 abstract interface class KeyRepository {
   Future<GiftKeyMeta> saveKey({

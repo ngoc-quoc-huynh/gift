@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:gift_keys/domain/models/key.dart' as domain;
+import 'package:gift_keys/domain/models/gift_key.dart' as domain;
 
 final class const GiftKeyDto({
   required final int id,
@@ -36,4 +36,8 @@ final class const GiftKeyDto({
 
   @override
   List<Object?> get props => [id, name, birthday, aid, password];
+
+  /// Keeps [aid] and [password] out of logs and test output.
+  @override
+  bool get stringify => false;
 }

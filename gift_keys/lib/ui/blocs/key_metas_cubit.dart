@@ -5,7 +5,7 @@ import 'package:file/file.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/exceptions/app_exception.dart';
-import 'package:gift_keys/domain/models/key_meta.dart';
+import 'package:gift_keys/domain/models/gift_key_meta.dart';
 import 'package:gift_keys/domain/use_cases/load_image_use_case.dart';
 import 'package:gift_keys/domain/use_cases/reset_keys_use_case.dart';
 import 'package:gift_keys/domain/use_cases/watch_key_metas_use_case.dart';

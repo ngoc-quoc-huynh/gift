@@ -9,4 +9,8 @@ final class const GiftKey({
 }) extends Equatable {
   @override
   List<Object?> get props => [id, name, birthday, aid, password];
+
+  /// Keeps [aid] and [password] out of logs and test output.
+  @override
+  bool get stringify => false;
 }

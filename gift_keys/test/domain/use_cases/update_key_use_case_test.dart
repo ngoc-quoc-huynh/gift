@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
-import 'package:gift_keys/domain/models/key_meta.dart';
+import 'package:gift_keys/domain/models/gift_key_meta.dart';
 import 'package:gift_keys/domain/use_cases/update_key_use_case.dart';
 import 'package:mocktail/mocktail.dart';
 
