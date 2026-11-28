@@ -5,13 +5,18 @@ sealed class AdaAudioEvent {
   const AdaAudioEvent();
 }
 
-final class AdaAudioPlayUnlockEvent extends AdaAudioEvent {
+/// Unlock and main audio share one handler, so a new event stops the last.
+sealed class AdaAudioPlaybackEvent extends AdaAudioEvent {
+  const AdaAudioPlaybackEvent();
+}
+
+final class AdaAudioPlayUnlockEvent extends AdaAudioPlaybackEvent {
   const AdaAudioPlayUnlockEvent(this.id);
 
   final String id;
 }
 
-final class AdaAudioPlayMainEvent extends AdaAudioEvent {
+final class AdaAudioPlayMainEvent extends AdaAudioPlaybackEvent {
   const AdaAudioPlayMainEvent();
 }
 

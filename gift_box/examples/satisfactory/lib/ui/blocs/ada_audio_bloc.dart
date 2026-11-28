@@ -4,6 +4,7 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gift_box/domain.dart';
 import 'package:gift_box_satisfactory/domain/models/ada_audio.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
 import 'package:gift_box_satisfactory/domain/repositories/audio_repository.dart';
@@ -21,12 +22,8 @@ class AdaAudioBloc extends Bloc<AdaAudioEvent, AdaAudioState> {
     this._loadPurchasedItemIds,
     this._createAudioPlayback,
   ) : super(const AdaAudioIdle()) {
-    on<AdaAudioPlayUnlockEvent>(
-      _onAdaAudioPlayUnlockEvent,
-      transformer: restartable(),
-    );
-    on<AdaAudioPlayMainEvent>(
-      _onAdaAudioPlayMainEvent,
+    on<AdaAudioPlaybackEvent>(
+      _onAdaAudioPlaybackEvent,
       transformer: restartable(),
     );
     on<AdaAudioUpdateTranscript>(
@@ -42,10 +39,27 @@ class AdaAudioBloc extends Bloc<AdaAudioEvent, AdaAudioState> {
   final LoadPurchasedItemIdsUseCase _loadPurchasedItemIds;
   final CreateAudioPlaybackUseCase _createAudioPlayback;
 
-  Future<void> _onAdaAudioPlayUnlockEvent(
-    AdaAudioPlayUnlockEvent event,
+  Future<void> _onAdaAudioPlaybackEvent(
+    AdaAudioPlaybackEvent event,
     Emitter<AdaAudioState> emit,
   ) async {
+    try {
+      await switch (event) {
+        AdaAudioPlayUnlockEvent(:final id) => _playUnlock(id, emit),
+        AdaAudioPlayMainEvent() => _playMain(emit),
+      };
+    } on AppException {
+      // The audio is optional, so Ada just stops talking.
+      if (!emit.isDone) {
+        emit(const AdaAudioIdle());
+        await _cleanUp();
+      }
+    }
+  }
+
+  // A restarted handler keeps running after its awaits, so it checks
+  // emit.isDone before touching the playback of the next one.
+  Future<void> _playUnlock(String id, Emitter<AdaAudioState> emit) async {
     final state = this.state;
     emit(const AdaAudioIdle());
 
@@ -56,29 +70,33 @@ class AdaAudioBloc extends Bloc<AdaAudioEvent, AdaAudioState> {
     }
 
     await _cleanUp();
-
-    if (!await _isUnlocked()) {
+    if (emit.isDone || !await _isUnlocked() || emit.isDone) {
       return;
     }
 
-    _playback = _createAudioPlayback();
+    final audio = await _loadAdaAudio(id);
+    if (emit.isDone) {
+      return;
+    }
+    final playback = _playback = _createAudioPlayback();
+    _audio = audio;
+    emit(AdaAudioPlaying(ShopItemId.byId(id), 0));
 
-    _audio = await _loadAdaAudio(event.id);
-    emit(AdaAudioPlaying(ShopItemId.byId(event.id), 0));
-
-    await _playUnlockAudio();
+    await playback.play('assets/audios/ada/unlock.mp3');
   }
 
-  Future<void> _onAdaAudioPlayMainEvent(
-    AdaAudioPlayMainEvent event,
-    Emitter<AdaAudioState> emit,
-  ) async {
-    if (state is! AdaAudioPlaying) {
+  Future<void> _playMain(Emitter<AdaAudioState> emit) async {
+    final playback = _playback;
+    final audio = _audio;
+    if (state is! AdaAudioPlaying || playback == null || audio == null) {
       return;
     }
 
-    _setTranscriptUpdates();
-    await _playback!.play(_audio!.path);
+    _setTranscriptUpdates(playback, audio);
+    await playback.play(audio.path);
+    if (emit.isDone) {
+      return;
+    }
 
     emit(const AdaAudioIdle());
     await _cleanUp();
@@ -93,26 +111,23 @@ class AdaAudioBloc extends Bloc<AdaAudioEvent, AdaAudioState> {
     }
   }
 
-  Future<void> _playUnlockAudio() async {
-    await _playback!.play('assets/audios/ada/unlock.mp3');
-  }
-
   Future<bool> _isUnlocked() async {
     final purchasedItems = await _loadPurchasedItemIds();
     return purchasedItems.contains(ShopItemId.ada);
   }
 
-  void _setTranscriptUpdates() => _positionSub = _playback!.positions
-      .throttle(const Duration(milliseconds: 500))
-      .listen((position) {
-        final segment = _audio!.transcript.lastIndexWhere(
-          (transcript) => position >= transcript.offset,
-        );
+  void _setTranscriptUpdates(AudioPlayback playback, AdaAudio audio) =>
+      _positionSub = playback.positions
+          .throttle(const Duration(milliseconds: 500))
+          .listen((position) {
+            final segment = audio.transcript.lastIndexWhere(
+              (transcript) => position >= transcript.offset,
+            );
 
-        if (segment >= 0) {
-          add(AdaAudioUpdateTranscript(segment));
-        }
-      });
+            if (segment >= 0) {
+              add(AdaAudioUpdateTranscript(segment));
+            }
+          });
 
   Future<void> _cleanUp() async {
     await Future.wait([
