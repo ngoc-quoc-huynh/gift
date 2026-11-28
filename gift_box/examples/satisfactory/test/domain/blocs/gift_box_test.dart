@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box/gift_box.dart';
@@ -10,11 +8,13 @@ import 'package:mocktail/mocktail.dart';
 import '../../mocks.dart';
 
 void main() {
-  final aid = Uint8List(0);
-  final pin = Uint8List(0);
-  final nfcApi = MockNfcApi();
+  const aid = 'F000000001';
+  const pin = '1234';
+  final nfcRepository = MockNfcRepository();
 
-  setUpAll(() => Injector.instance.registerSingleton<NfcApi>(nfcApi));
+  setUpAll(
+    () => Injector.instance.registerSingleton<NfcRepository>(nfcRepository),
+  );
 
   tearDownAll(Injector.instance.reset);
 
@@ -28,42 +28,45 @@ void main() {
       'emits GiftBoxOpenWrongEvent when NfcStatus is error.',
       setUp: () {
         when(
-          () => nfcApi.startEmulation(aid: aid, pin: pin),
+          () => nfcRepository.startEmulation(aid: aid, pin: pin),
         ).thenAnswer((_) => Stream.value(NfcStatus.error));
       },
       build: () => GiftBoxBloc(aid: aid, pin: pin),
       act: (bloc) => bloc.add(const GiftBoxInitializeEvent()),
       expect: () => const [GiftBoxOpenOnFailure(), GiftBoxIdle()],
-      verify: (_) =>
-          verify(() => nfcApi.startEmulation(aid: aid, pin: pin)).called(1),
+      verify: (_) => verify(
+        () => nfcRepository.startEmulation(aid: aid, pin: pin),
+      ).called(1),
     );
 
     blocTest<GiftBoxBloc, GiftBoxState>(
       'emits GiftBoxOpenWrongEvent when NfcStatus is idle.',
       setUp: () {
         when(
-          () => nfcApi.startEmulation(aid: aid, pin: pin),
+          () => nfcRepository.startEmulation(aid: aid, pin: pin),
         ).thenAnswer((_) => Stream.value(NfcStatus.idle));
       },
       build: () => GiftBoxBloc(aid: aid, pin: pin),
       act: (bloc) => bloc.add(const GiftBoxInitializeEvent()),
       expect: () => const [GiftBoxIdle()],
-      verify: (_) =>
-          verify(() => nfcApi.startEmulation(aid: aid, pin: pin)).called(1),
+      verify: (_) => verify(
+        () => nfcRepository.startEmulation(aid: aid, pin: pin),
+      ).called(1),
     );
 
     blocTest<GiftBoxBloc, GiftBoxState>(
       'emits GiftBoxOpenCorrectEvent when NfcStatus is success.',
       setUp: () {
         when(
-          () => nfcApi.startEmulation(aid: aid, pin: pin),
+          () => nfcRepository.startEmulation(aid: aid, pin: pin),
         ).thenAnswer((_) => Stream.value(NfcStatus.success));
       },
       build: () => GiftBoxBloc(aid: aid, pin: pin),
       act: (bloc) => bloc.add(const GiftBoxInitializeEvent()),
       expect: () => const [GiftBoxOpenOnSuccess(), GiftBoxIdle()],
-      verify: (_) =>
-          verify(() => nfcApi.startEmulation(aid: aid, pin: pin)).called(1),
+      verify: (_) => verify(
+        () => nfcRepository.startEmulation(aid: aid, pin: pin),
+      ).called(1),
     );
   });
 

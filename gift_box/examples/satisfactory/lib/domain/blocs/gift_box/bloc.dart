@@ -28,15 +28,15 @@ final class GiftBoxBloc extends Bloc<GiftBoxEvent, GiftBoxState> {
     on<GiftBoxIdleEvent>(_onGiftBoxIdleEvent, transformer: droppable());
   }
 
-  final Uint8List aid;
-  final Uint8List pin;
+  final String aid;
+  final String pin;
   StreamSubscription<NfcStatus>? _sub;
-  static final _nfcApi = Injector.instance.nfcApi;
+  static final _nfcRepository = Injector.instance.nfcRepository;
 
   void _onGiftBoxInitializeEvent(
     GiftBoxInitializeEvent event,
     Emitter<GiftBoxState> emit,
-  ) => _sub = _nfcApi
+  ) => _sub = _nfcRepository
       .startEmulation(aid: aid, pin: pin)
       .listen(
         (status) => switch (status) {

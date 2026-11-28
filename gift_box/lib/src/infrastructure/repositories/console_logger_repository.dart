@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
-import 'package:gift_box/src/domain/interfaces/logger.dart';
+import 'package:gift_box/src/domain/repositories/logger_repository.dart';
 import 'package:logger/logger.dart';
 
 @immutable
-final class LoggerRepository implements LoggerApi {
-  const LoggerRepository(this._logger);
+final class ConsoleLoggerRepository implements LoggerRepository {
+  const ConsoleLoggerRepository(this._logger);
 
   final Logger _logger;
 
@@ -14,6 +14,13 @@ final class LoggerRepository implements LoggerApi {
     required Exception exception,
     StackTrace? stackTrace,
   }) => _logger.e(message, error: exception, stackTrace: stackTrace);
+
+  @override
+  void logError(
+    String message, {
+    required Object error,
+    StackTrace? stackTrace,
+  }) => _logger.e(message, error: error, stackTrace: stackTrace);
 
   @override
   void logInfo(String message) => _logger.i(message);

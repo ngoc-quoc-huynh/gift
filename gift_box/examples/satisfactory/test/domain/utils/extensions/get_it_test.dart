@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math';
-import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box/gift_box.dart';
@@ -13,14 +12,6 @@ import '../../../mocks.dart';
 import '../../../utils.dart';
 
 void main() {
-  test('returns aid.', () {
-    final aid = Uint8List(0);
-    Injector.instance.registerAid(aid);
-    addTearDown(Injector.instance.unregisterAid);
-
-    expectList(Injector.instance.aid, aid);
-  });
-
   test('returns AudioPlayer.', () {
     final audioPlayer = MockAudioPlayer();
     Injector.instance.registerSingleton<AudioPlayer>(audioPlayer);
@@ -37,12 +28,12 @@ void main() {
     expect(Injector.instance.birthday, birthday);
   });
 
-  test('returns LoggerApi.', () {
-    final loggerApi = MockLoggerApi();
-    Injector.instance.registerSingleton<LoggerApi>(loggerApi);
-    addTearDown(Injector.instance.unregister<LoggerApi>);
+  test('returns LoggerRepository.', () {
+    final loggerApi = MockLoggerRepository();
+    Injector.instance.registerSingleton<LoggerRepository>(loggerApi);
+    addTearDown(Injector.instance.unregister<LoggerRepository>);
 
-    expect(Injector.instance.loggerApi, loggerApi);
+    expect(Injector.instance.loggerRepository, loggerApi);
   });
 
   test('returns NativeApi.', () {
@@ -72,14 +63,6 @@ void main() {
     addTearDown(Injector.instance.unregister<PackageInfo>);
 
     expect(Injector.instance.packageInfo, packageInfo);
-  });
-
-  test('returns pin.', () {
-    final pin = Uint8List(0);
-    Injector.instance.registerPin(pin);
-    addTearDown(Injector.instance.unregisterPin);
-
-    expectList(Injector.instance.pin, pin);
   });
 
   test('returns Random.', () {

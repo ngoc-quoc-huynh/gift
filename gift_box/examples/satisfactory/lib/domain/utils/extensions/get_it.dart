@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math';
-import 'dart:typed_data';
 
 import 'package:get_it/get_it.dart';
 import 'package:gift_box/gift_box.dart';
@@ -11,23 +10,19 @@ import 'package:just_audio/just_audio.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 extension GetItExtension on GetIt {
-  Uint8List get aid => get<Uint8List>(instanceName: 'aid');
-
   AudioPlayer get audioPlayer => get<AudioPlayer>();
 
   ShopApi get shopApi => get<ShopApi>();
 
   DateTime get birthday => get<DateTime>(instanceName: 'birthday');
 
-  LoggerApi get loggerApi => get<LoggerApi>();
+  LoggerRepository get loggerRepository => get<LoggerRepository>();
 
   NativeApi get nativeApi => get<NativeApi>();
 
-  NfcApi get nfcApi => get<NfcApi>();
+  NfcRepository get nfcRepository => get<NfcRepository>();
 
   PackageInfo get packageInfo => get<PackageInfo>();
-
-  Uint8List get pin => get<Uint8List>(instanceName: 'pin');
 
   Random get random => get<Random>();
 

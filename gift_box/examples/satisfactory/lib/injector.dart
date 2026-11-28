@@ -1,7 +1,5 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:math';
-import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
@@ -36,8 +34,8 @@ final class Injector {
         () => LocalShopRepository(hiveBox),
       )
       ..registerLazySingleton<Logger>(Logger.new)
-      ..registerLazySingleton<LoggerApi>(
-        () => LoggerRepository(
+      ..registerLazySingleton<LoggerRepository>(
+        () => ConsoleLoggerRepository(
           Logger(
             printer: PrettyPrinter(stackTraceBeginIndex: 2, methodCount: 4),
           ),
@@ -46,7 +44,9 @@ final class Injector {
       ..registerLazySingleton<NativeApi>(
         () => NativeRepository(WidgetsBinding.instance),
       )
-      ..registerLazySingleton<NfcApi>(NfcRepository.new)
+      ..registerLazySingleton<NfcRepository>(
+        () => const NfcManagerNfcRepository(NfcManager()),
+      )
       ..registerSingletonAsync<PackageInfo>(PackageInfo.fromPlatform)
       ..registerLazySingleton<Random>(Random.new)
       ..registerFactoryParam<Timer, Duration, void Function(Timer timer)>(
@@ -55,14 +55,6 @@ final class Injector {
       ..registerLazySingleton<DateTime>(
         () => Config.birthday,
         instanceName: 'birthday',
-      )
-      ..registerLazySingleton<Uint8List>(
-        () => Config.aid.hexToBytes(),
-        instanceName: 'aid',
-      )
-      ..registerLazySingleton<Uint8List>(
-        () => utf8.encode(utf8.encode(Config.pin).toHex()),
-        instanceName: 'pin',
       );
   }
 

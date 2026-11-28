@@ -11,7 +11,7 @@ final class NativeRepository implements NativeApi {
 
   final WidgetsBinding widgetsBinding;
 
-  static final _loggerApi = Injector.instance.loggerApi;
+  static final _loggerRepository = Injector.instance.loggerRepository;
 
   static const _imagePath = 'assets/images/carousel';
   static const _imageType = '.webp';
@@ -25,7 +25,7 @@ final class NativeRepository implements NativeApi {
       final code when code.startsWith('de') => TranslationLocale.german,
       _ => TranslationLocale.english,
     };
-    _loggerApi.logInfo('Retrieved system locale: $translationsLocale.');
+    _loggerRepository.logInfo('Retrieved system locale: $translationsLocale.');
 
     return translationsLocale;
   }
@@ -33,7 +33,7 @@ final class NativeRepository implements NativeApi {
   @override
   Future<void> openUrl(Uri uri) async {
     await launchUrl(uri, mode: LaunchMode.externalApplication);
-    _loggerApi.logInfo('Opened URL: $uri');
+    _loggerRepository.logInfo('Opened URL: $uri');
   }
 
   @override

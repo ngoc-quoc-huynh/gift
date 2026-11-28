@@ -35,8 +35,8 @@ class _GiftBoxState extends State<GiftBox> {
   Widget build(BuildContext context) {
     return BlocProvider<GiftBoxBloc>(
       create: (_) => GiftBoxBloc(
-        aid: Injector.instance.aid,
-        pin: Injector.instance.pin,
+        aid: Config.aid,
+        pin: Config.pin,
       )..add(const GiftBoxInitializeEvent()),
       child: BlocListener<GiftBoxBloc, GiftBoxState>(
         listener: _onGiftBoxStateChanged,

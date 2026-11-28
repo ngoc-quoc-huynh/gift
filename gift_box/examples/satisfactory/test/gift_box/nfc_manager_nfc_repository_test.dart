@@ -1,0 +1,66 @@
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gift_box/gift_box.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:nfc_manager/nfc_manager.dart';
+
+import '../mocks.dart';
+
+void main() {
+  final nfcManager = MockNfcManager();
+  final repository = NfcManagerNfcRepository(nfcManager);
+
+  setUpAll(() => registerFallbackValue(Uint8List(0)));
+
+  tearDown(() => reset(nfcManager));
+
+  void stubEmulation(Stream<HostCardEmulationStatus> stream) => when(
+    () => nfcManager.startEmulation(
+      aid: any(named: 'aid'),
+      pin: any(named: 'pin'),
+    ),
+  ).thenAnswer((_) => stream);
+
+  test('isEnabled returns the NFC state.', () async {
+    when(nfcManager.isNfcEnabled).thenAnswer((_) async => true);
+
+    expect(await repository.isEnabled(), isTrue);
+  });
+
+  test('startEmulation encodes aid and pin like gift_keys.', () async {
+    stubEmulation(const Stream.empty());
+
+    await repository
+        .startEmulation(aid: 'F000000001', pin: '1234')
+        .drain<void>();
+
+    final captured = verify(
+      () => nfcManager.startEmulation(
+        aid: captureAny(named: 'aid'),
+        pin: captureAny(named: 'pin'),
+      ),
+    ).captured;
+    expect(captured, [
+      [0xF0, 0x00, 0x00, 0x00, 0x01],
+      // '1234' -> UTF-8 31 32 33 34 -> hex "31323334" -> UTF-8.
+      [0x33, 0x31, 0x33, 0x32, 0x33, 0x33, 0x33, 0x34],
+    ]);
+  });
+
+  test('startEmulation maps the emulation status.', () async {
+    stubEmulation(
+      Stream.fromIterable([
+        HostCardEmulationStatus.wrongPin,
+        HostCardEmulationStatus.invalidAid,
+        HostCardEmulationStatus.pinVerified,
+        HostCardEmulationStatus.tagDisconnected,
+      ]),
+    );
+
+    expect(
+      await repository.startEmulation(aid: 'F000000001', pin: '1234').toList(),
+      [NfcStatus.error, NfcStatus.error, NfcStatus.success, NfcStatus.idle],
+    );
+  });
+}

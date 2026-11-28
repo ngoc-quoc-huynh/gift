@@ -1,23 +1,29 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
-import 'package:gift_box/src/domain/interfaces/nfc.dart';
 import 'package:gift_box/src/domain/models/nfc_status.dart';
+import 'package:gift_box/src/domain/repositories/nfc_repository.dart';
 import 'package:nfc_manager/nfc_manager.dart';
 
 @immutable
-final class NfcRepository implements NfcApi {
-  const NfcRepository();
+final class NfcManagerNfcRepository implements NfcRepository {
+  const NfcManagerNfcRepository(this._nfcManager);
 
-  static const _instance = NfcManager();
+  final NfcManager _nfcManager;
 
   @override
-  Future<bool> isEnabled() => _instance.isNfcEnabled();
+  Future<bool> isEnabled() => _nfcManager.isNfcEnabled();
 
   @override
   Stream<NfcStatus> startEmulation({
-    required Uint8List aid,
-    required Uint8List pin,
-  }) => _instance
-      .startEmulation(aid: aid, pin: pin)
+    required String aid,
+    required String pin,
+  }) => _nfcManager
+      .startEmulation(
+        aid: aid.hexToBytes(),
+        // gift_keys sends the PIN as UTF-8 of its hex-encoded UTF-8 bytes.
+        pin: utf8.encode(utf8.encode(pin).toHex()),
+      )
       .map(
         (status) => switch (status) {
           HostCardEmulationStatus.invalidCommand ||

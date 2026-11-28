@@ -12,10 +12,11 @@ final class NfcStatusBloc extends Bloc<NfcStatusEvent, NfcStatusState> {
     on<NfcStatusCheckEvent>(_onNfcStatusCheckEvent, transformer: droppable());
   }
 
-  static final _nfcApi = Injector.instance.nfcApi;
+  static final _nfcRepository = Injector.instance.nfcRepository;
 
   Future<void> _onNfcStatusCheckEvent(
     NfcStatusCheckEvent event,
     Emitter<NfcStatusState> emit,
-  ) async => emit(NfcStatusLoadOnSuccess(isEnabled: await _nfcApi.isEnabled()));
+  ) async =>
+      emit(NfcStatusLoadOnSuccess(isEnabled: await _nfcRepository.isEnabled()));
 }

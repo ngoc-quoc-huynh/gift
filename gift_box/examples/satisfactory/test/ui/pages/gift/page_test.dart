@@ -1,30 +1,25 @@
-import 'dart:typed_data';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box/gift_box.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../mocks.dart';
-import '../../../utils.dart';
 
 void main() {
-  final aid = Uint8List(0);
-  final pin = Uint8List(0);
-  final nfcApi = MockNfcApi();
+  const aid = 'F000000001';
+  const pin = '1234';
+  final nfcRepository = MockNfcRepository();
 
   setUpAll(
     () => Injector.instance
-      ..registerAid(aid)
-      ..registerPin(pin)
-      ..registerSingleton<NfcApi>(nfcApi)
+      ..registerSingleton<NfcRepository>(nfcRepository)
       ..registerSingleton<Translations>(AppLocale.en.buildSync()),
   );
 
   tearDownAll(Injector.instance.reset);
 
   when(
-    () => nfcApi.startEmulation(aid: aid, pin: pin),
+    () => nfcRepository.startEmulation(aid: aid, pin: pin),
   ).thenAnswer((_) => const Stream<NfcStatus>.empty());
 
   // TODO: Currently no possible to test due to this issue: https://github.com/rive-app/rive-flutter/issues/354
