@@ -5,7 +5,6 @@ import 'package:gift_box_satisfactory/domain/blocs/hydrated_value/cubit.dart';
 import 'package:gift_box_satisfactory/domain/blocs/shop_item_metas/bloc.dart';
 import 'package:gift_box_satisfactory/domain/blocs/value/cubit.dart';
 import 'package:gift_box_satisfactory/domain/models/locale.dart';
-import 'package:gift_box_satisfactory/domain/models/route.dart';
 import 'package:gift_box_satisfactory/ui/pages/error/page.dart';
 import 'package:gift_box_satisfactory/ui/pages/gift/page.dart';
 import 'package:gift_box_satisfactory/ui/pages/license/page.dart';
@@ -18,6 +17,7 @@ import 'package:gift_box_satisfactory/ui/pages/shop_catalog/page.dart';
 import 'package:gift_box_satisfactory/ui/pages/shop_detail/page.dart';
 import 'package:gift_box_satisfactory/ui/pages/sink/page.dart';
 import 'package:gift_box_satisfactory/ui/pages/timer/page.dart';
+import 'package:gift_box_satisfactory/ui/router/route.dart';
 import 'package:gift_box_satisfactory/ui/widgets/ada/overlay.dart';
 import 'package:go_router/go_router.dart';
 

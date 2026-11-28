@@ -1,7 +1,7 @@
 import 'package:animated_flip_counter/animated_flip_counter.dart';
-import 'package:gift_box_satisfactory/domain/models/asset.dart';
-import 'package:gift_box_satisfactory/domain/utils/extensions/build_context.dart';
 import 'package:gift_box_satisfactory/injector.dart';
+import 'package:gift_box_satisfactory/static/resources/asset.dart';
+import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:gift_box_satisfactory/ui/widgets/asset_image.dart';
 import 'package:material_ui/material_ui.dart';
 

@@ -1,5 +1,5 @@
-import 'package:gift_box_satisfactory/domain/utils/extensions/build_context.dart';
 import 'package:gift_box_satisfactory/injector.dart';
+import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ShopCatalogPurchased extends StatelessWidget {

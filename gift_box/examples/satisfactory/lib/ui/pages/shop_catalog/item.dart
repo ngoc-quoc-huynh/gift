@@ -1,7 +1,7 @@
-import 'package:gift_box_satisfactory/domain/models/route.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_meta.dart';
-import 'package:gift_box_satisfactory/domain/utils/extensions/build_context.dart';
 import 'package:gift_box_satisfactory/ui/pages/shop_catalog/purchased.dart';
+import 'package:gift_box_satisfactory/ui/router/route.dart';
+import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:gift_box_satisfactory/ui/widgets/asset_image.dart';
 import 'package:gift_box_satisfactory/ui/widgets/coupon_display.dart';
 import 'package:material_ui/material_ui.dart' hide Route;
