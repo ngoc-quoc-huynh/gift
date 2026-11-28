@@ -55,17 +55,17 @@ final class Injector {
 
   static final GetIt instance = GetIt.instance;
 
+  /// Registers the logger first, so startup errors can be logged.
+  static void setupLogger() => instance.registerLazySingleton<LoggerRepository>(
+    () => ConsoleLoggerRepository(
+      Logger(printer: PrettyPrinter(stackTraceBeginIndex: 2, methodCount: 4)),
+    ),
+  );
+
   static Future<void> setupDependencies() async {
     final hiveBox = await _initHive();
 
     instance
-      ..registerLazySingleton<LoggerRepository>(
-        () => ConsoleLoggerRepository(
-          Logger(
-            printer: PrettyPrinter(stackTraceBeginIndex: 2, methodCount: 4),
-          ),
-        ),
-      )
       ..registerSingletonAsync<AppInfoRepository>(
         () async =>
             PackageInfoAppInfoRepository(await PackageInfo.fromPlatform()),
