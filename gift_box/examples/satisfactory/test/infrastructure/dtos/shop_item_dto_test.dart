@@ -12,7 +12,7 @@ void main() {
     asset: Asset.ada,
     metaHeight: 50,
     height: 100,
-    audio: AdaAudio(Asset.adaAudio, [TranscriptSegment()]),
+    audio: AdaAudio('assets/audios/ada/ada.mp3', [TranscriptSegment()]),
   );
 
   test(

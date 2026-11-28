@@ -31,7 +31,7 @@ final class GiftBoxBloc extends Bloc<GiftBoxEvent, GiftBoxState> {
   final String aid;
   final String pin;
   StreamSubscription<NfcStatus>? _sub;
-  static final _nfcRepository = Injector.instance.nfcRepository;
+  static final _nfcRepository = Injector.instance<NfcRepository>();
 
   void _onGiftBoxInitializeEvent(
     GiftBoxInitializeEvent event,

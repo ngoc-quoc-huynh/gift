@@ -1,3 +1,4 @@
+import 'package:gift_box_satisfactory/domain/repositories/launcher_repository.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/widgets/dialog/dialog.dart';
@@ -25,7 +26,8 @@ class SettingsFeedbackDialog extends StatelessWidget {
       content: Text(translations.description),
       action: FilledButton(
         child: Text(translations.button),
-        onPressed: () => Injector.instance.nativeApi.openUrl(_feedbackUrl),
+        onPressed: () =>
+            Injector.instance<LauncherRepository>().openUri(_feedbackUrl),
       ),
     );
   }

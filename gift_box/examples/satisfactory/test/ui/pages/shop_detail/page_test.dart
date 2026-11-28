@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box_satisfactory/domain/blocs/hydrated_value/cubit.dart';
-import 'package:gift_box_satisfactory/domain/interfaces/shop.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
+import 'package:gift_box_satisfactory/domain/repositories/shop_repository.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/static/resources/asset.dart';
@@ -14,7 +14,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../mocks.dart';
 
 void main() {
-  final shopApi = MockShopApi();
+  final shopApi = MockShopRepository();
   final storage = MockStorage();
   const item = ShopItem(
     id: 'coffee-cup',
@@ -29,7 +29,7 @@ void main() {
       () => storage.write(any(), any<dynamic>()),
     ).thenAnswer((_) => Future.value());
     HydratedBloc.storage = storage;
-    Injector.instance.registerSingleton<ShopApi>(shopApi);
+    Injector.instance.registerSingleton<ShopRepository>(shopApi);
   });
 
   tearDownAll(() async {

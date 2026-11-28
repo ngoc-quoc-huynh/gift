@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
+import 'package:gift_box_satisfactory/domain/repositories/shop_repository.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 
 part 'event.dart';
@@ -16,7 +17,7 @@ final class ShopItemBloc extends Bloc<ShopItemEvent, ShopItemState> {
     );
   }
 
-  static final _shopApi = Injector.instance.shopApi;
+  static final _shopApi = Injector.instance<ShopRepository>();
 
   Future<void> _onShopItemInitializeEvent(
     ShopItemInitializeEvent event,

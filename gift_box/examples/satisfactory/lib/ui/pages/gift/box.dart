@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box_satisfactory/domain/blocs/gift_box/bloc.dart';
 import 'package:gift_box_satisfactory/domain/blocs/hydrated_value/cubit.dart';
+import 'package:gift_box_satisfactory/domain/repositories/haptics_repository.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/static/config.dart';
 import 'package:gift_box_satisfactory/static/resources/asset.dart';
@@ -22,7 +23,7 @@ class GiftBox extends StatefulWidget {
 class _GiftBoxState extends State<GiftBox> {
   BooleanInput? _isCorrect;
   BooleanInput? _isWrong;
-  static final _nativeApi = Injector.instance.nativeApi;
+  static final _hapticsRepository = Injector.instance<HapticsRepository>();
 
   @override
   void dispose() {
@@ -66,10 +67,10 @@ class _GiftBoxState extends State<GiftBox> {
         break;
       case GiftBoxOpenOnSuccess():
         _isCorrect?.value = true;
-        unawaited(_nativeApi.vibrate());
+        unawaited(_hapticsRepository.vibrate());
       case GiftBoxOpenOnFailure():
         _isWrong?.value = true;
-        unawaited(_nativeApi.vibrate());
+        unawaited(_hapticsRepository.vibrate());
     }
   }
 

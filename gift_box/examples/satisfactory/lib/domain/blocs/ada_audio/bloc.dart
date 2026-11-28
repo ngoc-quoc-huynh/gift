@@ -6,8 +6,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box_satisfactory/domain/models/ada_audio.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
+import 'package:gift_box_satisfactory/domain/repositories/audio_repository.dart';
+import 'package:gift_box_satisfactory/domain/repositories/shop_repository.dart';
 import 'package:gift_box_satisfactory/injector.dart';
-import 'package:just_audio/just_audio.dart';
 import 'package:stream_transform/stream_transform.dart';
 
 part 'event.dart';
@@ -29,10 +30,11 @@ final class AdaAudioBloc extends Bloc<AdaAudioEvent, AdaAudioState> {
     );
   }
 
-  AudioPlayer? _audioPlayer;
+  AudioPlayback? _playback;
   AdaAudio? _audio;
   StreamSubscription<Duration>? _positionSub;
-  static final _shopApi = Injector.instance.shopApi;
+  static final _shopApi = Injector.instance<ShopRepository>();
+  static final _audioRepository = Injector.instance<AudioRepository>();
 
   Future<void> _onAdaAudioPlayUnlockEvent(
     AdaAudioPlayUnlockEvent event,
@@ -53,7 +55,7 @@ final class AdaAudioBloc extends Bloc<AdaAudioEvent, AdaAudioState> {
       return;
     }
 
-    _audioPlayer = AudioPlayer();
+    _playback = _audioRepository.createPlayback();
 
     _audio = await _shopApi.loadAdaAudio(event.id);
     emit(AdaAudioPlaying(ShopItemId.byId(event.id), 0));
@@ -69,12 +71,8 @@ final class AdaAudioBloc extends Bloc<AdaAudioEvent, AdaAudioState> {
       return;
     }
 
-    final audioPlayer = _audioPlayer!;
-    await audioPlayer.setAsset(_audio!.asset());
     _setTranscriptUpdates();
-
-    await audioPlayer.play();
-    await audioPlayer.waitUntilComplete();
+    await _playback!.play(_audio!.path);
 
     emit(const AdaAudioIdle());
     await _cleanUp();
@@ -90,10 +88,7 @@ final class AdaAudioBloc extends Bloc<AdaAudioEvent, AdaAudioState> {
   }
 
   Future<void> _playUnlockAudio() async {
-    final audioPlayer = _audioPlayer!;
-    await audioPlayer.setAsset('assets/audios/ada/unlock.mp3');
-    await audioPlayer.play();
-    await audioPlayer.waitUntilComplete();
+    await _playback!.play('assets/audios/ada/unlock.mp3');
   }
 
   Future<bool> _isUnlocked() async {
@@ -101,7 +96,7 @@ final class AdaAudioBloc extends Bloc<AdaAudioEvent, AdaAudioState> {
     return purchasedItems.contains(ShopItemId.ada);
   }
 
-  void _setTranscriptUpdates() => _positionSub = _audioPlayer!.positionStream
+  void _setTranscriptUpdates() => _positionSub = _playback!.positions
       .throttle(const Duration(milliseconds: 500))
       .listen((position) {
         final segment = _audio!.transcript.lastIndexWhere(
@@ -115,10 +110,10 @@ final class AdaAudioBloc extends Bloc<AdaAudioEvent, AdaAudioState> {
 
   Future<void> _cleanUp() async {
     await Future.wait([
-      ?_audioPlayer?.dispose(),
+      ?_playback?.dispose(),
       ?_positionSub?.cancel(),
     ]);
-    _audioPlayer = null;
+    _playback = null;
     _audio = null;
     _positionSub = null;
   }
@@ -128,10 +123,4 @@ final class AdaAudioBloc extends Bloc<AdaAudioEvent, AdaAudioState> {
     await _cleanUp();
     await super.close();
   }
-}
-
-extension on AudioPlayer {
-  Future<void> waitUntilComplete() => processingStateStream.any(
-    (state) => state == ProcessingState.completed,
-  );
 }

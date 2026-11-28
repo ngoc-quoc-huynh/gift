@@ -1,3 +1,4 @@
+import 'package:gift_box_satisfactory/domain/repositories/app_info_repository.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,7 +13,7 @@ class SettingsAppVersion extends StatelessWidget {
         height: kBottomNavigationBarHeight,
         child: Align(
           alignment: Alignment.bottomCenter,
-          child: Text(Injector.instance.packageInfo.version),
+          child: Text(Injector.instance<AppInfoRepository>().version),
         ),
       ),
     );

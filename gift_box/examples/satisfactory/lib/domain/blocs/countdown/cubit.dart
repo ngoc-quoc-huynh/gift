@@ -18,9 +18,9 @@ final class CountdownCubit extends Cubit<CountdownState> {
   void init() {
     _timer?.cancel();
     _tick();
-    _timer = Injector.instance.periodicTimer(
-      const Duration(seconds: 1),
-      (_) => _tick(),
+    _timer = Injector.instance<Timer>(
+      param1: const Duration(seconds: 1),
+      param2: (Timer _) => _tick(),
     );
   }
 

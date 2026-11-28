@@ -19,11 +19,11 @@ style:
 
 test:
 	flutter test --coverage --test-randomize-ordering-seed=$(or $(seed),random)
-	dart run test_cov_console --exclude=static,domain/interfaces,injector.dart
+	dart run test_cov_console --exclude=static,domain/repositories,injector.dart
 
 test-unit:
 	flutter test test/domain test/infrastructure --coverage --test-randomize-ordering-seed=$(or $(seed),random)
-	dart run test_cov_console --exclude=static,ui,domain/interfaces,injector.dart
+	dart run test_cov_console --exclude=static,ui,domain/repositories,injector.dart
 
 test-ui:
 	flutter test test/ui --coverage --test-randomize-ordering-seed=$(or $(seed),random)

@@ -18,9 +18,9 @@ final class ImageCarouselCubit extends Cubit<ImageCarouselState> {
 
   void init() {
     _cancelTimer();
-    _timer = Injector.instance.periodicTimer(
-      imageDuration,
-      (_) => emit(_computeState()),
+    _timer = Injector.instance<Timer>(
+      param1: imageDuration,
+      param2: (Timer _) => emit(_computeState()),
     );
   }
 

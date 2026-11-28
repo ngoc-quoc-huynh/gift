@@ -1,14 +1,14 @@
 import 'package:equatable/equatable.dart';
-import 'package:gift_box_satisfactory/static/resources/asset.dart';
 
 final class AdaAudio extends Equatable {
-  const AdaAudio(this.asset, this.transcript);
+  const AdaAudio(this.path, this.transcript);
 
-  final Asset asset;
+  /// The asset path of the audio file.
+  final String path;
   final List<TranscriptSegment> transcript;
 
   @override
-  List<Object?> get props => [asset, transcript];
+  List<Object?> get props => [path, transcript];
 }
 
 /// A part of the transcript, starting at [offset]. Its text is looked up in

@@ -5,8 +5,8 @@ import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_meta.dart';
 
-abstract interface class ShopApi {
-  const ShopApi();
+abstract interface class ShopRepository {
+  const ShopRepository();
 
   FutureOr<List<ShopItemMeta>> loadMetas();
 

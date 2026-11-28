@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:gift_box_satisfactory/domain/interfaces/shop.dart';
 import 'package:gift_box_satisfactory/domain/models/ada_audio.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_meta.dart';
+import 'package:gift_box_satisfactory/domain/repositories/shop_repository.dart';
 import 'package:gift_box_satisfactory/infrastructure/dtos/shop_item_dto.dart';
 import 'package:gift_box_satisfactory/infrastructure/dtos/shop_item_id_dto.dart';
 import 'package:gift_box_satisfactory/static/resources/asset.dart';
 import 'package:hive_ce/hive.dart';
 
-final class LocalShopRepository implements ShopApi {
-  const LocalShopRepository(this._box);
+final class HiveShopRepository implements ShopRepository {
+  const HiveShopRepository(this._box);
 
   final Box<bool> _box;
 
@@ -58,9 +58,9 @@ final class LocalShopRepository implements ShopApi {
       asset: Asset.ada,
       metaHeight: 50,
       height: 100,
-      audio: const AdaAudio(
-        Asset.adaAudio,
-        [
+      audio: AdaAudio(
+        Asset.adaAudio(),
+        const [
           TranscriptSegment(),
           TranscriptSegment(Duration(milliseconds: 6000)),
         ],
@@ -72,9 +72,9 @@ final class LocalShopRepository implements ShopApi {
       asset: Asset.coffeeCup,
       metaHeight: 100,
       height: 175,
-      audio: const AdaAudio(
-        Asset.coffeeCupAudio,
-        [
+      audio: AdaAudio(
+        Asset.coffeeCupAudio(),
+        const [
           TranscriptSegment(),
           TranscriptSegment(Duration(milliseconds: 5500)),
           TranscriptSegment(Duration(milliseconds: 11000)),
@@ -87,9 +87,9 @@ final class LocalShopRepository implements ShopApi {
       asset: Asset.darkMode,
       metaHeight: 100,
       height: 150,
-      audio: const AdaAudio(
-        Asset.darkModeAudio,
-        [
+      audio: AdaAudio(
+        Asset.darkModeAudio(),
+        const [
           TranscriptSegment(),
           TranscriptSegment(Duration(milliseconds: 7000)),
         ],
@@ -101,9 +101,9 @@ final class LocalShopRepository implements ShopApi {
       asset: Asset.germanDrive,
       metaHeight: 100,
       height: 175,
-      audio: const AdaAudio(
-        Asset.germanDriveAudio,
-        [
+      audio: AdaAudio(
+        Asset.germanDriveAudio(),
+        const [
           TranscriptSegment(),
           TranscriptSegment(Duration(milliseconds: 7600)),
         ],
@@ -116,9 +116,9 @@ final class LocalShopRepository implements ShopApi {
       asset: Asset.reset,
       metaHeight: 100,
       height: 150,
-      audio: const AdaAudio(
-        Asset.resetAudio,
-        [
+      audio: AdaAudio(
+        Asset.resetAudio(),
+        const [
           TranscriptSegment(),
           TranscriptSegment(Duration(milliseconds: 6500)),
         ],
@@ -130,9 +130,9 @@ final class LocalShopRepository implements ShopApi {
       asset: Asset.musicTape,
       metaHeight: 85,
       height: 150,
-      audio: const AdaAudio(
-        Asset.musicTapeAudio,
-        [
+      audio: AdaAudio(
+        Asset.musicTapeAudio(),
+        const [
           TranscriptSegment(),
           TranscriptSegment(Duration(milliseconds: 6500)),
         ],
