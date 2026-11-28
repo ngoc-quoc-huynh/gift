@@ -34,12 +34,16 @@ class const _Selected({
 
 class _SelectedState() extends State<_Selected> {
   late ImageProvider _imageProvider;
-  late DateTime _lastModified;
+  DateTime? _lastModified;
 
   @override
   void initState() {
     super.initState();
-    _lastModified = widget.file.lastModifiedSync();
+    final file = widget.file;
+    // A key's image can be missing, e.g. after a failed save.
+    if (file.existsSync()) {
+      _lastModified = file.lastModifiedSync();
+    }
   }
 
   @override
