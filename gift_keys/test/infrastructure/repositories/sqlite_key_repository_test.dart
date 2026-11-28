@@ -3,6 +3,7 @@ import 'dart:io' as io;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
+import 'package:gift_keys/domain/models/gift_key.dart';
 import 'package:gift_keys/domain/models/gift_key_meta.dart';
 import 'package:gift_keys/infrastructure/repositories/sqlite_key_repository.dart';
 import 'package:path/path.dart';
@@ -46,6 +47,34 @@ void main() {
     ),
   );
 
+  test('loadKey returns the saved birthday unchanged.', () async {
+    addTearDown(repository.deleteAllKeys);
+    final meta = await repository.saveKey(
+      name: 'name',
+      birthday: DateTime(2000, 2, 29),
+      aid: 'F000000001',
+      password: '1234',
+    );
+
+    expect((await repository.loadKey(meta.id)).birthday, DateTime(2000, 2, 29));
+  });
+
+  test(
+    'updateKey throws KeyNotFoundException if key does not exist.',
+    () => expect(
+      () => repository.updateKey(
+        GiftKey(
+          id: 404,
+          name: 'name',
+          birthday: .utc(2025),
+          aid: 'F000000001',
+          password: '1234',
+        ),
+      ),
+      throwsA(const KeyNotFoundException()),
+    ),
+  );
+
   test('watchKeyMetas emits again after a key is saved.', () async {
     final metas = StreamIterator(repository.watchKeyMetas());
     addTearDown(metas.cancel);
@@ -81,6 +110,7 @@ void main() {
 
       expect(result.toString(), isNot(contains('secret')));
       expect(result.toString(), contains('error'));
+      expect(result.toString(), contains('INSERT INTO key VALUES (?)'));
     },
   );
 }

@@ -6,7 +6,6 @@ import 'package:gift_keys/domain/repositories/key_repository.dart';
 import 'package:gift_keys/domain/repositories/logger_repository.dart';
 import 'package:gift_keys/infrastructure/dtos/gift_key_dto.dart';
 import 'package:gift_keys/infrastructure/dtos/gift_key_meta_dto.dart';
-import 'package:intl/intl.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:sqlite_async/sqlite_async.dart';
 
@@ -71,13 +70,13 @@ WHERE id = ?;
       }
 
       final key = GiftKeyDto.fromJson(json).toDomain();
-      _loggerRepository.logInfo('Loaded key: $id');
+      _loggerRepository.logInfo('Loaded key: $id.');
 
       return key;
     } on SqliteException catch (e, stackTrace) {
-      _fail('Failed to load key: $id', e, stackTrace);
+      _fail('Failed to load key: $id.', e, stackTrace);
     } on FormatException catch (e, stackTrace) {
-      _fail('Failed to load key: $id', e, stackTrace);
+      _fail('Failed to load key: $id.', e, stackTrace);
     }
   }
 
@@ -98,22 +97,22 @@ INSERT INTO $_tableName (
   password
 )
 VALUES (?, ?, ?, ?)
-RETURNING 
+RETURNING
   id,
   name,
   birthday;
 ''',
-        [name, _dateFormat.format(birthday), aid, password],
+        [name, _formatDate(birthday), aid, password],
       );
 
       final meta = GiftKeyMetaDto.fromJson(result.first).toDomain();
-      _loggerRepository.logInfo('Saved key meta: $meta');
+      _loggerRepository.logInfo('Saved key: ${meta.id}.');
 
       return meta;
     } on SqliteException catch (e, stackTrace) {
-      _fail('Failed to save key meta.', e, stackTrace);
+      _fail('Failed to save key.', e, stackTrace);
     } on FormatException catch (e, stackTrace) {
-      _fail('Failed to save key meta.', e, stackTrace);
+      _fail('Failed to save key.', e, stackTrace);
     }
   }
 
@@ -123,34 +122,38 @@ RETURNING
       final result = await _db.execute(
         '''
 UPDATE $_tableName
-SET 
+SET
   name = ?,
   birthday = ?,
   aid = ?,
   password = ?
 WHERE id = ?
-RETURNING 
+RETURNING
   id,
   name,
   birthday;
 ''',
         [
           key.name,
-          _dateFormat.format(key.birthday),
+          _formatDate(key.birthday),
           key.aid,
           key.password,
           key.id,
         ],
       );
 
+      if (result.isEmpty) {
+        throw const KeyNotFoundException();
+      }
+
       final meta = GiftKeyMetaDto.fromJson(result.first).toDomain();
-      _loggerRepository.logInfo('Updated key meta: $meta');
+      _loggerRepository.logInfo('Updated key: ${meta.id}.');
 
       return meta;
     } on SqliteException catch (e, stackTrace) {
-      _fail('Failed to update key meta: ${key.id}.', e, stackTrace);
+      _fail('Failed to update key: ${key.id}.', e, stackTrace);
     } on FormatException catch (e, stackTrace) {
-      _fail('Failed to update key meta: ${key.id}.', e, stackTrace);
+      _fail('Failed to update key: ${key.id}.', e, stackTrace);
     }
   }
 
@@ -159,13 +162,13 @@ RETURNING
     try {
       await _db.execute(
         '''
-  DELETE FROM $_tableName
-  WHERE id = ?;
-  ''',
+DELETE FROM $_tableName
+WHERE id = ?;
+''',
         [id],
       );
 
-      _loggerRepository.logInfo('Deleted key: $id');
+      _loggerRepository.logInfo('Deleted key: $id.');
     } on SqliteException catch (e, stackTrace) {
       _fail('Failed to delete key: $id.', e, stackTrace);
     }
@@ -205,12 +208,16 @@ RETURNING
       message: e.message,
       explanation: e.explanation,
       operation: e.operation,
+      causingStatement: e.causingStatement,
     ),
     _ => e,
   };
 
+  /// Formats as `yyyy-MM-dd` without locale, so [DateTime.parse] reads it back.
+  static String _formatDate(DateTime date) =>
+      date.toIso8601String().substring(0, 10);
+
   static const _tableName = 'key';
-  static final _dateFormat = DateFormat('yyyy-MM-dd');
   static final _createDatabaseMigration = SqliteMigration(
     1,
     (tx) => tx.execute(_createTable),
