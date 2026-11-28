@@ -4,7 +4,6 @@ import 'package:gift_box_satisfactory/domain/exceptions/shop_exception.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
-import 'package:gift_box_satisfactory/static/resources/asset.dart';
 import 'package:gift_box_satisfactory/ui/blocs/hydrated_value_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_cubit.dart';
 import 'package:gift_box_satisfactory/ui/pages/error/page.dart';
@@ -22,8 +21,6 @@ void main() {
   const item = ShopItem(
     id: 'coffee-cup',
     price: 5,
-    asset: Asset.coffeeCup,
-    height: 100,
   );
 
   setUpAll(() {
@@ -43,6 +40,8 @@ void main() {
   });
 
   testWidgets('disables checkout without enough coupons.', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(400, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     when(() => loadShopItem(item.id)).thenAnswer((_) async => item);
 
     await tester.pumpWidget(

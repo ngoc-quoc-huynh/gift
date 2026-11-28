@@ -23,6 +23,7 @@ class ShopCatalogItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = context.textTheme;
     const fontWeight = FontWeight.w600;
+    final id = ShopItemId.byId(meta.id);
 
     return Center(
       child: ConstrainedBox(
@@ -44,9 +45,11 @@ class ShopCatalogItem extends StatelessWidget {
                     Column(
                       spacing: 20,
                       children: [
-                        SizedBox(height: meta.height / 2),
+                        SizedBox(
+                          height: id.catalogHeight / 2,
+                        ),
                         Text(
-                          ShopItemId.byId(meta.id).name(context.t),
+                          id.name(context.t),
                           style: textTheme.titleLarge?.copyWith(
                             fontWeight: fontWeight,
                           ),
@@ -60,10 +63,10 @@ class ShopCatalogItem extends StatelessWidget {
                       ],
                     ),
                     Positioned(
-                      top: -meta.height / 2,
+                      top: -id.catalogHeight / 2,
                       child: CustomAssetImage(
-                        asset: meta.asset,
-                        height: meta.height,
+                        asset: id.image,
+                        height: id.catalogHeight,
                         isDisabled: meta.isPurchased,
                       ),
                     ),

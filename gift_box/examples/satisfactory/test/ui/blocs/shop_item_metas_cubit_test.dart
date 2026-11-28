@@ -2,7 +2,6 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box_satisfactory/domain/exceptions/shop_exception.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_meta.dart';
-import 'package:gift_box_satisfactory/static/resources/asset.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_metas_cubit.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -15,8 +14,6 @@ void main() {
   const ada = ShopItemMeta(
     id: 'ada',
     price: 2,
-    asset: Asset.ada,
-    height: 50,
     isPurchased: false,
   );
 

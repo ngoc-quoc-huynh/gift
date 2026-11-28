@@ -53,8 +53,6 @@ class ShopDetailPage extends StatelessWidget {
             item: ShopItem(
               :final id,
               :final price,
-              :final asset,
-              :final height,
             ),
           ) =>
             Scaffold(
@@ -72,10 +70,12 @@ class ShopDetailPage extends StatelessWidget {
                       spacing: 20,
                       children: [
                         ConstrainedBox(
-                          constraints: BoxConstraints(maxHeight: height),
+                          constraints: BoxConstraints(
+                            maxHeight: ShopItemId.byId(id).detailHeight,
+                          ),
                           child: CustomAssetImage(
-                            asset: asset,
-                            height: height,
+                            asset: ShopItemId.byId(id).image,
+                            height: ShopItemId.byId(id).detailHeight,
                           ),
                         ),
                         Text(

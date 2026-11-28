@@ -1,7 +1,32 @@
 import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
 import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
+import 'package:gift_box_satisfactory/static/resources/asset.dart';
 
 extension ShopItemIdExtension on ShopItemId {
+  Asset get image => switch (this) {
+    ShopItemId.ada => Asset.ada,
+    ShopItemId.coffeeCup => Asset.coffeeCup,
+    ShopItemId.darkMode => Asset.darkMode,
+    ShopItemId.germanDrive => Asset.germanDrive,
+    ShopItemId.reset => Asset.reset,
+    ShopItemId.musicTape => Asset.musicTape,
+  };
+
+  double get catalogHeight => switch (this) {
+    ShopItemId.ada => 50,
+    ShopItemId.musicTape => 85,
+    ShopItemId.coffeeCup ||
+    ShopItemId.darkMode ||
+    ShopItemId.germanDrive ||
+    ShopItemId.reset => 100,
+  };
+
+  double get detailHeight => switch (this) {
+    ShopItemId.ada => 100,
+    ShopItemId.coffeeCup || ShopItemId.germanDrive => 175,
+    ShopItemId.darkMode || ShopItemId.reset || ShopItemId.musicTape => 150,
+  };
+
   String name(Translations t) => _texts(t).name;
 
   String description(Translations t) => _texts(t).description;

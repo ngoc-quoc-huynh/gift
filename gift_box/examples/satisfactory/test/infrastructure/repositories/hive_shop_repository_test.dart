@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box_satisfactory/domain/exceptions/shop_exception.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
@@ -113,5 +114,17 @@ void main() {
       metas.singleWhere((meta) => meta.id == ShopItemId.ada.id).isPurchased,
       isTrue,
     );
+  });
+
+  test('every Ada audio is a bundled asset.', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final assets = (await AssetManifest.loadFromAssetBundle(
+      rootBundle,
+    )).listAssets();
+
+    for (final id in ShopItemId.values) {
+      final audio = await repository.loadAdaAudio(id.id);
+      expect(assets, contains(audio.path));
+    }
   });
 }

@@ -9,7 +9,6 @@ import 'package:gift_box_satisfactory/domain/models/shop_item_meta.dart';
 import 'package:gift_box_satisfactory/domain/repositories/shop_repository.dart';
 import 'package:gift_box_satisfactory/infrastructure/dtos/shop_item_dto.dart';
 import 'package:gift_box_satisfactory/infrastructure/dtos/shop_item_id_dto.dart';
-import 'package:gift_box_satisfactory/static/resources/asset.dart';
 import 'package:hive_ce/hive.dart';
 
 final class HiveShopRepository implements ShopRepository {
@@ -104,16 +103,15 @@ final class HiveShopRepository implements ShopRepository {
     Error.throwWithStackTrace(const ShopStorageException(), stackTrace);
   }
 
+  static const _adaAudioPath = 'assets/audios/ada';
+
   static final _rawItems = <ShopItemIdDto, ShopItemDto>{
     ShopItemIdDto.ada: ShopItemDto(
       id: ShopItemIdDto.ada.id,
       price: 2,
-      asset: Asset.ada,
-      metaHeight: 50,
-      height: 100,
-      audio: AdaAudio(
-        Asset.adaAudio(),
-        const [
+      audio: const AdaAudio(
+        '$_adaAudioPath/ada.mp3',
+        [
           TranscriptSegment(),
           TranscriptSegment(Duration(milliseconds: 6000)),
         ],
@@ -122,12 +120,9 @@ final class HiveShopRepository implements ShopRepository {
     ShopItemIdDto.coffeeCup: ShopItemDto(
       id: ShopItemIdDto.coffeeCup.id,
       price: 1,
-      asset: Asset.coffeeCup,
-      metaHeight: 100,
-      height: 175,
-      audio: AdaAudio(
-        Asset.coffeeCupAudio(),
-        const [
+      audio: const AdaAudio(
+        '$_adaAudioPath/coffee_cup.mp3',
+        [
           TranscriptSegment(),
           TranscriptSegment(Duration(milliseconds: 5500)),
           TranscriptSegment(Duration(milliseconds: 11000)),
@@ -137,12 +132,9 @@ final class HiveShopRepository implements ShopRepository {
     ShopItemIdDto.darkMode: ShopItemDto(
       id: ShopItemIdDto.darkMode.id,
       price: 1,
-      asset: Asset.darkMode,
-      metaHeight: 100,
-      height: 150,
-      audio: AdaAudio(
-        Asset.darkModeAudio(),
-        const [
+      audio: const AdaAudio(
+        '$_adaAudioPath/dark_mode.mp3',
+        [
           TranscriptSegment(),
           TranscriptSegment(Duration(milliseconds: 7000)),
         ],
@@ -151,12 +143,9 @@ final class HiveShopRepository implements ShopRepository {
     ShopItemIdDto.germanDrive: ShopItemDto(
       id: ShopItemIdDto.germanDrive.id,
       price: 1,
-      asset: Asset.germanDrive,
-      metaHeight: 100,
-      height: 175,
-      audio: AdaAudio(
-        Asset.germanDriveAudio(),
-        const [
+      audio: const AdaAudio(
+        '$_adaAudioPath/german_drive.mp3',
+        [
           TranscriptSegment(),
           TranscriptSegment(Duration(milliseconds: 7600)),
         ],
@@ -166,12 +155,9 @@ final class HiveShopRepository implements ShopRepository {
     ShopItemIdDto.reset: ShopItemDto(
       id: ShopItemIdDto.reset.id,
       price: 3,
-      asset: Asset.reset,
-      metaHeight: 100,
-      height: 150,
-      audio: AdaAudio(
-        Asset.resetAudio(),
-        const [
+      audio: const AdaAudio(
+        '$_adaAudioPath/reset.mp3',
+        [
           TranscriptSegment(),
           TranscriptSegment(Duration(milliseconds: 6500)),
         ],
@@ -180,12 +166,9 @@ final class HiveShopRepository implements ShopRepository {
     ShopItemIdDto.musicTape: ShopItemDto(
       id: ShopItemIdDto.musicTape.id,
       price: 2,
-      asset: Asset.musicTape,
-      metaHeight: 85,
-      height: 150,
-      audio: AdaAudio(
-        Asset.musicTapeAudio(),
-        const [
+      audio: const AdaAudio(
+        '$_adaAudioPath/music_tape.mp3',
+        [
           TranscriptSegment(),
           TranscriptSegment(Duration(milliseconds: 6500)),
         ],

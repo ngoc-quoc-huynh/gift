@@ -35,8 +35,7 @@ class _TimerImageCarouselState extends State<TimerImageCarousel> {
       },
       child: BlocBuilder<ImagesCubit, ImagesState>(
         builder: (context, state) => switch (state) {
-          ImagesLoadInProgress() ||
-          ImagesLoadOnFailure() => const SizedBox.shrink(),
+          ImagesLoadInProgress() => const SizedBox.shrink(),
           ImagesLoadOnSuccess(:final paths) => BlocProvider<ImageCarouselCubit>(
             create: (_) => ImageCarouselCubit(
               count: paths.length,
