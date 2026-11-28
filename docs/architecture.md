@@ -7,7 +7,7 @@ Three layers. Dependencies point toward `domain`.
 | Layer            | Contains                                                      | May import                                                                                              |
 |------------------|---------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
 | `domain`         | models, repository interfaces, use cases, exceptions          | Dart SDK, pure Dart packages (`equatable`, `collection`, `meta`, `clock`, `file`)                       |
-| `infrastructure` | repository implementations, DTOs                              | `domain`, sqlite, `nfc_manager`, `file`, plugins                                                        |
+| `infrastructure` | repository implementations, DTOs                              | `domain`, `equatable`, sqlite, `nfc_manager`, `file`, plugins                                           |
 | `ui`             | cubits, blocs, pages, widgets, router, utils, resources, i18n | `domain`, Flutter, bloc, `material_ui`, `injector.dart` (only in `main.dart` and `BlocProvider.create`) |
 
 `injector.dart` is the only file that knows all layers.
@@ -59,8 +59,8 @@ belongs in its building block.
 technology (`<Technology><Concept>Repository`). Converts DTOs to models, logs failures, and translates every technical
 error to an `AppException`. Streams emit the current value on listen.
 
-**DTO:** Suffix `Dto`. Fields plus `fromJson`, `toJson`, `toDomain`, `fromDomain`. `fromJson` validates with pattern
-matching and throws `FormatException`.
+**DTO:** Suffix `Dto`, `Equatable`. Fields plus `fromJson` and `toDomain`; `toJson` and `fromDomain` only when a write
+goes through the DTO. `fromJson` validates with pattern matching and throws `FormatException`.
 
 **Model:** Business data and rules, `Equatable`. Knows no JSON or rows.
 
