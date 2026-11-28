@@ -184,12 +184,13 @@ BEGIN SELECT RAISE(ABORT, 'rejected'); END;
   });
 
   group('deleteAllKeys', () {
-    test('deletes all keys.', () async {
-      await saveKey();
+    test('deletes all keys without reusing their ids.', () async {
+      final deleted = await saveKey();
 
       await repository.deleteAllKeys();
 
       expect(await repository.watchKeyMetas().first, isEmpty);
+      expect((await saveKey()).id, greaterThan(deleted.id));
     });
   });
 

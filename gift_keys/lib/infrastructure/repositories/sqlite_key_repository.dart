@@ -180,15 +180,9 @@ WHERE id = ?;
   @override
   Future<void> deleteAllKeys() async {
     try {
-      await _db.writeTransaction((tx) async {
-        // Without WHERE, SQLite truncates the table without an update hook,
-        // so watchKeyMetas would not emit.
-        await tx.execute('DELETE FROM $_tableName WHERE true;');
-        await tx.execute(
-          'DELETE FROM sqlite_sequence WHERE name = ?;',
-          [_tableName],
-        );
-      });
+      // Without WHERE, SQLite truncates the table without an update hook,
+      // so watchKeyMetas would not emit.
+      await _db.execute('DELETE FROM $_tableName WHERE true;');
 
       _loggerRepository.logInfo('Deleted all keys.');
     } on SqliteException catch (e, stackTrace) {
