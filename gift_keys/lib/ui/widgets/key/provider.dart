@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/injector.dart';
-import 'package:gift_keys/static/i18n/translations.g.dart';
-import 'package:gift_keys/static/resources/sizes.dart';
 import 'package:gift_keys/ui/blocs/key_cubit.dart';
 import 'package:gift_keys/ui/blocs/nfc_discovery_bloc.dart';
+import 'package:gift_keys/ui/i18n/translations.g.dart';
+import 'package:gift_keys/ui/resources/sizes.dart';
 import 'package:gift_keys/ui/widgets/error_text.dart';
 import 'package:material_ui/material_ui.dart';
 

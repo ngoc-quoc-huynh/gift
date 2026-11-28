@@ -62,7 +62,7 @@ jobs:
       - name: Run tests
         run: |
           flutter test --no-pub --coverage --test-randomize-ordering-seed=random
-          dart run test_cov_console --exclude=static,domain/interfaces,injector.dart
+          dart run test_cov_console --exclude=ui/i18n,ui/resources,domain/interfaces,injector.dart
 
   release:
     name: Release APK

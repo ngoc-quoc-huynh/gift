@@ -8,8 +8,7 @@ Three layers. Dependencies point toward `domain`.
 |------------------|---------------------------------------------------------------|---------------------------------------------------------------------------|
 | `domain`         | models, repository interfaces, use cases, exceptions          | Dart SDK, pure Dart packages (`equatable`, `collection`, `meta`, `clock`, `file`) |
 | `infrastructure` | repository implementations, DTOs                              | `domain`, sqlite, `nfc_manager`, `file`, plugins                          |
-| `ui`             | cubits, blocs, pages, widgets, router, utils                  | `domain`, `static`, Flutter, bloc, `material_ui`, `injector.dart` (only in `BlocProvider.create`) |
-| `static`         | build-time constants, resources, generated slang translations | Flutter                                                                   |
+| `ui`             | cubits, blocs, pages, widgets, router, utils, resources, i18n | `domain`, Flutter, bloc, `material_ui`, `injector.dart` (only in `BlocProvider.create`) |
 
 `injector.dart` is the only file that knows all layers.
 
@@ -24,14 +23,12 @@ lib/
   infrastructure/
     dtos/              <model>_dto.dart
     repositories/      <technology>_<concept>_repository.dart
-  static/
-    i18n/
-    resources/
-    config.dart
   ui/
     blocs/             <name>_cubit.dart (+ part <name>_state.dart)
                        <name>_bloc.dart (+ part <name>_event.dart, <name>_state.dart)
+    i18n/              <locale>.i18n.yaml + generated slang translations
     pages/<name>/      <name>_page.dart, page-specific widgets
+    resources/         build-time constants: assets, config, sizes, theme
     router/
     utils/             UI helpers and extensions
     widgets/
@@ -52,7 +49,7 @@ belongs in its building block.
 | Any action or observed stream a cubit needs | Use case                                   |
 | Data shared between cubits                  | Repository `Stream`, observed via use case |
 | Loading, success, failure state             | Cubit or bloc                              |
-| Text, color, icon, size, formatting         | UI and `static`                            |
+| Text, color, icon, size, formatting         | UI                                         |
 | Navigation, dialog, snackbar                | UI (`BlocListener`)                        |
 
 ## Building blocks

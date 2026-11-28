@@ -1,10 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/models/key.dart';
-import 'package:gift_keys/static/i18n/translations.g.dart';
-import 'package:gift_keys/static/resources/sizes.dart';
 import 'package:gift_keys/ui/blocs/image_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_form_cubit.dart';
 import 'package:gift_keys/ui/blocs/value_cubit.dart';
+import 'package:gift_keys/ui/i18n/translations.g.dart';
+import 'package:gift_keys/ui/resources/sizes.dart';
 import 'package:gift_keys/ui/utils/form_validators.dart';
 import 'package:gift_keys/ui/widgets/form_field/date.dart';
 import 'package:gift_keys/ui/widgets/form_field/image/form_field.dart';

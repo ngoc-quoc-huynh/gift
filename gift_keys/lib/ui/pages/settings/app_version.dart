@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_keys/static/resources/sizes.dart';
 import 'package:gift_keys/ui/blocs/settings_cubit.dart';
+import 'package:gift_keys/ui/resources/sizes.dart';
 import 'package:material_ui/material_ui.dart';
 
 class const SettingsAppVersion({super.key}) extends StatelessWidget {

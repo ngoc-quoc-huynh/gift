@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/static/i18n/translations.g.dart';
+import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/widgets/dialog/alert_action.dart';
 import 'package:material_ui/material_ui.dart';
 

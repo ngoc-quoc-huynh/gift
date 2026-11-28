@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/static/resources/asset.dart';
+import 'package:gift_keys/ui/resources/asset.dart';
 
 void main() {
   group('call', () {

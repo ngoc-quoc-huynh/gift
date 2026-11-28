@@ -1,4 +1,4 @@
-import 'package:gift_keys/static/i18n/translations.g.dart';
+import 'package:gift_keys/ui/i18n/translations.g.dart';
 
 final class const FormValidators(
   final Translations$widgets$form$en _translations,

@@ -1,14 +1,14 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/models/key.dart';
 import 'package:gift_keys/injector.dart';
-import 'package:gift_keys/static/i18n/translations.g.dart';
-import 'package:gift_keys/static/resources/sizes.dart';
 import 'package:gift_keys/ui/blocs/key_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_form_cubit.dart';
 import 'package:gift_keys/ui/blocs/nfc_discovery_bloc.dart';
+import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/pages/key/menu_anchor.dart';
 import 'package:gift_keys/ui/pages/key/nfc_status.dart';
 import 'package:gift_keys/ui/pages/key/rive.dart';
+import 'package:gift_keys/ui/resources/sizes.dart';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:gift_keys/ui/utils/date_time_extension.dart';
 import 'package:gift_keys/ui/widgets/responsive_box.dart';

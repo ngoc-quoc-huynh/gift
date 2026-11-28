@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_keys/static/i18n/translations.g.dart';
-import 'package:gift_keys/static/resources/assets.dart';
 import 'package:gift_keys/ui/blocs/settings_cubit.dart';
+import 'package:gift_keys/ui/i18n/translations.g.dart';
+import 'package:gift_keys/ui/resources/assets.dart';
 import 'package:material_ui/material_ui.dart';
 
 class const CustomLicensePage({super.key}) extends StatelessWidget {

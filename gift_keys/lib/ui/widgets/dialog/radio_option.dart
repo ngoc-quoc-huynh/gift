@@ -1,4 +1,4 @@
-import 'package:gift_keys/static/resources/sizes.dart';
+import 'package:gift_keys/ui/resources/sizes.dart';
 import 'package:material_ui/material_ui.dart';
 
 class const RadioDialogOption<T>({

@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/use_cases/clear_cache_use_case.dart';
 import 'package:gift_keys/domain/use_cases/load_app_version_use_case.dart';
 import 'package:gift_keys/domain/use_cases/open_uri_use_case.dart';
-import 'package:gift_keys/static/config.dart';
+import 'package:gift_keys/ui/resources/config.dart';
 
 part 'settings_state.dart';
 

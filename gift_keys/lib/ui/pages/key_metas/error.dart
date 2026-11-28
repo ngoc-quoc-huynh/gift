@@ -1,6 +1,6 @@
-import 'package:gift_keys/static/i18n/translations.g.dart';
-import 'package:gift_keys/static/resources/sizes.dart';
+import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/pages/key_metas/settings_button.dart';
+import 'package:gift_keys/ui/resources/sizes.dart';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:material_ui/material_ui.dart';
 

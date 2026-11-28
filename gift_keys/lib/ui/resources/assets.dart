@@ -1,4 +1,4 @@
-import 'package:gift_keys/static/resources/asset.dart';
+import 'package:gift_keys/ui/resources/asset.dart';
 
 final class const Assets._() {
   static final key = Asset('assets/key.riv');

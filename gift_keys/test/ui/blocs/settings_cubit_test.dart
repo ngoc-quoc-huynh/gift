@@ -1,7 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/static/config.dart';
 import 'package:gift_keys/ui/blocs/settings_cubit.dart';
+import 'package:gift_keys/ui/resources/config.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../mocks.dart';
