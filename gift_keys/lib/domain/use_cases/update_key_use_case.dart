@@ -15,7 +15,7 @@ class const UpdateKeyUseCase(
     required String password,
   }) async {
     // Move the image first, so watchers see the new row with its image.
-    await _imageRepository.moveImageToAppDir(imagePath, id);
+    await _imageRepository.saveImage(imagePath, id: id);
 
     return await _keyRepository.updateKey(
       id: id,

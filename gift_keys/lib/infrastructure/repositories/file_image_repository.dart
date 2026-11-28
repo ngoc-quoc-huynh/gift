@@ -1,6 +1,7 @@
 import 'package:file/file.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
+import 'package:gift_keys/domain/exceptions/app_exception.dart';
 import 'package:gift_keys/domain/exceptions/image_exception.dart';
 import 'package:gift_keys/domain/repositories/image_repository.dart';
 import 'package:gift_keys/domain/repositories/logger_repository.dart';
@@ -32,18 +33,17 @@ final class FileImageRepository({
 
       return result;
     } on PlatformException catch (e, stackTrace) {
-      _loggerRepository.logException(
+      _fail(
         'Could not pick image from gallery.',
-        exception: e,
-        stackTrace: stackTrace,
+        e,
+        stackTrace,
+        exception: const ImagePickException(),
       );
-
-      return null;
     }
   }
 
   @override
-  Future<File?> compressImage(String path, int minWidth) async {
+  Future<File?> compressImage(String path, {required int minWidth}) async {
     try {
       final compressedImage = await FlutterImageCompress.compressAndGetFile(
         path,
@@ -60,20 +60,19 @@ final class FileImageRepository({
 
       return result;
     } on PlatformException catch (e, stackTrace) {
-      _loggerRepository.logException(
+      _fail(
         'Could not compress image.',
-        exception: e,
-        stackTrace: stackTrace,
+        e,
+        stackTrace,
+        exception: const ImagePickException(),
       );
-
-      return null;
     }
   }
 
   @override
-  Future<void> moveImageToAppDir(String sourcePath, int id) async {
+  Future<void> saveImage(String sourcePath, {required int id}) async {
     try {
-      final file = loadImage(id);
+      final file = imageFile(id);
       // Only create the directory, so readers never see an empty image.
       _imagesDir.createSync(recursive: true);
 
@@ -92,7 +91,7 @@ final class FileImageRepository({
   }
 
   @override
-  File loadImage(int id) => _fileSystem.file(join(_imagesDir.path, '$id.webp'));
+  File imageFile(int id) => _fileSystem.file(join(_imagesDir.path, '$id.webp'));
 
   @override
   Future<void> deleteAllImages() async {
@@ -114,7 +113,7 @@ final class FileImageRepository({
   @override
   Future<void> deleteImage(int id) async {
     try {
-      final file = loadImage(id);
+      final file = imageFile(id);
 
       if (file.existsSync()) {
         await file.delete();
@@ -141,12 +140,17 @@ final class FileImageRepository({
     }
   }
 
-  Never _fail(String message, Exception e, StackTrace stackTrace) {
+  Never _fail(
+    String message,
+    Exception e,
+    StackTrace stackTrace, {
+    AppException exception = const ImageStorageException(),
+  }) {
     _loggerRepository.logException(
       message,
       exception: e,
       stackTrace: stackTrace,
     );
-    Error.throwWithStackTrace(const ImageStorageException(), stackTrace);
+    Error.throwWithStackTrace(exception, stackTrace);
   }
 }

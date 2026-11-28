@@ -11,7 +11,7 @@ void main() {
 
   test('returns the image of the key.', () {
     final file = MemoryFileSystem().file('1.webp');
-    when(() => imageRepository.loadImage(1)).thenReturn(file);
+    when(() => imageRepository.imageFile(1)).thenReturn(file);
 
     expect(useCase(1), file);
   });

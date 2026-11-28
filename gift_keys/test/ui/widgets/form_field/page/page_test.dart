@@ -40,7 +40,7 @@ void main() {
       initialState: const KeyFormInitial(),
     );
     final file = MemoryFileSystem().file('test.png')..createSync();
-    when(() => imageRepository.loadImage(1)).thenReturn(file);
+    when(() => imageRepository.imageFile(1)).thenReturn(file);
 
     final widget = MaterialApp(
       home: BlocProvider<KeyFormCubit>(
@@ -65,6 +65,6 @@ void main() {
       TranslationProvider(child: widget),
     );
 
-    verify(() => imageRepository.loadImage(1)).called(1);
+    verify(() => imageRepository.imageFile(1)).called(1);
   });
 }

@@ -67,14 +67,15 @@ void main() {
       }
     });
 
-    test('returns correctly PlatformException is thrown.', () async {
+    test('throws ImagePickException if picking fails.', () async {
       when(
         () => imagePicker.pickImage(source: .gallery),
       ).thenThrow(PlatformException(code: 'code'));
 
-      final result = await repository.pickImageFromGallery();
-
-      expect(result, isNull);
+      await expectLater(
+        repository.pickImageFromGallery(),
+        throwsA(const ImagePickException()),
+      );
 
       final verifications = verifyInOrder([
         () => imagePicker.pickImage(source: .gallery),
@@ -94,13 +95,13 @@ void main() {
     // TODO: Check how to mock FlutterImageCompress.compressAndGetFile.
   });
 
-  group('moveImageToAppDir', () {
+  group('saveImage', () {
     test('completes correctly when the paths are different.', () async {
       final file = fileSystem.file(join(tmpDir.path, '/test.webp'))
         ..createSync(recursive: true);
       addTearDown(() => appDir.delete(recursive: true));
 
-      await expectLater(repository.moveImageToAppDir(file.path, 1), completes);
+      await expectLater(repository.saveImage(file.path, id: 1), completes);
       verify(() => loggerRepository.logInfo(any())).called(1);
     });
 
@@ -108,14 +109,14 @@ void main() {
       final file = fileSystem.file(join(imagesDir.path, '1.webp'))
         ..createSync(recursive: true);
 
-      await expectLater(repository.moveImageToAppDir(file.path, 1), completes);
+      await expectLater(repository.saveImage(file.path, id: 1), completes);
       verify(() => loggerRepository.logWarning(any())).called(1);
     });
 
     test('throws ImageStorageException if source does not exist.', () async {
       addTearDown(() => imagesDir.deleteSync(recursive: true));
       await expectLater(
-        repository.moveImageToAppDir('missing.webp', 2),
+        repository.saveImage('missing.webp', id: 2),
         throwsA(const ImageStorageException()),
       );
       verify(
@@ -131,16 +132,16 @@ void main() {
       addTearDown(() => imagesDir.deleteSync(recursive: true));
 
       await expectLater(
-        repository.moveImageToAppDir('missing.webp', 4),
+        repository.saveImage('missing.webp', id: 4),
         throwsA(const ImageStorageException()),
       );
-      expect(repository.loadImage(4).existsSync(), isFalse);
+      expect(repository.imageFile(4).existsSync(), isFalse);
     });
   });
 
-  group('loadImage', () {
+  group('imageFile', () {
     test('returns correctly', () {
-      expect(repository.loadImage(1).path, join(imagesDir.path, '1.webp'));
+      expect(repository.imageFile(1).path, join(imagesDir.path, '1.webp'));
       verifyNever(() => loggerRepository.logInfo(any()));
     });
   });

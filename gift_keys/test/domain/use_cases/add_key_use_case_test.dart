@@ -21,7 +21,7 @@ void main() {
       ),
     ).thenAnswer((_) async => meta);
     when(
-      () => imageRepository.moveImageToAppDir('image.webp', 1),
+      () => imageRepository.saveImage('image.webp', id: 1),
     ).thenAnswer((_) => Future<void>.value());
 
     final result = await useCase(
@@ -33,6 +33,6 @@ void main() {
     );
 
     expect(result, meta);
-    verify(() => imageRepository.moveImageToAppDir('image.webp', 1)).called(1);
+    verify(() => imageRepository.saveImage('image.webp', id: 1)).called(1);
   });
 }

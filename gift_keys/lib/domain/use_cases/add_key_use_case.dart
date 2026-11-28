@@ -19,7 +19,7 @@ class const AddKeyUseCase(
       aid: aid,
       password: password,
     );
-    await _imageRepository.moveImageToAppDir(imagePath, meta.id);
+    await _imageRepository.saveImage(imagePath, id: meta.id);
 
     return meta;
   }

@@ -56,7 +56,7 @@ void main() {
       'keeps the image when picking fails.',
       setUp: () => when(
         () => pickImage(minWidth: 800),
-      ).thenThrow(const ImageStorageException()),
+      ).thenThrow(const ImagePickException()),
       build: build,
       seed: () => file,
       act: (cubit) => cubit.pick(minWidth: 800),

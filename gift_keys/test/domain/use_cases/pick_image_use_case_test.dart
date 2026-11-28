@@ -17,7 +17,7 @@ void main() {
     final compressed = fileSystem.file('compressed.webp');
     when(imageRepository.pickImageFromGallery).thenAnswer((_) async => picked);
     when(
-      () => imageRepository.compressImage(picked.path, 800),
+      () => imageRepository.compressImage(picked.path, minWidth: 800),
     ).thenAnswer((_) async => compressed);
 
     expect(await useCase(minWidth: 800), compressed);
@@ -27,6 +27,11 @@ void main() {
     when(imageRepository.pickImageFromGallery).thenAnswer((_) async => null);
 
     expect(await useCase(minWidth: 800), isNull);
-    verifyNever(() => imageRepository.compressImage(any(), any()));
+    verifyNever(
+      () => imageRepository.compressImage(
+        any(),
+        minWidth: any(named: 'minWidth'),
+      ),
+    );
   });
 }

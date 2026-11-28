@@ -71,7 +71,7 @@ void main() {
     testWidgets('returns correctly after success.', (tester) async {
       when(imageRepository.pickImageFromGallery).thenAnswer((_) async => image);
       when(
-        () => imageRepository.compressImage(image.path, screenWidth),
+        () => imageRepository.compressImage(image.path, minWidth: screenWidth),
       ).thenAnswer((_) async => compressedImage);
       when(
         () => keyRepository.saveKey(
@@ -82,7 +82,7 @@ void main() {
         ),
       ).thenAnswer((_) async => giftKey);
       when(
-        () => imageRepository.moveImageToAppDir(compressedImage.path, id),
+        () => imageRepository.saveImage(compressedImage.path, id: id),
       ).thenAnswer((_) => Future.value());
 
       final bloc = MockKeyMetasCubit();
@@ -143,7 +143,7 @@ void main() {
       expect(goRouter.canPop(), false);
       verify(imageRepository.pickImageFromGallery).called(1);
       verify(
-        () => imageRepository.compressImage(image.path, screenWidth),
+        () => imageRepository.compressImage(image.path, minWidth: screenWidth),
       ).called(1);
       verify(
         () => keyRepository.saveKey(
@@ -154,14 +154,14 @@ void main() {
         ),
       ).called(1);
       verify(
-        () => imageRepository.moveImageToAppDir(compressedImage.path, id),
+        () => imageRepository.saveImage(compressedImage.path, id: id),
       ).called(1);
     });
 
     testWidgets('shows snack bar on error.', (tester) async {
       when(imageRepository.pickImageFromGallery).thenAnswer((_) async => image);
       when(
-        () => imageRepository.compressImage(image.path, screenWidth),
+        () => imageRepository.compressImage(image.path, minWidth: screenWidth),
       ).thenAnswer((_) async => compressedImage);
       when(
         () => keyRepository.saveKey(
@@ -210,7 +210,12 @@ void main() {
       expect(snackBarWidget.backgroundColor, theme.colorScheme.error);
 
       verify(imageRepository.pickImageFromGallery).called(1);
-      verify(() => imageRepository.compressImage(image.path, any())).called(1);
+      verify(
+        () => imageRepository.compressImage(
+          image.path,
+          minWidth: any(named: 'minWidth'),
+        ),
+      ).called(1);
       verify(
         () => keyRepository.saveKey(
           name: name,
@@ -220,7 +225,7 @@ void main() {
         ),
       ).called(1);
       verifyNever(
-        () => imageRepository.moveImageToAppDir(compressedImage.path, id),
+        () => imageRepository.saveImage(compressedImage.path, id: id),
       );
     });
   });

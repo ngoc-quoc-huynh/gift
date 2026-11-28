@@ -27,7 +27,7 @@ void main() {
     ).thenAnswer((_) async => pickedImage);
     final compressedImage = MemoryFileSystem().file('test.png')..createSync();
     when(
-      () => imageRepository.compressImage(pickedImage.path, 800),
+      () => imageRepository.compressImage(pickedImage.path, minWidth: 800),
     ).thenAnswer((_) async => compressedImage);
 
     final widget = MaterialApp(

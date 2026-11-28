@@ -78,7 +78,7 @@ void main() {
     final theme = CustomTheme.lightTheme(const TextTheme());
 
     testWidgets('returns correctly after success.', (tester) async {
-      when(() => imageRepository.loadImage(id)).thenReturn(image);
+      when(() => imageRepository.imageFile(id)).thenReturn(image);
       when(
         () => keyRepository.updateKey(
           id: id,
@@ -89,7 +89,7 @@ void main() {
         ),
       ).thenAnswer((_) async => giftKeyMeta);
       when(
-        () => imageRepository.moveImageToAppDir(image.path, id),
+        () => imageRepository.saveImage(image.path, id: id),
       ).thenAnswer((_) => Future.value());
 
       final keyMetasBloc = MockKeyMetasCubit();
@@ -145,7 +145,7 @@ void main() {
       await tester.pump();
 
       expect(goRouter.canPop(), false);
-      verify(() => imageRepository.loadImage(id)).called(1);
+      verify(() => imageRepository.imageFile(id)).called(1);
       verify(
         () => keyRepository.updateKey(
           id: id,
@@ -155,7 +155,7 @@ void main() {
           password: password,
         ),
       ).called(1);
-      verify(() => imageRepository.moveImageToAppDir(image.path, id)).called(1);
+      verify(() => imageRepository.saveImage(image.path, id: id)).called(1);
       verify(() => keyBloc.load(id)).called(1);
       verify(
         () => nfcDiscoveryBloc.add(const NfcDiscoveryResumeEvent()),
@@ -163,7 +163,7 @@ void main() {
     });
 
     testWidgets('shows snack bar on error.', (tester) async {
-      when(() => imageRepository.loadImage(id)).thenReturn(image);
+      when(() => imageRepository.imageFile(id)).thenReturn(image);
       when(
         () => keyRepository.updateKey(
           id: id,
@@ -193,7 +193,7 @@ void main() {
       final snackBarWidget = tester.widget<SnackBar>(snackBar);
       expect(snackBarWidget.backgroundColor, theme.colorScheme.error);
 
-      verify(() => imageRepository.loadImage(id)).called(1);
+      verify(() => imageRepository.imageFile(id)).called(1);
       verify(
         () => keyRepository.updateKey(
           id: id,
@@ -203,7 +203,7 @@ void main() {
           password: password,
         ),
       ).called(1);
-      verify(() => imageRepository.moveImageToAppDir(image.path, id)).called(1);
+      verify(() => imageRepository.saveImage(image.path, id: id)).called(1);
     });
   });
 }
