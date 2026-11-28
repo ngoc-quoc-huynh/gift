@@ -75,7 +75,7 @@ widgets:
       validation:
         empty: 'Please enter an application identifier.'
         hex: 'Please use only hexadecimal characters.'
-        length: 'AID must be between 10 to 32 characters long.'
+        length: 'AID must have an even length of 10 to 32 characters.'
     birthday:
       hint: 'Birthday'
       validation: 'Please enter a birthday.'
@@ -89,4 +89,4 @@ widgets:
       hint: 'Password'
       validation:
         empty: 'Please enter a password.'
-        length: 'Password must be at least 4 characters.'
+        length: 'Password must be 4 to 32 characters long.'

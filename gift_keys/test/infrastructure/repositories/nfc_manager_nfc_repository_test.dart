@@ -124,5 +124,22 @@ void main() {
         ),
       ).called(1);
     });
+
+    test(
+      'throws NfcConnectionException if command data is invalid.',
+      () async {
+        await expectLater(
+          repository.sendCommand(const domain.SelectAidCommand('F00000000')),
+          throwsA(const NfcConnectionException()),
+        );
+        verify(
+          () => loggerRepository.logException(
+            any(),
+            exception: const FormatException('Invalid NFC command data.'),
+            stackTrace: any(named: 'stackTrace'),
+          ),
+        ).called(1);
+      },
+    );
   });
 }

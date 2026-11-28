@@ -75,7 +75,7 @@ widgets:
       validation:
         empty: 'Bitte gebe eine Anwendungs-ID ein.'
         hex: 'Bitte verwende nur hexadezimale Zeichen.'
-        length: 'AID muss zwischen 10 und 32 Zeichen lang sein.'
+        length: 'AID muss eine gerade Länge von 10 bis 32 Zeichen haben.'
     birthday:
       hint: 'Geburtstag'
       validation: 'Bitte gebe ein Geburtsdatum ein.'
@@ -89,4 +89,4 @@ widgets:
       hint: 'Passwort'
       validation:
         empty: 'Bitte gebe ein Passwort ein.'
-        length: 'Passwort muss mindestens 4 Zeichen lang sein.'
+        length: 'Passwort muss 4 bis 32 Zeichen lang sein.'

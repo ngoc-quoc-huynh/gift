@@ -9,7 +9,8 @@ final class const FormValidators(
     return switch (val) {
       null || '' => validation.empty,
       String() when !RegExp(r'^[0-9A-Fa-f]+$').hasMatch(val) => validation.hex,
-      String() when val.length < 10 || val.length > 32 => validation.length,
+      String() when val.length < 10 || val.length > 32 || val.length.isOdd =>
+        validation.length,
       String() => null,
     };
   }
@@ -27,7 +28,7 @@ final class const FormValidators(
 
     return switch (val) {
       null || '' => validation.empty,
-      String() when val.length < 4 => validation.length,
+      String() when val.length < 4 || val.length > 32 => validation.length,
       String() => null,
     };
   }

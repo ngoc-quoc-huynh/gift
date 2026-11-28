@@ -39,6 +39,14 @@ void main() {
           ApduCommand.verifyPin(passwordBytes),
         ),
       );
+
+      test(
+        'encodes a non-ASCII PIN as hex of its UTF-8 bytes.',
+        () => expect(
+          ApduCommandExtension.fromDomain(const domain.VerifyPinCommand('ä1')),
+          ApduCommand.verifyPin(Uint8List.fromList('C3A431'.codeUnits)),
+        ),
+      );
     });
   });
 }

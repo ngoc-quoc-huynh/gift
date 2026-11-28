@@ -35,13 +35,19 @@ final class const NfcManagerNfcRepository(
 
       return result;
     } on NfcException catch (e, stackTrace) {
-      _loggerRepository.logException(
-        'Sent NFC command failed.',
-        exception: e,
-        stackTrace: stackTrace,
-      );
-
-      Error.throwWithStackTrace(const NfcConnectionException(), stackTrace);
+      _fail(e, stackTrace);
+    } on FormatException catch (_, stackTrace) {
+      // The original message contains the command data, e.g. the AID.
+      _fail(const FormatException('Invalid NFC command data.'), stackTrace);
     }
+  }
+
+  Never _fail(Exception e, StackTrace stackTrace) {
+    _loggerRepository.logException(
+      'Sent NFC command failed.',
+      exception: e,
+      stackTrace: stackTrace,
+    );
+    Error.throwWithStackTrace(const NfcConnectionException(), stackTrace);
   }
 }

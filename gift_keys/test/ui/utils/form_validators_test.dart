@@ -36,6 +36,10 @@ void main() {
         validators.validateAid('0' * 33),
         formTranslations.aid.validation.length,
       );
+      expect(
+        validators.validateAid('0' * 11),
+        formTranslations.aid.validation.length,
+      );
     });
 
     test('returns null correctly.', () {
@@ -89,17 +93,20 @@ void main() {
       );
     });
 
-    test(
-      'returns validation length correctly.',
-      () => expect(
+    test('returns validation length correctly.', () {
+      expect(
         validators.validatePassword('123'),
         formTranslations.password.validation.length,
-      ),
-    );
+      );
+      expect(
+        validators.validatePassword('0' * 33),
+        formTranslations.password.validation.length,
+      );
+    });
 
-    test(
-      'returns null correctly.',
-      () => expect(validators.validatePassword('1234'), isNull),
-    );
+    test('returns null correctly.', () {
+      expect(validators.validatePassword('1234'), isNull);
+      expect(validators.validatePassword('0' * 32), isNull);
+    });
   });
 }
