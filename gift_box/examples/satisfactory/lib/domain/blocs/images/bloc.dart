@@ -2,6 +2,7 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gift_box_satisfactory/domain/utils/extensions/list.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 
 part 'event.dart';
@@ -22,6 +23,6 @@ final class ImagesBloc extends Bloc<ImagesEvent, ImagesState> {
     Emitter<ImagesState> emit,
   ) async {
     final paths = await _nativeApi.loadImagePaths();
-    emit(ImagesLoadOnSuccess(paths));
+    emit(ImagesLoadOnSuccess(paths..shuffleSeeded()));
   }
 }

@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box_satisfactory/domain/blocs/image_carousel/cubit.dart';
 import 'package:gift_box_satisfactory/domain/blocs/images/bloc.dart';
 import 'package:gift_box_satisfactory/domain/utils/extensions/build_context.dart';
-import 'package:gift_box_satisfactory/domain/utils/extensions/list.dart';
 import 'package:gift_box_satisfactory/static/config.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -51,9 +50,7 @@ class _TimerImageCarouselState extends State<TimerImageCarousel> {
                         shape: const RoundedRectangleBorder(),
                         enableSplash: false,
                         itemSnapping: true,
-                        children: (paths..shuffleSeeded())
-                            .map(_Item.new)
-                            .toList(),
+                        children: paths.map(_Item.new).toList(),
                       ),
                     ),
                   ),
