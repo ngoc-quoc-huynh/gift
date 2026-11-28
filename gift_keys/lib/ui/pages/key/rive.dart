@@ -30,7 +30,7 @@ class _RiveKeyState() extends State<RiveKey> {
       listener: _onNfcDiscoveryStateChanged,
       child: RiveWidgetBuilder(
         fileLoader: .fromAsset(
-          Assets.key(),
+          Assets.key,
           riveFactory: .rive,
         ),
         onLoaded: _onLoaded,
