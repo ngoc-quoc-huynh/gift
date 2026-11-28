@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gift_box/domain.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/check_nfc_enabled_use_case.dart';
 
 part 'nfc_status_state.dart';
@@ -11,6 +12,11 @@ class NfcStatusCubit extends Cubit<NfcStatusState> {
 
   final CheckNfcEnabledUseCase _checkNfcEnabled;
 
-  Future<void> check() async =>
+  Future<void> check() async {
+    try {
       emit(NfcStatusLoadOnSuccess(isEnabled: await _checkNfcEnabled()));
+    } on AppException {
+      emit(const NfcStatusLoadOnFailure());
+    }
+  }
 }

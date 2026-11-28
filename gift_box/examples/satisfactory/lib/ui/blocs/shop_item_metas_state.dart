@@ -20,3 +20,7 @@ final class ShopItemMetasLoadOnSuccess extends ShopItemMetasState {
   @override
   List<Object?> get props => [metas];
 }
+
+final class ShopItemMetasLoadOnFailure extends ShopItemMetasState {
+  const ShopItemMetasLoadOnFailure();
+}

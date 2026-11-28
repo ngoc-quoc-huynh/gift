@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gift_box_satisfactory/domain/exceptions/shop_exception.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_meta.dart';
 import 'package:gift_box_satisfactory/static/resources/asset.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_metas_cubit.dart';
@@ -67,5 +68,15 @@ void main() {
       verify(() => buyShopItem('reset')).called(1);
       verify(resetPurchasedItems.call).called(1);
     },
+  );
+
+  blocTest<ShopItemMetasCubit, ShopItemMetasState>(
+    'watch emits ShopItemMetasLoadOnFailure on a storage error.',
+    setUp: () => when(
+      watchShopItemMetas.call,
+    ).thenAnswer((_) => Stream.error(const ShopStorageException())),
+    build: build,
+    act: (cubit) => cubit.watch(),
+    expect: () => const [ShopItemMetasLoadOnFailure()],
   );
 }

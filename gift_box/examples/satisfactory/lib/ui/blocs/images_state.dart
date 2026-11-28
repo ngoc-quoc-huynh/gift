@@ -20,3 +20,7 @@ final class ImagesLoadOnSuccess extends ImagesState {
   @override
   List<Object?> get props => [paths];
 }
+
+final class ImagesLoadOnFailure extends ImagesState {
+  const ImagesLoadOnFailure();
+}

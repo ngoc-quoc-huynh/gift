@@ -28,7 +28,8 @@ class GiftNfcStatus extends StatelessWidget {
           onResume: () => context.read<NfcStatusCubit>().check(),
           child: BlocBuilder<NfcStatusCubit, NfcStatusState>(
             builder: (context, state) => switch (state) {
-              NfcStatusLoadInProgress() => const SizedBox.shrink(),
+              NfcStatusLoadInProgress() ||
+              NfcStatusLoadOnFailure() => const SizedBox.shrink(),
               NfcStatusLoadOnSuccess(:final isEnabled) => IconButton(
                 onPressed: () => _onPressed(context, isEnabled: isEnabled),
                 icon: Icon(

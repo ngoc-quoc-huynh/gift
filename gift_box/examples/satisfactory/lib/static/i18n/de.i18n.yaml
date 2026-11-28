@@ -1,6 +1,7 @@
 appName: 'Gift'
 
 general:
+  error: 'Etwas ist schiefgelaufen.'
   cancel: 'Abbrechen'
   confirm: 'OK'
 

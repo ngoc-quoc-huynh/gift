@@ -13,6 +13,7 @@ import 'package:gift_box_satisfactory/ui/blocs/hydrated_value_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/music_tape_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_metas_cubit.dart';
+import 'package:gift_box_satisfactory/ui/pages/error/page.dart';
 import 'package:gift_box_satisfactory/ui/pages/shop_detail/confirmation_dialog.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:gift_box_satisfactory/ui/utils/shop_item_id_extension.dart';
@@ -44,6 +45,9 @@ class ShopDetailPage extends StatelessWidget {
         builder: (context, state) => switch (state) {
           ShopItemLoadInProgress() => Scaffold(
             appBar: AppBar(),
+          ),
+          ShopItemLoadOnFailure() => ErrorPage(
+            url: GoRouterState.of(context).matchedLocation,
           ),
           ShopItemLoadOnSuccess(
             item: ShopItem(
@@ -188,6 +192,6 @@ class ShopDetailPage extends StatelessWidget {
               )
               ?.price ??
           0,
-    ShopItemMetasLoadInProgress() => 0,
+    ShopItemMetasLoadInProgress() || ShopItemMetasLoadOnFailure() => 0,
   };
 }

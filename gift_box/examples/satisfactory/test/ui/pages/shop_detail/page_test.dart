@@ -1,12 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gift_box_satisfactory/domain/exceptions/shop_exception.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/static/resources/asset.dart';
 import 'package:gift_box_satisfactory/ui/blocs/hydrated_value_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_cubit.dart';
+import 'package:gift_box_satisfactory/ui/pages/error/page.dart';
 import 'package:gift_box_satisfactory/ui/pages/shop_detail/page.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -57,5 +60,36 @@ void main() {
 
     final button = tester.widget<FilledButton>(find.byType(FilledButton));
     expect(button.onPressed, isNull);
+  });
+
+  testWidgets('shows the error page for an unknown item.', (tester) async {
+    when(
+      () => loadShopItem('unknown'),
+    ).thenThrow(const ShopItemNotFoundException());
+
+    await tester.pumpWidget(
+      TranslationProvider(
+        child: MaterialApp.router(
+          routerConfig: GoRouter(
+            initialLocation: '/shop/unknown',
+            routes: [
+              GoRoute(
+                path: '/shop/:id',
+                builder: (_, state) => BlocProvider<HydratedIntCubit>(
+                  create: (_) => HydratedIntCubit(
+                    initialState: 3,
+                    storageKey: 'coupon_amount',
+                  ),
+                  child: ShopDetailPage(id: state.pathParameters['id']!),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byType(ErrorPage), findsOneWidget);
   });
 }

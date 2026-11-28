@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gift_box/domain.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_meta.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/buy_shop_item_use_case.dart';
@@ -27,6 +28,12 @@ class ShopItemMetasCubit extends Cubit<ShopItemMetasState> {
     await _subscription?.cancel();
     _subscription = _watchShopItemMetas().listen(
       (metas) => emit(ShopItemMetasLoadOnSuccess(metas)),
+      onError: (Object error, StackTrace stackTrace) {
+        if (error is! AppException) {
+          addError(error, stackTrace);
+        }
+        emit(const ShopItemMetasLoadOnFailure());
+      },
     );
   }
 

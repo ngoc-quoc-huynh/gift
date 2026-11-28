@@ -1,3 +1,4 @@
+import 'package:bloc_test/bloc_test.dart';
 import 'package:gift_box/gift_box.dart';
 import 'package:gift_box_satisfactory/domain/repositories/app_info_repository.dart';
 import 'package:gift_box_satisfactory/domain/repositories/asset_repository.dart';
@@ -21,6 +22,9 @@ import 'package:gift_box_satisfactory/domain/use_cases/vibrate_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/watch_purchased_item_ids_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/watch_remaining_time_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/watch_shop_item_metas_use_case.dart';
+import 'package:gift_box_satisfactory/ui/blocs/purchased_items_cubit.dart';
+import 'package:gift_box_satisfactory/ui/blocs/settings_cubit.dart';
+import 'package:gift_box_satisfactory/ui/blocs/shop_item_metas_cubit.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:just_audio/just_audio.dart';
@@ -104,3 +108,12 @@ final class MockVibrateUseCase extends Mock implements VibrateUseCase {}
 
 final class MockWatchRemainingTimeUseCase extends Mock
     implements WatchRemainingTimeUseCase {}
+
+final class MockPurchasedItemsCubit extends MockCubit<PurchasedItemsState>
+    implements PurchasedItemsCubit {}
+
+final class MockSettingsCubit extends MockCubit<SettingsState>
+    implements SettingsCubit {}
+
+final class MockShopItemMetasCubit extends MockCubit<ShopItemMetasState>
+    implements ShopItemMetasCubit {}

@@ -20,3 +20,7 @@ final class ShopItemLoadOnSuccess extends ShopItemState {
   @override
   List<Object?> get props => [item];
 }
+
+final class ShopItemLoadOnFailure extends ShopItemState {
+  const ShopItemLoadOnFailure();
+}

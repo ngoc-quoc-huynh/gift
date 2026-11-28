@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:gift_box_satisfactory/domain/exceptions/shop_exception.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
 import 'package:gift_box_satisfactory/ui/blocs/purchased_items_cubit.dart';
 import 'package:mocktail/mocktail.dart';
@@ -22,5 +23,15 @@ void main() {
       PurchasedItemsLoadOnSuccess({}),
       PurchasedItemsLoadOnSuccess({ShopItemId.ada}),
     ],
+  );
+
+  blocTest<PurchasedItemsCubit, PurchasedItemsState>(
+    'watch emits PurchasedItemsLoadOnFailure on a storage error.',
+    setUp: () => when(
+      watchPurchasedItemIds.call,
+    ).thenAnswer((_) => Stream.error(const ShopStorageException())),
+    build: () => PurchasedItemsCubit(watchPurchasedItemIds),
+    act: (cubit) => cubit.watch(),
+    expect: () => const [PurchasedItemsLoadOnFailure()],
   );
 }

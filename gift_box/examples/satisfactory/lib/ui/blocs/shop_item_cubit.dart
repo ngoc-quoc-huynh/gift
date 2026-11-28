@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gift_box/domain.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_shop_item_use_case.dart';
 
@@ -11,6 +12,11 @@ class ShopItemCubit extends Cubit<ShopItemState> {
 
   final LoadShopItemUseCase _loadShopItem;
 
-  Future<void> load(String id) async =>
+  Future<void> load(String id) async {
+    try {
       emit(ShopItemLoadOnSuccess(await _loadShopItem(id)));
+    } on AppException {
+      emit(const ShopItemLoadOnFailure());
+    }
+  }
 }

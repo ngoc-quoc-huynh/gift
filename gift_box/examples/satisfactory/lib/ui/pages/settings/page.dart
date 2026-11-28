@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box_satisfactory/domain/models/locale.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
@@ -16,6 +17,7 @@ import 'package:gift_box_satisfactory/ui/pages/settings/item.dart';
 import 'package:gift_box_satisfactory/ui/pages/settings/section.dart';
 import 'package:gift_box_satisfactory/ui/router/route.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
+import 'package:gift_box_satisfactory/ui/widgets/error_text.dart';
 import 'package:gift_box_satisfactory/ui/widgets/loading_indicator.dart';
 import 'package:gift_box_satisfactory/ui/widgets/max_width_box.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,6 +44,9 @@ class SettingsPage extends StatelessWidget {
             builder: (context, state) => switch (state) {
               PurchasedItemsLoadInProgress() => const LoadingIndicator(),
               PurchasedItemsLoadOnSuccess(:final ids) => _Body(ids),
+              PurchasedItemsLoadOnFailure() => ErrorText(
+                text: context.t.general.error,
+              ),
             },
           ),
         ),

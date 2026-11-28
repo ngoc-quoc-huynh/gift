@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gift_box/domain.dart';
 import 'package:gift_box_satisfactory/ui/blocs/nfc_status_cubit.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -26,4 +27,13 @@ void main() {
       expect: () => [NfcStatusLoadOnSuccess(isEnabled: isEnabled)],
     );
   }
+
+  blocTest<NfcStatusCubit, NfcStatusState>(
+    'check emits NfcStatusLoadOnFailure when NFC cannot be read.',
+    setUp: () =>
+        when(checkNfcEnabled.call).thenThrow(const NfcEmulationException()),
+    build: () => NfcStatusCubit(checkNfcEnabled),
+    act: (cubit) => cubit.check(),
+    expect: () => const [NfcStatusLoadOnFailure()],
+  );
 }

@@ -20,3 +20,7 @@ final class PurchasedItemsLoadOnSuccess extends PurchasedItemsState {
   @override
   List<Object?> get props => [ids];
 }
+
+final class PurchasedItemsLoadOnFailure extends PurchasedItemsState {
+  const PurchasedItemsLoadOnFailure();
+}
