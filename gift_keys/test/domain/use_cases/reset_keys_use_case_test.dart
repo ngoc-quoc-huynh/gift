@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gift_keys/domain/exceptions/image_exception.dart';
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/use_cases/reset_keys_use_case.dart';
 import 'package:mocktail/mocktail.dart';
@@ -10,7 +11,12 @@ void main() {
   final imageRepository = MockImageRepository();
   final useCase = ResetKeysUseCase(keyRepository, imageRepository);
 
-  test('deletes all keys and images.', () async {
+  tearDown(() {
+    reset(keyRepository);
+    reset(imageRepository);
+  });
+
+  test('deletes all keys, then all images.', () async {
     when(keyRepository.deleteAllKeys).thenAnswer((_) => Future<void>.value());
     when(
       imageRepository.deleteAllImages,
@@ -18,12 +24,13 @@ void main() {
 
     await expectLater(useCase(), completes);
 
-    verify(keyRepository.deleteAllKeys).called(1);
-    verify(imageRepository.deleteAllImages).called(1);
+    verifyInOrder([
+      keyRepository.deleteAllKeys,
+      imageRepository.deleteAllImages,
+    ]);
   });
 
-  test('rethrows the original exception.', () async {
-    reset(keyRepository);
+  test('keeps the images when deleting the keys fails.', () async {
     when(
       keyRepository.deleteAllKeys,
     ).thenAnswer((_) => Future.error(const KeyStorageException()));
@@ -32,5 +39,17 @@ void main() {
     ).thenAnswer((_) => Future<void>.value());
 
     await expectLater(useCase(), throwsA(const KeyStorageException()));
+
+    verifyNever(imageRepository.deleteAllImages);
+  });
+
+  test('completes when only deleting the images fails.', () async {
+    when(keyRepository.deleteAllKeys).thenAnswer((_) => Future<void>.value());
+    when(
+      imageRepository.deleteAllImages,
+    ).thenThrow(const ImageStorageException());
+
+    await expectLater(useCase(), completes);
+    verify(imageRepository.deleteAllImages).called(1);
   });
 }
