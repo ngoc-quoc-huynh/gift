@@ -29,6 +29,36 @@ void main() {
         ),
       ),
     );
+
+    test(
+      'throws FormatException if a field has the wrong type.',
+      () => expect(
+        () => GiftKeyMetaDto.fromJson(const {
+          'id': '1',
+          'name': 'Name',
+          'birthday': '2025-01-01',
+        }),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            'Invalid json structure for GiftKeyMetaDto.',
+          ),
+        ),
+      ),
+    );
+
+    test(
+      'throws FormatException if birthday is not a date.',
+      () => expect(
+        () => GiftKeyMetaDto.fromJson(const {
+          'id': 1,
+          'name': 'Name',
+          'birthday': 'x',
+        }),
+        throwsFormatException,
+      ),
+    );
   });
 
   group('toDomain', () {
