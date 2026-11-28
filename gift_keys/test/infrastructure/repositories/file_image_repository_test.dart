@@ -111,9 +111,7 @@ void main() {
       await expectLater(repository.moveImageToAppDir(file.path, 1), completes);
       verify(() => loggerRepository.logWarning(any())).called(1);
     });
-  });
 
-  group('moveImageToAppDir errors', () {
     test('throws ImageStorageException if source does not exist.', () async {
       addTearDown(() => imagesDir.deleteSync(recursive: true));
       await expectLater(
@@ -128,16 +126,16 @@ void main() {
         ),
       ).called(1);
     });
-  });
 
-  test('moveImageToAppDir never leaves an empty target file.', () async {
-    addTearDown(() => imagesDir.deleteSync(recursive: true));
+    test('never leaves an empty target file.', () async {
+      addTearDown(() => imagesDir.deleteSync(recursive: true));
 
-    await expectLater(
-      repository.moveImageToAppDir('missing.webp', 4),
-      throwsA(const ImageStorageException()),
-    );
-    expect(repository.loadImage(4).existsSync(), isFalse);
+      await expectLater(
+        repository.moveImageToAppDir('missing.webp', 4),
+        throwsA(const ImageStorageException()),
+      );
+      expect(repository.loadImage(4).existsSync(), isFalse);
+    });
   });
 
   group('loadImage', () {
