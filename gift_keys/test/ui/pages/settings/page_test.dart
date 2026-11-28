@@ -176,11 +176,49 @@ void main() {
         TranslationProvider(child: app),
       );
       await tester.pump();
+      await tester.pump();
 
       final snackBar = find.byType(SnackBar);
       expect(snackBar, findsOneWidget);
       final snackBarWidget = tester.widget<SnackBar>(snackBar);
       expect(snackBarWidget.backgroundColor, theme.customColors.success);
+    });
+
+    testWidgets('shows language snack bar in the new language.', (
+      tester,
+    ) async {
+      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.en));
+      whenListen(
+        themeModeCubit,
+        const Stream<ThemeMode>.empty(),
+        initialState: ThemeMode.light,
+      );
+      whenListen(
+        languageOptionCubit,
+        Stream.value(LanguageOption.german),
+        initialState: LanguageOption.english,
+      );
+      whenListen(
+        keyMetasBloc,
+        const Stream<KeyMetasState>.empty(),
+        initialState: const KeyMetasLoadOnSuccess([]),
+      );
+
+      // Switches the locale first, like the app does.
+      final localeListener =
+          BlocListener<LanguageOptionHydratedValueCubit, LanguageOption>(
+            bloc: languageOptionCubit,
+            listener: (_, _) => LocaleSettings.setLocaleSync(AppLocale.de),
+            child: app,
+          );
+      await tester.pumpWidget(TranslationProvider(child: localeListener));
+      await tester.pump();
+      await tester.pump();
+
+      expect(
+        find.text(AppLocale.de.translations.pages.settings.languageUpdate),
+        findsOneWidget,
+      );
     });
 
     testWidgets('shows success snack bar when theme mode changes.', (

@@ -118,11 +118,16 @@ class SettingsPage extends StatelessWidget {
     );
   }
 
+  /// Waits a frame so the snack bar uses the new locale.
   void _onLanguageOptionChanged(BuildContext context, _) =>
-      CustomSnackBar.showSuccess(
-        context,
-        context.t.pages.settings.languageUpdate,
-      );
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) {
+          CustomSnackBar.showSuccess(
+            context,
+            context.t.pages.settings.languageUpdate,
+          );
+        }
+      });
 
   void _onThemeModeChanged(BuildContext context, _) =>
       CustomSnackBar.showSuccess(
