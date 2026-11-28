@@ -16,17 +16,15 @@ class UpdateKeyUseCase {
     required String aid,
     required String password,
   }) async {
-    final (meta, _) = await (
-      _keyRepository.updateKey(
-        id: id,
-        name: name,
-        birthday: birthday,
-        aid: aid,
-        password: password,
-      ),
-      _imageRepository.moveImageToAppDir(imagePath, id),
-    ).wait;
+    // Move the image first, so watchers see the new row with its image.
+    await _imageRepository.moveImageToAppDir(imagePath, id);
 
-    return meta;
+    return await _keyRepository.updateKey(
+      id: id,
+      name: name,
+      birthday: birthday,
+      aid: aid,
+      password: password,
+    );
   }
 }

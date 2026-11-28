@@ -8,9 +8,9 @@ class ResetKeysUseCase {
   final ImageRepository _imageRepository;
 
   Future<void> call() async {
-    await (
+    await Future.wait([
       _keyRepository.deleteKeys(),
       _imageRepository.deleteAllImages(),
-    ).wait;
+    ]);
   }
 }

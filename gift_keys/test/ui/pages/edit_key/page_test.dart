@@ -53,6 +53,11 @@ void main() {
       ..registerSingleton<LauncherRepository>(launcherRepository),
   );
 
+  tearDown(() {
+    reset(imageRepository);
+    reset(keyRepository);
+  });
+
   tearDownAll(Injector.instance.reset);
 
   group('Submit', () {
@@ -168,6 +173,9 @@ void main() {
           password: password,
         ),
       ).thenThrow(const KeyStorageException());
+      when(
+        () => imageRepository.saveImage(image.path, id: id),
+      ).thenAnswer((_) => Future.value());
 
       final widget = MaterialApp(
         theme: theme,
@@ -195,7 +203,7 @@ void main() {
           password: password,
         ),
       ).called(1);
-      verifyNever(() => imageRepository.moveImageToAppDir(image.path, id));
+      verify(() => imageRepository.moveImageToAppDir(image.path, id)).called(1);
     });
   });
 }
