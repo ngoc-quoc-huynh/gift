@@ -6,7 +6,7 @@ Three layers. Dependencies point toward `domain`.
 
 | Layer            | Contains                                                      | May import                                                                |
 |------------------|---------------------------------------------------------------|---------------------------------------------------------------------------|
-| `domain`         | models, repository interfaces, use cases, exceptions          | Dart SDK, pure Dart packages (`equatable`, `collection`, `meta`, `clock`) |
+| `domain`         | models, repository interfaces, use cases, exceptions          | Dart SDK, pure Dart packages (`equatable`, `collection`, `meta`, `clock`, `file`) |
 | `infrastructure` | repository implementations, DTOs                              | `domain`, sqlite, `nfc_manager`, `file`, plugins                          |
 | `ui`             | cubits, blocs, pages, widgets, router, utils                  | `domain`, `static`, Flutter, bloc, `material_ui`, `injector.dart` (only in `BlocProvider.create`) |
 | `static`         | build-time constants, resources, generated slang translations | Flutter                                                                   |
@@ -67,7 +67,8 @@ matching and throws `FormatException`.
 **Model:** Business data and rules, `Equatable`. Knows no JSON or rows.
 
 **Use case:** Every cubit action and every stream a cubit observes goes through a use case. One action per class with a
-single `call()`. Depends on repository interfaces only.
+single `call()`. Depends on repository interfaces only. Use cases, cubits and blocs are plain `class`es so tests can
+mock them.
 
 **Cubit / bloc:** Cubit by default. Bloc when events need a transformer (`droppable`, `restartable`, debounce), e.g. NFC
 streams. Receives use cases via constructor. Emits sealed states and catches `AppException` subtypes. Text, navigation
@@ -88,15 +89,17 @@ render with `BlocBuilder` and an exhaustive `switch` over the sealed state. One-
 
 ## Dependency injection
 
-get_it, registered in `injector.dart` and read only there and in `BlocProvider.create`. Every other class receives its
-dependencies via constructor. Repositories are lazy singletons, or async singletons awaited with `allReady()` when they
-need initialization. Use cases, cubits and blocs are factories.
+get_it, registered in `injector.dart` and read only there, in `main.dart` and in `BlocProvider.create`. Every other
+class receives its dependencies via constructor. Repositories are lazy singletons, or async singletons awaited with
+`allReady()` when they need initialization. Use cases, cubits and blocs are factories. Cubits without dependencies (form
+values, UI preferences) are created directly in `BlocProvider.create`. Runtime parameters (e.g. an id) are passed to a
+method, not the constructor.
 
 ## Example
 
 ```dart
 // domain/use_cases/watch_user_use_case.dart
-final class WatchUserUseCase {
+class WatchUserUseCase {
   const WatchUserUseCase(this._userRepository);
 
   final UserRepository _userRepository;
@@ -105,7 +108,7 @@ final class WatchUserUseCase {
 }
 
 // ui/blocs/user_cubit.dart
-final class UserCubit extends Cubit<UserState> {
+class UserCubit extends Cubit<UserState> {
   UserCubit(this._watchUser) : super(const UserLoadInProgress());
 
   final WatchUserUseCase _watchUser;
@@ -125,7 +128,7 @@ final class UserCubit extends Cubit<UserState> {
   @override
   Future<void> close() async {
     await _subscription?.cancel();
-    return super.close();
+    await super.close();
   }
 }
 
