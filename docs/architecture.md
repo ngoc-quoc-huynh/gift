@@ -32,7 +32,8 @@ lib/
     resources/         build-time constants: assets, config, sizes, theme
     router/
     utils/             UI helpers and extensions
-    widgets/
+    widgets/           reusable widgets
+    widgets/<feature>/ a feature's widgets shared by several pages
   injector.dart
   main.dart
 ```
@@ -79,8 +80,10 @@ and `BuildContext` stay in the UI. Cubits communicate only through repository st
 language) use `HydratedCubit` directly, without use case or repository. Their types live in `ui/blocs/` (e.g.
 `LanguageOption`), or come from Flutter (e.g. `ThemeMode`).
 
-**UI:** The page provides the cubit via `BlocProvider(create: (_) => Injector.instance<XCubit>())`. Widgets
-render with `BlocBuilder` and an exhaustive `switch` over the sealed state. One-off actions use `BlocListener`.
+**UI:** Provide each cubit with `BlocProvider(create: (_) => Injector.instance<XCubit>())` at the lowest widget that
+covers all its readers: the page when the page listens to it or several widgets read it, otherwise the widget that uses
+it. Widget tests register a mock cubit in `Injector` or wrap the widget in `BlocProvider.value`. Widgets render with
+`BlocBuilder` and an exhaustive `switch` over the sealed state. One-off actions use `BlocListener`.
 
 ## Errors
 
