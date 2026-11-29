@@ -53,6 +53,12 @@ void main() {
 
   tearDownAll(Injector.instance.reset);
 
+  setUp(
+    () => when(
+      () => imageRepository.deleteTempImage(any()),
+    ).thenAnswer((_) => Future<void>.value()),
+  );
+
   group('Submit', () {
     const aid = 'F000000001';
     const password = '1234';

@@ -12,6 +12,10 @@ abstract interface class ImageRepository {
   /// Throws [ImagePickException] if compressing fails or produces no image.
   Future<File> compressImage(String path, {required int minWidth});
 
+  /// Deletes the temporary image at [path]. Failures are logged, not thrown,
+  /// since a leftover file only costs cache space.
+  Future<void> deleteTempImage(String path);
+
   Future<void> saveImage(String sourcePath, {required int id});
 
   /// Returns the file for the image of [id], which may not exist.

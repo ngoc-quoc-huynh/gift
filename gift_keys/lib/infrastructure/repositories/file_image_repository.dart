@@ -73,6 +73,17 @@ final class FileImageRepository({
   }
 
   @override
+  Future<void> deleteTempImage(String path) async {
+    try {
+      await _fileSystem.file(path).delete();
+    } on FileSystemException catch (e) {
+      _loggerRepository.logWarning(
+        'Could not delete temporary image: ${e.message}',
+      );
+    }
+  }
+
+  @override
   Future<void> saveImage(String sourcePath, {required int id}) async {
     try {
       final file = imageFile(id);

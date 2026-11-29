@@ -145,6 +145,33 @@ void main() {
     });
   });
 
+  group('deleteTempImage', () {
+    test('deletes the file.', () async {
+      final file = fileSystem.file(join(tmpDir.path, 'picked.jpg'))
+        ..createSync(recursive: true);
+
+      await repository.deleteTempImage(file.path);
+
+      expect(file.existsSync(), isFalse);
+    });
+
+    test('ignores a missing file.', () async {
+      await expectLater(
+        repository.deleteTempImage(join(tmpDir.path, 'missing.jpg')),
+        completes,
+      );
+    });
+
+    test('logs a failed deletion without throwing.', () async {
+      final directory = fileSystem.directory(join(tmpDir.path, 'dir'))
+        ..createSync(recursive: true);
+      addTearDown(() => directory.deleteSync(recursive: true));
+
+      await expectLater(repository.deleteTempImage(directory.path), completes);
+      verify(() => loggerRepository.logWarning(any())).called(1);
+    });
+  });
+
   group('saveImage', () {
     test('completes correctly when the paths are different.', () async {
       final file = fileSystem.file(join(tmpDir.path, '/test.webp'))

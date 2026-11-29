@@ -10,6 +10,14 @@ class const PickImageUseCase(final ImageRepository _imageRepository) {
       return null;
     }
 
-    return await _imageRepository.compressImage(image.path, minWidth: minWidth);
+    try {
+      return await _imageRepository.compressImage(
+        image.path,
+        minWidth: minWidth,
+      );
+    } finally {
+      // The picker leaves a full-size copy in the cache.
+      await _imageRepository.deleteTempImage(image.path);
+    }
   }
 }
