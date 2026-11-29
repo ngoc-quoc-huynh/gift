@@ -17,8 +17,8 @@ class const EditKeyPage({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return PopScope<bool>(
-      onPopInvokedWithResult: (_, result) => _onPopInvoked(context, result),
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) => _onPopInvoked(context, didPop),
       child: BlocProvider<KeyFormCubit>(
         create: (_) => Injector.instance<KeyFormCubit>(),
         child: BlocListener<KeyFormCubit, KeyFormState>(
@@ -52,8 +52,10 @@ class const EditKeyPage({
     );
   }
 
-  void _onPopInvoked(BuildContext context, bool? result) {
-    if (result != true) {
+  /// A blocked pop, e.g. during a save, keeps the page and its paused NFC
+  /// discovery.
+  void _onPopInvoked(BuildContext context, bool didPop) {
+    if (didPop) {
       context.read<NfcDiscoveryBloc>().add(const NfcDiscoveryResumeEvent());
     }
   }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:file/memory.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -217,6 +219,42 @@ void main() {
         ),
       ).called(1);
       verify(() => imageRepository.saveImage(image.path, id: id)).called(1);
+    });
+
+    testWidgets('keeps NFC discovery paused when back is blocked by a save.', (
+      tester,
+    ) async {
+      when(
+        () => imageRepository.saveImage(image.path, id: id),
+      ).thenAnswer((_) => Completer<void>().future);
+      final nfcDiscoveryBloc = MockNfcDiscoveryBloc();
+      whenListen(
+        nfcDiscoveryBloc,
+        const Stream<NfcDiscoveryState>.empty(),
+        initialState: const NfcDiscoveryLoadInProgress(),
+      );
+
+      await tester.pumpWidget(
+        TranslationProvider(
+          child: BlocProvider<NfcDiscoveryBloc>.value(
+            value: nfcDiscoveryBloc,
+            child: MaterialApp(
+              theme: theme,
+              home: EditKeyPage(
+                keyWithImage: GiftKeyWithImage(giftKey: giftKey, image: image),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(FilledButton));
+      await tester.pump();
+
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+
+      expect(find.byType(EditKeyPage), findsOneWidget);
+      verifyNever(() => nfcDiscoveryBloc.add(const NfcDiscoveryResumeEvent()));
     });
   });
 }
