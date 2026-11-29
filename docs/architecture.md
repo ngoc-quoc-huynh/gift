@@ -53,6 +53,7 @@ feature logic belongs in its building block.
 | Loading, success, failure state             | Cubit or bloc                              |
 | Text, color, icon, size, formatting         | UI                                         |
 | Navigation, dialog, snackbar                | UI (`BlocListener`)                        |
+| Flutter caches (`imageCache`)               | UI (`BlocListener`)                        |
 
 ## Building blocks
 

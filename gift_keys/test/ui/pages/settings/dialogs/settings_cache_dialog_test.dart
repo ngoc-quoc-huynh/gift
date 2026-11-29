@@ -22,7 +22,10 @@ void main() {
     when(cubit.clearCache).thenAnswer((_) => Future<void>.value());
   });
 
-  tearDown(() => reset(cubit));
+  tearDown(() {
+    imageCache.clear();
+    reset(cubit);
+  });
 
   Future<void> showDialog(WidgetTester tester) async {
     await tester.pumpWidget(
@@ -45,6 +48,14 @@ void main() {
     await tester.tap(find.byType(TextButton).last);
 
     verify(cubit.clearCache).called(1);
+  });
+
+  testWidgets('show leaves the image cache to the page.', (tester) async {
+    addPendingImage();
+    await showDialog(tester);
+    await tester.tap(find.byType(TextButton).last);
+
+    expect(imageCache.pendingImageCount, 1);
   });
 
   // ignore: missing-test-assertion, verify is sufficient.

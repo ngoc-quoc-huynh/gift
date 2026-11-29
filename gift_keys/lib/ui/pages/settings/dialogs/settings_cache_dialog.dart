@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/ui/blocs/settings/settings_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
@@ -13,8 +15,7 @@ class const SettingsCacheDialog({super.key}) extends StatelessWidget {
     );
 
     if (context.mounted && (delete ?? false)) {
-      imageCache.clear();
-      await context.read<SettingsCubit>().clearCache();
+      unawaited(context.read<SettingsCubit>().clearCache());
     }
   }
 

@@ -72,11 +72,14 @@ class const SettingsPage({super.key}) extends StatelessWidget {
       case SettingsInitial():
         break;
       case SettingsCacheOnSuccess():
+        // Drops decoded images whose files were just deleted.
+        imageCache.clear();
         CustomSnackBar.showSuccess(
           context,
           context.t.pages.settings.cacheUpdate,
         );
       case SettingsResetOnSuccess():
+        imageCache.clear();
         CustomSnackBar.showSuccess(
           context,
           context.t.pages.settings.resetUpdate,

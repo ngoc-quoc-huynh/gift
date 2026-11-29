@@ -22,6 +22,7 @@ import 'package:material_ui/material_ui.dart' hide Route;
 import 'package:mocktail/mocktail.dart';
 
 import '../../../mocks.dart';
+import '../../../utils.dart';
 
 void main() {
   final themeModeCubit = MockThemeModeHydratedValueCubit();
@@ -66,6 +67,7 @@ void main() {
   });
 
   tearDown(() {
+    imageCache.clear();
     reset(themeModeCubit);
     reset(languageOptionCubit);
     reset(settingsCubit);
@@ -241,6 +243,44 @@ void main() {
         expect(snackBar, findsOneWidget);
         final snackBarWidget = tester.widget<SnackBar>(snackBar);
         expect(snackBarWidget.backgroundColor, color);
+      });
+    }
+  });
+  group('image cache', () {
+    for (final (description, state, pendingImages) in [
+      (
+        'clears it when the cache is cleared',
+        const SettingsCacheOnSuccess(),
+        0,
+      ),
+      (
+        'clears it when keys are reset',
+        const SettingsResetOnSuccess(),
+        0,
+      ),
+      (
+        'keeps it when the cache cannot be cleared',
+        const SettingsCacheOnFailure(),
+        1,
+      ),
+      (
+        'keeps it when keys cannot be reset',
+        const SettingsResetOnFailure(),
+        1,
+      ),
+    ]) {
+      testWidgets('$description.', (tester) async {
+        whenListen(
+          settingsCubit,
+          Stream.value(state),
+          initialState: const SettingsInitial(),
+        );
+
+        addPendingImage();
+        await tester.pumpWidget(app());
+        await tester.pump();
+
+        expect(imageCache.pendingImageCount, pendingImages);
       });
     }
   });
