@@ -1,0 +1,125 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:bloc_test/bloc_test.dart';
+import 'package:file/memory.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gift_keys/domain/models/gift_key_meta.dart';
+import 'package:gift_keys/domain/models/gift_key_meta_with_image.dart';
+import 'package:gift_keys/ui/blocs/key_metas/key_metas_cubit.dart';
+import 'package:gift_keys/ui/i18n/translations.g.dart';
+import 'package:gift_keys/ui/pages/key_metas/item/key_metas_item.dart';
+import 'package:gift_keys/ui/pages/key_metas/key_metas_add_button.dart';
+import 'package:gift_keys/ui/pages/key_metas/key_metas_error_view.dart';
+import 'package:gift_keys/ui/pages/key_metas/key_metas_page.dart';
+import 'package:gift_keys/ui/resources/theme.dart';
+import 'package:gift_keys/ui/widgets/loading_indicator.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../mocks.dart';
+
+void main() {
+  final cubit = MockKeyMetasCubit();
+  final fileSystem = MemoryFileSystem.test();
+  // A 1x1 PNG, so precaching the images succeeds.
+  final png = base64Decode(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA'
+    '60e6kgAAAABJRU5ErkJggg==',
+  );
+  late StreamController<KeyMetasState> states;
+
+  setUp(() => states = StreamController());
+
+  tearDown(() => states.close());
+
+  GiftKeyMetaWithImage metaWithImage(int id, {String name = 'Name'}) =>
+      GiftKeyMetaWithImage(
+        meta: GiftKeyMeta(id: id, name: name, birthday: DateTime(2025)),
+        image: fileSystem.file('$id.png')..writeAsBytesSync(png),
+      );
+
+  Future<void> pump(WidgetTester tester, KeyMetasState initialState) async {
+    whenListen(cubit, states.stream, initialState: initialState);
+    await tester.pumpWidget(
+      TranslationProvider(
+        child: MaterialApp(
+          theme: CustomTheme.lightTheme,
+          home: BlocProvider<KeyMetasCubit>.value(
+            value: cubit,
+            child: const KeyMetasPage(),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The index of the item the carousel shows.
+  double shownItem(WidgetTester tester) {
+    final carousel = find.byType(CarouselView);
+    final offset = tester.widget<CarouselView>(carousel).controller!.offset;
+
+    return offset / tester.getSize(carousel).width;
+  }
+
+  testWidgets('shows a loading indicator while loading.', (tester) async {
+    await pump(tester, const KeyMetasLoadInProgress());
+
+    expect(find.byType(LoadingIndicator), findsOneWidget);
+  });
+
+  testWidgets('shows the error view on failure.', (tester) async {
+    await pump(tester, const KeyMetasLoadOnFailure());
+
+    expect(find.byType(KeyMetasErrorView), findsOneWidget);
+  });
+
+  testWidgets('shows the add button first without keys.', (tester) async {
+    await pump(tester, const KeyMetasLoadOnSuccess([]));
+
+    expect(find.byType(KeyMetasAddButton), findsOneWidget);
+    expect(shownItem(tester), 0);
+  });
+
+  testWidgets('shows the first key with keys.', (tester) async {
+    await pump(tester, KeyMetasLoadOnSuccess([metaWithImage(1)]));
+
+    expect(find.byType(KeyMetasItem, skipOffstage: false), findsOneWidget);
+    expect(shownItem(tester), 1);
+  });
+
+  testWidgets('scrolls to an added key.', (tester) async {
+    await pump(tester, const KeyMetasLoadOnSuccess([]));
+
+    states.add(KeyMetasLoadOnSuccess([metaWithImage(1)]));
+    await tester.pumpAndSettle();
+
+    expect(shownItem(tester), 1);
+  });
+
+  testWidgets('scrolls to a changed key.', (tester) async {
+    final first = metaWithImage(1);
+    await pump(
+      tester,
+      KeyMetasLoadOnSuccess([first, metaWithImage(2)]),
+    );
+
+    states.add(KeyMetasLoadOnSuccess([first, metaWithImage(2, name: 'New')]));
+    await tester.pumpAndSettle();
+
+    expect(shownItem(tester), 2);
+  });
+
+  testWidgets('does not scroll when a key is deleted.', (tester) async {
+    final first = metaWithImage(1);
+    await pump(
+      tester,
+      KeyMetasLoadOnSuccess([first, metaWithImage(2)]),
+    );
+
+    states.add(KeyMetasLoadOnSuccess([first]));
+    await tester.pumpAndSettle();
+
+    expect(shownItem(tester), 1);
+  });
+}

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/widgets/dialog/dialog.dart';
-import 'package:gift_keys/ui/widgets/dialog/radio_option.dart';
+import 'package:gift_keys/ui/widgets/dialog/radio_dialog_option.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../utils.dart';

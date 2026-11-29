@@ -1,0 +1,36 @@
+import 'package:gift_keys/ui/i18n/translations.g.dart';
+import 'package:gift_keys/ui/utils/build_context_extension.dart';
+import 'package:gift_keys/ui/widgets/fade_box.dart';
+import 'package:material_ui/material_ui.dart';
+
+class const KeyMetasAddButton({super.key}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final primaryColor = context.colorScheme.primary;
+
+    return FadeBox(
+      child: ActionChip(
+        onPressed: () => context.goRoute(.addKeyPage),
+        shape: RoundedRectangleBorder(
+          side: BorderSide(color: primaryColor),
+          borderRadius: const .all(.circular(16)),
+        ),
+        padding: const .all(20),
+        label: Column(
+          mainAxisSize: .min,
+          children: [
+            const CircleAvatar(radius: 30, child: Icon(Icons.add, size: 50)),
+            const SizedBox(height: 10),
+            Text(
+              context.t.pages.keys.add,
+              style: context.textTheme.headlineMedium?.copyWith(
+                color: primaryColor,
+              ),
+              textAlign: .center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

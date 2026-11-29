@@ -37,8 +37,9 @@ lib/
   main.dart
 ```
 
-Files are named after their main class in `snake_case`. `utils/` holds stateless helpers and extensions; feature logic
-belongs in its building block.
+Files are named after their main class in `snake_case`. A `Custom` prefix that only avoids a clash with a Flutter class
+is left out of the file name (`CustomDialog` in `dialog.dart`). `utils/` holds stateless helpers and extensions;
+feature logic belongs in its building block.
 
 ## Where code goes
 

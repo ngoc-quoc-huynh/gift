@@ -1,7 +1,7 @@
 import 'package:gift_keys/ui/resources/sizes.dart';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
-import 'package:gift_keys/ui/widgets/dialog/alert_action.dart';
-import 'package:gift_keys/ui/widgets/dialog/radio_option.dart';
+import 'package:gift_keys/ui/widgets/dialog/alert_dialog_action.dart';
+import 'package:gift_keys/ui/widgets/dialog/radio_dialog_option.dart';
 import 'package:gift_keys/ui/widgets/responsive_box.dart';
 import 'package:material_ui/material_ui.dart';
 
