@@ -21,7 +21,7 @@ lib/
     use_cases/         <verb>_<noun>_use_case.dart
     utils/             pure Dart helpers and extensions
   infrastructure/
-    dtos/              <model>_dto.dart
+    dtos/              <model>_dto.dart; <type>_extension.dart converts a model to a plugin type
     repositories/      <technology>_<concept>_repository.dart
   ui/
     blocs/<name>/      <name>_cubit.dart (+ part <name>_state.dart)
