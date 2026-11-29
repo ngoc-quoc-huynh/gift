@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:file/file.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
@@ -47,7 +48,8 @@ final class FileImageRepository({
     try {
       final compressedImage = await FlutterImageCompress.compressAndGetFile(
         path,
-        join(_tmpDir.path, 'compressed.webp'),
+        // A new file per pick gives each image its own image cache key.
+        join(_tmpDir.path, '${clock.now().microsecondsSinceEpoch}.webp'),
         format: .webp,
         minWidth: minWidth,
         quality: 85,

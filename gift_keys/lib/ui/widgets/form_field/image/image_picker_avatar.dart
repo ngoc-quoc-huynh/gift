@@ -4,128 +4,76 @@ import 'package:file/file.dart';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
-sealed class const ImagePickerAvatar({
+class const ImagePickerAvatar({
+  required final File? file,
   required final VoidCallback onImagePicked,
   super.key,
 }) extends StatefulWidget {
-  const factory selected({
-    required File file,
-    required VoidCallback onImagePicked,
-    Key? key,
-  }) = _Selected;
-
-  const factory empty({
-    required VoidCallback onImagePicked,
-    Key? key,
-  }) = _Empty;
-
-  @protected
-  static const radius = 50.0;
+  @override
+  State<ImagePickerAvatar> createState() => _ImagePickerAvatarState();
 }
 
-class const _Selected({
-  required final File file,
-  required super.onImagePicked,
-  super.key,
-}) extends ImagePickerAvatar {
-  @override
-  State<StatefulWidget> createState() => _SelectedState();
-}
+class _ImagePickerAvatarState() extends State<ImagePickerAvatar> {
+  static const _radius = 50.0;
 
-class _SelectedState() extends State<_Selected> {
-  late ImageProvider _imageProvider;
-  DateTime? _lastModified;
+  ImageProvider? _image;
+  int? _imageWidth;
 
-  @override
-  void initState() {
-    super.initState();
-    final file = widget.file;
-    // A key's image can be missing, e.g. after a failed save.
-    if (file.existsSync()) {
-      _lastModified = file.lastModifiedSync();
-    }
-  }
-
+  /// Runs on every dependency change, e.g. the theme, so it rebuilds the image
+  /// only when the decode width changes.
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _imageProvider = ResizeImage(
-      FileImage(widget.file),
-      width: _computeImageWidth(context),
-    );
+    final imageWidth = (_radius * 2 * MediaQuery.devicePixelRatioOf(context))
+        .toInt();
+    if (imageWidth != _imageWidth) {
+      _imageWidth = imageWidth;
+      _updateImage();
+    }
   }
 
   @override
-  void didUpdateWidget(covariant _Selected oldWidget) {
+  void didUpdateWidget(covariant ImagePickerAvatar oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final file = widget.file;
-    if (file.existsSync()) {
-      final newLastModified = file.lastModifiedSync();
-
-      if (_lastModified != newLastModified) {
-        unawaited(_imageProvider.evict());
-        _imageProvider = ResizeImage(
-          FileImage(file),
-          width: _computeImageWidth(context),
-        );
-        _lastModified = newLastModified;
-      }
-    }
+    if (widget.file?.path != oldWidget.file?.path) _updateImage();
   }
 
   @override
   void dispose() {
-    unawaited(_imageProvider.evict());
+    _evictImage();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return CircleAvatar(
-      radius: ImagePickerAvatar.radius,
-      backgroundImage: _imageProvider,
+      radius: _radius,
+      backgroundColor: context.colorScheme.primaryContainer,
+      backgroundImage: _image,
       child: Material(
         shape: const CircleBorder(),
         color: Colors.transparent,
         clipBehavior: .hardEdge,
-        child: InkWell(onTap: widget.onImagePicked),
+        child: InkWell(
+          onTap: widget.onImagePicked,
+          child: _image == null
+              ? const Center(child: Icon(Icons.image, size: 40))
+              : null,
+        ),
       ),
     );
   }
 
-  int _computeImageWidth(BuildContext context) {
-    final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
-    return (ImagePickerAvatar.radius * 2 * devicePixelRatio).toInt();
+  /// Decodes at the avatar size and drops the previous image from the cache.
+  void _updateImage() {
+    _evictImage();
+    _image = switch (widget.file) {
+      null => null,
+      final file => ResizeImage(FileImage(file), width: _imageWidth),
+    };
   }
-}
 
-class const _Empty({required super.onImagePicked, super.key})
-    extends ImagePickerAvatar {
-  @override
-  State<StatefulWidget> createState() => _EmptyState();
-}
-
-class _EmptyState() extends State<_Empty> {
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        CircleAvatar(
-          radius: ImagePickerAvatar.radius,
-          backgroundColor: context.colorScheme.primaryContainer,
-          child: const Icon(Icons.image, size: 40),
-        ),
-        Material(
-          shape: const CircleBorder(),
-          clipBehavior: .hardEdge,
-          color: Colors.transparent,
-          child: SizedBox(
-            width: ImagePickerAvatar.radius * 2,
-            height: ImagePickerAvatar.radius * 2,
-            child: InkWell(onTap: widget.onImagePicked),
-          ),
-        ),
-      ],
-    );
+  void _evictImage() {
+    if (_image case final image?) unawaited(image.evict());
   }
 }

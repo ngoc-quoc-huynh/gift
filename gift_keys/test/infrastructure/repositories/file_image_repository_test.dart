@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:file/file.dart';
 import 'package:file/memory.dart';
 import 'package:flutter/services.dart';
@@ -29,6 +30,7 @@ void main() {
   setUpAll(() {
     registerFallbackValue(PlatformException(code: 'code'));
     registerFallbackValue(StackTrace.empty);
+    registerFallbackValue(CompressFormat.webp);
     FlutterImageCompressPlatform.instance = compressPlatform;
   });
 
@@ -97,7 +99,8 @@ void main() {
   });
 
   group('compressImage', () {
-    final targetPath = join(tmpDir.path, 'compressed.webp');
+    final now = DateTime(2025);
+    final targetPath = join(tmpDir.path, '${now.microsecondsSinceEpoch}.webp');
     Future<XFile?> compress() => compressPlatform.compressAndGetFile(
       'picked.jpg',
       targetPath,
@@ -109,9 +112,9 @@ void main() {
     test('returns the compressed file.', () async {
       when(compress).thenAnswer((_) async => XFile(targetPath));
 
-      final result = await repository.compressImage(
-        'picked.jpg',
-        minWidth: 800,
+      final result = await withClock(
+        .fixed(now),
+        () => repository.compressImage('picked.jpg', minWidth: 800),
       );
 
       expect(result.path, targetPath);
@@ -122,7 +125,10 @@ void main() {
       when(compress).thenAnswer((_) async => null);
 
       await expectLater(
-        repository.compressImage('picked.jpg', minWidth: 800),
+        withClock(
+          .fixed(now),
+          () => repository.compressImage('picked.jpg', minWidth: 800),
+        ),
         throwsA(const ImagePickException()),
       );
       verify(() => loggerRepository.logWarning(any())).called(1);
@@ -132,7 +138,10 @@ void main() {
       when(compress).thenThrow(CompressError('failed', code: 'decode_failed'));
 
       await expectLater(
-        repository.compressImage('picked.jpg', minWidth: 800),
+        withClock(
+          .fixed(now),
+          () => repository.compressImage('picked.jpg', minWidth: 800),
+        ),
         throwsA(const ImagePickException()),
       );
       verify(
@@ -142,6 +151,35 @@ void main() {
           stackTrace: any(named: 'stackTrace'),
         ),
       ).called(1);
+    });
+  });
+
+  group('compressImage paths', () {
+    test('writes each pick to a new file.', () async {
+      when(
+        () => compressPlatform.compressAndGetFile(
+          any(),
+          any(),
+          minWidth: any(named: 'minWidth'),
+          quality: any(named: 'quality'),
+          format: any(named: 'format'),
+        ),
+      ).thenAnswer(
+        (invocation) async =>
+            XFile(invocation.positionalArguments[1] as String),
+      );
+
+      final first = await withClock(
+        .fixed(DateTime(2025)),
+        () => repository.compressImage('picked.jpg', minWidth: 800),
+      );
+      final second = await withClock(
+        .fixed(DateTime(2025, 1, 2)),
+        () => repository.compressImage('picked.jpg', minWidth: 800),
+      );
+
+      expect(first.path, isNot(second.path));
+      expect(dirname(first.path), tmpDir.path);
     });
   });
 
