@@ -2,20 +2,27 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
+import 'package:gift_keys/ui/blocs/nfc_discovery/nfc_discovery_bloc.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/widgets/dialog/dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
 class const KeyDeleteDialog({super.key}) extends StatelessWidget {
+  /// A failed delete resumes discovery on the key page.
   static Future<void> show(BuildContext context, int id) async {
-    final reset = await showDialog<bool>(
+    context.read<NfcDiscoveryBloc>().add(const NfcDiscoveryPauseEvent());
+
+    final confirmed = await showDialog<bool>(
       context: context,
       useRootNavigator: false,
       builder: (_) => const KeyDeleteDialog(),
     );
 
-    if (context.mounted && (reset ?? false)) {
+    if (!context.mounted) return;
+    if (confirmed ?? false) {
       unawaited(context.read<KeyFormCubit>().delete(id));
+    } else {
+      context.read<NfcDiscoveryBloc>().add(const NfcDiscoveryResumeEvent());
     }
   }
 

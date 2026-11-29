@@ -7,8 +7,11 @@ import 'package:gift_keys/ui/pages/key/key_delete_dialog.dart';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
-class const KeyMenuAnchor({required final int id, super.key})
-    extends StatelessWidget {
+class const KeyMenuAnchor({
+  required final int id,
+  required final bool isEnabled,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MenuAnchor(
@@ -21,18 +24,22 @@ class const KeyMenuAnchor({required final int id, super.key})
       ),
       menuChildren: [
         MenuItemButton(
-          onPressed: () => context
-            ..read<NfcDiscoveryBloc>().add(
-              const NfcDiscoveryPauseEvent(),
-            )
-            ..goRoute(
-              .editKeyPage,
-              pathParameters: {'id': id.toString()},
-            ),
+          onPressed: isEnabled
+              ? () => context
+                  ..read<NfcDiscoveryBloc>().add(
+                    const NfcDiscoveryPauseEvent(),
+                  )
+                  ..goRoute(
+                    .editKeyPage,
+                    pathParameters: {'id': id.toString()},
+                  )
+              : null,
           child: Text(context.t.pages.key.edit),
         ),
         MenuItemButton(
-          onPressed: () => unawaited(KeyDeleteDialog.show(context, id)),
+          onPressed: isEnabled
+              ? () => unawaited(KeyDeleteDialog.show(context, id))
+              : null,
           child: Text(context.t.pages.key.delete),
         ),
       ],

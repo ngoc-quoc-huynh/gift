@@ -23,13 +23,13 @@ pages:
     delete: 'Delete'
     updateSuccess: 'Gift key has been updated successfilly.'
     nfcInterrupted: 'Connection lost. Hold your phone still on the gift.'
+    deleteSuccess: 'Gift key has been deleted successfully.'
     deleteDialog:
       title: 'Delete Gift Key'
       content: 'Are you sure to delete this gift key? This process cannot be undone.'
   keys:
     add: 'Create Gift Key'
     settings: 'Settings'
-    deleteSuccess: 'Gift key has been deleted successfully.'
     error:
       button: 'Create issue'
       load: 'Failed to load gift keys. Please create an issue on GitHub.'

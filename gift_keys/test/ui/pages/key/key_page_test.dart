@@ -148,6 +148,11 @@ void main() {
     () => nfcDiscoveryBloc.add(captureAny()),
   ).captured.cast<NfcDiscoveryEvent>();
 
+  Future<void> openMenu(WidgetTester tester) async {
+    await tester.tap(find.byIcon(Icons.more_vert_outlined));
+    await tester.pumpAndSettle();
+  }
+
   group('Back', () {
     testWidgets('the app bar back button returns to the key list.', (
       tester,
@@ -324,6 +329,78 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(t.pages.key.nfcInterrupted), findsOneWidget);
+    });
+  });
+
+  group('Menu', () {
+    testWidgets('edit pauses discovery and opens the edit page.', (
+      tester,
+    ) async {
+      await pumpKeyPage(tester);
+      await openMenu(tester);
+
+      await tester.tap(find.text(t.pages.key.edit));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Edit'), findsOneWidget);
+      expect(addedEvents().last, isA<NfcDiscoveryPauseEvent>());
+    });
+
+    testWidgets('is disabled while a key is deleted.', (tester) async {
+      await pumpKeyPage(tester);
+      keyFormStates.add(const KeyFormLoadInProgress());
+      await tester.pumpAndSettle();
+      await openMenu(tester);
+
+      final items = tester.widgetList<MenuItemButton>(
+        find.byType(MenuItemButton),
+      );
+      expect(items.map((item) => item.onPressed), everyElement(isNull));
+    });
+  });
+
+  group('Delete', () {
+    Future<void> openDeleteDialog(WidgetTester tester) async {
+      await openMenu(tester);
+      await tester.tap(find.text(t.pages.key.delete));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the dialog pauses discovery and cancel resumes it.', (
+      tester,
+    ) async {
+      await pumpKeyPage(tester);
+      await openDeleteDialog(tester);
+      expect(find.text(t.pages.key.deleteDialog.title), findsOneWidget);
+      expect(addedEvents().last, isA<NfcDiscoveryPauseEvent>());
+
+      await tester.tap(find.text(t.general.cancel));
+      await tester.pumpAndSettle();
+
+      expect(addedEvents().last, isA<NfcDiscoveryResumeEvent>());
+      verifyNever(() => keyFormCubit.delete(any()));
+    });
+
+    testWidgets('confirm deletes the key.', (tester) async {
+      await pumpKeyPage(tester);
+      await openDeleteDialog(tester);
+
+      await tester.tap(find.text(t.general.ok));
+      await tester.pumpAndSettle();
+
+      expect(verify(() => keyFormCubit.delete(id)).callCount, 1);
+    });
+
+    testWidgets('failure shows an error and resumes discovery.', (
+      tester,
+    ) async {
+      await pumpKeyPage(tester);
+
+      keyFormStates.add(const KeyFormLoadOnFailure());
+      await tester.pumpAndSettle();
+
+      expect(find.text(t.general.error), findsOneWidget);
+      expect(addedEvents().last, isA<NfcDiscoveryResumeEvent>());
     });
   });
 }

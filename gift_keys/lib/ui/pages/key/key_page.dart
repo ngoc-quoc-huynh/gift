@@ -31,27 +31,40 @@ class const KeyPage({required final GiftKey giftKey, super.key})
             listener: _onNfcDiscoveryStateChanged,
           ),
         ],
-        child: Scaffold(
-          appBar: AppBar(
-            leading: const KeyBackButton(),
-            title: Text(context.t.pages.key.appBar),
-            actions: [KeyMenuAnchor(id: giftKey.id)],
+        child: BlocSelector<KeyFormCubit, KeyFormState, bool>(
+          selector: (state) => state is KeyFormLoadInProgress,
+          builder: (context, isDeleting) => PopScope(
+            canPop: !isDeleting,
+            child: Scaffold(
+              appBar: AppBar(
+                leading: const KeyBackButton(),
+                title: Text(context.t.pages.key.appBar),
+                actions: [
+                  KeyMenuAnchor(id: giftKey.id, isEnabled: !isDeleting),
+                ],
+              ),
+              body: _Body(giftKey),
+            ),
           ),
-          body: _Body(giftKey),
         ),
       ),
     );
   }
 
-  void _onKeyFormStateChanged(BuildContext context, KeyFormState state) =>
-      switch (state) {
-        KeyFormLoadOnFailure() => CustomSnackBar.showError(
-          context,
-          context.t.general.error,
-        ),
-        KeyFormDeleteOnSuccess() => _onDeleted(context),
-        _ => null,
-      };
+  void _onKeyFormStateChanged(BuildContext context, KeyFormState state) {
+    switch (state) {
+      case KeyFormLoadOnFailure():
+        CustomSnackBar.showError(context, context.t.general.error);
+        context.read<NfcDiscoveryBloc>().add(const NfcDiscoveryResumeEvent());
+      case KeyFormDeleteOnSuccess():
+        CustomSnackBar.showSuccess(context, context.t.pages.key.deleteSuccess);
+        context.pop();
+      case KeyFormInitial() ||
+          KeyFormLoadInProgress() ||
+          KeyFormLoadOnSuccess():
+        break;
+    }
+  }
 
   void _onNfcDiscoveryStateChanged(
     BuildContext context,
@@ -69,11 +82,6 @@ class const KeyPage({required final GiftKey giftKey, super.key})
         break;
     }
   }
-
-  void _onDeleted(BuildContext context) {
-    CustomSnackBar.showSuccess(context, context.t.pages.keys.deleteSuccess);
-    context.pop();
-  }
 }
 
 class const _Body(final GiftKey giftKey) extends StatelessWidget {
@@ -86,16 +94,7 @@ class const _Body(final GiftKey giftKey) extends StatelessWidget {
       child: Column(
         mainAxisAlignment: .end,
         children: [
-          BlocSelector<KeyFormCubit, KeyFormState, bool>(
-            selector: (state) => state is KeyFormLoadInProgress,
-            builder: (context, isDeleting) => PopScope(
-              canPop: !isDeleting,
-              child: const Align(
-                alignment: .topRight,
-                child: KeyNfcStatus(),
-              ),
-            ),
-          ),
+          const Align(alignment: .topRight, child: KeyNfcStatus()),
           Expanded(
             child: Padding(
               padding: const .symmetric(

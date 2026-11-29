@@ -23,13 +23,13 @@ pages:
     delete: 'Löschen'
     updateSuccess: 'Geschenk Schlüssel wurde erfolgreich aktualisiert.'
     nfcInterrupted: 'Verbindung unterbrochen. Halte dein Handy ruhig an das Geschenk.'
+    deleteSuccess: 'Schlüssel wurde erfolgreich gelöscht.'
     deleteDialog:
       title: 'Schlüssel löschen'
       content: 'Bist du dir sicher, dass du den Schlüssel löschen möchtest? Dieser Vorgang kann nicht rückgängig gemacht werden?'
   keys:
     add: 'Schlüssel erstellen'
     settings: 'Einstellungen'
-    deleteSuccess: 'Schlüssel wurde erfolgreich gelöscht.'
     error:
       button: 'Issue erstellen'
       load: 'Schlüsseln konnten nicht geladen werden. Bitte erstelle ein Issue auf GitHub.'
