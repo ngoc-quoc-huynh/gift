@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
-import 'package:gift_keys/ui/widgets/form_field/page/form_field_page.dart';
+import 'package:gift_keys/ui/widgets/key_form/key_form.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,7 +16,7 @@ class const AddKeyPage({super.key}) extends StatelessWidget {
       child: BlocListener<KeyFormCubit, KeyFormState>(
         listener: _onKeyFormStateChanged,
         child: Builder(
-          builder: (context) => FormFieldPage(
+          builder: (context) => KeyForm(
             title: context.t.pages.addKey.appBar,
             buttonTitle: context.t.pages.addKey.create,
             onSubmitted:

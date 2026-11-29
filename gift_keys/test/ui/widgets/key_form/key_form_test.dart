@@ -10,10 +10,10 @@ import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/resources/theme.dart';
 import 'package:gift_keys/ui/widgets/form_field/image/image_picker_form_field.dart';
-import 'package:gift_keys/ui/widgets/form_field/page/form_field_page.dart';
+import 'package:gift_keys/ui/widgets/key_form/key_form.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../mocks.dart';
+import '../../../mocks.dart';
 
 void main() {
   final theme = CustomTheme.lightTheme;
@@ -43,7 +43,7 @@ void main() {
             theme: theme,
             home: BlocProvider<KeyFormCubit>.value(
               value: keyFormCubit,
-              child: FormFieldPage(
+              child: KeyForm(
                 title: 'Title',
                 buttonTitle: 'Button',
                 initial: initial,

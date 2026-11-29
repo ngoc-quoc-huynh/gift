@@ -2,15 +2,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/models/gift_key_with_image.dart';
 import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
-import 'package:gift_keys/ui/widgets/form_field/page/form_field_page_body.dart';
+import 'package:gift_keys/ui/widgets/key_form/key_form_body.dart';
 import 'package:gift_keys/ui/widgets/responsive_box.dart';
 import 'package:gift_keys/ui/widgets/snack_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
-class const FormFieldPage({
+class const KeyForm({
   required final String title,
   required final String buttonTitle,
-  required final FormFieldSubmitCallback onSubmitted,
+  required final KeyFormSubmitCallback onSubmitted,
   final GiftKeyWithImage? initial,
   super.key,
 }) extends StatelessWidget {
@@ -28,7 +28,7 @@ class const FormFieldPage({
           child: ResponsiveBox(
             child: AutofillGroup(
               child: Form(
-                child: FormFieldPageBody(
+                child: KeyFormBody(
                   buttonTitle: buttonTitle,
                   initial: initial,
                   onSubmitted: onSubmitted,

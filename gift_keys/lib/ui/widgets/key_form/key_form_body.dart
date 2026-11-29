@@ -10,7 +10,7 @@ import 'package:gift_keys/ui/widgets/form_field/image/image_picker_form_field.da
 import 'package:gift_keys/ui/widgets/form_field/text_form_field.dart';
 import 'package:material_ui/material_ui.dart';
 
-typedef FormFieldSubmitCallback = void Function({
+typedef KeyFormSubmitCallback = void Function({
   required String imagePath,
   required String name,
   required DateTime birthday,
@@ -18,17 +18,17 @@ typedef FormFieldSubmitCallback = void Function({
   required String password,
 });
 
-class const FormFieldPageBody({
+class const KeyFormBody({
   required final String buttonTitle,
   required final GiftKeyWithImage? initial,
-  required final FormFieldSubmitCallback onSubmitted,
+  required final KeyFormSubmitCallback onSubmitted,
   super.key,
 }) extends StatefulWidget {
   @override
-  State<FormFieldPageBody> createState() => _FormFieldPageBodyState();
+  State<KeyFormBody> createState() => _KeyFormBodyState();
 }
 
-class _FormFieldPageBodyState() extends State<FormFieldPageBody> {
+class _KeyFormBodyState() extends State<KeyFormBody> {
   File? _image;
   String? _name;
   DateTime? _birthday;

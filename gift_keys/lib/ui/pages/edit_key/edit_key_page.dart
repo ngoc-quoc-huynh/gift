@@ -7,7 +7,7 @@ import 'package:gift_keys/ui/blocs/key/key_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
 import 'package:gift_keys/ui/blocs/nfc_discovery/nfc_discovery_bloc.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
-import 'package:gift_keys/ui/widgets/form_field/page/form_field_page.dart';
+import 'package:gift_keys/ui/widgets/key_form/key_form.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,7 +24,7 @@ class const EditKeyPage({
         child: BlocListener<KeyFormCubit, KeyFormState>(
           listener: _onKeyFormStateChanged,
           child: Builder(
-            builder: (context) => FormFieldPage(
+            builder: (context) => KeyForm(
               title: context.t.pages.editKey.appBar,
               buttonTitle: context.t.pages.editKey.update,
               initial: keyWithImage,

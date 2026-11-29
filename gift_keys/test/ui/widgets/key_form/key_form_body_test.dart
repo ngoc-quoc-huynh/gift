@@ -8,11 +8,11 @@ import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
-import 'package:gift_keys/ui/widgets/form_field/page/form_field_page_body.dart';
 import 'package:gift_keys/ui/widgets/form_field/text_form_field.dart';
+import 'package:gift_keys/ui/widgets/key_form/key_form_body.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../mocks.dart';
+import '../../../mocks.dart';
 
 typedef _Submission = ({
   String imagePath,
@@ -79,7 +79,7 @@ void main() {
             '/': (_) => const Text('home'),
             '/form': (_) => Material(
               child: Form(
-                child: FormFieldPageBody(
+                child: KeyFormBody(
                   buttonTitle: 'Button',
                   initial: initial,
                   onSubmitted:
@@ -169,7 +169,7 @@ void main() {
       // The spinner never settles, so wait out a route transition instead.
       await tester.pump(const Duration(seconds: 1));
 
-      expect(find.byType(FormFieldPageBody), findsOneWidget);
+      expect(find.byType(KeyFormBody), findsOneWidget);
       expect(find.text('home'), findsNothing);
     });
   });
