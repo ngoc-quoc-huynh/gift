@@ -4,11 +4,11 @@ Three layers. Dependencies point toward `domain`.
 
 ## Layers
 
-| Layer            | Contains                                                      | May import                                                                                                                            |
-|------------------|---------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------|
-| `domain`         | models, repository interfaces, use cases, exceptions          | Dart SDK, pure Dart packages (`equatable`, `collection`, `meta`, `clock`, `file`)                                                     |
-| `infrastructure` | repository implementations, DTOs                              | `domain`, any package or plugin (not `ui`)                                                                                            |
-| `ui`             | cubits, blocs, pages, widgets, router, utils, resources, i18n | `domain`, Flutter, bloc, `material_ui`, `file` (types from `domain`), `injector.dart` (only in `main.dart` and `BlocProvider.create`) |
+| Layer            | Contains                                                      | May import                                                                                                                                                 |
+|------------------|---------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `domain`         | models, repository interfaces, use cases, exceptions          | Dart SDK, pure Dart packages (`equatable`, `collection`, `meta`, `clock`, `file`)                                                                          |
+| `infrastructure` | repository implementations, DTOs                              | `domain`, any package or plugin (not `ui`)                                                                                                                 |
+| `ui`             | cubits, blocs, pages, widgets, router, utils, resources, i18n | `domain`, Flutter and UI packages, `file` (types from `domain`), `injector.dart` (only in `main.dart` and `BlocProvider.create`) |
 
 `injector.dart` is the only file that knows all layers.
 
