@@ -16,6 +16,10 @@ abstract interface class ImageRepository {
   /// since a leftover file only costs cache space.
   Future<void> deleteTempImage(String path);
 
+  /// Moves the image at [sourcePath] to the file of [id]. Does nothing if it is
+  /// already there.
+  ///
+  /// Throws [ImageStorageException] if moving fails.
   Future<void> saveImage(String sourcePath, {required int id});
 
   /// Returns the file for the image of [id], which may not exist.
