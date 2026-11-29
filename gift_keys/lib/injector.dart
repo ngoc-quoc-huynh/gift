@@ -91,11 +91,13 @@ final class const Injector._() {
       );
     _registerUseCases();
     _registerBlocs();
-    await instance.allReady();
-
-    HydratedBloc.storage = await HydratedStorage.build(
-      storageDirectory: HydratedStorageDirectory(appDir.path),
-    );
+    final (_, storage) = await (
+      instance.allReady(),
+      HydratedStorage.build(
+        storageDirectory: HydratedStorageDirectory(appDir.path),
+      ),
+    ).wait;
+    HydratedBloc.storage = storage;
   }
 
   static void _registerUseCases() => instance
