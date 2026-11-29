@@ -88,4 +88,26 @@ void main() {
     expect(fieldKey.currentState!.value, initialImage);
     expect(find.byType(SnackBar), findsOneWidget);
   });
+
+  testWidgets('shows the validation message in the error style.', (
+    tester,
+  ) async {
+    whenListen(
+      cubit,
+      const Stream<ImageState>.empty(),
+      initialState: const ImageInitial(),
+    );
+    final fieldKey = await pump(tester);
+
+    fieldKey.currentState!.validate();
+    await tester.pump();
+
+    final text = tester.widget<Text>(find.text('validation'));
+    final context = tester.element(find.text('validation'));
+    expect(text.style?.color, Theme.of(context).colorScheme.error);
+    expect(
+      text.style?.fontSize,
+      Theme.of(context).textTheme.bodySmall?.fontSize,
+    );
+  });
 }

@@ -50,15 +50,13 @@ class const _Body(final FormFieldState<File?> field) extends StatelessWidget {
       child: Column(
         children: [
           ImagePickerAvatar(file: field.value, onImagePicked: onImagePicked),
-          switch (field.errorText) {
-            null => const SizedBox.shrink(),
-            final errorText => Text(
+          if (field.errorText case final errorText?)
+            Text(
               errorText,
-              style: TextStyle(
-                color: Theme.of(field.context).colorScheme.error,
+              style: context.textTheme.bodySmall?.copyWith(
+                color: context.colorScheme.error,
               ),
             ),
-          },
           ImagePickerButton(onImagePicked: onImagePicked),
         ],
       ),
