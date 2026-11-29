@@ -55,6 +55,16 @@ void main() {
     );
 
     blocTest<ImageCubit, ImageState>(
+      'emits a failure and rethrows errors that are not AppExceptions.',
+      setUp: () =>
+          when(() => pickImage(minWidth: 800)).thenThrow(StateError('bug')),
+      build: build,
+      act: (cubit) => cubit.pick(minWidth: 800),
+      expect: () => const [ImagePickInProgress(), ImagePickOnFailure()],
+      errors: () => [isA<StateError>()],
+    );
+
+    blocTest<ImageCubit, ImageState>(
       'ignores a pick while one is in progress.',
       setUp: () =>
           when(() => pickImage(minWidth: 800)).thenAnswer((_) async => file),

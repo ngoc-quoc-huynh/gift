@@ -97,7 +97,8 @@ void main() {
     );
 
     blocTest<KeyFormCubit, KeyFormState>(
-      'rethrows errors that are not AppExceptions.',
+      'emits KeyFormLoadOnFailure and rethrows errors that are not '
+      'AppExceptions.',
       setUp: () => when(add).thenThrow(StateError('bug')),
       build: build,
       act: (cubit) => cubit.add(
@@ -107,7 +108,7 @@ void main() {
         aid: 'F000000001',
         password: '1234',
       ),
-      expect: () => const [KeyFormLoadInProgress()],
+      expect: () => const [KeyFormLoadInProgress(), KeyFormLoadOnFailure()],
       errors: () => [isA<StateError>()],
     );
 

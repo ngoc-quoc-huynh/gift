@@ -64,12 +64,12 @@ class KeyFormCubit(
     }
     emit(const KeyFormLoadInProgress());
 
-    KeyFormState result;
     try {
-      result = await operation();
-    } on AppException {
-      result = const KeyFormLoadOnFailure();
+      final result = await operation();
+      if (!isClosed) emit(result);
+    } catch (error, stackTrace) {
+      if (!isClosed) emit(const KeyFormLoadOnFailure());
+      if (error is! AppException) Error.throwWithStackTrace(error, stackTrace);
     }
-    if (!isClosed) emit(result);
   }
 }
