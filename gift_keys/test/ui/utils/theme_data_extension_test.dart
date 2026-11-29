@@ -11,5 +11,9 @@ void main() {
 
       expect(themeData.customColors, same(customColors));
     });
+
+    test('throws StateError when not registered.', () {
+      expect(() => ThemeData().customColors, throwsStateError);
+    });
   });
 }
