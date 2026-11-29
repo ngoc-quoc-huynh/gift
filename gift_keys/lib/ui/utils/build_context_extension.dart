@@ -13,7 +13,7 @@ extension BuildContextExtension on BuildContext {
 
   TextTheme get textTheme => .of(this);
 
-  Size get screenSize => MediaQuery.sizeOf(this);
+  double get screenWidth => MediaQuery.widthOf(this);
 
   void goRoute(
     Route route, {

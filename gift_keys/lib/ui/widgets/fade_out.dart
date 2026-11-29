@@ -7,7 +7,7 @@ class const FadeBox({required final Widget child, super.key})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final screenWidth = context.screenSize.width;
+    final screenWidth = context.screenWidth;
 
     return LayoutBuilder(
       builder: (context, constraints) => OverflowBox(

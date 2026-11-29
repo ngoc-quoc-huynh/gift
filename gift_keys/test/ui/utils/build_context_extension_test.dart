@@ -61,16 +61,16 @@ void main() {
     );
   });
 
-  group('screenSize', () {
+  group('screenWidth', () {
     testWidgets('returns correctly.', (WidgetTester tester) async {
-      const size = Size(100, 100);
+      const size = Size(100, 200);
 
       await tester.pumpWidget(
         MediaQuery(
           data: const MediaQueryData(size: size),
           child: Builder(
             builder: (context) {
-              expect(context.screenSize, size);
+              expect(context.screenWidth, size.width);
               return const SizedBox.shrink();
             },
           ),

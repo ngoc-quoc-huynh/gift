@@ -30,7 +30,7 @@ class const _Body(final FormFieldState<File?> field) extends StatelessWidget {
   Widget build(BuildContext context) {
     void onImagePicked() => unawaited(
       context.read<ImageCubit>().pick(
-        minWidth: context.screenSize.width.toInt(),
+        minWidth: context.screenWidth.toInt(),
       ),
     );
 
