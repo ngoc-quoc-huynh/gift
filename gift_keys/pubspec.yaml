@@ -31,7 +31,7 @@ dependencies:
   # UI
   dynamic_color: ^2.1.0
   material_ui: ^1.11.1
-  rive: ^0.14.0-dev.12
+  rive: ^0.14.11
 
   # Utils
   clock: ^1.1.2
