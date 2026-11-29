@@ -6,7 +6,6 @@ class const CustomTextFormField({
   required final TextInputAction textInputAction,
   required final FormFieldValidator<String> validator,
   final TextCapitalization textCapitalization = .none,
-  final List<String>? autofillHints,
   final String? initialValue,
   final TextInputType? keyboardType,
   final FormFieldSetter<String>? onSaved,
@@ -18,7 +17,6 @@ class const CustomTextFormField({
     return TextFormField(
       initialValue: initialValue,
       decoration: InputDecoration(labelText: label, prefixIcon: Icon(icon)),
-      autofillHints: autofillHints,
       keyboardType: keyboardType,
       textInputAction: textInputAction,
       textCapitalization: textCapitalization,

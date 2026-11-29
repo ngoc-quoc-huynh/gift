@@ -26,13 +26,11 @@ class const KeyForm({
         appBar: AppBar(title: Text(title)),
         body: Center(
           child: ResponsiveBox(
-            child: AutofillGroup(
-              child: Form(
-                child: KeyFormBody(
-                  buttonTitle: buttonTitle,
-                  initial: initial,
-                  onSubmitted: onSubmitted,
-                ),
+            child: Form(
+              child: KeyFormBody(
+                buttonTitle: buttonTitle,
+                initial: initial,
+                onSubmitted: onSubmitted,
               ),
             ),
           ),
