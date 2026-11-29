@@ -16,38 +16,64 @@ class NfcDiscoveryBloc(
   final ConnectGiftKeyUseCase _connectGiftKey,
 ) extends Bloc<NfcDiscoveryEvent, NfcDiscoveryState> {
   this : super(const NfcDiscoveryLoadInProgress()) {
-    on<NfcDiscoveryInitializeEvent>(
-      _onNfcDiscoveryInitializeEvent,
-      transformer: droppable(),
+    on<_NfcDiscoveryLifecycleEvent>(
+      _onLifecycleEvent,
+      transformer: sequential(),
     );
     on<NfcDiscoverySendCommandEvent>(
       _onNfcDiscoverySendCommandEvent,
-      transformer: droppable(),
-    );
-    on<NfcDiscoveryPauseEvent>(_onNfcDiscoveryPauseEvent);
-    on<NfcDiscoveryResumeEvent>(_onNfcDiscoveryResumeEvent);
-    on<NfcDiscoveryFailEvent>(
-      _onNfcDiscoveryFailEvent,
       transformer: droppable(),
     );
   }
 
   StreamSubscription<void>? _sub;
 
-  Future<void> _onNfcDiscoveryInitializeEvent(
-    NfcDiscoveryInitializeEvent event,
+  /// Kept out of the states, so no state shows the AID or the PIN.
+  ({String aid, String password})? _credentials;
+
+  /// Bumped when the key changes or discovery fails, so a connect that
+  /// finishes afterwards is dropped.
+  var _generation = 0;
+
+  Future<void> _onLifecycleEvent(
+    _NfcDiscoveryLifecycleEvent event,
     Emitter<NfcDiscoveryState> emit,
   ) async {
-    emit(const NfcDiscoveryLoadInProgress());
+    switch (event) {
+      case NfcDiscoveryInitializeEvent(:final aid, :final password):
+        _generation++;
+        _credentials = (aid: aid, password: password);
+        emit(const NfcDiscoveryLoadInProgress());
+        await _cancelSub();
+        emit(const NfcDiscoveryConnectInProgress());
+        _listen();
+      case NfcDiscoveryPauseEvent():
+        // Cancels instead of pausing, so the reader turns off and tags seen
+        // in the meantime are not replayed.
+        await _cancelSub();
+      case NfcDiscoveryResumeEvent():
+        if (_sub == null && _wantsTags) _listen();
+      case NfcDiscoveryFailEvent():
+        _generation++;
+        await _cancelSub();
+        emit(const NfcDiscoveryLoadOnFailure());
+    }
+  }
 
-    await _cancelSub();
-    emit(
-      NfcDiscoveryConnectInProgress(aid: event.aid, password: event.password),
-    );
+  bool get _wantsTags => switch (state) {
+    NfcDiscoveryConnectInProgress() ||
+    NfcDiscoveryConnectOnFailure() ||
+    NfcDiscoveryConnectInterrupted() => true,
+    NfcDiscoveryLoadInProgress() ||
+    NfcDiscoveryLoadOnFailure() ||
+    NfcDiscoveryConnectOnSuccess() => false,
+  };
 
+  void _listen() {
     _sub = _watchNfcTags().listen(
       (_) => add(const NfcDiscoverySendCommandEvent()),
       onError: _onWatchNfcTagsError,
+      onDone: () => add(const NfcDiscoveryFailEvent()),
     );
   }
 
@@ -63,55 +89,35 @@ class NfcDiscoveryBloc(
     NfcDiscoverySendCommandEvent event,
     Emitter<NfcDiscoveryState> emit,
   ) async {
-    if (state case NfcDiscoveryConnectInProgress(:final aid, :final password)) {
-      emit(NfcDiscoveryConnectInProgress(aid: aid, password: password));
+    if (_credentials case (:final aid, :final password) when _wantsTags) {
+      final generation = _generation;
+      emit(const NfcDiscoveryConnectInProgress());
 
-      try {
-        final isConnected = await _connectGiftKey(aid: aid, password: password);
-        if (!isConnected) {
-          emit(NfcDiscoveryConnectOnFailure(aid: aid, password: password));
-          return;
-        }
+      final result = await _connect(aid: aid, password: password);
+      if (generation != _generation) return;
 
-        emit(NfcDiscoveryConnectOnSuccess(aid: aid, password: password));
-        await _cancelSub();
-      } on NfcConnectionException {
-        emit(NfcDiscoveryConnectOnFailure(aid: aid, password: password));
-      }
+      emit(result);
+      if (result is NfcDiscoveryConnectOnSuccess) await _cancelSub();
     }
   }
 
-  void _onNfcDiscoveryPauseEvent(
-    NfcDiscoveryPauseEvent event,
-    Emitter<NfcDiscoveryState> emit,
-  ) {
-    if (state is NfcDiscoveryConnectInProgress &&
-        state is! NfcDiscoveryConnectOnSuccess) {
-      _sub?.pause();
+  Future<NfcDiscoveryState> _connect({
+    required String aid,
+    required String password,
+  }) async {
+    try {
+      return await _connectGiftKey(aid: aid, password: password)
+          ? const NfcDiscoveryConnectOnSuccess()
+          : const NfcDiscoveryConnectOnFailure();
+    } on NfcConnectionException {
+      return const NfcDiscoveryConnectInterrupted();
     }
-  }
-
-  void _onNfcDiscoveryResumeEvent(
-    NfcDiscoveryResumeEvent event,
-    Emitter<NfcDiscoveryState> emit,
-  ) {
-    if (state is NfcDiscoveryConnectInProgress &&
-        state is! NfcDiscoveryConnectOnSuccess) {
-      _sub?.resume();
-    }
-  }
-
-  Future<void> _onNfcDiscoveryFailEvent(
-    NfcDiscoveryFailEvent event,
-    Emitter<NfcDiscoveryState> emit,
-  ) async {
-    await _cancelSub();
-    emit(const NfcDiscoveryLoadOnFailure());
   }
 
   Future<void> _cancelSub() async {
-    await _sub?.cancel();
+    final cancel = _sub?.cancel();
     _sub = null;
+    await cancel;
   }
 
   @override

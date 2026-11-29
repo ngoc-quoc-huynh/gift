@@ -13,6 +13,12 @@ void main() {
   final connectGiftKey = MockConnectGiftKeyUseCase();
   const aid = 'F000000001';
   const password = '1234';
+  const newAid = 'F000000002';
+  const newPassword = '5678';
+
+  /// A cancel takes a timer tick, like the platform channel behind it.
+  final tagControllers = <StreamController<void>>[];
+  StreamController<void> tags() => tagControllers.last;
 
   NfcDiscoveryBloc build() => NfcDiscoveryBloc(watchNfcTags, connectGiftKey);
 
@@ -21,12 +27,25 @@ void main() {
   void initialize(NfcDiscoveryBloc bloc) =>
       bloc.add(const NfcDiscoveryInitializeEvent(aid: aid, password: password));
 
-  var isPaused = false;
-  var isResumed = false;
+  Future<void> discoverTag(NfcDiscoveryBloc bloc) async {
+    initialize(bloc);
+    await pumpEventQueue();
+    tags().add(null);
+  }
+
+  setUp(() {
+    tagControllers.clear();
+    when(watchNfcTags.call).thenAnswer((_) {
+      final controller = StreamController<void>(
+        onCancel: () => Future<void>.delayed(.zero),
+      );
+      tagControllers.add(controller);
+
+      return controller.stream;
+    });
+  });
 
   tearDown(() {
-    isPaused = false;
-    isResumed = false;
     reset(watchNfcTags);
     reset(connectGiftKey);
   });
@@ -36,105 +55,305 @@ void main() {
     () => expect(build().state, const NfcDiscoveryLoadInProgress()),
   );
 
+  test('state never shows the AID or the PIN.', () async {
+    final bloc = build();
+    initialize(bloc);
+    await pumpEventQueue();
+
+    expect(bloc.state, const NfcDiscoveryConnectInProgress());
+    expect(bloc.state.toString(), isNot(contains(aid)));
+    expect(bloc.state.toString(), isNot(contains(password)));
+    await bloc.close();
+  });
+
   group('NfcDiscoveryInitializeEvent', () {
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
-      'emits NfcDiscoveryConnectInProgress.',
-      setUp: () => when(
-        watchNfcTags.call,
-      ).thenAnswer((_) => const Stream<void>.empty()),
+      'emits NfcDiscoveryConnectInProgress and listens for tags.',
       build: build,
-      act: (bloc) => bloc.add(
-        const NfcDiscoveryInitializeEvent(aid: aid, password: password),
-      ),
+      act: (bloc) async {
+        initialize(bloc);
+        await pumpEventQueue();
+        expect(tags().hasListener, isTrue);
+      },
       expect: () => const [
         NfcDiscoveryLoadInProgress(),
-        NfcDiscoveryConnectInProgress(aid: aid, password: password),
+        NfcDiscoveryConnectInProgress(),
       ],
       verify: (_) => verify(watchNfcTags.call).called(1),
     );
 
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
-      'connects when a tag is discovered.',
-      setUp: () {
-        when(watchNfcTags.call).thenAnswer((_) => Stream<void>.value(null));
-        when(connect).thenAnswer((_) async => true);
-      },
+      'connects when a tag is discovered and stops listening.',
+      setUp: () => when(connect).thenAnswer((_) async => true),
       build: build,
-      act: (bloc) => bloc.add(
-        const NfcDiscoveryInitializeEvent(aid: aid, password: password),
-      ),
+      act: (bloc) async {
+        await discoverTag(bloc);
+        await pumpEventQueue();
+        expect(tags().hasListener, isFalse);
+      },
       expect: () => const [
         NfcDiscoveryLoadInProgress(),
-        NfcDiscoveryConnectInProgress(aid: aid, password: password),
-        NfcDiscoveryConnectOnSuccess(aid: aid, password: password),
+        NfcDiscoveryConnectInProgress(),
+        NfcDiscoveryConnectOnSuccess(),
       ],
       verify: (_) => verify(connect).called(1),
     );
 
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
       'emits NfcDiscoveryLoadOnFailure if NFC is unavailable.',
-      setUp: () => when(watchNfcTags.call).thenAnswer(
-        (_) => Stream.error(const NfcUnavailableException()),
-      ),
       build: build,
-      act: initialize,
+      act: (bloc) async {
+        initialize(bloc);
+        await pumpEventQueue();
+        tags().addError(const NfcUnavailableException());
+        await pumpEventQueue();
+        expect(tags().hasListener, isFalse);
+      },
       expect: () => const [
         NfcDiscoveryLoadInProgress(),
-        NfcDiscoveryConnectInProgress(aid: aid, password: password),
+        NfcDiscoveryConnectInProgress(),
         NfcDiscoveryLoadOnFailure(),
       ],
       verify: (_) => verifyNever(connect),
+    );
+
+    test('rethrows unexpected stream errors.', () async {
+      final errors = <Object>[];
+      late NfcDiscoveryBloc bloc;
+
+      await runZonedGuarded(
+        () async {
+          bloc = build();
+          initialize(bloc);
+          await pumpEventQueue();
+          tags().addError(StateError('bug'));
+          await pumpEventQueue();
+        },
+        (error, _) => errors.add(error),
+      );
+
+      expect(errors, [isA<StateError>()]);
+      expect(bloc.state, const NfcDiscoveryConnectInProgress());
+      await bloc.close();
+    });
+
+    blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
+      'emits NfcDiscoveryLoadOnFailure when the tag stream ends.',
+      build: build,
+      act: (bloc) async {
+        initialize(bloc);
+        await pumpEventQueue();
+        await tags().close();
+      },
+      expect: () => const [
+        NfcDiscoveryLoadInProgress(),
+        NfcDiscoveryConnectInProgress(),
+        NfcDiscoveryLoadOnFailure(),
+      ],
+    );
+
+    blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
+      'replaces the previous discovery and its credentials.',
+      setUp: () => when(
+        () => connectGiftKey(aid: newAid, password: newPassword),
+      ).thenAnswer((_) async => true),
+      build: build,
+      act: (bloc) async {
+        initialize(bloc);
+        await pumpEventQueue();
+        bloc.add(
+          const NfcDiscoveryInitializeEvent(aid: newAid, password: newPassword),
+        );
+        await pumpEventQueue();
+        tags().add(null);
+      },
+      skip: 2,
+      expect: () => const [
+        NfcDiscoveryLoadInProgress(),
+        NfcDiscoveryConnectInProgress(),
+        NfcDiscoveryConnectOnSuccess(),
+      ],
+      verify: (_) {
+        expect(tagControllers, hasLength(2));
+        expect(tagControllers.first.hasListener, isFalse);
+        verifyNever(connect);
+        verify(
+          () => connectGiftKey(aid: newAid, password: newPassword),
+        ).called(1);
+      },
+    );
+
+    blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
+      'keeps one listener when the key changes quickly.',
+      build: build,
+      act: (bloc) async {
+        initialize(bloc);
+        await pumpEventQueue();
+        bloc
+          ..add(
+            const NfcDiscoveryInitializeEvent(
+              aid: newAid,
+              password: newPassword,
+            ),
+          )
+          ..add(
+            const NfcDiscoveryInitializeEvent(
+              aid: newAid,
+              password: newPassword,
+            ),
+          );
+        await pumpEventQueue();
+        expect(tagControllers.where((c) => c.hasListener), hasLength(1));
+      },
+    );
+
+    final oldResult = Completer<bool>();
+    blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
+      'drops the result of an exchange that started before a new key.',
+      setUp: () {
+        when(connect).thenAnswer((_) => oldResult.future);
+        when(
+          () => connectGiftKey(aid: newAid, password: newPassword),
+        ).thenAnswer((_) async => false);
+      },
+      build: build,
+      act: (bloc) async {
+        await discoverTag(bloc);
+        await pumpEventQueue();
+        bloc.add(
+          const NfcDiscoveryInitializeEvent(aid: newAid, password: newPassword),
+        );
+        await pumpEventQueue();
+        oldResult.complete(true);
+        await pumpEventQueue();
+        tags().add(null);
+      },
+      expect: () => const [
+        NfcDiscoveryLoadInProgress(),
+        NfcDiscoveryConnectInProgress(),
+        NfcDiscoveryLoadInProgress(),
+        NfcDiscoveryConnectInProgress(),
+        NfcDiscoveryConnectOnFailure(),
+      ],
+    );
+
+    blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
+      'drops the result of an exchange that ends after the tag stream.',
+      build: build,
+      act: (bloc) async {
+        final result = Completer<bool>();
+        when(connect).thenAnswer((_) => result.future);
+        await discoverTag(bloc);
+        await pumpEventQueue();
+        await tags().close();
+        await pumpEventQueue();
+        result.completeError(const NfcConnectionException());
+      },
+      expect: () => const [
+        NfcDiscoveryLoadInProgress(),
+        NfcDiscoveryConnectInProgress(),
+        NfcDiscoveryLoadOnFailure(),
+      ],
     );
   });
 
   group('NfcDiscoverySendCommandEvent', () {
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
-      'emits NfcDiscoveryConnectOnSuccess.',
-      setUp: () => when(connect).thenAnswer((_) async => true),
-      build: build,
-      seed: () =>
-          const NfcDiscoveryConnectInProgress(aid: aid, password: password),
-      act: (bloc) => bloc.add(const NfcDiscoverySendCommandEvent()),
-      expect: () => const [
-        NfcDiscoveryConnectOnSuccess(aid: aid, password: password),
-      ],
-    );
-
-    blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
-      'emits NfcDiscoveryConnectOnFailure when the key is rejected.',
+      'emits NfcDiscoveryConnectOnFailure and keeps listening if the key is '
+      'rejected.',
       setUp: () => when(connect).thenAnswer((_) async => false),
       build: build,
-      seed: () =>
-          const NfcDiscoveryConnectInProgress(aid: aid, password: password),
-      act: (bloc) => bloc.add(const NfcDiscoverySendCommandEvent()),
+      act: (bloc) async {
+        await discoverTag(bloc);
+        await pumpEventQueue();
+        expect(tags().hasListener, isTrue);
+      },
+      skip: 2,
+      expect: () => const [NfcDiscoveryConnectOnFailure()],
+    );
+
+    blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
+      'emits NfcDiscoveryConnectOnFailure again for a repeated rejection.',
+      setUp: () => when(connect).thenAnswer((_) async => false),
+      build: build,
+      act: (bloc) async {
+        await discoverTag(bloc);
+        await pumpEventQueue();
+        tags().add(null);
+      },
+      skip: 2,
       expect: () => const [
-        NfcDiscoveryConnectOnFailure(aid: aid, password: password),
+        NfcDiscoveryConnectOnFailure(),
+        NfcDiscoveryConnectInProgress(),
+        NfcDiscoveryConnectOnFailure(),
       ],
     );
 
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
-      'emits NfcDiscoveryConnectOnFailure when the tag connection fails.',
+      'emits NfcDiscoveryConnectInterrupted and keeps listening if the tag '
+      'connection is lost.',
       setUp: () => when(connect).thenThrow(const NfcConnectionException()),
       build: build,
-      seed: () =>
-          const NfcDiscoveryConnectInProgress(aid: aid, password: password),
-      act: (bloc) => bloc.add(const NfcDiscoverySendCommandEvent()),
+      act: (bloc) async {
+        await discoverTag(bloc);
+        await pumpEventQueue();
+        expect(tags().hasListener, isTrue);
+      },
+      skip: 2,
+      expect: () => const [NfcDiscoveryConnectInterrupted()],
+    );
+
+    blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
+      'retries after an interruption.',
+      setUp: () {
+        var calls = 0;
+        when(connect).thenAnswer((_) async {
+          if (calls++ == 0) throw const NfcConnectionException();
+          return true;
+        });
+      },
+      build: build,
+      act: (bloc) async {
+        await discoverTag(bloc);
+        await pumpEventQueue();
+        tags().add(null);
+      },
+      skip: 2,
       expect: () => const [
-        NfcDiscoveryConnectOnFailure(aid: aid, password: password),
+        NfcDiscoveryConnectInterrupted(),
+        NfcDiscoveryConnectInProgress(),
+        NfcDiscoveryConnectOnSuccess(),
       ],
     );
 
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
-      'retries after a failure.',
+      'drops tags while an exchange runs.',
+      setUp: () {
+        final result = Completer<bool>();
+        when(connect).thenAnswer((_) => result.future);
+        addTearDown(() => result.complete(false));
+      },
+      build: build,
+      act: (bloc) async {
+        await discoverTag(bloc);
+        tags().add(null);
+        await pumpEventQueue();
+      },
+      verify: (_) => verify(connect).called(1),
+    );
+
+    blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
+      'ignores tags after a success.',
       setUp: () => when(connect).thenAnswer((_) async => true),
       build: build,
-      seed: () =>
-          const NfcDiscoveryConnectOnFailure(aid: aid, password: password),
-      act: (bloc) => bloc.add(const NfcDiscoverySendCommandEvent()),
-      expect: () => const [
-        NfcDiscoveryConnectInProgress(aid: aid, password: password),
-        NfcDiscoveryConnectOnSuccess(aid: aid, password: password),
-      ],
+      act: (bloc) async {
+        await discoverTag(bloc);
+        await pumpEventQueue();
+        bloc.add(const NfcDiscoverySendCommandEvent());
+      },
+      skip: 3,
+      expect: () => const <NfcDiscoveryState>[],
+      verify: (_) => verify(connect).called(1),
     );
 
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
@@ -148,61 +367,133 @@ void main() {
 
   group('NfcDiscoveryPauseEvent', () {
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
-      'emits nothing if state is NfcDiscoveryConnectOnSuccess.',
-      build: build,
-      seed: () =>
-          const NfcDiscoveryConnectOnSuccess(aid: aid, password: password),
-      act: (bloc) => bloc.add(const NfcDiscoveryPauseEvent()),
-      expect: () => const <NfcDiscoveryState>[],
-    );
-
-    blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
-      'pauses discovery if state is NfcDiscoveryConnectInProgress.',
-      setUp: () => when(watchNfcTags.call).thenAnswer(
-        (_) => StreamController<void>(onPause: () => isPaused = true).stream,
-      ),
+      'stops listening, so the reader turns off.',
       build: build,
       act: (bloc) async {
         initialize(bloc);
         await pumpEventQueue();
         bloc.add(const NfcDiscoveryPauseEvent());
+        await pumpEventQueue();
+        expect(tags().hasListener, isFalse);
       },
-      expect: () => const [
-        NfcDiscoveryLoadInProgress(),
-        NfcDiscoveryConnectInProgress(aid: aid, password: password),
-      ],
-      verify: (_) => expect(isPaused, isTrue),
-    );
-  });
-
-  group('NfcDiscoveryResumeEvent', () {
-    blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
-      'emits nothing if state is NfcDiscoveryConnectOnSuccess.',
-      build: build,
-      seed: () =>
-          const NfcDiscoveryConnectOnSuccess(aid: aid, password: password),
-      act: (bloc) => bloc.add(const NfcDiscoveryResumeEvent()),
+      skip: 2,
       expect: () => const <NfcDiscoveryState>[],
     );
 
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
-      'resumes discovery if state is NfcDiscoveryConnectInProgress.',
-      setUp: () => when(watchNfcTags.call).thenAnswer(
-        (_) => StreamController<void>(onResume: () => isResumed = true).stream,
-      ),
+      'is ended by a new key, which listens again.',
       build: build,
       act: (bloc) async {
         initialize(bloc);
         await pumpEventQueue();
         bloc
           ..add(const NfcDiscoveryPauseEvent())
+          ..add(
+            const NfcDiscoveryInitializeEvent(
+              aid: newAid,
+              password: newPassword,
+            ),
+          );
+        await pumpEventQueue();
+        expect(tags().hasListener, isTrue);
+      },
+      verify: (_) => expect(tagControllers, hasLength(2)),
+    );
+  });
+
+  group('NfcDiscoveryResumeEvent', () {
+    blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
+      'listens again without replaying old tags.',
+      setUp: () => when(connect).thenAnswer((_) async => false),
+      build: build,
+      act: (bloc) async {
+        initialize(bloc);
+        await pumpEventQueue();
+        bloc.add(const NfcDiscoveryPauseEvent());
+        await pumpEventQueue();
+        tagControllers.first.add(null);
+        bloc.add(const NfcDiscoveryResumeEvent());
+        await pumpEventQueue();
+        expect(tags().hasListener, isTrue);
+      },
+      verify: (_) {
+        expect(tagControllers, hasLength(2));
+        verifyNever(connect);
+      },
+    );
+
+    blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
+      'listens with the newest key after a pause.',
+      setUp: () => when(
+        () => connectGiftKey(aid: newAid, password: newPassword),
+      ).thenAnswer((_) async => true),
+      build: build,
+      act: (bloc) async {
+        initialize(bloc);
+        await pumpEventQueue();
+        bloc
+          ..add(const NfcDiscoveryPauseEvent())
+          ..add(const NfcDiscoveryResumeEvent())
+          ..add(
+            const NfcDiscoveryInitializeEvent(
+              aid: newAid,
+              password: newPassword,
+            ),
+          );
+        await pumpEventQueue();
+        expect(tagControllers.where((c) => c.hasListener), hasLength(1));
+        tags().add(null);
+      },
+      verify: (_) {
+        verify(
+          () => connectGiftKey(aid: newAid, password: newPassword),
+        ).called(1);
+      },
+    );
+
+    blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
+      'does not listen again after a success.',
+      setUp: () => when(connect).thenAnswer((_) async => true),
+      build: build,
+      act: (bloc) async {
+        await discoverTag(bloc);
+        await pumpEventQueue();
+        bloc
+          ..add(const NfcDiscoveryPauseEvent())
           ..add(const NfcDiscoveryResumeEvent());
       },
-      expect: () => const [
-        NfcDiscoveryLoadInProgress(),
-        NfcDiscoveryConnectInProgress(aid: aid, password: password),
-      ],
-      verify: (_) => expect(isResumed, isTrue),
+      verify: (_) => verify(watchNfcTags.call).called(1),
     );
+
+    blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
+      'does not listen again after NFC failed.',
+      build: build,
+      act: (bloc) async {
+        initialize(bloc);
+        await pumpEventQueue();
+        tags().addError(const NfcUnavailableException());
+        await pumpEventQueue();
+        bloc.add(const NfcDiscoveryResumeEvent());
+      },
+      verify: (_) => verify(watchNfcTags.call).called(1),
+    );
+
+    blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
+      'does nothing before initialization.',
+      build: build,
+      act: (bloc) => bloc.add(const NfcDiscoveryResumeEvent()),
+      expect: () => const <NfcDiscoveryState>[],
+      verify: (_) => verifyNever(watchNfcTags.call),
+    );
+  });
+
+  test('close stops listening.', () async {
+    final bloc = build();
+    initialize(bloc);
+    await pumpEventQueue();
+
+    await bloc.close();
+
+    expect(tags().hasListener, isFalse);
   });
 }
