@@ -42,7 +42,7 @@ class _BodyState() extends State<_Body> {
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
+    return TextField(
       controller: _controller,
       readOnly: true,
       decoration: InputDecoration(
@@ -55,13 +55,14 @@ class _BodyState() extends State<_Body> {
   }
 
   Future<void> _pick() async {
+    final today = DateUtils.dateOnly(clock.now());
+    final value = widget.field.value;
     final date = await showDatePicker(
       context: context,
-      initialDate: clock.now(),
-      firstDate: DateTime(2025),
-      lastDate: DateTime(3000),
+      initialDate: value == null || value.isAfter(today) ? today : value,
+      firstDate: DateTime(1900),
+      lastDate: today,
       fieldLabelText: widget.labelText,
-      locale: TranslationProvider.of(context).flutterLocale,
     );
     if (mounted && date != null) {
       widget.field.didChange(date);
