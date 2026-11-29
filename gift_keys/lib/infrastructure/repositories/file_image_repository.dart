@@ -30,7 +30,10 @@ final class FileImageRepository({
         null => null,
         XFile(:final path) => _fileSystem.file(path),
       };
-      _loggerRepository.logInfo('Picked image from gallery: ${result?.path}');
+      // The path holds the original file name, which is user data.
+      _loggerRepository.logInfo(
+        result == null ? 'No image picked.' : 'Picked image from gallery.',
+      );
 
       return result;
     } on PlatformException catch (e, stackTrace) {
@@ -67,7 +70,8 @@ final class FileImageRepository({
     } on CompressError catch (e, stackTrace) {
       _fail(
         'Could not compress image.',
-        e,
+        // Some messages contain the picked path, which holds user data.
+        'CompressError(code: ${e.code})',
         stackTrace,
         exception: const ImagePickException(),
       );

@@ -56,6 +56,19 @@ void main() {
       }
     });
 
+    test('keeps the picked path out of the log.', () async {
+      when(
+        () => imagePicker.pickImage(source: .gallery),
+      ).thenAnswer((_) async => XFile(join(tmpDir.path, 'Anna.jpg')));
+
+      await repository.pickImageFromGallery();
+
+      final message =
+          verify(() => loggerRepository.logInfo(captureAny())).captured.single
+              as String;
+      expect(message, isNot(contains('Anna')));
+    });
+
     test('returns correctly when no file is picked.', () async {
       when(
         () => imagePicker.pickImage(source: .gallery),
@@ -151,6 +164,27 @@ void main() {
           stackTrace: any(named: 'stackTrace'),
         ),
       ).called(1);
+    });
+    test('keeps the picked path out of the error log.', () async {
+      when(compress).thenThrow(
+        CompressError('Image file does not exist in picked.jpg.'),
+      );
+
+      await expectLater(
+        withClock(
+          .fixed(now),
+          () => repository.compressImage('picked.jpg', minWidth: 800),
+        ),
+        throwsA(const ImagePickException()),
+      );
+      final error = verify(
+        () => loggerRepository.logError(
+          any(),
+          error: captureAny(named: 'error'),
+          stackTrace: any(named: 'stackTrace'),
+        ),
+      ).captured.single;
+      expect(error.toString(), isNot(contains('picked.jpg')));
     });
   });
 
