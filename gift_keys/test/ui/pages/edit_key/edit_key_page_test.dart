@@ -125,7 +125,12 @@ void main() {
             routes: [
               GoRoute(
                 path: 'edit-key',
-                builder: (_, _) => EditKeyPage(giftKey: giftKey, image: image),
+                builder: (_, _) => EditKeyPage(
+                  keyWithImage: GiftKeyWithImage(
+                    giftKey: giftKey,
+                    image: image,
+                  ),
+                ),
               ),
             ],
           ),
@@ -184,7 +189,9 @@ void main() {
 
       final widget = MaterialApp(
         theme: theme,
-        home: EditKeyPage(giftKey: giftKey, image: image),
+        home: EditKeyPage(
+          keyWithImage: GiftKeyWithImage(giftKey: giftKey, image: image),
+        ),
       );
       await tester.pumpWidget(
         TranslationProvider(child: widget),

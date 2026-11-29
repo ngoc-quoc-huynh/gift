@@ -7,21 +7,23 @@ class const CustomTextFormField({
   required final FormFieldValidator<String> validator,
   final TextCapitalization textCapitalization = .none,
   final List<String>? autofillHints,
-  final TextEditingController? controller,
+  final String? initialValue,
   final TextInputType? keyboardType,
+  final FormFieldSetter<String>? onSaved,
   final VoidCallback? onSubmitted,
   super.key,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TextFormField(
-      controller: controller,
+      initialValue: initialValue,
       decoration: InputDecoration(labelText: label, prefixIcon: Icon(icon)),
       autofillHints: autofillHints,
       keyboardType: keyboardType,
       textInputAction: textInputAction,
       textCapitalization: textCapitalization,
       validator: validator,
+      onSaved: onSaved,
       onFieldSubmitted: (_) => onSubmitted?.call(),
     );
   }

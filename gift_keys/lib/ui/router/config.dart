@@ -65,10 +65,8 @@ final class const GoRouterConfig._() {
                         name: Route.editKeyPage.name,
                         path: 'edit',
                         builder: (_, state) => KeyPageBuilder(
-                          builder: (keyWithImage) => EditKeyPage(
-                            giftKey: keyWithImage.giftKey,
-                            image: keyWithImage.image,
-                          ),
+                          builder: (keyWithImage) =>
+                              EditKeyPage(keyWithImage: keyWithImage),
                         ),
                       ),
                     ],

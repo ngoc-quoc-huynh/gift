@@ -3,6 +3,7 @@ import 'package:file/memory.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/models/gift_key.dart';
+import 'package:gift_keys/domain/models/gift_key_with_image.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
@@ -13,108 +14,172 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../mocks.dart';
 
+typedef _Submission = ({
+  String imagePath,
+  String name,
+  DateTime birthday,
+  String aid,
+  String password,
+});
+
 void main() {
-  final fileCubit = MockImageCubit();
-  whenListen(
-    fileCubit,
-    const Stream<ImageState>.empty(),
-    initialState: const ImageInitial(),
+  final giftKey = GiftKey(
+    id: 1,
+    name: 'Name',
+    birthday: DateTime(2025),
+    aid: 'F000000001',
+    password: '1234',
   );
+  final image = MemoryFileSystem().file('test.webp')..createSync();
+  final initial = GiftKeyWithImage(giftKey: giftKey, image: image);
+  final expected = (
+    imagePath: image.path,
+    name: giftKey.name,
+    birthday: giftKey.birthday,
+    aid: giftKey.aid,
+    password: giftKey.password,
+  );
+  late MockKeyFormCubit keyFormCubit;
+  late MockImageCubit imageCubit;
+  _Submission? submission;
 
   setUpAll(
-    () => Injector.instance.registerFactory<ImageCubit>(() => fileCubit),
+    () => Injector.instance.registerFactory<ImageCubit>(() => imageCubit),
   );
 
   tearDownAll(Injector.instance.reset);
 
-  group('submit', () {
-    final giftKey = GiftKey(
-      id: 1,
-      name: 'Name',
-      birthday: DateTime(2025),
-      aid: 'F000000001',
-      password: '1234',
-    );
-
-    final bloc = MockKeyFormCubit();
+  setUp(() {
+    submission = null;
+    keyFormCubit = MockKeyFormCubit();
     whenListen(
-      bloc,
+      keyFormCubit,
       const Stream<KeyFormState>.empty(),
       initialState: const KeyFormInitial(),
     );
-    final file = MemoryFileSystem().file('test.webp')..createSync();
+    imageCubit = MockImageCubit();
+    whenListen(
+      imageCubit,
+      const Stream<ImageState>.empty(),
+      initialState: const ImageInitial(),
+    );
+  });
 
-    String? resultImagePath;
-    String? resultName;
-    DateTime? resultBirthday;
-    String? resultAid;
-    String? resultPassword;
-
-    final widget = MaterialApp(
-      home: Material(
-        child: BlocProvider<KeyFormCubit>(
-          create: (_) => bloc,
-          child: Form(
-            child: FormFieldPageBody(
-              buttonTitle: 'Button',
-              giftKey: giftKey,
-              image: file,
-              onSubmitted: (imagePath, name, birthday, aid, password) {
-                resultImagePath = imagePath;
-                resultName = name;
-                resultBirthday = birthday;
-                resultAid = aid;
-                resultPassword = password;
-              },
+  /// Shows the body above a home route, so a pop has somewhere to go.
+  Future<void> pump(
+    WidgetTester tester, {
+    GiftKeyWithImage? initial,
+  }) => tester.pumpWidget(
+    TranslationProvider(
+      child: BlocProvider<KeyFormCubit>.value(
+        value: keyFormCubit,
+        child: MaterialApp(
+          initialRoute: '/form',
+          routes: {
+            '/': (_) => const Text('home'),
+            '/form': (_) => Material(
+              child: Form(
+                child: FormFieldPageBody(
+                  buttonTitle: 'Button',
+                  initial: initial,
+                  onSubmitted:
+                      ({
+                        required imagePath,
+                        required name,
+                        required birthday,
+                        required aid,
+                        required password,
+                      }) => submission = (
+                        imagePath: imagePath,
+                        name: name,
+                        birthday: birthday,
+                        aid: aid,
+                        password: password,
+                      ),
+                ),
+              ),
             ),
-          ),
+          },
         ),
       ),
-    );
+    ),
+  );
 
-    setUp(() {
-      resultImagePath = null;
-      resultName = null;
-      resultBirthday = null;
-      resultAid = null;
-      resultPassword = null;
-    });
-
-    testWidgets('text.done works correctly.', (tester) async {
-      await tester.pumpWidget(
-        TranslationProvider(child: widget),
-      );
-      await tester.enterText(find.byType(CustomTextFormField).last, '1234');
+  group('submit', () {
+    testWidgets('submits the values with the done action.', (tester) async {
+      await pump(tester, initial: initial);
+      await tester.showKeyboard(find.byType(CustomTextFormField).last);
       await tester.testTextInput.receiveAction(.done);
 
-      expect(resultImagePath, file.path);
-      expect(resultName, giftKey.name);
-      expect(resultBirthday, giftKey.birthday);
-      expect(resultAid, giftKey.aid);
-      expect(resultPassword, giftKey.password);
+      expect(submission, expected);
     });
 
-    testWidgets('button works correctly.', (tester) async {
-      await tester.pumpWidget(
-        TranslationProvider(child: widget),
-      );
+    testWidgets('submits the values with the button.', (tester) async {
+      await pump(tester, initial: initial);
       await tester.tap(find.byType(FilledButton));
 
-      expect(resultImagePath, file.path);
-      expect(resultName, giftKey.name);
-      expect(resultBirthday, giftKey.birthday);
-      expect(resultAid, giftKey.aid);
-      expect(resultPassword, giftKey.password);
+      expect(submission, expected);
     });
 
     testWidgets('trims the name.', (tester) async {
-      await tester.pumpWidget(
-        TranslationProvider(child: widget),
-      );
+      await pump(tester, initial: initial);
       await tester.enterText(find.byType(CustomTextFormField).first, ' Bob ');
       await tester.tap(find.byType(FilledButton));
 
-      expect(resultName, 'Bob');
+      expect(submission?.name, 'Bob');
     });
+
+    testWidgets('does not submit an invalid form.', (tester) async {
+      await pump(tester);
+      await tester.tap(find.byType(FilledButton));
+      await tester.pump();
+
+      expect(submission, isNull);
+      expect(find.text('Please enter a name.'), findsOneWidget);
+    });
+  });
+
+  group('while loading', () {
+    setUp(
+      () => whenListen(
+        keyFormCubit,
+        const Stream<KeyFormState>.empty(),
+        initialState: const KeyFormLoadInProgress(),
+      ),
+    );
+
+    testWidgets('shows a disabled button with a spinner.', (tester) async {
+      await pump(tester, initial: initial);
+
+      final button = tester.widget<FilledButton>(find.byType(FilledButton));
+      expect(button.onPressed, isNull);
+      expect(
+        find.descendant(
+          of: find.byType(FilledButton),
+          matching: find.byType(CircularProgressIndicator),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('blocks back navigation.', (tester) async {
+      await pump(tester, initial: initial);
+
+      await tester.binding.handlePopRoute();
+      // The spinner never settles, so wait out a route transition instead.
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(FormFieldPageBody), findsOneWidget);
+      expect(find.text('home'), findsNothing);
+    });
+  });
+
+  testWidgets('allows back navigation when not loading.', (tester) async {
+    await pump(tester, initial: initial);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text('home'), findsOneWidget);
   });
 }

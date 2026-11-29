@@ -1,22 +1,18 @@
 import 'dart:async';
 
-import 'package:file/file.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_keys/domain/models/gift_key.dart';
-import 'package:gift_keys/domain/models/gift_key_meta_with_image.dart';
+import 'package:gift_keys/domain/models/gift_key_with_image.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/key/key_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
 import 'package:gift_keys/ui/blocs/nfc_discovery/nfc_discovery_bloc.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/widgets/form_field/page/form_field_page.dart';
-import 'package:gift_keys/ui/widgets/snack_bar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class const EditKeyPage({
-  required final GiftKey giftKey,
-  required final File image,
+  required final GiftKeyWithImage keyWithImage,
   super.key,
 }) extends StatelessWidget {
   @override
@@ -31,12 +27,17 @@ class const EditKeyPage({
             builder: (context) => FormFieldPage(
               title: context.t.pages.editKey.appBar,
               buttonTitle: context.t.pages.editKey.update,
-              giftKey: giftKey,
-              image: image,
-              onSubmitted: (imagePath, name, birthday, aid, password) =>
-                  unawaited(
+              initial: keyWithImage,
+              onSubmitted:
+                  ({
+                    required imagePath,
+                    required name,
+                    required birthday,
+                    required aid,
+                    required password,
+                  }) => unawaited(
                     context.read<KeyFormCubit>().update(
-                      id: giftKey.id,
+                      id: keyWithImage.giftKey.id,
                       imagePath: imagePath,
                       name: name,
                       birthday: birthday,
@@ -57,22 +58,11 @@ class const EditKeyPage({
     }
   }
 
-  void _onKeyFormStateChanged(BuildContext context, KeyFormState state) =>
-      switch (state) {
-        KeyFormLoadOnSuccess(:final metaWithImage) => _onSaved(
-          context,
-          metaWithImage,
-        ),
-        KeyFormLoadOnFailure() => CustomSnackBar.showError(
-          context,
-          context.t.general.error,
-        ),
-        _ => null,
-      };
-
-  void _onSaved(BuildContext context, GiftKeyMetaWithImage metaWithImage) {
-    unawaited(FileImage(metaWithImage.image).evict());
-    unawaited(context.read<KeyCubit>().load(metaWithImage.meta.id));
-    context.pop();
+  void _onKeyFormStateChanged(BuildContext context, KeyFormState state) {
+    if (state case KeyFormLoadOnSuccess(:final metaWithImage)) {
+      unawaited(FileImage(metaWithImage.image).evict());
+      unawaited(context.read<KeyCubit>().load(metaWithImage.meta.id));
+      context.pop();
+    }
   }
 }
