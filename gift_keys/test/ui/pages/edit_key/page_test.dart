@@ -22,7 +22,7 @@ import 'package:gift_keys/ui/blocs/key_metas/key_metas_cubit.dart';
 import 'package:gift_keys/ui/blocs/nfc_discovery/nfc_discovery_bloc.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/pages/edit_key/page.dart';
-import 'package:gift_keys/ui/resources/theme.dart';
+import 'package:gift_keys/ui/resources/custom_theme.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';

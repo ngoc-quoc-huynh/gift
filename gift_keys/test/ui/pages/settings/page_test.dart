@@ -13,7 +13,7 @@ import 'package:gift_keys/ui/pages/settings/dialogs/feedback.dart';
 import 'package:gift_keys/ui/pages/settings/dialogs/language.dart';
 import 'package:gift_keys/ui/pages/settings/dialogs/reset.dart';
 import 'package:gift_keys/ui/pages/settings/page.dart';
-import 'package:gift_keys/ui/resources/theme.dart';
+import 'package:gift_keys/ui/resources/custom_theme.dart';
 import 'package:gift_keys/ui/router/routes.dart';
 import 'package:gift_keys/ui/utils/theme_data_extension.dart';
 import 'package:go_router/go_router.dart';

@@ -19,7 +19,7 @@ import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_metas/key_metas_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/pages/add_key/page.dart';
-import 'package:gift_keys/ui/resources/theme.dart';
+import 'package:gift_keys/ui/resources/custom_theme.dart';
 import 'package:gift_keys/ui/widgets/form_field/date.dart';
 import 'package:gift_keys/ui/widgets/form_field/image/button.dart';
 import 'package:gift_keys/ui/widgets/form_field/text.dart';

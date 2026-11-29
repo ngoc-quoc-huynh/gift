@@ -1,6 +1,6 @@
 import 'package:dynamic_color/dynamic_color.dart';
+import 'package:gift_keys/ui/resources/custom_theme_colors.dart';
 import 'package:gift_keys/ui/resources/sizes.dart';
-import 'package:gift_keys/ui/resources/theme_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 final class const CustomTheme._() {
