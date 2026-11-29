@@ -124,12 +124,7 @@ class const _Body(final GiftKey giftKey) extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: .end,
                   children: [
-                    Expanded(
-                      child: RiveKey(
-                        aid: giftKey.aid,
-                        password: giftKey.password,
-                      ),
-                    ),
+                    const Expanded(child: RiveKey()),
                     const SizedBox(height: 20),
                     Text(
                       giftKey.name,

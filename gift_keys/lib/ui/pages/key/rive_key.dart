@@ -4,11 +4,7 @@ import 'package:gift_keys/ui/resources/assets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rive/rive.dart';
 
-class const RiveKey({
-  required final String aid,
-  required final String password,
-  super.key,
-}) extends StatefulWidget {
+class const RiveKey({super.key}) extends StatefulWidget {
   @override
   State<RiveKey> createState() => _RiveKeyState();
 }
@@ -28,19 +24,19 @@ class _RiveKeyState() extends State<RiveKey> {
   Widget build(BuildContext context) {
     return BlocListener<NfcDiscoveryBloc, NfcDiscoveryState>(
       listener: _onNfcDiscoveryStateChanged,
-      child: RiveWidgetBuilder(
-        fileLoader: .fromAsset(
-          Assets.key,
-          riveFactory: .rive,
+      // Without the native library, loading throws an Error that
+      // RiveWidgetBuilder does not catch.
+      child: switch (RiveNative.isInitialized) {
+        false => const SizedBox.shrink(),
+        true => RiveWidgetBuilder(
+          fileLoader: .fromAsset(Assets.key, riveFactory: .rive),
+          onLoaded: _onLoaded,
+          builder: (context, state) => switch (state) {
+            RiveLoaded(:final controller) => RiveWidget(controller: controller),
+            RiveLoading() || RiveFailed() => const SizedBox.shrink(),
+          },
         ),
-        onLoaded: _onLoaded,
-        builder: (context, state) => switch (state) {
-          RiveLoaded() => RiveWidget(
-            controller: state.controller,
-          ),
-          _ => const SizedBox.shrink(),
-        },
-      ),
+      },
     );
   }
 
@@ -54,18 +50,25 @@ class _RiveKeyState() extends State<RiveKey> {
     stateMachine.addEventListener(_onRiveEvent);
   }
 
-  void _onRiveEvent(Event event) => switch (event.name) {
-    'Animation end event' => null,
-    _ => null,
-  };
+  /// Resets the inputs after an animation, so the next result plays again.
+  void _onRiveEvent(Event event) {
+    if (event.name == 'Animation end event') {
+      _isCorrect?.value = false;
+      _isWrong?.value = false;
+    }
+  }
 
-  bool? _onNfcDiscoveryStateChanged(BuildContext _, NfcDiscoveryState state) =>
-      switch (state) {
-        NfcDiscoveryConnectOnSuccess() => _isCorrect?.value = true,
-        NfcDiscoveryConnectOnFailure() => _isWrong?.value = true,
-        NfcDiscoveryLoadInProgress() ||
-        NfcDiscoveryLoadOnFailure() ||
-        NfcDiscoveryConnectInProgress() ||
-        NfcDiscoveryConnectInterrupted() => null,
-      };
+  void _onNfcDiscoveryStateChanged(BuildContext _, NfcDiscoveryState state) {
+    switch (state) {
+      case NfcDiscoveryConnectOnSuccess():
+        _isCorrect?.value = true;
+      case NfcDiscoveryConnectOnFailure():
+        _isWrong?.value = true;
+      case NfcDiscoveryLoadInProgress() ||
+          NfcDiscoveryLoadOnFailure() ||
+          NfcDiscoveryConnectInProgress() ||
+          NfcDiscoveryConnectInterrupted():
+        break;
+    }
+  }
 }
