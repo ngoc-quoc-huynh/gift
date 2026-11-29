@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/models/gift_key.dart';
+import 'package:gift_keys/domain/models/gift_key_with_image.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
 import 'package:gift_keys/ui/blocs/nfc_discovery/nfc_discovery_bloc.dart';
@@ -16,10 +19,14 @@ import 'package:gift_keys/ui/widgets/snack_bar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class const KeyPage({required final GiftKey giftKey, super.key})
-    extends StatelessWidget {
+class const KeyPage({
+  required final GiftKeyWithImage keyWithImage,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final giftKey = keyWithImage.giftKey;
+
     return BlocProvider<KeyFormCubit>(
       create: (_) => Injector.instance<KeyFormCubit>(),
       child: MultiBlocListener(
@@ -57,6 +64,7 @@ class const KeyPage({required final GiftKey giftKey, super.key})
         CustomSnackBar.showError(context, context.t.general.error);
         context.read<NfcDiscoveryBloc>().add(const NfcDiscoveryResumeEvent());
       case KeyFormDeleteOnSuccess():
+        unawaited(FileImage(keyWithImage.image).evict());
         CustomSnackBar.showSuccess(context, context.t.pages.key.deleteSuccess);
         context.pop();
       case KeyFormInitial() ||

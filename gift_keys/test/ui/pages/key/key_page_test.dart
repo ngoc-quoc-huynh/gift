@@ -113,7 +113,7 @@ void main() {
                   path: ':id',
                   builder: (_, _) => KeyPageBuilder(
                     builder: (keyWithImage) =>
-                        KeyPage(giftKey: keyWithImage.giftKey),
+                        KeyPage(keyWithImage: keyWithImage),
                   ),
                   routes: [
                     GoRoute(
@@ -390,6 +390,24 @@ void main() {
 
       expect(verify(() => keyFormCubit.delete(id)).callCount, 1);
     });
+
+    testWidgets(
+      'success shows a snack bar, evicts the image and returns to the list.',
+      (tester) async {
+        imageCache.putIfAbsent(
+          FileImage(image),
+          () => OneFrameImageStreamCompleter(Completer<ImageInfo>().future),
+        );
+        await pumpKeyPage(tester);
+
+        keyFormStates.add(const KeyFormDeleteOnSuccess());
+        await tester.pumpAndSettle();
+
+        expect(find.text('Keys'), findsOneWidget);
+        expect(find.text(t.pages.key.deleteSuccess), findsOneWidget);
+        expect(imageCache.containsKey(FileImage(image)), isFalse);
+      },
+    );
 
     testWidgets('failure shows an error and resumes discovery.', (
       tester,

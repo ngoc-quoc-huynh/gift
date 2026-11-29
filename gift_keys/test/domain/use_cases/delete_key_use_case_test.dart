@@ -35,7 +35,7 @@ void main() {
     verifyNever(() => imageRepository.deleteImage(2));
   });
 
-  test('rethrows when deleting the image fails.', () async {
+  test('completes when only deleting the image fails.', () async {
     when(
       () => keyRepository.deleteKey(3),
     ).thenAnswer((_) => Future<void>.value());
@@ -43,7 +43,7 @@ void main() {
       () => imageRepository.deleteImage(3),
     ).thenAnswer((_) => Future.error(const ImageStorageException()));
 
-    await expectLater(useCase(3), throwsA(const ImageStorageException()));
+    await expectLater(useCase(3), completes);
 
     verify(() => keyRepository.deleteKey(3)).called(1);
   });
