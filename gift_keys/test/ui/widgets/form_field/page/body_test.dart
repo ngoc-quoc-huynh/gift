@@ -108,5 +108,15 @@ void main() {
       expect(resultAid, giftKey.aid);
       expect(resultPassword, giftKey.password);
     });
+
+    testWidgets('trims the name.', (tester) async {
+      await tester.pumpWidget(
+        TranslationProvider(child: widget),
+      );
+      await tester.enterText(find.byType(CustomTextFormField).first, ' Bob ');
+      await tester.tap(find.byType(FilledButton));
+
+      expect(resultName, 'Bob');
+    });
   });
 }

@@ -20,7 +20,7 @@ final class const FormValidators(
     DateTime() => null,
   };
 
-  String? validateName(String? val) => switch (val) {
+  String? validateName(String? val) => switch (val?.trim()) {
     null || '' => _translations.name.validation,
     String() => null,
   };

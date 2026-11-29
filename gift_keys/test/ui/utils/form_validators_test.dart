@@ -73,6 +73,7 @@ void main() {
         formTranslations.name.validation,
       );
       expect(validators.validateName(''), formTranslations.name.validation);
+      expect(validators.validateName('  '), formTranslations.name.validation);
     });
 
     test(

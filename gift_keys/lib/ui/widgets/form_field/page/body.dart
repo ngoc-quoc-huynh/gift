@@ -127,7 +127,7 @@ class _FormFieldPageBodyState() extends State<FormFieldPageBody> {
       FocusScope.of(context).unfocus();
       widget.onSubmitted(
         _image!.path,
-        _nameController.text,
+        _nameController.text.trim(),
         _birthday!,
         _aidController.text,
         _passwordController.text,
