@@ -13,23 +13,18 @@ void main() {
   final clearCache = MockClearCacheUseCase();
   final openUri = MockOpenUriUseCase();
   final resetKeys = MockResetKeysUseCase();
-  final loadAppVersion = MockLoadAppVersionUseCase();
 
-  SettingsCubit build() =>
-      SettingsCubit(clearCache, openUri, resetKeys, loadAppVersion);
-
-  setUp(() => when(loadAppVersion.call).thenReturn('1.0.0'));
+  SettingsCubit build() => SettingsCubit(clearCache, openUri, resetKeys);
 
   tearDown(() {
     reset(clearCache);
     reset(openUri);
     reset(resetKeys);
-    reset(loadAppVersion);
   });
 
   test(
-    'initial state contains the app version.',
-    () => expect(build().state, const SettingsInitial(version: '1.0.0')),
+    'initial state is SettingsInitial.',
+    () => expect(build().state, const SettingsInitial()),
   );
 
   blocTest<SettingsCubit, SettingsState>(
@@ -37,7 +32,7 @@ void main() {
     setUp: () => when(clearCache.call).thenAnswer((_) => Future<void>.value()),
     build: build,
     act: (cubit) => cubit.clearCache(),
-    expect: () => const [SettingsCacheOnSuccess(version: '1.0.0')],
+    expect: () => const [SettingsCacheOnSuccess()],
     verify: (_) => verify(clearCache.call).called(1),
   );
 
@@ -46,18 +41,18 @@ void main() {
     setUp: () => when(clearCache.call).thenThrow(const ImageStorageException()),
     build: build,
     act: (cubit) => cubit.clearCache(),
-    expect: () => const [SettingsCacheOnFailure(version: '1.0.0')],
+    expect: () => const [SettingsCacheOnFailure()],
   );
 
   blocTest<SettingsCubit, SettingsState>(
     'clearCache emits a repeated success again.',
     setUp: () => when(clearCache.call).thenAnswer((_) => Future<void>.value()),
     build: build,
-    seed: () => const SettingsCacheOnSuccess(version: '1.0.0'),
+    seed: () => const SettingsCacheOnSuccess(),
     act: (cubit) => cubit.clearCache(),
     expect: () => const [
-      SettingsInitial(version: '1.0.0'),
-      SettingsCacheOnSuccess(version: '1.0.0'),
+      SettingsInitial(),
+      SettingsCacheOnSuccess(),
     ],
   );
 
@@ -93,7 +88,7 @@ void main() {
     ).thenThrow(const LauncherException()),
     build: build,
     act: (cubit) => cubit.openFeedback(),
-    expect: () => const [SettingsFeedbackOnFailure(version: '1.0.0')],
+    expect: () => const [SettingsFeedbackOnFailure()],
   );
 
   blocTest<SettingsCubit, SettingsState>(
@@ -102,11 +97,11 @@ void main() {
       () => openUri(Config.githubDiscussionUri),
     ).thenThrow(const LauncherException()),
     build: build,
-    seed: () => const SettingsFeedbackOnFailure(version: '1.0.0'),
+    seed: () => const SettingsFeedbackOnFailure(),
     act: (cubit) => cubit.openFeedback(),
     expect: () => const [
-      SettingsInitial(version: '1.0.0'),
-      SettingsFeedbackOnFailure(version: '1.0.0'),
+      SettingsInitial(),
+      SettingsFeedbackOnFailure(),
     ],
   );
 
@@ -115,7 +110,7 @@ void main() {
     setUp: () => when(resetKeys.call).thenAnswer((_) => Future<void>.value()),
     build: build,
     act: (cubit) => cubit.resetKeys(),
-    expect: () => const [SettingsResetOnSuccess(version: '1.0.0')],
+    expect: () => const [SettingsResetOnSuccess()],
     verify: (_) => verify(resetKeys.call).called(1),
   );
 
@@ -124,18 +119,18 @@ void main() {
     setUp: () => when(resetKeys.call).thenThrow(const KeyStorageException()),
     build: build,
     act: (cubit) => cubit.resetKeys(),
-    expect: () => const [SettingsResetOnFailure(version: '1.0.0')],
+    expect: () => const [SettingsResetOnFailure()],
   );
 
   blocTest<SettingsCubit, SettingsState>(
     'resetKeys emits a repeated success again.',
     setUp: () => when(resetKeys.call).thenAnswer((_) => Future<void>.value()),
     build: build,
-    seed: () => const SettingsResetOnSuccess(version: '1.0.0'),
+    seed: () => const SettingsResetOnSuccess(),
     act: (cubit) => cubit.resetKeys(),
     expect: () => const [
-      SettingsInitial(version: '1.0.0'),
-      SettingsResetOnSuccess(version: '1.0.0'),
+      SettingsInitial(),
+      SettingsResetOnSuccess(),
     ],
   );
 
@@ -143,11 +138,11 @@ void main() {
     'resetKeys emits a repeated failure again.',
     setUp: () => when(resetKeys.call).thenThrow(const KeyStorageException()),
     build: build,
-    seed: () => const SettingsResetOnFailure(version: '1.0.0'),
+    seed: () => const SettingsResetOnFailure(),
     act: (cubit) => cubit.resetKeys(),
     expect: () => const [
-      SettingsInitial(version: '1.0.0'),
-      SettingsResetOnFailure(version: '1.0.0'),
+      SettingsInitial(),
+      SettingsResetOnFailure(),
     ],
   );
 }

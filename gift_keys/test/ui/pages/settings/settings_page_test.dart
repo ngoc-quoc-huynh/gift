@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/ui/blocs/app_version/app_version_cubit.dart';
 import 'package:gift_keys/ui/blocs/hydrated_value/hydrated_value_cubit.dart';
 import 'package:gift_keys/ui/blocs/language_option.dart';
 import 'package:gift_keys/ui/blocs/settings/settings_cubit.dart';
@@ -25,16 +26,24 @@ import '../../../mocks.dart';
 void main() {
   final themeModeCubit = MockThemeModeHydratedValueCubit();
   final languageOptionCubit = MockLanguageOptionHydratedValueCubit();
+  final appVersionCubit = MockAppVersionCubit();
   final settingsCubit = MockSettingsCubit();
   final lightTheme = CustomTheme.lightTheme;
 
   setUpAll(
-    () => Injector.instance.registerFactory<SettingsCubit>(() => settingsCubit),
+    () => Injector.instance
+      ..registerFactory<AppVersionCubit>(() => appVersionCubit)
+      ..registerFactory<SettingsCubit>(() => settingsCubit),
   );
 
   tearDownAll(Injector.instance.reset);
 
   setUp(() {
+    whenListen(
+      appVersionCubit,
+      const Stream<String>.empty(),
+      initialState: '1.0.0',
+    );
     whenListen(
       themeModeCubit,
       const Stream<ThemeMode>.empty(),
@@ -48,17 +57,19 @@ void main() {
     whenListen(
       settingsCubit,
       const Stream<SettingsState>.empty(),
-      initialState: const SettingsInitial(version: '1.0.0'),
+      initialState: const SettingsInitial(),
     );
     when(themeModeCubit.close).thenAnswer((_) => Future.value());
     when(languageOptionCubit.close).thenAnswer((_) => Future.value());
     when(settingsCubit.close).thenAnswer((_) => Future.value());
+    when(appVersionCubit.close).thenAnswer((_) => Future.value());
   });
 
   tearDown(() {
     reset(themeModeCubit);
     reset(languageOptionCubit);
     reset(settingsCubit);
+    reset(appVersionCubit);
   });
 
   // Mirrors main.dart: app-wide preference cubits above a themed router.
@@ -192,27 +203,27 @@ void main() {
     for (final (description, state, color) in [
       (
         'success snack bar when cache is cleared',
-        const SettingsCacheOnSuccess(version: '1.0.0'),
+        const SettingsCacheOnSuccess(),
         lightTheme.customColors.success,
       ),
       (
         'error snack bar when cache cannot be cleared',
-        const SettingsCacheOnFailure(version: '1.0.0'),
+        const SettingsCacheOnFailure(),
         lightTheme.colorScheme.error,
       ),
       (
         'error snack bar when feedback cannot be opened',
-        const SettingsFeedbackOnFailure(version: '1.0.0'),
+        const SettingsFeedbackOnFailure(),
         lightTheme.colorScheme.error,
       ),
       (
         'success snack bar when keys are reset',
-        const SettingsResetOnSuccess(version: '1.0.0'),
+        const SettingsResetOnSuccess(),
         lightTheme.customColors.success,
       ),
       (
         'error snack bar when keys cannot be reset',
-        const SettingsResetOnFailure(version: '1.0.0'),
+        const SettingsResetOnFailure(),
         lightTheme.colorScheme.error,
       ),
     ]) {
@@ -220,7 +231,7 @@ void main() {
         whenListen(
           settingsCubit,
           Stream.value(state),
-          initialState: const SettingsInitial(version: '1.0.0'),
+          initialState: const SettingsInitial(),
         );
 
         await tester.pumpWidget(app());

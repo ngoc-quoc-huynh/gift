@@ -25,6 +25,7 @@ import 'package:gift_keys/infrastructure/repositories/nfc_manager_nfc_repository
 import 'package:gift_keys/infrastructure/repositories/package_info_app_info_repository.dart';
 import 'package:gift_keys/infrastructure/repositories/sqlite_key_repository.dart';
 import 'package:gift_keys/infrastructure/repositories/url_launcher_repository.dart';
+import 'package:gift_keys/ui/blocs/app_version/app_version_cubit.dart';
 import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
 import 'package:gift_keys/ui/blocs/key/key_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
@@ -116,13 +117,12 @@ final class const Injector._() {
     ..registerFactory(() => WatchNfcTagsUseCase(instance()));
 
   static void _registerBlocs() => instance
+    ..registerFactory(() => AppVersionCubit(instance()))
     ..registerFactory(() => ImageCubit(instance()))
     ..registerFactory(() => KeyCubit(instance()))
     ..registerFactory(() => KeyFormCubit(instance(), instance(), instance()))
     ..registerFactory(() => KeyMetasCubit(instance()))
     ..registerFactory(() => NfcDiscoveryBloc(instance(), instance()))
     ..registerFactory(() => NfcStatusCubit(instance()))
-    ..registerFactory(
-      () => SettingsCubit(instance(), instance(), instance(), instance()),
-    );
+    ..registerFactory(() => SettingsCubit(instance(), instance(), instance()));
 }

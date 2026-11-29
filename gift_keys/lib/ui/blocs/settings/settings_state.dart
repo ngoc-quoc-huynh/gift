@@ -1,25 +1,18 @@
 part of 'settings_cubit.dart';
 
-sealed class const SettingsState({required final String version})
-    extends Equatable {
+sealed class const SettingsState() extends Equatable {
   @override
-  List<Object?> get props => [version];
+  List<Object?> get props => [];
 }
 
-final class const SettingsInitial({required super.version})
-    extends SettingsState;
+final class const SettingsInitial() extends SettingsState;
 
-final class const SettingsCacheOnSuccess({required super.version})
-    extends SettingsState;
+final class const SettingsCacheOnSuccess() extends SettingsState;
 
-final class const SettingsCacheOnFailure({required super.version})
-    extends SettingsState;
+final class const SettingsCacheOnFailure() extends SettingsState;
 
-final class const SettingsFeedbackOnFailure({required super.version})
-    extends SettingsState;
+final class const SettingsFeedbackOnFailure() extends SettingsState;
 
-final class const SettingsResetOnSuccess({required super.version})
-    extends SettingsState;
+final class const SettingsResetOnSuccess() extends SettingsState;
 
-final class const SettingsResetOnFailure({required super.version})
-    extends SettingsState;
+final class const SettingsResetOnFailure() extends SettingsState;

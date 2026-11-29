@@ -17,7 +17,7 @@ void main() {
     whenListen(
       cubit,
       const Stream<SettingsState>.empty(),
-      initialState: const SettingsInitial(version: '1.0.0'),
+      initialState: const SettingsInitial(),
     );
     when(cubit.openFeedback).thenAnswer((_) => Future<void>.value());
   });

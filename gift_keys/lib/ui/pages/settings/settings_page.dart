@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/ui/blocs/app_version/app_version_cubit.dart';
 import 'package:gift_keys/ui/blocs/hydrated_value/hydrated_value_cubit.dart';
 import 'package:gift_keys/ui/blocs/language_option.dart';
 import 'package:gift_keys/ui/blocs/settings/settings_cubit.dart';
@@ -23,8 +24,15 @@ import 'package:material_ui/material_ui.dart';
 class const SettingsPage({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<SettingsCubit>(
-      create: (_) => Injector.instance<SettingsCubit>(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<AppVersionCubit>(
+          create: (_) => Injector.instance<AppVersionCubit>(),
+        ),
+        BlocProvider<SettingsCubit>(
+          create: (_) => Injector.instance<SettingsCubit>(),
+        ),
+      ],
       child: MultiBlocListener(
         listeners: [
           BlocListener<SettingsCubit, SettingsState>(

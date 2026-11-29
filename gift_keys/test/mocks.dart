@@ -20,6 +20,7 @@ import 'package:gift_keys/domain/use_cases/reset_keys_use_case.dart';
 import 'package:gift_keys/domain/use_cases/update_key_use_case.dart';
 import 'package:gift_keys/domain/use_cases/watch_key_metas_use_case.dart';
 import 'package:gift_keys/domain/use_cases/watch_nfc_tags_use_case.dart';
+import 'package:gift_keys/ui/blocs/app_version/app_version_cubit.dart';
 import 'package:gift_keys/ui/blocs/hydrated_value/hydrated_value_cubit.dart';
 import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
 import 'package:gift_keys/ui/blocs/key/key_cubit.dart';
@@ -129,6 +130,10 @@ final class MockPickImageUseCase() extends Mock implements PickImageUseCase;
 final class MockImageCubit()
     extends MockCubit<ImageState>
     implements ImageCubit;
+
+final class MockAppVersionCubit()
+    extends MockCubit<String>
+    implements AppVersionCubit;
 
 final class MockSettingsCubit()
     extends MockCubit<SettingsState>

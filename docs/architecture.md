@@ -72,7 +72,8 @@ mock them.
 
 **Cubit / bloc:** Cubit by default. Bloc when events need a transformer (`droppable`, `restartable`, debounce), e.g. NFC
 streams. Receives use cases via constructor. Exposes only state: public methods are actions that emit states and return
-no data. Emits sealed states and catches `AppException` subtypes. Text, navigation
+no data. Emits sealed states and catches `AppException` subtypes. A cubit whose state cannot fail, like the app
+version, may emit a plain value. Text, navigation
 and `BuildContext` stay in the UI. Cubits communicate only through repository streams. UI preferences (theme,
 language) use `HydratedCubit` directly, without use case or repository. Their types live in `ui/blocs/` (e.g.
 `LanguageOption`), or come from Flutter (e.g. `ThemeMode`).
