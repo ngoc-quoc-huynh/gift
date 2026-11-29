@@ -115,6 +115,24 @@ void main() {
     expect(metas.current, isEmpty);
   });
 
+  test('saveKey throws KeyStorageException if the database fails.', () async {
+    // Without migrations the table is missing.
+    final broken = SqliteKeyRepository(
+      SqliteDatabase(path: join(tmpDir.path, 'broken.db')),
+      MockLoggerRepository(),
+    );
+
+    await expectLater(
+      broken.saveKey(
+        name: 'name',
+        birthday: .utc(2025),
+        aid: 'F000000001',
+        password: '1234',
+      ),
+      throwsA(const KeyStorageException()),
+    );
+  });
+
   test(
     'withoutParameters drops statement parameters from SqliteException.',
     () {

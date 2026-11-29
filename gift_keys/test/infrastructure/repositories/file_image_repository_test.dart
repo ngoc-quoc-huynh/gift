@@ -34,7 +34,13 @@ void main() {
     FlutterImageCompressPlatform.instance = compressPlatform;
   });
 
-  tearDown(() => clearInteractions(loggerRepository));
+  tearDown(() {
+    clearInteractions(loggerRepository);
+    // Each test starts with empty directories.
+    for (final directory in [appDir, tmpDir]) {
+      if (directory.existsSync()) directory.deleteSync(recursive: true);
+    }
+  });
 
   group('pickImageFromGallery', () {
     test('returns correctly when file is picked.', () async {
@@ -237,7 +243,6 @@ void main() {
     test('logs a failed deletion without throwing.', () async {
       final directory = fileSystem.directory(join(tmpDir.path, 'dir'))
         ..createSync(recursive: true);
-      addTearDown(() => directory.deleteSync(recursive: true));
 
       await expectLater(repository.deleteTempImage(directory.path), completes);
       verify(() => loggerRepository.logWarning(any())).called(1);
@@ -245,12 +250,13 @@ void main() {
   });
 
   group('saveImage', () {
-    test('completes correctly when the paths are different.', () async {
-      final file = fileSystem.file(join(tmpDir.path, '/test.webp'))
+    test('moves the image when the paths are different.', () async {
+      final file = fileSystem.file(join(tmpDir.path, 'test.webp'))
         ..createSync(recursive: true);
-      addTearDown(() => appDir.delete(recursive: true));
 
       await expectLater(repository.saveImage(file.path, id: 1), completes);
+      expect(file.existsSync(), isFalse);
+      expect(repository.imageFile(1).existsSync(), isTrue);
       verify(() => loggerRepository.logInfo(any())).called(1);
     });
 
@@ -263,7 +269,6 @@ void main() {
     });
 
     test('throws ImageStorageException if source does not exist.', () async {
-      addTearDown(() => imagesDir.deleteSync(recursive: true));
       await expectLater(
         repository.saveImage('missing.webp', id: 2),
         throwsA(const ImageStorageException()),
@@ -278,8 +283,6 @@ void main() {
     });
 
     test('never leaves an empty target file.', () async {
-      addTearDown(() => imagesDir.deleteSync(recursive: true));
-
       await expectLater(
         repository.saveImage('missing.webp', id: 4),
         throwsA(const ImageStorageException()),
@@ -315,7 +318,6 @@ void main() {
       fileSystem
           .file(join(imagesDir.path, '1.webp'))
           .createSync(recursive: true);
-      addTearDown(() => imagesDir.delete(recursive: true));
 
       await expectLater(repository.deleteImage(1), completes);
 
