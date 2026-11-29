@@ -22,6 +22,7 @@ pages:
     edit: 'Edit'
     delete: 'Delete'
     updateSuccess: 'Gift key has been updated successfilly.'
+    nfcInterrupted: 'Connection lost. Hold your phone still on the gift.'
     deleteDialog:
       title: 'Delete Gift Key'
       content: 'Are you sure to delete this gift key? This process cannot be undone.'

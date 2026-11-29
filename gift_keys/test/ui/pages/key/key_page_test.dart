@@ -314,5 +314,16 @@ void main() {
 
       expect(find.text(t.general.error), findsOneWidget);
     });
+
+    testWidgets('asks to hold still when the connection is lost.', (
+      tester,
+    ) async {
+      await pumpKeyPage(tester);
+
+      nfcDiscoveryStates.add(const NfcDiscoveryConnectInterrupted());
+      await tester.pumpAndSettle();
+
+      expect(find.text(t.pages.key.nfcInterrupted), findsOneWidget);
+    });
   });
 }

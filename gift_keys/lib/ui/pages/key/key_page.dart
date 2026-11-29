@@ -56,13 +56,19 @@ class const KeyPage({required final GiftKey giftKey, super.key})
   void _onNfcDiscoveryStateChanged(
     BuildContext context,
     NfcDiscoveryState state,
-  ) => switch (state) {
-    NfcDiscoveryLoadOnFailure() => CustomSnackBar.showError(
-      context,
-      context.t.general.error,
-    ),
-    _ => null,
-  };
+  ) {
+    switch (state) {
+      case NfcDiscoveryLoadOnFailure():
+        CustomSnackBar.showError(context, context.t.general.error);
+      case NfcDiscoveryConnectInterrupted():
+        CustomSnackBar.showInfo(context, context.t.pages.key.nfcInterrupted);
+      case NfcDiscoveryLoadInProgress() ||
+          NfcDiscoveryConnectInProgress() ||
+          NfcDiscoveryConnectOnSuccess() ||
+          NfcDiscoveryConnectOnFailure():
+        break;
+    }
+  }
 
   void _onDeleted(BuildContext context) {
     CustomSnackBar.showSuccess(context, context.t.pages.keys.deleteSuccess);

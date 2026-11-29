@@ -22,6 +22,7 @@ pages:
     edit: 'Bearbeiten'
     delete: 'Löschen'
     updateSuccess: 'Geschenk Schlüssel wurde erfolgreich aktualisiert.'
+    nfcInterrupted: 'Verbindung unterbrochen. Halte dein Handy ruhig an das Geschenk.'
     deleteDialog:
       title: 'Schlüssel löschen'
       content: 'Bist du dir sicher, dass du den Schlüssel löschen möchtest? Dieser Vorgang kann nicht rückgängig gemacht werden?'
