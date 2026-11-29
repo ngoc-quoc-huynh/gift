@@ -4,7 +4,7 @@ final class const FormValidators(
   final Translations$widgets$form$en _translations,
 ) {
   String? validateAid(String? val) {
-    late final validation = _translations.aid.validation;
+    final validation = _translations.aid.validation;
 
     return switch (val) {
       null || '' => validation.empty,
@@ -20,13 +20,13 @@ final class const FormValidators(
     DateTime() => null,
   };
 
-  String? validateName(String? val) => _validateEmpty(
-    value: val,
-    message: _translations.name.validation,
-  );
+  String? validateName(String? val) => switch (val) {
+    null || '' => _translations.name.validation,
+    String() => null,
+  };
 
   String? validatePassword(String? val) {
-    late final validation = _translations.password.validation;
+    final validation = _translations.password.validation;
 
     return switch (val) {
       null || '' => validation.empty,
@@ -34,12 +34,4 @@ final class const FormValidators(
       String() => null,
     };
   }
-
-  static String? _validateEmpty({
-    required String? value,
-    required String message,
-  }) => switch (value) {
-    null || '' => message,
-    String() => null,
-  };
 }
