@@ -1,27 +1,18 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:clock/clock.dart';
 import 'package:file/memory.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/models/gift_key_meta.dart';
 import 'package:gift_keys/domain/models/gift_key_meta_with_image.dart';
-import 'package:gift_keys/domain/repositories/image_repository.dart';
-import 'package:gift_keys/domain/repositories/key_repository.dart';
-import 'package:gift_keys/domain/repositories/launcher_repository.dart';
-import 'package:gift_keys/domain/use_cases/add_key_use_case.dart';
-import 'package:gift_keys/domain/use_cases/delete_key_use_case.dart';
-import 'package:gift_keys/domain/use_cases/pick_image_use_case.dart';
-import 'package:gift_keys/domain/use_cases/update_key_use_case.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
-import 'package:gift_keys/ui/blocs/key_metas/key_metas_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/pages/add_key/add_key_page.dart';
 import 'package:gift_keys/ui/resources/theme.dart';
 import 'package:gift_keys/ui/widgets/form_field/date_form_field.dart';
-import 'package:gift_keys/ui/widgets/form_field/image/image_picker_button.dart';
 import 'package:gift_keys/ui/widgets/form_field/text_form_field.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,210 +21,146 @@ import 'package:mocktail/mocktail.dart';
 import '../../../mocks.dart';
 
 void main() {
-  final imageRepository = MockImageRepository();
-  final keyRepository = MockKeyRepository();
-  final launcherRepository = MockLauncherRepository();
+  final fileSystem = MemoryFileSystem();
+  final pickedImage = fileSystem.file('picked.webp')..createSync();
+  final savedImage = fileSystem.file('1.webp')..createSync();
+  final saved = GiftKeyMetaWithImage(
+    meta: GiftKeyMeta(id: 1, name: 'Name', birthday: DateTime(2025)),
+    image: savedImage,
+  );
+  late MockKeyFormCubit keyFormCubit;
+  late MockImageCubit imageCubit;
+  late GoRouter router;
 
   setUpAll(
     () => Injector.instance
-      ..registerSingleton<ImageRepository>(imageRepository)
-      ..registerFactory(
-        () => ImageCubit(PickImageUseCase(imageRepository)),
-      )
-      ..registerSingleton<KeyRepository>(keyRepository)
-      ..registerFactory(
-        () => KeyFormCubit(
-          AddKeyUseCase(keyRepository, imageRepository),
-          UpdateKeyUseCase(keyRepository, imageRepository),
-          DeleteKeyUseCase(keyRepository, imageRepository),
-        ),
-      )
-      ..registerSingleton<LauncherRepository>(launcherRepository),
+      ..registerFactory<KeyFormCubit>(() => keyFormCubit)
+      ..registerFactory<ImageCubit>(() => imageCubit),
   );
 
   tearDownAll(Injector.instance.reset);
 
-  setUp(
-    () => when(
-      () => imageRepository.deleteTempImage(any()),
-    ).thenAnswer((_) => Future<void>.value()),
+  setUp(() {
+    keyFormCubit = MockKeyFormCubit();
+    imageCubit = MockImageCubit();
+    whenListen(
+      imageCubit,
+      const Stream<ImageState>.empty(),
+      initialState: const ImageInitial(),
+    );
+    router = GoRouter(
+      initialLocation: '/add-key',
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const Text('home'),
+          routes: [
+            GoRoute(path: 'add-key', builder: (_, _) => const AddKeyPage()),
+          ],
+        ),
+      ],
+    );
+  });
+
+  tearDown(() => imageCache.clear());
+
+  Future<void> pump(WidgetTester tester) => tester.pumpWidget(
+    TranslationProvider(
+      child: MaterialApp.router(
+        theme: CustomTheme.lightTheme,
+        routerConfig: router,
+      ),
+    ),
   );
 
-  group('Submit', () {
-    const aid = 'F000000001';
-    const password = '1234';
-    final birthday = DateTime(2025);
-    const name = 'Name';
-    const id = 1;
-    final giftKey = GiftKeyMeta(id: id, name: name, birthday: birthday);
-    final image = MemoryFileSystem().file('test.png')..createSync();
-    final compressedImage = MemoryFileSystem().file('test.webp')..createSync();
-    final theme = CustomTheme.lightTheme;
-    const screenWidth = 800;
+  testWidgets('adds the key with the entered values.', (tester) async {
+    whenListen(
+      keyFormCubit,
+      const Stream<KeyFormState>.empty(),
+      initialState: const KeyFormInitial(),
+    );
+    whenListen(
+      imageCubit,
+      Stream.value(ImagePickOnSuccess(pickedImage)),
+      initialState: const ImageInitial(),
+    );
+    when(
+      () => keyFormCubit.add(
+        imagePath: pickedImage.path,
+        name: 'Name',
+        birthday: DateTime(2025),
+        aid: 'F000000001',
+        password: '1234',
+      ),
+    ).thenAnswer((_) => Future<void>.value());
+    final fields = find.byType(CustomTextFormField);
 
-    testWidgets('returns correctly after success.', (tester) async {
-      when(imageRepository.pickImageFromGallery).thenAnswer((_) async => image);
-      when(
-        () => imageRepository.compressImage(image.path, minWidth: screenWidth),
-      ).thenAnswer((_) async => compressedImage);
-      when(
-        () => keyRepository.saveKey(
-          name: name,
-          birthday: birthday,
-          aid: aid,
-          password: password,
-        ),
-      ).thenAnswer((_) async => giftKey);
-      when(
-        () => imageRepository.saveImage(compressedImage.path, id: id),
-      ).thenAnswer((_) => Future.value());
-
-      final bloc = MockKeyMetasCubit();
-      whenListen(
-        bloc,
-        Stream.value(
-          KeyMetasLoadOnSuccess([
-            GiftKeyMetaWithImage(meta: giftKey, image: compressedImage),
-          ]),
-        ),
-        initialState: const KeyMetasLoadOnSuccess([]),
-      );
-      when(() => imageRepository.imageFile(id)).thenReturn(compressedImage);
-
-      final goRouter = GoRouter(
-        initialLocation: '/add-key',
-        routes: [
-          GoRoute(
-            path: '/',
-            builder: (_, _) => const Scaffold(),
-            routes: [
-              GoRoute(path: 'add-key', builder: (_, _) => const AddKeyPage()),
-            ],
-          ),
-        ],
-      );
-
-      final textFormFields = find.byType(CustomTextFormField);
-      await withClock(.fixed(DateTime(2025)), () async {
-        final widget = BlocProvider<KeyMetasCubit>(
-          create: (_) => bloc,
-          child: MaterialApp.router(theme: theme, routerConfig: goRouter),
-        );
-        await tester.pumpWidget(
-          TranslationProvider(child: widget),
-        );
-        await tester.tap(find.byType(ImagePickerButton));
-        await tester.pump();
-
-        await tester.enterText(textFormFields.first, name);
-
-        await tester.tap(find.byType(DateFormField));
-        await tester.pump();
-      });
-
-      await tester.tap(
-        find.descendant(
-          of: find.byType(DatePickerDialog),
-          matching: find.text('1'),
-        ),
-      );
+    await withClock(.fixed(DateTime(2025, 1, 31)), () async {
+      await pump(tester);
+      await tester.enterText(fields.first, 'Name');
+      await tester.tap(find.byType(DateFormField));
       await tester.pump();
-      await tester.tap(find.text('OK'));
-      await tester.pump();
-
-      await tester.enterText(textFormFields.at(1), aid);
-      await tester.enterText(textFormFields.at(2), password);
-
-      await tester.tap(find.byType(FilledButton));
-      await tester.pump();
-
-      expect(goRouter.canPop(), false);
-      verify(imageRepository.pickImageFromGallery).called(1);
-      verify(
-        () => imageRepository.compressImage(image.path, minWidth: screenWidth),
-      ).called(1);
-      verify(
-        () => keyRepository.saveKey(
-          name: name,
-          birthday: birthday,
-          aid: aid,
-          password: password,
-        ),
-      ).called(1);
-      verify(
-        () => imageRepository.saveImage(compressedImage.path, id: id),
-      ).called(1);
     });
+    await tester.tap(
+      find.descendant(
+        of: find.byType(DatePickerDialog),
+        matching: find.text('1'),
+      ),
+    );
+    await tester.tap(find.text('OK'));
+    await tester.pump();
+    await tester.enterText(fields.at(1), 'F000000001');
+    await tester.enterText(fields.at(2), '1234');
+    await tester.tap(find.byType(FilledButton));
 
-    testWidgets('shows snack bar on error.', (tester) async {
-      when(imageRepository.pickImageFromGallery).thenAnswer((_) async => image);
-      when(
-        () => imageRepository.compressImage(image.path, minWidth: screenWidth),
-      ).thenAnswer((_) async => compressedImage);
-      when(
-        () => keyRepository.saveKey(
-          name: name,
-          birthday: birthday,
-          aid: aid,
-          password: password,
-        ),
-      ).thenThrow(const KeyStorageException());
-
-      final textFormFields = find.byType(CustomTextFormField);
-      await withClock(.fixed(DateTime(2025)), () async {
-        final widget = MaterialApp(theme: theme, home: const AddKeyPage());
-        await tester.pumpWidget(
-          TranslationProvider(child: widget),
-        );
-
-        await tester.tap(find.byType(ImagePickerButton).first);
-        await tester.pump();
-
-        await tester.enterText(textFormFields.first, name);
-
-        await tester.tap(find.byType(DateFormField));
-        await tester.pump();
-      });
-
-      await tester.tap(
-        find.descendant(
-          of: find.byType(DatePickerDialog),
-          matching: find.text('1'),
-        ),
-      );
-      await tester.pump();
-      await tester.tap(find.text('OK'));
-      await tester.pump();
-
-      await tester.enterText(textFormFields.at(1), aid);
-      await tester.enterText(textFormFields.at(2), password);
-
-      await tester.tap(find.byType(FilledButton));
-      await tester.pump();
-
-      final snackBar = find.byType(SnackBar);
-      expect(snackBar, findsOneWidget);
-      final snackBarWidget = tester.widget<SnackBar>(snackBar);
-      expect(snackBarWidget.backgroundColor, theme.colorScheme.error);
-
-      verify(imageRepository.pickImageFromGallery).called(1);
+    expect(
       verify(
-        () => imageRepository.compressImage(
-          image.path,
-          minWidth: any(named: 'minWidth'),
+        () => keyFormCubit.add(
+          imagePath: pickedImage.path,
+          name: 'Name',
+          birthday: DateTime(2025),
+          aid: 'F000000001',
+          password: '1234',
         ),
-      ).called(1);
-      verify(
-        () => keyRepository.saveKey(
-          name: name,
-          birthday: birthday,
-          aid: aid,
-          password: password,
-        ),
-      ).called(1);
-      verifyNever(
-        () => imageRepository.saveImage(compressedImage.path, id: id),
-      );
-    });
+      ).callCount,
+      1,
+    );
+  });
+
+  testWidgets('closes and drops the cached image after saving.', (
+    tester,
+  ) async {
+    final image = FileImage(savedImage);
+    imageCache.putIfAbsent(
+      image,
+      () => OneFrameImageStreamCompleter(Completer<ImageInfo>().future),
+    );
+    whenListen(
+      keyFormCubit,
+      Stream.value(KeyFormLoadOnSuccess(saved)),
+      initialState: const KeyFormLoadInProgress(),
+    );
+
+    await pump(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('home'), findsOneWidget);
+    expect(imageCache.statusForKey(image).untracked, isTrue);
+  });
+
+  testWidgets('stays open and shows an error when saving fails.', (
+    tester,
+  ) async {
+    whenListen(
+      keyFormCubit,
+      Stream.value(const KeyFormLoadOnFailure()),
+      initialState: const KeyFormLoadInProgress(),
+    );
+
+    await pump(tester);
+    await tester.pump();
+
+    expect(find.byType(AddKeyPage), findsOneWidget);
+    expect(find.byType(SnackBar), findsOneWidget);
   });
 }
