@@ -11,30 +11,54 @@ import '../../../../mocks.dart';
 import '../../../../utils.dart';
 
 void main() {
-  testWidgets('show returns correctly.', (tester) async {
-    final cubit = MockThemeModeHydratedValueCubit();
-    whenListen(
+  final cubit = MockThemeModeHydratedValueCubit();
+
+  setUpAll(() => registerFallbackValue(ThemeMode.system));
+
+  setUp(
+    () => whenListen(
       cubit,
       const Stream<ThemeMode>.empty(),
       initialState: ThemeMode.light,
-    );
-    when(cubit.close).thenAnswer((_) => Future.value());
+    ),
+  );
 
-    final widget = BlocProvider<ThemeModeHydratedValueCubit>(
-      create: (_) => cubit,
-      child: TestGoRouter(
-        onTestSetup: (context) => WidgetsBinding.instance.addPostFrameCallback(
-          (_) => SettingsDesignDialog.show(context, .light),
+  tearDown(() => reset(cubit));
+
+  Future<void> showDialog(WidgetTester tester) async {
+    await tester.pumpWidget(
+      TranslationProvider(
+        child: BlocProvider<ThemeModeHydratedValueCubit>.value(
+          value: cubit,
+          child: TestGoRouter(
+            onTestSetup: (context) =>
+                WidgetsBinding.instance.addPostFrameCallback(
+                  (_) => SettingsDesignDialog.show(context, .light),
+                ),
+          ),
         ),
       ),
     );
-    await tester.pumpWidget(
-      TranslationProvider(child: widget),
+    await tester.pump();
+  }
+
+  // ignore: missing-test-assertion, verify is sufficient.
+  testWidgets('show saves the picked theme mode on confirm.', (tester) async {
+    await showDialog(tester);
+    await tester.tap(
+      find.text(AppLocale.en.translations.pages.settings.dialogs.design.dark),
     );
     await tester.pump();
     await tester.tap(find.byType(TextButton).last);
 
-    expect(cubit.state, ThemeMode.light);
-    verify(() => cubit.update(.light)).called(1);
+    verify(() => cubit.update(.dark)).called(1);
+  });
+
+  // ignore: missing-test-assertion, verify is sufficient.
+  testWidgets('show does nothing on cancel.', (tester) async {
+    await showDialog(tester);
+    await tester.tap(find.byType(TextButton).first);
+
+    verifyNever(() => cubit.update(any()));
   });
 }

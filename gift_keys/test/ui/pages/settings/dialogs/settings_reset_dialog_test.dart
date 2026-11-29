@@ -11,30 +11,47 @@ import '../../../../mocks.dart';
 import '../../../../utils.dart';
 
 void main() {
-  // ignore: missing-test-assertion, verify is sufficient.
-  testWidgets('show returns correctly.', (tester) async {
-    final cubit = MockSettingsCubit();
+  final cubit = MockSettingsCubit();
+
+  setUp(() {
     whenListen(
       cubit,
       const Stream<SettingsState>.empty(),
       initialState: const SettingsInitial(version: '1.0.0'),
     );
     when(cubit.resetKeys).thenAnswer((_) => Future<void>.value());
+  });
 
-    final widget = BlocProvider<SettingsCubit>(
-      create: (_) => cubit,
-      child: TestGoRouter(
-        onTestSetup: (context) => WidgetsBinding.instance.addPostFrameCallback(
-          (_) => SettingsResetDialog.show(context),
+  tearDown(() => reset(cubit));
+
+  Future<void> showDialog(WidgetTester tester) async {
+    await tester.pumpWidget(
+      TranslationProvider(
+        child: BlocProvider<SettingsCubit>.value(
+          value: cubit,
+          child: TestGoRouter(
+            onTestSetup: (context) => WidgetsBinding.instance
+                .addPostFrameCallback((_) => SettingsResetDialog.show(context)),
+          ),
         ),
       ),
     );
-    await tester.pumpWidget(
-      TranslationProvider(child: widget),
-    );
     await tester.pump();
+  }
+
+  // ignore: missing-test-assertion, verify is sufficient.
+  testWidgets('show resets the keys on confirm.', (tester) async {
+    await showDialog(tester);
     await tester.tap(find.byType(TextButton).last);
 
     verify(cubit.resetKeys).called(1);
+  });
+
+  // ignore: missing-test-assertion, verify is sufficient.
+  testWidgets('show does nothing on cancel.', (tester) async {
+    await showDialog(tester);
+    await tester.tap(find.byType(TextButton).first);
+
+    verifyNever(cubit.resetKeys);
   });
 }

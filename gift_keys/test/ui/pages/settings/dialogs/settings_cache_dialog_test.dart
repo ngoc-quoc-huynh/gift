@@ -1,8 +1,6 @@
+import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/domain/use_cases/clear_cache_use_case.dart';
-import 'package:gift_keys/domain/use_cases/load_app_version_use_case.dart';
-import 'package:gift_keys/domain/use_cases/open_uri_use_case.dart';
 import 'package:gift_keys/ui/blocs/settings/settings_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/pages/settings/dialogs/settings_cache_dialog.dart';
@@ -13,37 +11,47 @@ import '../../../../mocks.dart';
 import '../../../../utils.dart';
 
 void main() {
-  final launcherRepository = MockLauncherRepository();
-  final imageRepository = MockImageRepository();
+  final cubit = MockSettingsCubit();
 
-  // ignore: missing-test-assertion, verify is sufficient.
-  testWidgets('show returns correctly.', (tester) async {
-    when(imageRepository.clearCache).thenAnswer((_) => Future<void>.value());
-
-    final appInfoRepository = MockAppInfoRepository();
-    when(() => appInfoRepository.version).thenReturn('1.0.0');
-    final cubit = SettingsCubit(
-      ClearCacheUseCase(imageRepository),
-      OpenUriUseCase(launcherRepository),
-      MockResetKeysUseCase(),
-      LoadAppVersionUseCase(appInfoRepository),
+  setUp(() {
+    whenListen(
+      cubit,
+      const Stream<SettingsState>.empty(),
+      initialState: const SettingsInitial(version: '1.0.0'),
     );
-    addTearDown(cubit.close);
+    when(cubit.clearCache).thenAnswer((_) => Future<void>.value());
+  });
 
-    final widget = BlocProvider<SettingsCubit>.value(
-      value: cubit,
-      child: TestGoRouter(
-        onTestSetup: (context) => WidgetsBinding.instance.addPostFrameCallback(
-          (_) => SettingsCacheDialog.show(context),
+  tearDown(() => reset(cubit));
+
+  Future<void> showDialog(WidgetTester tester) async {
+    await tester.pumpWidget(
+      TranslationProvider(
+        child: BlocProvider<SettingsCubit>.value(
+          value: cubit,
+          child: TestGoRouter(
+            onTestSetup: (context) => WidgetsBinding.instance
+                .addPostFrameCallback((_) => SettingsCacheDialog.show(context)),
+          ),
         ),
       ),
     );
-    await tester.pumpWidget(
-      TranslationProvider(child: widget),
-    );
     await tester.pump();
+  }
+
+  // ignore: missing-test-assertion, verify is sufficient.
+  testWidgets('show clears the cache on confirm.', (tester) async {
+    await showDialog(tester);
     await tester.tap(find.byType(TextButton).last);
 
-    verify(imageRepository.clearCache).called(1);
+    verify(cubit.clearCache).called(1);
+  });
+
+  // ignore: missing-test-assertion, verify is sufficient.
+  testWidgets('show does nothing on cancel.', (tester) async {
+    await showDialog(tester);
+    await tester.tap(find.byType(TextButton).first);
+
+    verifyNever(cubit.clearCache);
   });
 }

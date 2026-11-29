@@ -12,30 +12,56 @@ import '../../../../mocks.dart';
 import '../../../../utils.dart';
 
 void main() {
-  testWidgets('show returns correctly.', (tester) async {
-    final cubit = MockLanguageOptionHydratedValueCubit();
-    whenListen(
+  final cubit = MockLanguageOptionHydratedValueCubit();
+
+  setUpAll(() => registerFallbackValue(LanguageOption.system));
+
+  setUp(
+    () => whenListen(
       cubit,
       const Stream<LanguageOption>.empty(),
       initialState: LanguageOption.english,
-    );
-    when(cubit.close).thenAnswer((_) => Future.value());
+    ),
+  );
 
-    final widget = BlocProvider<LanguageOptionHydratedValueCubit>(
-      create: (_) => cubit,
-      child: TestGoRouter(
-        onTestSetup: (context) => WidgetsBinding.instance.addPostFrameCallback(
-          (_) => SettingsLanguageDialog.show(context, .english),
+  tearDown(() => reset(cubit));
+
+  Future<void> showDialog(WidgetTester tester) async {
+    await tester.pumpWidget(
+      TranslationProvider(
+        child: BlocProvider<LanguageOptionHydratedValueCubit>.value(
+          value: cubit,
+          child: TestGoRouter(
+            onTestSetup: (context) =>
+                WidgetsBinding.instance.addPostFrameCallback(
+                  (_) => SettingsLanguageDialog.show(context, .english),
+                ),
+          ),
         ),
       ),
     );
-    await tester.pumpWidget(
-      TranslationProvider(child: widget),
+    await tester.pump();
+  }
+
+  // ignore: missing-test-assertion, verify is sufficient.
+  testWidgets('show saves the picked language on confirm.', (tester) async {
+    await showDialog(tester);
+    await tester.tap(
+      find.text(
+        AppLocale.en.translations.pages.settings.dialogs.language.german,
+      ),
     );
     await tester.pump();
     await tester.tap(find.byType(TextButton).last);
 
-    expect(cubit.state, LanguageOption.english);
-    verify(() => cubit.update(.english)).called(1);
+    verify(() => cubit.update(.german)).called(1);
+  });
+
+  // ignore: missing-test-assertion, verify is sufficient.
+  testWidgets('show does nothing on cancel.', (tester) async {
+    await showDialog(tester);
+    await tester.tap(find.byType(TextButton).first);
+
+    verifyNever(() => cubit.update(any()));
   });
 }
