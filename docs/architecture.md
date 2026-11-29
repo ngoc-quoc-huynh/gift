@@ -4,11 +4,11 @@ Three layers. Dependencies point toward `domain`.
 
 ## Layers
 
-| Layer            | Contains                                                      | May import                                                                                              |
-|------------------|---------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
-| `domain`         | models, repository interfaces, use cases, exceptions          | Dart SDK, pure Dart packages (`equatable`, `collection`, `meta`, `clock`, `file`)                       |
-| `infrastructure` | repository implementations, DTOs                              | `domain`, any package or plugin (not `ui`)                                                              |
-| `ui`             | cubits, blocs, pages, widgets, router, utils, resources, i18n | `domain`, Flutter, bloc, `material_ui`, `injector.dart` (only in `main.dart` and `BlocProvider.create`) |
+| Layer            | Contains                                                      | May import                                                                                                                            |
+|------------------|---------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------|
+| `domain`         | models, repository interfaces, use cases, exceptions          | Dart SDK, pure Dart packages (`equatable`, `collection`, `meta`, `clock`, `file`)                                                     |
+| `infrastructure` | repository implementations, DTOs                              | `domain`, any package or plugin (not `ui`)                                                                                            |
+| `ui`             | cubits, blocs, pages, widgets, router, utils, resources, i18n | `domain`, Flutter, bloc, `material_ui`, `file` (types from `domain`), `injector.dart` (only in `main.dart` and `BlocProvider.create`) |
 
 `injector.dart` is the only file that knows all layers.
 
@@ -57,7 +57,8 @@ belongs in its building block.
 
 **Repository:** Interface named after the domain concept (`<Concept>Repository`), implementation prefixed with its
 technology (`<Technology><Concept>Repository`). Converts DTOs to models, logs failures, and translates every technical
-error to an `AppException`. Streams emit the current value on listen.
+error to an `AppException`. Streams emit the current value on listen. Repositories depend only on `LoggerRepository`; use
+cases combine them.
 
 **DTO:** Suffix `Dto`, `Equatable`. Fields plus `fromJson` and `toDomain`; `toJson` and `fromDomain` only when a write
 goes through the DTO. `fromJson` validates with pattern matching and throws `FormatException`.
@@ -69,7 +70,8 @@ single `call()`. Depends on repository interfaces only. Use cases, cubits and bl
 mock them.
 
 **Cubit / bloc:** Cubit by default. Bloc when events need a transformer (`droppable`, `restartable`, debounce), e.g. NFC
-streams. Receives use cases via constructor. Emits sealed states and catches `AppException` subtypes. Text, navigation
+streams. Receives use cases via constructor. Exposes only state: public methods are actions that emit states and return
+no data. Emits sealed states and catches `AppException` subtypes. Text, navigation
 and `BuildContext` stay in the UI. Cubits communicate only through repository streams. UI preferences (theme,
 language) use `HydratedCubit` directly, without use case or repository. Their types live in `ui/blocs/` (e.g.
 `LanguageOption`), or come from Flutter (e.g. `ThemeMode`).
