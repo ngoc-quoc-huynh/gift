@@ -10,12 +10,18 @@ class LanguageOptionHydratedValueCubit()
     extends HydratedValueCubit<LanguageOption> {
   this : super(.system);
 
+  // Fixed, because the default runtimeType name changes under obfuscation.
   @override
-  LanguageOption? fromJson(Map<String, dynamic> json) =>
-      LanguageOption.values.byName(json['option'] as String);
+  String get storagePrefix => 'LanguageOptionHydratedValueCubit';
 
   @override
-  Map<String, dynamic>? toJson(LanguageOption option) => {
+  LanguageOption? fromJson(Map<String, dynamic> json) => switch (json) {
+    {'option': final String name} => LanguageOption.values.asNameMap()[name],
+    _ => null,
+  };
+
+  @override
+  Map<String, dynamic> toJson(LanguageOption option) => {
     'option': option.name,
   };
 }
@@ -23,12 +29,18 @@ class LanguageOptionHydratedValueCubit()
 class ThemeModeHydratedValueCubit() extends HydratedValueCubit<ThemeMode> {
   this : super(.system);
 
+  // Fixed, because the default runtimeType name changes under obfuscation.
   @override
-  ThemeMode? fromJson(Map<String, dynamic> json) =>
-      ThemeMode.values.byName(json['theme_mode'] as String);
+  String get storagePrefix => 'ThemeModeHydratedValueCubit';
 
   @override
-  Map<String, dynamic>? toJson(ThemeMode themeMode) => {
+  ThemeMode? fromJson(Map<String, dynamic> json) => switch (json) {
+    {'theme_mode': final String name} => ThemeMode.values.asNameMap()[name],
+    _ => null,
+  };
+
+  @override
+  Map<String, dynamic> toJson(ThemeMode themeMode) => {
     'theme_mode': themeMode.name,
   };
 }
