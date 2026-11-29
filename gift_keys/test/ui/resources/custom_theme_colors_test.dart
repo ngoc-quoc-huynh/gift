@@ -15,60 +15,61 @@ void main() {
   group('copyWith', () {
     test(
       'returns correctly if nothing is provided.',
-      () => expect(
-        const CustomThemeColors().copyWith(),
-        const CustomThemeColors(),
-      ),
+      () => expect(const CustomThemeColors().copyWith().success, Colors.green),
     );
 
     test(
       'returns correctly if success is provided.',
       () => expect(
-        const CustomThemeColors().copyWith(success: Colors.red),
-        const CustomThemeColors(success: Colors.red),
+        const CustomThemeColors().copyWith(success: Colors.red).success,
+        Colors.red,
       ),
     );
   });
 
   group('lerp', () {
-    test(
-      'returns same instance if other is null.',
-      () => expect(
-        const CustomThemeColors().lerp(null, 0),
-        const CustomThemeColors(),
-      ),
-    );
+    test('returns same instance if other is null.', () {
+      const customThemeColors = CustomThemeColors();
+
+      expect(customThemeColors.lerp(null, 0), same(customThemeColors));
+    });
 
     test(
       'returns original if lerp is 0.',
       () => expect(
-        const CustomThemeColors().lerp(
-          const CustomThemeColors(success: Colors.red),
-          0,
-        ),
-        const CustomThemeColors(),
+        const CustomThemeColors()
+            .lerp(
+              const CustomThemeColors(success: Colors.red),
+              0,
+            )
+            .success,
+        isSameColorAs(Colors.green),
       ),
     );
 
     test(
       'returns interpolated if lerp is 0.5.',
       () => expect(
-        const CustomThemeColors().lerp(
-          const CustomThemeColors(success: Colors.red),
-          0.5,
-        ),
-        const CustomThemeColors(success: Color(0xFFA07943)),
+        const CustomThemeColors()
+            .lerp(
+              const CustomThemeColors(success: Colors.red),
+              0.5,
+            )
+            .success,
+        isSameColorAs(const Color(0xFFA07943)),
       ),
     );
 
     test(
       'returns other if lerp is 1.',
       () => expect(
-        const CustomThemeColors().lerp(
-          const CustomThemeColors(success: Colors.red),
-          1,
-        ),
-        const CustomThemeColors(success: Colors.red),
+        const CustomThemeColors()
+            .lerp(
+              const CustomThemeColors(success: Colors.red),
+              1,
+            )
+            .success,
+        isSameColorAs(Colors.red),
       ),
     );
   });

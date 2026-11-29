@@ -9,7 +9,7 @@ void main() {
       const customColors = CustomThemeColors();
       final themeData = ThemeData(extensions: const [customColors]);
 
-      expect(themeData.customColors, customColors);
+      expect(themeData.customColors, same(customColors));
     });
   });
 }
