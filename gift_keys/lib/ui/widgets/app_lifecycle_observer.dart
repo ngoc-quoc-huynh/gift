@@ -10,12 +10,15 @@ class const AppLifecycleObserver({
 }
 
 class _AppLifecycleObserverState() extends State<AppLifecycleObserver> {
-  late AppLifecycleListener _listener;
+  late final AppLifecycleListener _listener;
 
   @override
   void initState() {
     super.initState();
-    _listener = AppLifecycleListener(onResume: widget.onResume);
+    // Calls the current widget's callback, so a rebuild with a new one counts.
+    _listener = AppLifecycleListener(
+      onResume: () => widget.onResume?.call(),
+    );
   }
 
   @override
