@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
+import 'package:gift_keys/ui/resources/sizes.dart';
 import 'package:gift_keys/ui/widgets/dialog/dialog.dart';
 import 'package:gift_keys/ui/widgets/dialog/radio_dialog_option.dart';
 import 'package:material_ui/material_ui.dart';
@@ -43,4 +44,43 @@ void main() {
       expect(result, 1);
     });
   });
+  for (final (name, dialog) in [
+    (
+      'alert',
+      const CustomDialog.alert(
+        title: 'Title',
+        content: Text('Content'),
+        actions: [.cancel()],
+      ),
+    ),
+    (
+      'normal',
+      const CustomDialog.normal(
+        title: 'Title',
+        content: Text('Content'),
+        action: SizedBox(),
+      ),
+    ),
+  ]) {
+    testWidgets('$name pads its content horizontally.', (tester) async {
+      await tester.pumpWidget(
+        TranslationProvider(child: MaterialApp(home: dialog)),
+      );
+
+      expect(
+        find.ancestor(
+          of: find.text('Content'),
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is Padding &&
+                widget.padding ==
+                    const EdgeInsets.symmetric(
+                      horizontal: Sizes.horizontalPadding,
+                    ),
+          ),
+        ),
+        findsOneWidget,
+      );
+    });
+  }
 }

@@ -39,6 +39,10 @@ sealed class const CustomDialog({super.key}) extends StatelessWidget {
     right: Sizes.horizontalPadding,
   );
 
+  static const _textPadding = EdgeInsets.symmetric(
+    horizontal: Sizes.horizontalPadding,
+  );
+
   @protected
   static const contentPadding = EdgeInsets.only(
     top: Sizes.verticalPadding,
@@ -58,7 +62,9 @@ final class const _Alert({
       contentPadding: CustomDialog.contentPadding,
       titlePadding: CustomDialog.titlePadding,
       title: Text(title),
-      content: ResponsiveBox(child: content),
+      content: ResponsiveBox(
+        child: Padding(padding: CustomDialog._textPadding, child: content),
+      ),
       actions: actions,
     );
   }
@@ -79,7 +85,9 @@ final class const _Normal({
         mainAxisAlignment: .spaceBetween,
         children: [Text(title), const CloseButton()],
       ),
-      content: ResponsiveBox(child: content),
+      content: ResponsiveBox(
+        child: Padding(padding: CustomDialog._textPadding, child: content),
+      ),
       actionsAlignment: .center,
       actionsPadding: context.dialogTheme.actionsPadding?.add(
         const EdgeInsets.only(bottom: Sizes.verticalPadding / 2),
