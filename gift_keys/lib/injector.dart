@@ -119,8 +119,10 @@ final class const Injector._() {
     ..registerFactory(() => ImageCubit(instance()))
     ..registerFactory(() => KeyCubit(instance()))
     ..registerFactory(() => KeyFormCubit(instance(), instance(), instance()))
-    ..registerFactory(() => KeyMetasCubit(instance(), instance()))
+    ..registerFactory(() => KeyMetasCubit(instance()))
     ..registerFactory(() => NfcDiscoveryBloc(instance(), instance()))
     ..registerFactory(() => NfcStatusCubit(instance()))
-    ..registerFactory(() => SettingsCubit(instance(), instance(), instance()));
+    ..registerFactory(
+      () => SettingsCubit(instance(), instance(), instance(), instance()),
+    );
 }

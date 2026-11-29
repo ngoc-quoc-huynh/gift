@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/ui/blocs/hydrated_value/hydrated_value_cubit.dart';
-import 'package:gift_keys/ui/blocs/key_metas/key_metas_cubit.dart';
 import 'package:gift_keys/ui/blocs/language_option.dart';
 import 'package:gift_keys/ui/blocs/settings/settings_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
@@ -80,14 +79,10 @@ class const SettingsPage({super.key}) extends StatelessWidget {
                       title: translations.cache,
                       onTap: () => unawaited(SettingsCacheDialog.show(context)),
                     ),
-                    BlocListener<KeyMetasCubit, KeyMetasState>(
-                      listener: _onKeysStateChanged,
-                      child: SettingsItem(
-                        icon: Icons.restart_alt,
-                        title: translations.reset,
-                        onTap: () =>
-                            unawaited(SettingsResetDialog.show(context)),
-                      ),
+                    SettingsItem(
+                      icon: Icons.restart_alt,
+                      title: translations.reset,
+                      onTap: () => unawaited(SettingsResetDialog.show(context)),
                     ),
                   ],
                 ),
@@ -137,19 +132,6 @@ class const SettingsPage({super.key}) extends StatelessWidget {
         context.t.pages.settings.designUpdate,
       );
 
-  void _onKeysStateChanged(BuildContext context, KeyMetasState state) =>
-      switch (state) {
-        KeyMetasResetOnSuccess() => CustomSnackBar.showSuccess(
-          context,
-          context.t.pages.settings.resetUpdate,
-        ),
-        KeyMetasResetOnFailure() => CustomSnackBar.showError(
-          context,
-          context.t.general.error,
-        ),
-        _ => null,
-      };
-
   void _onSettingsStateChanged(BuildContext context, SettingsState state) =>
       switch (state) {
         SettingsInitial() => null,
@@ -157,8 +139,13 @@ class const SettingsPage({super.key}) extends StatelessWidget {
           context,
           context.t.pages.settings.cacheUpdate,
         ),
+        SettingsResetOnSuccess() => CustomSnackBar.showSuccess(
+          context,
+          context.t.pages.settings.resetUpdate,
+        ),
         SettingsCacheOnFailure() ||
-        SettingsFeedbackOnFailure() => CustomSnackBar.showError(
+        SettingsFeedbackOnFailure() ||
+        SettingsResetOnFailure() => CustomSnackBar.showError(
           context,
           context.t.general.error,
         ),

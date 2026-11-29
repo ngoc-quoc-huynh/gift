@@ -96,6 +96,25 @@ void main() {
     await repository.deleteAllKeys();
   });
 
+  test('watchKeyMetas emits an empty list after deleteAllKeys.', () async {
+    await repository.saveKey(
+      name: 'name',
+      birthday: .utc(2025),
+      aid: 'F000000001',
+      password: '1234',
+    );
+    final metas = StreamIterator(repository.watchKeyMetas());
+    addTearDown(metas.cancel);
+
+    expect(await metas.moveNext(), isTrue);
+    expect(metas.current, hasLength(1));
+
+    await repository.deleteAllKeys();
+
+    expect(await metas.moveNext(), isTrue);
+    expect(metas.current, isEmpty);
+  });
+
   test(
     'withoutParameters drops statement parameters from SqliteException.',
     () {

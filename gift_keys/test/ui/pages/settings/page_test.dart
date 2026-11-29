@@ -2,7 +2,6 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/ui/blocs/hydrated_value/hydrated_value_cubit.dart';
-import 'package:gift_keys/ui/blocs/key_metas/key_metas_cubit.dart';
 import 'package:gift_keys/ui/blocs/language_option.dart';
 import 'package:gift_keys/ui/blocs/settings/settings_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
@@ -29,7 +28,6 @@ void main() {
   when(themeModeCubit.close).thenAnswer((_) => Future.value());
   final languageOptionCubit = MockLanguageOptionHydratedValueCubit();
   when(languageOptionCubit.close).thenAnswer((_) => Future.value());
-  final keyMetasBloc = MockKeyMetasCubit();
   final settingsCubit = MockSettingsCubit();
   whenListen(
     settingsCubit,
@@ -42,7 +40,6 @@ void main() {
       BlocProvider<LanguageOptionHydratedValueCubit>(
         create: (_) => languageOptionCubit,
       ),
-      BlocProvider<KeyMetasCubit>(create: (_) => keyMetasBloc),
       BlocProvider<SettingsCubit>.value(value: settingsCubit),
     ],
     child: const SettingsPage(),
@@ -65,11 +62,6 @@ void main() {
       languageOptionCubit,
       const Stream<LanguageOption>.empty(),
       initialState: LanguageOption.english,
-    );
-    whenListen(
-      keyMetasBloc,
-      const Stream<KeyMetasState>.empty(),
-      initialState: const KeyMetasLoadOnSuccess([]),
     );
 
     testWidgets('shows SettingsDesignDialog correctly.', (tester) async {
@@ -166,11 +158,6 @@ void main() {
         Stream.value(LanguageOption.german),
         initialState: LanguageOption.english,
       );
-      whenListen(
-        keyMetasBloc,
-        const Stream<KeyMetasState>.empty(),
-        initialState: const KeyMetasLoadOnSuccess([]),
-      );
 
       await tester.pumpWidget(
         TranslationProvider(child: app),
@@ -197,11 +184,6 @@ void main() {
         languageOptionCubit,
         Stream.value(LanguageOption.german),
         initialState: LanguageOption.english,
-      );
-      whenListen(
-        keyMetasBloc,
-        const Stream<KeyMetasState>.empty(),
-        initialState: const KeyMetasLoadOnSuccess([]),
       );
 
       // Switches the locale first, like the app does.
@@ -234,11 +216,6 @@ void main() {
         const Stream<LanguageOption>.empty(),
         initialState: LanguageOption.english,
       );
-      whenListen(
-        keyMetasBloc,
-        const Stream<KeyMetasState>.empty(),
-        initialState: const KeyMetasLoadOnSuccess([]),
-      );
 
       await tester.pumpWidget(
         TranslationProvider(child: app),
@@ -249,66 +226,6 @@ void main() {
       expect(snackBar, findsOneWidget);
       final snackBarWidget = tester.widget<SnackBar>(snackBar);
       expect(snackBarWidget.backgroundColor, theme.customColors.success);
-    });
-
-    testWidgets('shows success snack bar when keys are reset.', (
-      tester,
-    ) async {
-      whenListen(
-        themeModeCubit,
-        const Stream<ThemeMode>.empty(),
-        initialState: ThemeMode.light,
-      );
-      whenListen(
-        languageOptionCubit,
-        const Stream<LanguageOption>.empty(),
-        initialState: LanguageOption.english,
-      );
-      whenListen(
-        keyMetasBloc,
-        Stream.value(const KeyMetasResetOnSuccess([])),
-        initialState: const KeyMetasLoadOnSuccess([]),
-      );
-
-      await tester.pumpWidget(
-        TranslationProvider(child: app),
-      );
-      await tester.pump();
-
-      final snackBar = find.byType(SnackBar);
-      expect(snackBar, findsOneWidget);
-      final snackBarWidget = tester.widget<SnackBar>(snackBar);
-      expect(snackBarWidget.backgroundColor, theme.customColors.success);
-    });
-
-    testWidgets('shows error snack bar when keys state changes.', (
-      tester,
-    ) async {
-      whenListen(
-        themeModeCubit,
-        const Stream<ThemeMode>.empty(),
-        initialState: ThemeMode.light,
-      );
-      whenListen(
-        languageOptionCubit,
-        const Stream<LanguageOption>.empty(),
-        initialState: LanguageOption.english,
-      );
-      whenListen(
-        keyMetasBloc,
-        Stream.value(const KeyMetasResetOnFailure([])),
-        initialState: const KeyMetasLoadOnSuccess([]),
-      );
-
-      await tester.pumpWidget(
-        TranslationProvider(child: app),
-      );
-      await tester.pump();
-
-      final snackBar = find.byType(SnackBar);
-      expect(snackBar, findsOneWidget);
-      final snackBarWidget = tester.widget<SnackBar>(snackBar);
-      expect(snackBarWidget.backgroundColor, theme.colorScheme.error);
     });
 
     for (final (description, state, color) in [
@@ -327,6 +244,16 @@ void main() {
         const SettingsFeedbackOnFailure(version: '1.0.0'),
         theme.colorScheme.error,
       ),
+      (
+        'success snack bar when keys are reset',
+        const SettingsResetOnSuccess(version: '1.0.0'),
+        theme.customColors.success,
+      ),
+      (
+        'error snack bar when keys cannot be reset',
+        const SettingsResetOnFailure(version: '1.0.0'),
+        theme.colorScheme.error,
+      ),
     ]) {
       testWidgets('shows $description.', (tester) async {
         whenListen(
@@ -338,11 +265,6 @@ void main() {
           languageOptionCubit,
           const Stream<LanguageOption>.empty(),
           initialState: LanguageOption.english,
-        );
-        whenListen(
-          keyMetasBloc,
-          const Stream<KeyMetasState>.empty(),
-          initialState: const KeyMetasLoadOnSuccess([]),
         );
         whenListen(
           settingsCubit,

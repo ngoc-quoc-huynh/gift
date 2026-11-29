@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/exceptions/image_exception.dart';
+import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/exceptions/launcher_exception.dart';
 import 'package:gift_keys/ui/blocs/settings/settings_cubit.dart';
 import 'package:gift_keys/ui/resources/config.dart';
@@ -11,15 +12,18 @@ import '../../../mocks.dart';
 void main() {
   final clearCache = MockClearCacheUseCase();
   final openUri = MockOpenUriUseCase();
+  final resetKeys = MockResetKeysUseCase();
   final loadAppVersion = MockLoadAppVersionUseCase();
 
-  SettingsCubit build() => SettingsCubit(clearCache, openUri, loadAppVersion);
+  SettingsCubit build() =>
+      SettingsCubit(clearCache, openUri, resetKeys, loadAppVersion);
 
   setUp(() => when(loadAppVersion.call).thenReturn('1.0.0'));
 
   tearDown(() {
     reset(clearCache);
     reset(openUri);
+    reset(resetKeys);
     reset(loadAppVersion);
   });
 
@@ -103,6 +107,47 @@ void main() {
     expect: () => const [
       SettingsInitial(version: '1.0.0'),
       SettingsFeedbackOnFailure(version: '1.0.0'),
+    ],
+  );
+
+  blocTest<SettingsCubit, SettingsState>(
+    'resetKeys emits SettingsResetOnSuccess.',
+    setUp: () => when(resetKeys.call).thenAnswer((_) => Future<void>.value()),
+    build: build,
+    act: (cubit) => cubit.resetKeys(),
+    expect: () => const [SettingsResetOnSuccess(version: '1.0.0')],
+    verify: (_) => verify(resetKeys.call).called(1),
+  );
+
+  blocTest<SettingsCubit, SettingsState>(
+    'resetKeys emits SettingsResetOnFailure on AppException.',
+    setUp: () => when(resetKeys.call).thenThrow(const KeyStorageException()),
+    build: build,
+    act: (cubit) => cubit.resetKeys(),
+    expect: () => const [SettingsResetOnFailure(version: '1.0.0')],
+  );
+
+  blocTest<SettingsCubit, SettingsState>(
+    'resetKeys emits a repeated success again.',
+    setUp: () => when(resetKeys.call).thenAnswer((_) => Future<void>.value()),
+    build: build,
+    seed: () => const SettingsResetOnSuccess(version: '1.0.0'),
+    act: (cubit) => cubit.resetKeys(),
+    expect: () => const [
+      SettingsInitial(version: '1.0.0'),
+      SettingsResetOnSuccess(version: '1.0.0'),
+    ],
+  );
+
+  blocTest<SettingsCubit, SettingsState>(
+    'resetKeys emits a repeated failure again.',
+    setUp: () => when(resetKeys.call).thenThrow(const KeyStorageException()),
+    build: build,
+    seed: () => const SettingsResetOnFailure(version: '1.0.0'),
+    act: (cubit) => cubit.resetKeys(),
+    expect: () => const [
+      SettingsInitial(version: '1.0.0'),
+      SettingsResetOnFailure(version: '1.0.0'),
     ],
   );
 }

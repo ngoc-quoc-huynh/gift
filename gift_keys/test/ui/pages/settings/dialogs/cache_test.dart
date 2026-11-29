@@ -25,6 +25,7 @@ void main() {
     final cubit = SettingsCubit(
       ClearCacheUseCase(imageRepository),
       OpenUriUseCase(launcherRepository),
+      MockResetKeysUseCase(),
       LoadAppVersionUseCase(appInfoRepository),
     );
     addTearDown(cubit.close);

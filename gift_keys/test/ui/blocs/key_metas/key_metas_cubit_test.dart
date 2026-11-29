@@ -13,18 +13,14 @@ import '../../../mocks.dart';
 
 void main() {
   final watchKeyMetas = MockWatchKeyMetasUseCase();
-  final resetKeys = MockResetKeysUseCase();
   final meta = GiftKeyMetaWithImage(
     meta: GiftKeyMeta(id: 1, name: 'A', birthday: .utc(2025)),
     image: MemoryFileSystem().file('1.webp'),
   );
 
-  KeyMetasCubit build() => KeyMetasCubit(watchKeyMetas, resetKeys);
+  KeyMetasCubit build() => KeyMetasCubit(watchKeyMetas);
 
-  tearDown(() {
-    reset(watchKeyMetas);
-    reset(resetKeys);
-  });
+  tearDown(() => reset(watchKeyMetas));
 
   test(
     'initial state is KeyMetasLoadInProgress.',
@@ -77,48 +73,4 @@ void main() {
       },
     );
   });
-
-  group('reset', () {
-    blocTest<KeyMetasCubit, KeyMetasState>(
-      'emits KeyMetasResetOnSuccess even without keys.',
-      setUp: () => when(resetKeys.call).thenAnswer((_) => Future<void>.value()),
-      build: build,
-      seed: () => const KeyMetasLoadOnSuccess([]),
-      act: (cubit) => cubit.reset(),
-      expect: () => const [KeyMetasResetOnSuccess([])],
-      verify: (_) => verify(resetKeys.call).called(1),
-    );
-
-    blocTest<KeyMetasCubit, KeyMetasState>(
-      'emits KeyMetasResetOnFailure.',
-      setUp: () => when(resetKeys.call).thenThrow(const KeyStorageException()),
-      build: build,
-      seed: () => KeyMetasLoadOnSuccess([meta]),
-      act: (cubit) => cubit.reset(),
-      expect: () => [
-        KeyMetasResetOnFailure([meta]),
-      ],
-    );
-  });
-
-  blocTest<KeyMetasCubit, KeyMetasState>(
-    'reset failure keeps the list the stream emitted last.',
-    setUp: () {
-      final controller = StreamController<List<GiftKeyMetaWithImage>>();
-      addTearDown(controller.close);
-      when(watchKeyMetas.call).thenAnswer((_) => controller.stream);
-      when(resetKeys.call).thenAnswer((_) async {
-        controller.add([]);
-        await Future<void>.delayed(.zero);
-        throw const KeyStorageException();
-      });
-    },
-    build: build,
-    seed: () => KeyMetasLoadOnSuccess([meta]),
-    act: (cubit) async {
-      await cubit.watch();
-      await cubit.reset();
-    },
-    expect: () => const [KeyMetasLoadOnSuccess([]), KeyMetasResetOnFailure([])],
-  );
 }

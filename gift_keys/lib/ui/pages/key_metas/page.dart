@@ -19,7 +19,7 @@ class const KeyMetasPage({super.key}) extends StatelessWidget {
       body: BlocBuilder<KeyMetasCubit, KeyMetasState>(
         builder: (context, state) => switch (state) {
           KeyMetasLoadInProgress() => const LoadingIndicator(),
-          KeyMetasOperationState(:final metasWithImage) => _Body(
+          KeyMetasLoadOnSuccess(:final metasWithImage) => _Body(
             metasWithImage,
           ),
           KeyMetasLoadOnFailure() => const KeyMetasErrorView(),

@@ -17,3 +17,9 @@ final class const SettingsCacheOnFailure({required super.version})
 
 final class const SettingsFeedbackOnFailure({required super.version})
     extends SettingsState;
+
+final class const SettingsResetOnSuccess({required super.version})
+    extends SettingsState;
+
+final class const SettingsResetOnFailure({required super.version})
+    extends SettingsState;
