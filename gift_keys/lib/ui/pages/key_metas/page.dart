@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:file/file.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -42,6 +43,7 @@ class _BodyState() extends State<_Body> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       for (final metaWithImage in widget.metasWithImage) {
         unawaited(_precacheImage(context, metaWithImage.image));
       }
@@ -61,9 +63,10 @@ class _BodyState() extends State<_Body> {
       (metaWithImage) => !oldWidget.metasWithImage.contains(metaWithImage),
     );
     if (index >= 0) {
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => _onMetaChanged(widget.metasWithImage[index], index),
-      );
+      final metaWithImage = widget.metasWithImage[index];
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _onMetaChanged(metaWithImage, index);
+      });
     }
   }
 
@@ -112,7 +115,8 @@ class _BodyState() extends State<_Body> {
     unawaited(_precacheImage(context, metaWithImage.image));
     _controller.animateToItem(
       index + 1,
-      duration: Duration(milliseconds: 500 * (index + 1)),
+      // Farther keys scroll longer, capped so many keys stay quick.
+      duration: Duration(milliseconds: min(500 * (index + 1), 2000)),
       curve: Curves.easeInOut,
     );
   }
