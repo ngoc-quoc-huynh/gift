@@ -115,8 +115,8 @@ class UserCubit(final WatchUserUseCase _watchUser) extends Cubit<UserState> {
     _subscription = _watchUser(id).listen(
       (user) => emit(UserLoadOnSuccess(user)),
       onError: (Object error, StackTrace stackTrace) {
-        if (error is! AppException) Error.throwWithStackTrace(error, stackTrace);
         emit(const UserLoadOnFailure());
+        if (error is! AppException) Error.throwWithStackTrace(error, stackTrace);
       },
     );
   }
