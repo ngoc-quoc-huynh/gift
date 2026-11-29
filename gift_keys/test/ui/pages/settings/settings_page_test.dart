@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/hydrated_value/hydrated_value_cubit.dart';
 import 'package:gift_keys/ui/blocs/language_option.dart';
 import 'package:gift_keys/ui/blocs/settings/settings_cubit.dart';
@@ -22,37 +23,18 @@ import 'package:mocktail/mocktail.dart';
 import '../../../mocks.dart';
 
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-
   final themeModeCubit = MockThemeModeHydratedValueCubit();
-  when(themeModeCubit.close).thenAnswer((_) => Future.value());
   final languageOptionCubit = MockLanguageOptionHydratedValueCubit();
-  when(languageOptionCubit.close).thenAnswer((_) => Future.value());
   final settingsCubit = MockSettingsCubit();
-  whenListen(
-    settingsCubit,
-    const Stream<SettingsState>.empty(),
-    initialState: const SettingsInitial(version: '1.0.0'),
-  );
-  final widget = MultiBlocProvider(
-    providers: [
-      BlocProvider<ThemeModeHydratedValueCubit>(create: (_) => themeModeCubit),
-      BlocProvider<LanguageOptionHydratedValueCubit>(
-        create: (_) => languageOptionCubit,
-      ),
-      BlocProvider<SettingsCubit>.value(value: settingsCubit),
-    ],
-    child: const SettingsPage(),
+  final lightTheme = CustomTheme.lightTheme;
+
+  setUpAll(
+    () => Injector.instance.registerFactory<SettingsCubit>(() => settingsCubit),
   );
 
-  group('items', () {
-    final theme = CustomTheme.lightTheme;
-    final app = MaterialApp.router(
-      theme: theme,
-      routerConfig: GoRouter(
-        routes: [GoRoute(path: '/', builder: (context, state) => widget)],
-      ),
-    );
+  tearDownAll(Injector.instance.reset);
+
+  setUp(() {
     whenListen(
       themeModeCubit,
       const Stream<ThemeMode>.empty(),
@@ -63,77 +45,76 @@ void main() {
       const Stream<LanguageOption>.empty(),
       initialState: LanguageOption.english,
     );
+    whenListen(
+      settingsCubit,
+      const Stream<SettingsState>.empty(),
+      initialState: const SettingsInitial(version: '1.0.0'),
+    );
+    when(themeModeCubit.close).thenAnswer((_) => Future.value());
+    when(languageOptionCubit.close).thenAnswer((_) => Future.value());
+    when(settingsCubit.close).thenAnswer((_) => Future.value());
+  });
 
-    testWidgets('shows SettingsDesignDialog correctly.', (tester) async {
-      await tester.pumpWidget(
-        TranslationProvider(child: app),
-      );
-      await tester.tap(find.byIcon(Icons.brightness_6_rounded));
-      await tester.pump();
+  tearDown(() {
+    reset(themeModeCubit);
+    reset(languageOptionCubit);
+    reset(settingsCubit);
+  });
 
-      expect(find.byType(SettingsDesignDialog), findsOneWidget);
-    });
-
-    testWidgets('shows SettingsLanguageDialog correctly.', (tester) async {
-      await tester.pumpWidget(
-        TranslationProvider(child: app),
-      );
-      await tester.tap(find.byIcon(Icons.flag_outlined));
-      await tester.pump();
-
-      expect(find.byType(SettingsLanguageDialog), findsOneWidget);
-    });
-
-    testWidgets('shows SettingsCacheDialog correctly.', (tester) async {
-      await tester.pumpWidget(
-        TranslationProvider(child: app),
-      );
-      await tester.tap(find.byIcon(Icons.cached_outlined));
-      await tester.pump();
-
-      expect(find.byType(SettingsCacheDialog), findsOneWidget);
-    });
-
-    testWidgets('shows SettingsResetDialog correctly.', (tester) async {
-      await tester.pumpWidget(
-        TranslationProvider(child: app),
-      );
-      await tester.tap(find.byIcon(Icons.restart_alt));
-      await tester.pump();
-
-      expect(find.byType(SettingsResetDialog), findsOneWidget);
-    });
-
-    testWidgets('shows SettingsFeedbackDialog correctly.', (tester) async {
-      await tester.pumpWidget(
-        TranslationProvider(child: app),
-      );
-      await tester.tap(find.byIcon(Icons.feedback_outlined));
-      await tester.pump();
-
-      expect(find.byType(SettingsFeedbackDialog), findsOneWidget);
-    });
-
-    testWidgets('shows CustomLicensePage correctly.', (tester) async {
-      final app = MaterialApp.router(
-        theme: theme,
-        routerConfig: GoRouter(
-          routes: [
-            GoRoute(path: '/', builder: (context, state) => widget),
-            GoRoute(
-              name: Route.licensePage.name,
-              path: '/license',
-              builder: (context, state) => BlocProvider<SettingsCubit>.value(
-                value: settingsCubit,
-                child: const CustomLicensePage(),
-              ),
-            ),
-          ],
+  // Mirrors main.dart: app-wide preference cubits above a themed router.
+  Widget app() => TranslationProvider(
+    child: MultiBlocProvider(
+      providers: [
+        BlocProvider<ThemeModeHydratedValueCubit>.value(value: themeModeCubit),
+        BlocProvider<LanguageOptionHydratedValueCubit>.value(
+          value: languageOptionCubit,
         ),
-      );
-      await tester.pumpWidget(
-        TranslationProvider(child: app),
-      );
+      ],
+      child: BlocBuilder<ThemeModeHydratedValueCubit, ThemeMode>(
+        builder: (_, themeMode) => MaterialApp.router(
+          theme: lightTheme,
+          darkTheme: CustomTheme.darkTheme,
+          themeMode: themeMode,
+          routerConfig: GoRouter(
+            routes: [
+              GoRoute(path: '/', builder: (_, _) => const SettingsPage()),
+              GoRoute(
+                name: Route.licensePage.name,
+                path: '/license',
+                builder: (_, _) => const CustomLicensePage(),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
+  group('items', () {
+    for (final (icon, dialog) in [
+      (Icons.brightness_6_rounded, SettingsDesignDialog),
+      (Icons.flag_outlined, SettingsLanguageDialog),
+      (Icons.cached_outlined, SettingsCacheDialog),
+      (Icons.restart_alt, SettingsResetDialog),
+      (Icons.feedback_outlined, SettingsFeedbackDialog),
+    ]) {
+      testWidgets('shows $dialog.', (tester) async {
+        await tester.pumpWidget(app());
+        await tester.tap(find.byIcon(icon));
+        await tester.pump();
+
+        expect(find.byType(dialog), findsOneWidget);
+      });
+    }
+
+    testWidgets('shows the app version.', (tester) async {
+      await tester.pumpWidget(app());
+
+      expect(find.text('1.0.0'), findsOneWidget);
+    });
+
+    testWidgets('shows CustomLicensePage.', (tester) async {
+      await tester.pumpWidget(app());
       await tester.tap(find.byIcon(Icons.library_books_outlined));
       await tester.pumpAndSettle();
 
@@ -142,33 +123,23 @@ void main() {
   });
 
   group('SnackBars', () {
-    final theme = CustomTheme.lightTheme;
-    final app = MaterialApp(theme: theme, home: widget);
-
     testWidgets('shows success snack bar when language changes.', (
       tester,
     ) async {
-      whenListen(
-        themeModeCubit,
-        const Stream<ThemeMode>.empty(),
-        initialState: ThemeMode.light,
-      );
       whenListen(
         languageOptionCubit,
         Stream.value(LanguageOption.german),
         initialState: LanguageOption.english,
       );
 
-      await tester.pumpWidget(
-        TranslationProvider(child: app),
-      );
+      await tester.pumpWidget(app());
       await tester.pump();
       await tester.pump();
 
       final snackBar = find.byType(SnackBar);
       expect(snackBar, findsOneWidget);
       final snackBarWidget = tester.widget<SnackBar>(snackBar);
-      expect(snackBarWidget.backgroundColor, theme.customColors.success);
+      expect(snackBarWidget.backgroundColor, lightTheme.customColors.success);
     });
 
     testWidgets('shows language snack bar in the new language.', (
@@ -176,24 +147,19 @@ void main() {
     ) async {
       addTearDown(() => LocaleSettings.setLocaleSync(.en));
       whenListen(
-        themeModeCubit,
-        const Stream<ThemeMode>.empty(),
-        initialState: ThemeMode.light,
-      );
-      whenListen(
         languageOptionCubit,
         Stream.value(LanguageOption.german),
         initialState: LanguageOption.english,
       );
 
       // Switches the locale first, like the app does.
-      final localeListener =
-          BlocListener<LanguageOptionHydratedValueCubit, LanguageOption>(
-            bloc: languageOptionCubit,
-            listener: (_, _) => LocaleSettings.setLocaleSync(.de),
-            child: app,
-          );
-      await tester.pumpWidget(TranslationProvider(child: localeListener));
+      await tester.pumpWidget(
+        BlocListener<LanguageOptionHydratedValueCubit, LanguageOption>(
+          bloc: languageOptionCubit,
+          listener: (_, _) => LocaleSettings.setLocaleSync(.de),
+          child: app(),
+        ),
+      );
       await tester.pump();
       await tester.pump();
 
@@ -211,77 +177,53 @@ void main() {
         Stream.value(ThemeMode.dark),
         initialState: ThemeMode.light,
       );
-      whenListen(
-        languageOptionCubit,
-        const Stream<LanguageOption>.empty(),
-        initialState: LanguageOption.english,
-      );
 
-      await tester.pumpWidget(
-        TranslationProvider(child: app),
-      );
+      await tester.pumpWidget(app());
       await tester.pump();
 
       final snackBar = find.byType(SnackBar);
       expect(snackBar, findsOneWidget);
-      final snackBarWidget = tester.widget<SnackBar>(snackBar);
-      expect(snackBarWidget.backgroundColor, theme.customColors.success);
+      expect(
+        tester.widget<SnackBar>(snackBar).backgroundColor,
+        lightTheme.customColors.success,
+      );
     });
 
     for (final (description, state, color) in [
       (
         'success snack bar when cache is cleared',
         const SettingsCacheOnSuccess(version: '1.0.0'),
-        theme.customColors.success,
+        lightTheme.customColors.success,
       ),
       (
         'error snack bar when cache cannot be cleared',
         const SettingsCacheOnFailure(version: '1.0.0'),
-        theme.colorScheme.error,
+        lightTheme.colorScheme.error,
       ),
       (
         'error snack bar when feedback cannot be opened',
         const SettingsFeedbackOnFailure(version: '1.0.0'),
-        theme.colorScheme.error,
+        lightTheme.colorScheme.error,
       ),
       (
         'success snack bar when keys are reset',
         const SettingsResetOnSuccess(version: '1.0.0'),
-        theme.customColors.success,
+        lightTheme.customColors.success,
       ),
       (
         'error snack bar when keys cannot be reset',
         const SettingsResetOnFailure(version: '1.0.0'),
-        theme.colorScheme.error,
+        lightTheme.colorScheme.error,
       ),
     ]) {
       testWidgets('shows $description.', (tester) async {
-        whenListen(
-          themeModeCubit,
-          const Stream<ThemeMode>.empty(),
-          initialState: ThemeMode.light,
-        );
-        whenListen(
-          languageOptionCubit,
-          const Stream<LanguageOption>.empty(),
-          initialState: LanguageOption.english,
-        );
         whenListen(
           settingsCubit,
           Stream.value(state),
           initialState: const SettingsInitial(version: '1.0.0'),
         );
-        addTearDown(
-          () => whenListen(
-            settingsCubit,
-            const Stream<SettingsState>.empty(),
-            initialState: const SettingsInitial(version: '1.0.0'),
-          ),
-        );
 
-        await tester.pumpWidget(
-          TranslationProvider(child: app),
-        );
+        await tester.pumpWidget(app());
         await tester.pump();
 
         final snackBar = find.byType(SnackBar);

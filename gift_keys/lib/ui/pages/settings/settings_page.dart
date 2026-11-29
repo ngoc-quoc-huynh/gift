@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/hydrated_value/hydrated_value_cubit.dart';
 import 'package:gift_keys/ui/blocs/language_option.dart';
 import 'package:gift_keys/ui/blocs/settings/settings_cubit.dart';
@@ -22,95 +23,21 @@ import 'package:material_ui/material_ui.dart';
 class const SettingsPage({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final translations = context.t.pages.settings;
-    return Scaffold(
-      appBar: AppBar(title: Text(translations.appBar)),
-      bottomNavigationBar: const SettingsAppVersion(),
-      body: BlocListener<SettingsCubit, SettingsState>(
-        listener: _onSettingsStateChanged,
-        child: Center(
-          child: ResponsiveBox(
-            child: ListView(
-              padding: const .symmetric(
-                horizontal: Sizes.horizontalPadding,
-                vertical: Sizes.verticalPadding,
-              ),
-              children: [
-                SettingsCard(
-                  children: [
-                    BlocListener<ThemeModeHydratedValueCubit, ThemeMode>(
-                      listener: _onThemeModeChanged,
-                      child: SettingsItem(
-                        icon: Icons.brightness_6_rounded,
-                        title: translations.design,
-                        onTap: () => unawaited(
-                          SettingsDesignDialog.show(
-                            context,
-                            context.read<ThemeModeHydratedValueCubit>().state,
-                          ),
-                        ),
-                      ),
-                    ),
-                    BlocListener<
-                      LanguageOptionHydratedValueCubit,
-                      LanguageOption
-                    >(
-                      listener: _onLanguageOptionChanged,
-                      child: SettingsItem(
-                        icon: Icons.flag_outlined,
-                        title: translations.language,
-                        onTap: () => unawaited(
-                          SettingsLanguageDialog.show(
-                            context,
-                            context
-                                .read<LanguageOptionHydratedValueCubit>()
-                                .state,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                SettingsCard(
-                  children: [
-                    SettingsItem(
-                      icon: Icons.cached_outlined,
-                      title: translations.cache,
-                      onTap: () => unawaited(SettingsCacheDialog.show(context)),
-                    ),
-                    SettingsItem(
-                      icon: Icons.restart_alt,
-                      title: translations.reset,
-                      onTap: () => unawaited(SettingsResetDialog.show(context)),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                SettingsCard(
-                  children: [
-                    SettingsItem(
-                      icon: Icons.feedback_outlined,
-                      title: translations.feedback,
-                      onTap: () =>
-                          unawaited(SettingsFeedbackDialog.show(context)),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                SettingsCard(
-                  children: [
-                    SettingsItem(
-                      icon: Icons.library_books_outlined,
-                      title: translations.license,
-                      onTap: () => context.pushRoute(.licensePage),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+    return BlocProvider<SettingsCubit>(
+      create: (_) => Injector.instance<SettingsCubit>(),
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<SettingsCubit, SettingsState>(
+            listener: _onSettingsStateChanged,
           ),
-        ),
+          BlocListener<ThemeModeHydratedValueCubit, ThemeMode>(
+            listener: _onThemeModeChanged,
+          ),
+          BlocListener<LanguageOptionHydratedValueCubit, LanguageOption>(
+            listener: _onLanguageOptionChanged,
+          ),
+        ],
+        child: const _SettingsView(),
       ),
     );
   }
@@ -132,22 +59,107 @@ class const SettingsPage({super.key}) extends StatelessWidget {
         context.t.pages.settings.designUpdate,
       );
 
-  void _onSettingsStateChanged(BuildContext context, SettingsState state) =>
-      switch (state) {
-        SettingsInitial() => null,
-        SettingsCacheOnSuccess() => CustomSnackBar.showSuccess(
+  void _onSettingsStateChanged(BuildContext context, SettingsState state) {
+    switch (state) {
+      case SettingsInitial():
+        break;
+      case SettingsCacheOnSuccess():
+        CustomSnackBar.showSuccess(
           context,
           context.t.pages.settings.cacheUpdate,
-        ),
-        SettingsResetOnSuccess() => CustomSnackBar.showSuccess(
+        );
+      case SettingsResetOnSuccess():
+        CustomSnackBar.showSuccess(
           context,
           context.t.pages.settings.resetUpdate,
+        );
+      case SettingsCacheOnFailure() ||
+          SettingsFeedbackOnFailure() ||
+          SettingsResetOnFailure():
+        CustomSnackBar.showError(context, context.t.general.error);
+    }
+  }
+}
+
+class const _SettingsView() extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final translations = context.t.pages.settings;
+    return Scaffold(
+      appBar: AppBar(title: Text(translations.appBar)),
+      bottomNavigationBar: const SettingsAppVersion(),
+      body: Center(
+        child: ResponsiveBox(
+          child: ListView(
+            padding: const .symmetric(
+              horizontal: Sizes.horizontalPadding,
+              vertical: Sizes.verticalPadding,
+            ),
+            children: [
+              SettingsCard(
+                children: [
+                  SettingsItem(
+                    icon: Icons.brightness_6_rounded,
+                    title: translations.design,
+                    onTap: () => unawaited(
+                      SettingsDesignDialog.show(
+                        context,
+                        context.read<ThemeModeHydratedValueCubit>().state,
+                      ),
+                    ),
+                  ),
+                  SettingsItem(
+                    icon: Icons.flag_outlined,
+                    title: translations.language,
+                    onTap: () => unawaited(
+                      SettingsLanguageDialog.show(
+                        context,
+                        context.read<LanguageOptionHydratedValueCubit>().state,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Sizes.cardSpacing),
+              SettingsCard(
+                children: [
+                  SettingsItem(
+                    icon: Icons.cached_outlined,
+                    title: translations.cache,
+                    onTap: () => unawaited(SettingsCacheDialog.show(context)),
+                  ),
+                  SettingsItem(
+                    icon: Icons.restart_alt,
+                    title: translations.reset,
+                    onTap: () => unawaited(SettingsResetDialog.show(context)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Sizes.cardSpacing),
+              SettingsCard(
+                children: [
+                  SettingsItem(
+                    icon: Icons.feedback_outlined,
+                    title: translations.feedback,
+                    onTap: () =>
+                        unawaited(SettingsFeedbackDialog.show(context)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Sizes.cardSpacing),
+              SettingsCard(
+                children: [
+                  SettingsItem(
+                    icon: Icons.library_books_outlined,
+                    title: translations.license,
+                    onTap: () => context.pushRoute(.licensePage),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
-        SettingsCacheOnFailure() ||
-        SettingsFeedbackOnFailure() ||
-        SettingsResetOnFailure() => CustomSnackBar.showError(
-          context,
-          context.t.general.error,
-        ),
-      };
+      ),
+    );
+  }
 }

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/key_metas/key_metas_cubit.dart';
-import 'package:gift_keys/ui/blocs/settings/settings_cubit.dart';
 import 'package:gift_keys/ui/pages/add_key/add_key_page.dart';
 import 'package:gift_keys/ui/pages/edit_key/edit_key_page.dart';
 import 'package:gift_keys/ui/pages/error/error_page.dart';
@@ -81,18 +80,12 @@ final class const GoRouterConfig._() {
           GoRoute(
             name: Route.licensePage.name,
             path: '/license',
-            builder: (_, _) => BlocProvider<SettingsCubit>(
-              create: (_) => Injector.instance<SettingsCubit>(),
-              child: const CustomLicensePage(),
-            ),
+            builder: (_, _) => const CustomLicensePage(),
           ),
           GoRoute(
             name: Route.settingsPage.name,
             path: '/settings',
-            builder: (_, _) => BlocProvider<SettingsCubit>(
-              create: (_) => Injector.instance<SettingsCubit>(),
-              child: const SettingsPage(),
-            ),
+            builder: (_, _) => const SettingsPage(),
           ),
         ],
       ),
