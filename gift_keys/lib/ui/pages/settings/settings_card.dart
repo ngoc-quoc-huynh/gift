@@ -6,13 +6,12 @@ class const SettingsCard({required final List<Widget> children, super.key})
   Widget build(BuildContext context) {
     return Card(
       child: Column(
-        children: List<Widget>.generate(
-          children.length * 2 - 1,
-          (index) => switch (index.isEven) {
-            true => children[index ~/ 2],
-            false => const Divider(indent: 10, endIndent: 10),
-          },
-        ),
+        children: [
+          for (final (index, child) in children.indexed) ...[
+            if (index > 0) const Divider(indent: 10, endIndent: 10),
+            child,
+          ],
+        ],
       ),
     );
   }
