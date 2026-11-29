@@ -43,7 +43,10 @@ void main() {
       test(
         'encodes a non-ASCII PIN as hex of its UTF-8 bytes.',
         () => expect(
-          ApduCommandExtension.fromDomain(const VerifyPinCommand('ä1')),
+          // U+00E4 and "1": a non-ASCII PIN without a non-ASCII literal.
+          ApduCommandExtension.fromDomain(
+            VerifyPinCommand(String.fromCharCodes([0xE4, 0x31])),
+          ),
           ApduCommand.verifyPin(Uint8List.fromList('C3A431'.codeUnits)),
         ),
       );

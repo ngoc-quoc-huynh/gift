@@ -217,7 +217,7 @@ WHERE id = ?;
 
   /// Formats as `yyyy-MM-dd` without locale, so [DateTime.parse] reads it back.
   static String _formatDate(DateTime date) =>
-      date.toIso8601String().substring(0, 10);
+      date.toIso8601String().split('T').first;
 
   static const _tableName = 'key';
   static final _createDatabaseMigration = SqliteMigration(
