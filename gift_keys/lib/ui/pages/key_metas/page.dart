@@ -45,14 +45,11 @@ class _BodyState() extends State<_Body> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       for (final metaWithImage in widget.metasWithImage) {
-        unawaited(_precacheImage(context, metaWithImage.image));
+        unawaited(_precacheImage(metaWithImage.image));
       }
     });
     _controller = CarouselController(
-      initialItem: switch (widget.metasWithImage.isEmpty) {
-        true => 0,
-        false => 1,
-      },
+      initialItem: widget.metasWithImage.isEmpty ? 0 : 1,
     );
   }
 
@@ -78,41 +75,40 @@ class _BodyState() extends State<_Body> {
 
   @override
   Widget build(BuildContext context) {
-    return CarouselView(
+    final metasWithImage = widget.metasWithImage;
+
+    return CarouselView.builder(
       controller: _controller,
       itemExtent: .infinity,
       padding: .zero,
       shape: const RoundedRectangleBorder(),
       enableSplash: false,
       itemSnapping: true,
-      children: [
-        const SafeArea(
+      // The add tile comes first, then one item per key.
+      itemCount: metasWithImage.length + 1,
+      itemBuilder: (_, index) => switch (index) {
+        0 => const SafeArea(
           child: Stack(
             children: [
               Padding(
-                padding: .symmetric(
-                  horizontal: Sizes.horizontalPadding,
-                ),
-                child: KeyMetaAddButton(),
+                padding: .symmetric(horizontal: Sizes.horizontalPadding),
+                child: KeyMetasAddButton(),
               ),
               KeyMetasSettingsButton(),
             ],
           ),
         ),
-
-        ...widget.metasWithImage.map(
-          (metaWithImage) => KeyMetaItem(
-            meta: metaWithImage.meta,
-            image: metaWithImage.image,
-          ),
+        _ => KeyMetasItem(
+          meta: metasWithImage[index - 1].meta,
+          image: metasWithImage[index - 1].image,
         ),
-      ],
+      },
     );
   }
 
   /// Shows a key that was added or updated.
   void _onMetaChanged(GiftKeyMetaWithImage metaWithImage, int index) {
-    unawaited(_precacheImage(context, metaWithImage.image));
+    unawaited(_precacheImage(metaWithImage.image));
     _controller.animateToItem(
       index + 1,
       // Farther keys scroll longer, capped so many keys stay quick.
@@ -121,6 +117,6 @@ class _BodyState() extends State<_Body> {
     );
   }
 
-  Future<void> _precacheImage(BuildContext context, File image) =>
+  Future<void> _precacheImage(File image) =>
       precacheImage(FileImage(image), context);
 }

@@ -3,7 +3,7 @@ import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:gift_keys/ui/widgets/fade_out.dart';
 import 'package:material_ui/material_ui.dart';
 
-class const KeyMetaAddButton({super.key}) extends StatelessWidget {
+class const KeyMetasAddButton({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final primaryColor = context.colorScheme.primary;

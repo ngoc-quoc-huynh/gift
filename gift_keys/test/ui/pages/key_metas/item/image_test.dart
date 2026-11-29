@@ -11,7 +11,7 @@ void main() {
     Widget build(File image) => MaterialApp(
       // Offstage skips painting, so the missing file is never decoded.
       home: Offstage(
-        child: KeyMetaImageBackground(image: image, child: const SizedBox()),
+        child: KeyMetasImageBackground(image: image, child: const SizedBox()),
       ),
     );
 

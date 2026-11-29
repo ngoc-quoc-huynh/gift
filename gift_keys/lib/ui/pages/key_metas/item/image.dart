@@ -2,7 +2,7 @@ import 'package:file/file.dart';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
-class const KeyMetaImageBackground({
+class const KeyMetasImageBackground({
   required final File image,
   required final Widget child,
   super.key,
@@ -14,15 +14,10 @@ class const KeyMetaImageBackground({
         image: DecorationImage(
           image: FileImage(image),
           fit: .cover,
-          colorFilter: .mode(
-            Colors.black.withValues(
-              alpha: switch (context.theme.brightness) {
-                .light => 0,
-                .dark => 0.2,
-              },
-            ),
-            .darken,
-          ),
+          colorFilter: switch (context.theme.brightness) {
+            .light => null,
+            .dark => .mode(Colors.black.withValues(alpha: 0.2), .darken),
+          },
         ),
       ),
       child: child,

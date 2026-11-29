@@ -9,7 +9,7 @@ import 'package:gift_keys/ui/widgets/frosted_card.dart';
 import 'package:gift_keys/ui/widgets/responsive_box.dart';
 import 'package:material_ui/material_ui.dart';
 
-class const KeyMetaItem({
+class const KeyMetasItem({
   required final GiftKeyMeta meta,
   required final File image,
   super.key,
@@ -30,7 +30,7 @@ class const KeyMetaItem({
         .keyPage,
         pathParameters: {'id': meta.id.toString()},
       ),
-      child: KeyMetaImageBackground(
+      child: KeyMetasImageBackground(
         image: image,
         child: FadeBox(
           child: Center(
