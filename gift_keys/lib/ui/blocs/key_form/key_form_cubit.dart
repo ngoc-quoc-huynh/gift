@@ -21,16 +21,17 @@ class KeyFormCubit(
     required DateTime birthday,
     required String aid,
     required String password,
-  }) => _run(() async {
-    final meta = await _addKey(
-      imagePath: imagePath,
-      name: name,
-      birthday: birthday,
-      aid: aid,
-      password: password,
-    );
-    emit(KeyFormLoadOnSuccess(meta));
-  });
+  }) => _run(
+    () async => KeyFormLoadOnSuccess(
+      await _addKey(
+        imagePath: imagePath,
+        name: name,
+        birthday: birthday,
+        aid: aid,
+        password: password,
+      ),
+    ),
+  );
 
   Future<void> update({
     required int id,
@@ -39,34 +40,36 @@ class KeyFormCubit(
     required DateTime birthday,
     required String aid,
     required String password,
-  }) => _run(() async {
-    final meta = await _updateKey(
-      id: id,
-      imagePath: imagePath,
-      name: name,
-      birthday: birthday,
-      aid: aid,
-      password: password,
-    );
-    emit(KeyFormLoadOnSuccess(meta));
-  });
+  }) => _run(
+    () async => KeyFormLoadOnSuccess(
+      await _updateKey(
+        id: id,
+        imagePath: imagePath,
+        name: name,
+        birthday: birthday,
+        aid: aid,
+        password: password,
+      ),
+    ),
+  );
 
   Future<void> delete(int id) => _run(() async {
     await _deleteKey(id);
-    emit(const KeyFormDeleteOnSuccess());
+    return const KeyFormDeleteOnSuccess();
   });
 
-  /// Ignores calls while an operation is running.
-  Future<void> _run(Future<void> Function() operation) async {
+  Future<void> _run(Future<KeyFormState> Function() operation) async {
     if (state is KeyFormLoadInProgress) {
       return;
     }
     emit(const KeyFormLoadInProgress());
 
+    KeyFormState result;
     try {
-      await operation();
+      result = await operation();
     } on AppException {
-      emit(const KeyFormLoadOnFailure());
+      result = const KeyFormLoadOnFailure();
     }
+    if (!isClosed) emit(result);
   }
 }

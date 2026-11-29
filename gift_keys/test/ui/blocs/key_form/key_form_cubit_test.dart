@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/exceptions/image_exception.dart';
@@ -88,6 +90,40 @@ void main() {
       expect: () => const <KeyFormState>[],
       verify: (_) => verifyNever(add),
     );
+
+    blocTest<KeyFormCubit, KeyFormState>(
+      'rethrows errors that are not AppExceptions.',
+      setUp: () => when(add).thenThrow(StateError('bug')),
+      build: build,
+      act: (cubit) => cubit.add(
+        imagePath: 'test.webp',
+        name: 'Name',
+        birthday: birthday,
+        aid: 'F000000001',
+        password: '1234',
+      ),
+      expect: () => const [KeyFormLoadInProgress()],
+      errors: () => [isA<StateError>()],
+    );
+
+    test('emits nothing when closed while loading.', () async {
+      final completer = Completer<GiftKeyMeta>();
+      when(add).thenAnswer((_) => completer.future);
+      final cubit = build();
+
+      final result = cubit.add(
+        imagePath: 'test.webp',
+        name: 'Name',
+        birthday: birthday,
+        aid: 'F000000001',
+        password: '1234',
+      );
+      await cubit.close();
+      completer.complete(meta);
+
+      await expectLater(result, completes);
+      expect(cubit.state, const KeyFormLoadInProgress());
+    });
   });
 
   group('update', () {
