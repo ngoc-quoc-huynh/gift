@@ -23,9 +23,9 @@ void main() {
     reset(loggerRepository);
   });
 
-  When<Future<bool>> whenLaunch() => when(
+  When<Future<bool>> whenLaunch([Uri? launched]) => when(
     () => platform.launchUrl(
-      uri.toString(),
+      (launched ?? uri).toString(),
       any(
         that: isA<LaunchOptions>().having(
           (options) => options.mode,
@@ -51,6 +51,57 @@ void main() {
       throwsA(const LauncherException()),
     );
     verify(() => loggerRepository.logWarning(any())).called(1);
+  });
+
+  group('logs only scheme and host', () {
+    final privateUri = Uri.https('example.com', '/path', {'email': 'secret'});
+    final logged = isA<String>()
+        .having((m) => m, 'message', contains('https://example.com'))
+        .having((m) => m, 'message', isNot(contains('path')))
+        .having((m) => m, 'message', isNot(contains('secret')));
+
+    test('on success.', () async {
+      whenLaunch(privateUri).thenAnswer((_) async => true);
+
+      await repository.launchUri(privateUri);
+
+      final message = verify(
+        () => loggerRepository.logInfo(captureAny()),
+      ).captured.single;
+      expect(message, logged);
+    });
+
+    test('when no app can launch it.', () async {
+      whenLaunch(privateUri).thenAnswer((_) async => false);
+
+      await expectLater(
+        repository.launchUri(privateUri),
+        throwsA(const LauncherException()),
+      );
+
+      final message = verify(
+        () => loggerRepository.logWarning(captureAny()),
+      ).captured.single;
+      expect(message, logged);
+    });
+
+    test('on PlatformException.', () async {
+      whenLaunch(privateUri).thenThrow(PlatformException(code: 'error'));
+
+      await expectLater(
+        repository.launchUri(privateUri),
+        throwsA(const LauncherException()),
+      );
+
+      final message = verify(
+        () => loggerRepository.logError(
+          captureAny(),
+          error: any(named: 'error'),
+          stackTrace: any(named: 'stackTrace'),
+        ),
+      ).captured.single;
+      expect(message, logged);
+    });
   });
 
   test(
