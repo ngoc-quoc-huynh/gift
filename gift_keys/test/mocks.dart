@@ -28,6 +28,7 @@ import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_metas/key_metas_cubit.dart';
 import 'package:gift_keys/ui/blocs/language_option.dart';
 import 'package:gift_keys/ui/blocs/nfc_discovery/nfc_discovery_bloc.dart';
+import 'package:gift_keys/ui/blocs/nfc_status/nfc_status_cubit.dart';
 import 'package:gift_keys/ui/blocs/settings/settings_cubit.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:image_picker/image_picker.dart';
@@ -82,6 +83,10 @@ final class MockKeyMetasCubit()
 final class MockNfcDiscoveryBloc()
     extends MockBloc<NfcDiscoveryEvent, NfcDiscoveryState>
     implements NfcDiscoveryBloc;
+
+final class MockNfcStatusCubit()
+    extends MockCubit<NfcStatusState>
+    implements NfcStatusCubit;
 
 final class MockLanguageOptionHydratedValueCubit()
     extends MockCubit<LanguageOption>
