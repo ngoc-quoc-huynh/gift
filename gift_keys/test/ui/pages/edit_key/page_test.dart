@@ -73,7 +73,7 @@ void main() {
     );
     final giftKeyMeta = GiftKeyMeta(id: id, name: name, birthday: birthday);
     final image = MemoryFileSystem().file('test.webp')..createSync();
-    final theme = CustomTheme.lightTheme(const TextTheme());
+    final theme = CustomTheme.lightTheme;
 
     testWidgets('returns correctly after success.', (tester) async {
       when(

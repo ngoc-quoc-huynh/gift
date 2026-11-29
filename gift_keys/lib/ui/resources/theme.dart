@@ -4,13 +4,11 @@ import 'package:gift_keys/ui/resources/theme_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 final class const CustomTheme._() {
-  static ThemeData lightTheme(TextTheme textTheme) =>
-      _themeData(.light, textTheme);
+  static final ThemeData lightTheme = _themeData(.light);
 
-  static ThemeData darkTheme(TextTheme textTheme) =>
-      _themeData(.dark, textTheme);
+  static final ThemeData darkTheme = _themeData(.dark);
 
-  static ThemeData _themeData(Brightness brightness, TextTheme textTheme) {
+  static ThemeData _themeData(Brightness brightness) {
     final colorScheme = _colorScheme(brightness);
     return ThemeData(
       colorScheme: colorScheme,
@@ -29,19 +27,13 @@ final class const CustomTheme._() {
         border: OutlineInputBorder(),
       ),
       pageTransitionsTheme: PageTransitionsTheme(
-        builders: .fromEntries(
-          TargetPlatform.values.map(
-            (platform) =>
-                MapEntry(platform, const FadeForwardsPageTransitionsBuilder()),
-          ),
-        ),
+        builders: {
+          for (final platform in TargetPlatform.values)
+            platform: const FadeForwardsPageTransitionsBuilder(),
+        },
       ),
       // ignore: deprecated_member_use, since we want to use the updated version.
       progressIndicatorTheme: const ProgressIndicatorThemeData(year2023: false),
-      textTheme: textTheme.apply(
-        bodyColor: colorScheme.onSurface,
-        displayColor: colorScheme.onSurface,
-      ),
     );
   }
 

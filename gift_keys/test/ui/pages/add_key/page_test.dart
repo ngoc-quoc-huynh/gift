@@ -62,7 +62,7 @@ void main() {
     final giftKey = GiftKeyMeta(id: id, name: name, birthday: birthday);
     final image = MemoryFileSystem().file('test.png')..createSync();
     final compressedImage = MemoryFileSystem().file('test.webp')..createSync();
-    final theme = CustomTheme.lightTheme(const TextTheme());
+    final theme = CustomTheme.lightTheme;
     const screenWidth = 800;
 
     testWidgets('returns correctly after success.', (tester) async {

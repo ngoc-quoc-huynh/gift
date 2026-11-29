@@ -49,7 +49,7 @@ void main() {
   );
 
   group('items', () {
-    final theme = CustomTheme.lightTheme(const TextTheme());
+    final theme = CustomTheme.lightTheme;
     final app = MaterialApp.router(
       theme: theme,
       routerConfig: GoRouter(
@@ -150,7 +150,7 @@ void main() {
   });
 
   group('SnackBars', () {
-    final theme = CustomTheme.lightTheme(const TextTheme());
+    final theme = CustomTheme.lightTheme;
     final app = MaterialApp(theme: theme, home: widget);
 
     testWidgets('shows success snack bar when language changes.', (

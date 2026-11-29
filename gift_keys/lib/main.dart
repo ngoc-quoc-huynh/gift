@@ -8,7 +8,6 @@ import 'package:gift_keys/ui/blocs/language_option.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/resources/theme.dart';
 import 'package:gift_keys/ui/router/config.dart';
-import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rive/rive.dart';
 
@@ -73,25 +72,22 @@ class _BodyState() extends State<_Body> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final textTheme = context.textTheme;
-
-    return BlocListener<LanguageOptionHydratedValueCubit, LanguageOption>(
-      listener: _onLanguageOptionChanged,
-      child: BlocBuilder<ThemeModeHydratedValueCubit, ThemeMode>(
-        builder: (context, themeMode) => MaterialApp.router(
-          title: context.t.appName,
-          theme: CustomTheme.lightTheme(textTheme),
-          darkTheme: CustomTheme.darkTheme(textTheme),
-          themeMode: themeMode,
-          locale: TranslationProvider.of(context).flutterLocale,
-          supportedLocales: AppLocaleUtils.supportedLocales,
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          routerConfig: GoRouterConfig.routes,
+  Widget build(BuildContext context) =>
+      BlocListener<LanguageOptionHydratedValueCubit, LanguageOption>(
+        listener: _onLanguageOptionChanged,
+        child: BlocBuilder<ThemeModeHydratedValueCubit, ThemeMode>(
+          builder: (context, themeMode) => MaterialApp.router(
+            title: context.t.appName,
+            theme: CustomTheme.lightTheme,
+            darkTheme: CustomTheme.darkTheme,
+            themeMode: themeMode,
+            locale: TranslationProvider.of(context).flutterLocale,
+            supportedLocales: AppLocaleUtils.supportedLocales,
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            routerConfig: GoRouterConfig.routes,
+          ),
         ),
-      ),
-    );
-  }
+      );
 
   void _onLanguageOptionChanged(BuildContext _, LanguageOption option) =>
       LocaleSettings.setLocaleSync(switch (option) {

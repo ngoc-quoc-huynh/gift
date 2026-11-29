@@ -9,7 +9,7 @@ class const TestGoRouter({
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      theme: CustomTheme.lightTheme(const TextTheme()),
+      theme: CustomTheme.lightTheme,
       routerConfig: GoRouter(
         routes: [
           GoRoute(
