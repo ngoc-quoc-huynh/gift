@@ -65,10 +65,18 @@ void main() {
     });
 
     test(
-      'returns the length message for a PIN of invalid length.',
+      'returns the short message for a PIN under 4 characters.',
       () => expect(
         validators.validatePassword('123'),
-        form.password.validation.length,
+        form.password.validation.short,
+      ),
+    );
+
+    test(
+      'returns the long message for a PIN over 127 bytes.',
+      () => expect(
+        validators.validatePassword('0' * 128),
+        form.password.validation.long,
       ),
     );
 

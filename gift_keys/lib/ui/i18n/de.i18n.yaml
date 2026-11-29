@@ -91,4 +91,5 @@ widgets:
       hint: 'Passwort'
       validation:
         empty: 'Bitte gebe ein Passwort ein.'
-        length: 'Passwort muss 4 bis 32 Zeichen lang sein.'
+        short: 'Passwort muss mindestens 4 Zeichen lang sein.'
+        long: 'Passwort darf höchstens 127 Zeichen lang sein. Sonderzeichen wie ä oder Emojis zählen mehrfach.'

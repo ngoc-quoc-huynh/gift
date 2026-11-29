@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:gift_keys/domain/models/gift_key.dart';
 import 'package:gift_keys/domain/models/nfc_command.dart';
 import 'package:nfc_manager/nfc_manager.dart';
 
@@ -8,6 +9,9 @@ extension ApduCommandExtension on ApduCommand {
     SelectAidCommand(:final data) => .selectAid(
       data.hexToBytes(),
     ),
+    // A PIN stored before the length check could be too long.
+    VerifyPinCommand(:final data) when GiftKey.isPasswordTooLong(data) =>
+      throw const FormatException('PIN is too long for an APDU.'),
     VerifyPinCommand(:final data) => .verifyPin(
       utf8.encode(utf8.encode(data).toHex()),
     ),

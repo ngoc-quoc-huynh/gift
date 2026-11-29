@@ -1,3 +1,4 @@
+import 'package:gift_keys/domain/models/gift_key.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 
 final class const FormValidators(
@@ -8,9 +9,8 @@ final class const FormValidators(
 
     return switch (val) {
       null || '' => validation.empty,
-      String() when !RegExp(r'^[0-9A-Fa-f]+$').hasMatch(val) => validation.hex,
-      String() when val.length < 10 || val.length > 32 || val.length.isOdd =>
-        validation.length,
+      String() when !GiftKey.isHexAid(val) => validation.hex,
+      String() when !GiftKey.hasValidAidLength(val) => validation.length,
       String() => null,
     };
   }
@@ -30,7 +30,8 @@ final class const FormValidators(
 
     return switch (val) {
       null || '' => validation.empty,
-      String() when val.length < 4 || val.length > 32 => validation.length,
+      String() when GiftKey.isPasswordTooShort(val) => validation.short,
+      String() when GiftKey.isPasswordTooLong(val) => validation.long,
       String() => null,
     };
   }

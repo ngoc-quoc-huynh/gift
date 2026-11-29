@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:file/memory.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/models/gift_key.dart';
@@ -8,6 +9,7 @@ import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
+import 'package:gift_keys/ui/resources/theme.dart';
 import 'package:gift_keys/ui/widgets/form_field/image/image_picker_button.dart';
 import 'package:gift_keys/ui/widgets/form_field/text_form_field.dart';
 import 'package:gift_keys/ui/widgets/key_form/key_form_body.dart';
@@ -76,6 +78,7 @@ void main() {
       child: BlocProvider<KeyFormCubit>.value(
         value: keyFormCubit,
         child: MaterialApp(
+          theme: CustomTheme.lightTheme,
           initialRoute: '/form',
           routes: {
             '/': (_) => const Text('home'),
@@ -153,6 +156,18 @@ void main() {
         aid: giftKey.aid,
         password: giftKey.password,
       ));
+    });
+
+    testWidgets('shows a long validation message in full.', (tester) async {
+      await pump(tester, initial: initial);
+      await tester.enterText(find.byType(CustomTextFormField).last, '0' * 128);
+      await tester.tap(find.byType(FilledButton));
+      await tester.pump();
+
+      final message = tester.renderObject<RenderParagraph>(
+        find.text(t.widgets.form.password.validation.long),
+      );
+      expect(message.didExceedMaxLines, isFalse);
     });
 
     testWidgets('does not submit an invalid form.', (tester) async {

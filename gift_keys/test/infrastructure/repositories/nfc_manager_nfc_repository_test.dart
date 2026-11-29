@@ -161,5 +161,16 @@ void main() {
         verifyErrorLogged(isA<FormatException>()).called(1);
       },
     );
+
+    test(
+      'throws NfcConnectionException when the PIN is too long to encode.',
+      () async {
+        await expectLater(
+          repository.sendCommand(VerifyPinCommand('0' * 128)),
+          throwsA(const NfcConnectionException()),
+        );
+        verifyErrorLogged(isA<FormatException>()).called(1);
+      },
+    );
   });
 }

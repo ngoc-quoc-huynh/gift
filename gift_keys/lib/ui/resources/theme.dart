@@ -25,6 +25,7 @@ final class const CustomTheme._() {
       extensions: [const CustomThemeColors().harmonized(colorScheme)],
       inputDecorationTheme: const InputDecorationTheme(
         border: OutlineInputBorder(),
+        errorMaxLines: 3,
       ),
       pageTransitionsTheme: PageTransitionsTheme(
         builders: {
