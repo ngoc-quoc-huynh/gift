@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:file/file.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
@@ -21,7 +22,10 @@ class ImagePickerFormField extends FormField<File> {
            null => validationMessage,
            File() => null,
          },
-         builder: _Body.new,
+         builder: (field) => BlocProvider<ImageCubit>(
+           create: (_) => Injector.instance<ImageCubit>(),
+           child: _Body(field),
+         ),
        );
 }
 

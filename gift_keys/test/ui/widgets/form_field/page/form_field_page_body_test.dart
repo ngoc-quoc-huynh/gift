@@ -14,8 +14,15 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../mocks.dart';
 
 void main() {
+  final fileCubit = MockImageCubit();
+  whenListen(
+    fileCubit,
+    const Stream<ImageState>.empty(),
+    initialState: const ImageInitial(),
+  );
+
   setUpAll(
-    () => Injector.instance,
+    () => Injector.instance.registerFactory<ImageCubit>(() => fileCubit),
   );
 
   tearDownAll(Injector.instance.reset);
@@ -35,13 +42,7 @@ void main() {
       const Stream<KeyFormState>.empty(),
       initialState: const KeyFormInitial(),
     );
-    final fileCubit = MockImageCubit();
     final file = MemoryFileSystem().file('test.webp')..createSync();
-    whenListen(
-      fileCubit,
-      const Stream<ImageState>.empty(),
-      initialState: const ImageInitial(),
-    );
 
     String? resultImagePath;
     String? resultName;
@@ -51,11 +52,8 @@ void main() {
 
     final widget = MaterialApp(
       home: Material(
-        child: MultiBlocProvider(
-          providers: [
-            BlocProvider<KeyFormCubit>(create: (_) => bloc),
-            BlocProvider<ImageCubit>(create: (_) => fileCubit),
-          ],
+        child: BlocProvider<KeyFormCubit>(
+          create: (_) => bloc,
           child: Form(
             child: FormFieldPageBody(
               buttonTitle: 'Button',

@@ -1,9 +1,8 @@
+import 'package:bloc_test/bloc_test.dart';
 import 'package:file/file.dart';
 import 'package:file/memory.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/domain/exceptions/image_exception.dart';
-import 'package:gift_keys/domain/use_cases/pick_image_use_case.dart';
+import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/widgets/form_field/image/image_picker_button.dart';
@@ -14,29 +13,32 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../mocks.dart';
 
 void main() {
-  final imageRepository = MockImageRepository();
-  final pickedImage = MemoryFileSystem().file('picked.png')..createSync();
+  late MockImageCubit cubit;
+  final pickedImage = MemoryFileSystem().file('picked.webp')..createSync();
 
-  tearDown(() => reset(imageRepository));
+  setUpAll(() => Injector.instance.registerFactory<ImageCubit>(() => cubit));
+
+  tearDownAll(Injector.instance.reset);
+
+  setUp(() {
+    cubit = MockImageCubit();
+    when(() => cubit.pick(minWidth: 800))
+        .thenAnswer((_) => Future<void>.value());
+  });
 
   Future<GlobalKey<FormFieldState<File>>> pump(
     WidgetTester tester, {
     File? initialValue,
   }) async {
-    final cubit = ImageCubit(PickImageUseCase(imageRepository));
-    addTearDown(cubit.close);
     final fieldKey = GlobalKey<FormFieldState<File>>();
     await tester.pumpWidget(
       TranslationProvider(
         child: MaterialApp(
           home: Scaffold(
-            body: BlocProvider<ImageCubit>.value(
-              value: cubit,
-              child: ImagePickerFormField(
-                key: fieldKey,
-                initialValue: initialValue,
-                validationMessage: 'validation',
-              ),
+            body: ImagePickerFormField(
+              key: fieldKey,
+              initialValue: initialValue,
+              validationMessage: 'validation',
             ),
           ),
         ),
@@ -46,35 +48,44 @@ void main() {
     return fieldKey;
   }
 
-  testWidgets('sets the picked image as the field value.', (tester) async {
-    final compressedImage = MemoryFileSystem().file('compressed.webp')
-      ..createSync();
-    when(
-      imageRepository.pickImageFromGallery,
-    ).thenAnswer((_) async => pickedImage);
-    when(
-      () => imageRepository.compressImage(pickedImage.path, minWidth: 800),
-    ).thenAnswer((_) async => compressedImage);
-    final fieldKey = await pump(tester);
+  testWidgets('picks an image at the screen width.', (tester) async {
+    whenListen(
+      cubit,
+      const Stream<ImageState>.empty(),
+      initialState: const ImageInitial(),
+    );
+    await pump(tester);
 
     await tester.tap(find.byType(ImagePickerButton));
+
+    expect(verify(() => cubit.pick(minWidth: 800)).callCount, 1);
+  });
+
+  testWidgets('sets the picked image as the field value.', (tester) async {
+    whenListen(
+      cubit,
+      Stream.value(ImagePickOnSuccess(pickedImage)),
+      initialState: const ImageInitial(),
+    );
+    final fieldKey = await pump(tester);
     await tester.pump();
 
-    expect(fieldKey.currentState!.value, compressedImage);
+    expect(fieldKey.currentState!.value, pickedImage);
   });
 
   testWidgets('keeps the value and shows an error when picking fails.', (
     tester,
   ) async {
-    when(
-      imageRepository.pickImageFromGallery,
-    ).thenThrow(const ImagePickException());
-    final fieldKey = await pump(tester, initialValue: pickedImage);
-
-    await tester.tap(find.byType(ImagePickerButton));
+    final initialImage = MemoryFileSystem().file('initial.webp')..createSync();
+    whenListen(
+      cubit,
+      Stream.value(const ImagePickOnFailure()),
+      initialState: const ImageInitial(),
+    );
+    final fieldKey = await pump(tester, initialValue: initialImage);
     await tester.pump();
 
-    expect(fieldKey.currentState!.value, pickedImage);
+    expect(fieldKey.currentState!.value, initialImage);
     expect(find.byType(SnackBar), findsOneWidget);
   });
 }

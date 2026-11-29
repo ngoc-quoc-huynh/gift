@@ -1,8 +1,5 @@
 import 'package:file/file.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/models/gift_key.dart';
-import 'package:gift_keys/injector.dart';
-import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
 import 'package:gift_keys/ui/widgets/form_field/page/form_field_page_body.dart';
 import 'package:gift_keys/ui/widgets/responsive_box.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,14 +28,11 @@ class const FormFieldPage({
         child: ResponsiveBox(
           child: AutofillGroup(
             child: Form(
-              child: BlocProvider<ImageCubit>(
-                create: (_) => Injector.instance<ImageCubit>(),
-                child: FormFieldPageBody(
-                  buttonTitle: buttonTitle,
-                  giftKey: giftKey,
-                  image: image,
-                  onSubmitted: onSubmitted,
-                ),
+              child: FormFieldPageBody(
+                buttonTitle: buttonTitle,
+                giftKey: giftKey,
+                image: image,
+                onSubmitted: onSubmitted,
               ),
             ),
           ),
