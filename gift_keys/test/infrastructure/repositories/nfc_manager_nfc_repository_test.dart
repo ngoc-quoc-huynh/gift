@@ -78,7 +78,10 @@ void main() {
 
       await expectLater(repository.watchTags(), emitsInOrder([null]));
       verify(nfcManager.startDiscovery).called(1);
-      verify(() => loggerRepository.logInfo(any())).called(1);
+      final message = verify(
+        () => loggerRepository.logInfo(captureAny()),
+      ).captured.single;
+      expect(message, isNot(contains('tag1')));
     });
 
     test('logs and skips per-tag errors.', () async {

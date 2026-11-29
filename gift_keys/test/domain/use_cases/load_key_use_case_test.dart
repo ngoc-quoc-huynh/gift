@@ -1,5 +1,6 @@
 import 'package:file/memory.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/models/gift_key.dart';
 import 'package:gift_keys/domain/models/gift_key_with_image.dart';
 import 'package:gift_keys/domain/use_cases/load_key_use_case.dart';
@@ -28,5 +29,14 @@ void main() {
       await useCase(1),
       GiftKeyWithImage(giftKey: giftKey, image: image),
     );
+  });
+
+  test('rethrows when the key is missing.', () async {
+    when(
+      () => keyRepository.loadKey(2),
+    ).thenThrow(const KeyNotFoundException());
+
+    await expectLater(useCase(2), throwsA(const KeyNotFoundException()));
+    verifyNever(() => imageRepository.imageFile(2));
   });
 }
