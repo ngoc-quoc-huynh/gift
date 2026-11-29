@@ -24,14 +24,8 @@ class NfcDiscoveryBloc(
       _onNfcDiscoverySendCommandEvent,
       transformer: droppable(),
     );
-    on<NfcDiscoveryPauseEvent>(
-      _onNfcDiscoveryPauseEvent,
-      transformer: droppable(),
-    );
-    on<NfcDiscoveryResumeEvent>(
-      _onNfcDiscoveryResumeEvent,
-      transformer: droppable(),
-    );
+    on<NfcDiscoveryPauseEvent>(_onNfcDiscoveryPauseEvent);
+    on<NfcDiscoveryResumeEvent>(_onNfcDiscoveryResumeEvent);
     on<NfcDiscoveryFailEvent>(
       _onNfcDiscoveryFailEvent,
       transformer: droppable(),
