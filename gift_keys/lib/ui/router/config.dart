@@ -1,8 +1,3 @@
-import 'dart:async';
-
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_keys/injector.dart';
-import 'package:gift_keys/ui/blocs/key_metas/key_metas_cubit.dart';
 import 'package:gift_keys/ui/pages/add_key/add_key_page.dart';
 import 'package:gift_keys/ui/pages/edit_key/edit_key_page.dart';
 import 'package:gift_keys/ui/pages/error/error_page.dart';
@@ -10,6 +5,7 @@ import 'package:gift_keys/ui/pages/key/key_page.dart';
 import 'package:gift_keys/ui/pages/key/key_page_builder.dart';
 import 'package:gift_keys/ui/pages/key/key_page_provider.dart';
 import 'package:gift_keys/ui/pages/key_metas/key_metas_page.dart';
+import 'package:gift_keys/ui/pages/key_metas/key_metas_provider.dart';
 import 'package:gift_keys/ui/pages/license/license_page.dart';
 import 'package:gift_keys/ui/pages/settings/settings_page.dart';
 import 'package:gift_keys/ui/router/route.dart';
@@ -27,15 +23,7 @@ final class const GoRouterConfig._() {
     errorBuilder: (_, state) => ErrorPage(url: state.matchedLocation),
     routes: [
       ShellRoute(
-        builder: (_, _, child) => BlocProvider<KeyMetasCubit>(
-          create: (_) {
-            final cubit = Injector.instance<KeyMetasCubit>();
-            unawaited(cubit.watch());
-
-            return cubit;
-          },
-          child: child,
-        ),
+        builder: (_, _, child) => KeyMetasProvider(child: child),
         routes: [
           GoRoute(
             name: Route.keysPage.name,
