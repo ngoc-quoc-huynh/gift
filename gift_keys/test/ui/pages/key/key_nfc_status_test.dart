@@ -47,6 +47,7 @@ void main() {
     await pumpStatus(tester, const NfcStatusLoadOnSuccess(isEnabled: true));
 
     expect(iconColor(tester), Colors.green);
+    expect(find.byTooltip(t.pages.key.nfcStatus), findsOneWidget);
     await tester.tap(find.byType(IconButton));
     await tester.pump();
 
@@ -67,6 +68,7 @@ void main() {
     await pumpStatus(tester, const NfcStatusLoadOnFailure());
 
     expect(iconColor(tester), Colors.red);
+    expect(find.byTooltip(t.pages.key.nfcStatus), findsOneWidget);
     await tester.tap(find.byType(IconButton));
     await tester.pump();
 

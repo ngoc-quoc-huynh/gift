@@ -16,6 +16,7 @@ class const KeyMenuAnchor({
   Widget build(BuildContext context) {
     return MenuAnchor(
       builder: (_, controller, child) => IconButton(
+        tooltip: MaterialLocalizations.of(context).showMenuTooltip,
         onPressed: () => switch (controller.isOpen) {
           false => controller.open(),
           true => controller.close(),

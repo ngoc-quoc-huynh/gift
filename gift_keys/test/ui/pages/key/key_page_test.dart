@@ -333,6 +333,16 @@ void main() {
   });
 
   group('Menu', () {
+    testWidgets('has a tooltip.', (tester) async {
+      await pumpKeyPage(tester);
+      final context = tester.element(find.byType(KeyPage));
+
+      expect(
+        find.byTooltip(MaterialLocalizations.of(context).showMenuTooltip),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('edit pauses discovery and opens the edit page.', (
       tester,
     ) async {

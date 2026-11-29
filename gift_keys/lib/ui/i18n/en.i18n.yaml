@@ -22,6 +22,7 @@ pages:
     edit: 'Edit'
     delete: 'Delete'
     updateSuccess: 'Gift key has been updated successfilly.'
+    nfcStatus: 'NFC status'
     nfcInterrupted: 'Connection lost. Hold your phone still on the gift.'
     deleteSuccess: 'Gift key has been deleted successfully.'
     deleteDialog:

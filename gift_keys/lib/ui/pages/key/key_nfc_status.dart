@@ -25,8 +25,8 @@ class const KeyNfcStatus({super.key}) extends StatelessWidget {
             builder: (context, state) => switch (state) {
               NfcStatusLoadInProgress() => const SizedBox.shrink(),
               NfcStatusLoadOnSuccess(:final isEnabled) => IconButton(
+                tooltip: context.t.pages.key.nfcStatus,
                 onPressed: () => _onPressed(context, isEnabled: isEnabled),
-
                 icon: Icon(
                   Icons.nfc,
                   color: switch (isEnabled) {
@@ -36,6 +36,7 @@ class const KeyNfcStatus({super.key}) extends StatelessWidget {
                 ),
               ),
               NfcStatusLoadOnFailure() => IconButton(
+                tooltip: context.t.pages.key.nfcStatus,
                 onPressed: () =>
                     CustomSnackBar.showError(context, context.t.general.error),
                 icon: const Icon(Icons.nfc, color: Colors.red),

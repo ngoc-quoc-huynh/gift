@@ -22,6 +22,7 @@ pages:
     edit: 'Bearbeiten'
     delete: 'Löschen'
     updateSuccess: 'Geschenk Schlüssel wurde erfolgreich aktualisiert.'
+    nfcStatus: 'NFC-Status'
     nfcInterrupted: 'Verbindung unterbrochen. Halte dein Handy ruhig an das Geschenk.'
     deleteSuccess: 'Schlüssel wurde erfolgreich gelöscht.'
     deleteDialog:
