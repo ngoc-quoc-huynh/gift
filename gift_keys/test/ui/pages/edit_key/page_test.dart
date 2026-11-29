@@ -5,12 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/models/gift_key.dart';
 import 'package:gift_keys/domain/models/gift_key_meta.dart';
+import 'package:gift_keys/domain/models/gift_key_meta_with_image.dart';
+import 'package:gift_keys/domain/models/gift_key_with_image.dart';
 import 'package:gift_keys/domain/repositories/image_repository.dart';
 import 'package:gift_keys/domain/repositories/key_repository.dart';
 import 'package:gift_keys/domain/repositories/launcher_repository.dart';
 import 'package:gift_keys/domain/use_cases/add_key_use_case.dart';
 import 'package:gift_keys/domain/use_cases/delete_key_use_case.dart';
-import 'package:gift_keys/domain/use_cases/load_image_use_case.dart';
 import 'package:gift_keys/domain/use_cases/pick_image_use_case.dart';
 import 'package:gift_keys/domain/use_cases/update_key_use_case.dart';
 import 'package:gift_keys/injector.dart';
@@ -37,10 +38,7 @@ void main() {
     () => Injector.instance
       ..registerSingleton<ImageRepository>(imageRepository)
       ..registerFactory(
-        () => ImageCubit(
-          LoadImageUseCase(imageRepository),
-          PickImageUseCase(imageRepository),
-        ),
+        () => ImageCubit(PickImageUseCase(imageRepository)),
       )
       ..registerSingleton<KeyRepository>(keyRepository)
       ..registerFactory(
@@ -78,7 +76,6 @@ void main() {
     final theme = CustomTheme.lightTheme(const TextTheme());
 
     testWidgets('returns correctly after success.', (tester) async {
-      when(() => imageRepository.imageFile(id)).thenReturn(image);
       when(
         () => keyRepository.updateKey(
           GiftKey(
@@ -93,19 +90,23 @@ void main() {
       when(
         () => imageRepository.saveImage(image.path, id: id),
       ).thenAnswer((_) => Future.value());
+      when(() => imageRepository.imageFile(id)).thenReturn(image);
 
       final keyMetasBloc = MockKeyMetasCubit();
       whenListen(
         keyMetasBloc,
         const Stream<KeyMetasState>.empty(),
-        initialState: KeyMetasLoadOnSuccess([giftKeyMeta]),
+        initialState: KeyMetasLoadOnSuccess([
+          GiftKeyMetaWithImage(meta: giftKeyMeta, image: image),
+        ]),
       );
-      when(() => keyMetasBloc.image(id)).thenReturn(image);
       final keyBloc = MockKeyCubit();
       whenListen(
         keyBloc,
         const Stream<KeyState>.empty(),
-        initialState: KeyLoadOnSuccess(giftKey),
+        initialState: KeyLoadOnSuccess(
+          GiftKeyWithImage(giftKey: giftKey, image: image),
+        ),
       );
       when(() => keyBloc.load(id)).thenAnswer((_) => Future<void>.value());
       final nfcDiscoveryBloc = MockNfcDiscoveryBloc();
@@ -124,7 +125,7 @@ void main() {
             routes: [
               GoRoute(
                 path: 'edit-key',
-                builder: (_, _) => EditKeyPage(giftKey: giftKey),
+                builder: (_, _) => EditKeyPage(giftKey: giftKey, image: image),
               ),
             ],
           ),
@@ -147,7 +148,6 @@ void main() {
       await tester.pump();
 
       expect(goRouter.canPop(), false);
-      verify(() => imageRepository.imageFile(id)).called(1);
       verify(
         () => keyRepository.updateKey(
           GiftKey(
@@ -167,7 +167,6 @@ void main() {
     });
 
     testWidgets('shows snack bar on error.', (tester) async {
-      when(() => imageRepository.imageFile(id)).thenReturn(image);
       when(
         () => keyRepository.updateKey(
           GiftKey(
@@ -185,7 +184,7 @@ void main() {
 
       final widget = MaterialApp(
         theme: theme,
-        home: EditKeyPage(giftKey: giftKey),
+        home: EditKeyPage(giftKey: giftKey, image: image),
       );
       await tester.pumpWidget(
         TranslationProvider(child: widget),
@@ -199,7 +198,6 @@ void main() {
       final snackBarWidget = tester.widget<SnackBar>(snackBar);
       expect(snackBarWidget.backgroundColor, theme.colorScheme.error);
 
-      verify(() => imageRepository.imageFile(id)).called(1);
       verify(
         () => keyRepository.updateKey(
           GiftKey(

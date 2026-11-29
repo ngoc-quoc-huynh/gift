@@ -12,7 +12,6 @@ import 'package:gift_keys/domain/use_cases/clear_cache_use_case.dart';
 import 'package:gift_keys/domain/use_cases/connect_gift_key_use_case.dart';
 import 'package:gift_keys/domain/use_cases/delete_key_use_case.dart';
 import 'package:gift_keys/domain/use_cases/load_app_version_use_case.dart';
-import 'package:gift_keys/domain/use_cases/load_image_use_case.dart';
 import 'package:gift_keys/domain/use_cases/load_key_use_case.dart';
 import 'package:gift_keys/domain/use_cases/open_uri_use_case.dart';
 import 'package:gift_keys/domain/use_cases/pick_image_use_case.dart';
@@ -105,21 +104,20 @@ final class const Injector._() {
     ..registerFactory(() => ClearCacheUseCase(instance()))
     ..registerFactory(() => ConnectGiftKeyUseCase(instance()))
     ..registerFactory(() => DeleteKeyUseCase(instance(), instance()))
-    ..registerFactory(() => WatchKeyMetasUseCase(instance()))
     ..registerFactory(() => LoadAppVersionUseCase(instance()))
-    ..registerFactory(() => LoadImageUseCase(instance()))
-    ..registerFactory(() => LoadKeyUseCase(instance()))
+    ..registerFactory(() => LoadKeyUseCase(instance(), instance()))
     ..registerFactory(() => OpenUriUseCase(instance()))
     ..registerFactory(() => PickImageUseCase(instance()))
     ..registerFactory(() => ResetKeysUseCase(instance(), instance()))
     ..registerFactory(() => UpdateKeyUseCase(instance(), instance()))
+    ..registerFactory(() => WatchKeyMetasUseCase(instance(), instance()))
     ..registerFactory(() => WatchNfcTagsUseCase(instance()));
 
   static void _registerBlocs() => instance
+    ..registerFactory(() => ImageCubit(instance()))
     ..registerFactory(() => KeyCubit(instance()))
     ..registerFactory(() => KeyFormCubit(instance(), instance(), instance()))
-    ..registerFactory(() => ImageCubit(instance(), instance()))
-    ..registerFactory(() => KeyMetasCubit(instance(), instance(), instance()))
+    ..registerFactory(() => KeyMetasCubit(instance(), instance()))
     ..registerFactory(() => NfcDiscoveryBloc(instance(), instance()))
     ..registerFactory(() => NfcStatusCubit(instance()))
     ..registerFactory(() => SettingsCubit(instance(), instance(), instance()));

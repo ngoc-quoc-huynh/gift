@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:file/memory.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/exceptions/image_exception.dart';
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/models/gift_key_meta.dart';
+import 'package:gift_keys/domain/models/gift_key_meta_with_image.dart';
 import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -15,11 +17,14 @@ void main() {
   final updateKey = MockUpdateKeyUseCase();
   final deleteKey = MockDeleteKeyUseCase();
   final birthday = DateTime.utc(2025);
-  final meta = GiftKeyMeta(id: 1, name: 'Name', birthday: birthday);
+  final meta = GiftKeyMetaWithImage(
+    meta: GiftKeyMeta(id: 1, name: 'Name', birthday: birthday),
+    image: MemoryFileSystem().file('1.webp'),
+  );
 
   KeyFormCubit build() => KeyFormCubit(addKey, updateKey, deleteKey);
 
-  Future<GiftKeyMeta> add() => addKey(
+  Future<GiftKeyMetaWithImage> add() => addKey(
     imagePath: 'test.webp',
     name: 'Name',
     birthday: birthday,
@@ -27,7 +32,7 @@ void main() {
     password: '1234',
   );
 
-  Future<GiftKeyMeta> update() => updateKey(
+  Future<GiftKeyMetaWithImage> update() => updateKey(
     id: 1,
     imagePath: 'test.webp',
     name: 'Name',
@@ -107,7 +112,7 @@ void main() {
     );
 
     test('emits nothing when closed while loading.', () async {
-      final completer = Completer<GiftKeyMeta>();
+      final completer = Completer<GiftKeyMetaWithImage>();
       when(add).thenAnswer((_) => completer.future);
       final cubit = build();
 

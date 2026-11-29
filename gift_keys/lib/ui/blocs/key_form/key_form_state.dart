@@ -9,10 +9,10 @@ final class const KeyFormInitial() extends KeyFormState;
 
 final class const KeyFormLoadInProgress() extends KeyFormState;
 
-final class const KeyFormLoadOnSuccess(final GiftKeyMeta meta)
+final class const KeyFormLoadOnSuccess(final GiftKeyMetaWithImage metaWithImage)
     extends KeyFormState {
   @override
-  List<Object?> get props => [meta];
+  List<Object?> get props => [metaWithImage];
 }
 
 final class const KeyFormDeleteOnSuccess() extends KeyFormState;

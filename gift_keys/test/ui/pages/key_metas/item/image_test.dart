@@ -1,40 +1,22 @@
-import 'package:bloc_test/bloc_test.dart';
+import 'package:file/file.dart';
 import 'package:file/memory.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/ui/blocs/key_metas/key_metas_cubit.dart';
 import 'package:gift_keys/ui/pages/key_metas/item/image.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mocktail/mocktail.dart';
-
-import '../../../../mocks.dart';
 
 void main() {
-  testWidgets('shows the image of the current id.', (tester) async {
+  testWidgets('shows the current image.', (tester) async {
     final fileSystem = MemoryFileSystem.test();
-    final cubit = MockKeyMetasCubit();
-    whenListen(
-      cubit,
-      const Stream<KeyMetasState>.empty(),
-      initialState: const KeyMetasLoadInProgress(),
-    );
-    when(() => cubit.image(any())).thenAnswer(
-      (invocation) =>
-          fileSystem.file('${invocation.positionalArguments.first}.jpg'),
-    );
 
-    Widget build(int id) => MaterialApp(
-      home: BlocProvider<KeyMetasCubit>.value(
-        value: cubit,
-        // Offstage skips painting, so the missing file is never decoded.
-        child: Offstage(
-          child: KeyMetaImageBackground(id: id, child: const SizedBox()),
-        ),
+    Widget build(File image) => MaterialApp(
+      // Offstage skips painting, so the missing file is never decoded.
+      home: Offstage(
+        child: KeyMetaImageBackground(image: image, child: const SizedBox()),
       ),
     );
 
-    await tester.pumpWidget(build(1));
-    await tester.pumpWidget(build(2));
+    await tester.pumpWidget(build(fileSystem.file('1.jpg')));
+    await tester.pumpWidget(build(fileSystem.file('2.jpg')));
 
     final box = tester.widget<DecoratedBox>(
       find.byType(DecoratedBox, skipOffstage: false).first,

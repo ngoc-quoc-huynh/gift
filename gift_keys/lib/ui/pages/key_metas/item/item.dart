@@ -1,3 +1,4 @@
+import 'package:file/file.dart';
 import 'package:gift_keys/domain/models/gift_key_meta.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/pages/key_metas/item/image.dart';
@@ -9,8 +10,11 @@ import 'package:gift_keys/ui/widgets/frosted_card.dart';
 import 'package:gift_keys/ui/widgets/responsive_box.dart';
 import 'package:material_ui/material_ui.dart';
 
-class const KeyMetaItem({required final GiftKeyMeta meta, super.key})
-    extends StatelessWidget {
+class const KeyMetaItem({
+  required final GiftKeyMeta meta,
+  required final File image,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
@@ -28,7 +32,7 @@ class const KeyMetaItem({required final GiftKeyMeta meta, super.key})
         pathParameters: {'id': meta.id.toString()},
       ),
       child: KeyMetaImageBackground(
-        id: meta.id,
+        image: image,
         child: FadeBox(
           child: Center(
             child: ResponsiveBox(

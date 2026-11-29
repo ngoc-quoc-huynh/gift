@@ -5,6 +5,7 @@ import 'package:file/memory.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/models/gift_key_meta.dart';
+import 'package:gift_keys/domain/models/gift_key_meta_with_image.dart';
 import 'package:gift_keys/ui/blocs/key_metas/key_metas_cubit.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -13,10 +14,12 @@ import '../../../mocks.dart';
 void main() {
   final watchKeyMetas = MockWatchKeyMetasUseCase();
   final resetKeys = MockResetKeysUseCase();
-  final loadImage = MockLoadImageUseCase();
-  final meta = GiftKeyMeta(id: 1, name: 'A', birthday: .utc(2025));
+  final meta = GiftKeyMetaWithImage(
+    meta: GiftKeyMeta(id: 1, name: 'A', birthday: .utc(2025)),
+    image: MemoryFileSystem().file('1.webp'),
+  );
 
-  KeyMetasCubit build() => KeyMetasCubit(watchKeyMetas, resetKeys, loadImage);
+  KeyMetasCubit build() => KeyMetasCubit(watchKeyMetas, resetKeys);
 
   tearDown(() {
     reset(watchKeyMetas);
@@ -101,7 +104,7 @@ void main() {
   blocTest<KeyMetasCubit, KeyMetasState>(
     'reset failure keeps the list the stream emitted last.',
     setUp: () {
-      final controller = StreamController<List<GiftKeyMeta>>();
+      final controller = StreamController<List<GiftKeyMetaWithImage>>();
       addTearDown(controller.close);
       when(watchKeyMetas.call).thenAnswer((_) => controller.stream);
       when(resetKeys.call).thenAnswer((_) async {
@@ -118,11 +121,4 @@ void main() {
     },
     expect: () => const [KeyMetasLoadOnSuccess([]), KeyMetasResetOnFailure([])],
   );
-
-  test('image returns the image of the key.', () {
-    final file = MemoryFileSystem().file('1.webp');
-    when(() => loadImage(1)).thenReturn(file);
-
-    expect(build().image(1), file);
-  });
 }

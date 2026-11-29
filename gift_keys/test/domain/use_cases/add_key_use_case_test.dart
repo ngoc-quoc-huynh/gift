@@ -1,6 +1,8 @@
+import 'package:file/memory.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/exceptions/image_exception.dart';
 import 'package:gift_keys/domain/models/gift_key_meta.dart';
+import 'package:gift_keys/domain/models/gift_key_meta_with_image.dart';
 import 'package:gift_keys/domain/use_cases/add_key_use_case.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -29,6 +31,8 @@ void main() {
     when(
       () => imageRepository.saveImage('image.webp', id: 1),
     ).thenAnswer((_) => Future<void>.value());
+    final image = MemoryFileSystem().file('1.webp');
+    when(() => imageRepository.imageFile(1)).thenReturn(image);
 
     final result = await useCase(
       imagePath: 'image.webp',
@@ -38,7 +42,7 @@ void main() {
       password: '1234',
     );
 
-    expect(result, meta);
+    expect(result, GiftKeyMetaWithImage(meta: meta, image: image));
     verify(() => imageRepository.saveImage('image.webp', id: 1)).called(1);
   });
 

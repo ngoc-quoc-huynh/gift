@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gift_keys/domain/models/gift_key_with_image.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/key/key_cubit.dart';
 import 'package:gift_keys/ui/blocs/nfc_discovery/nfc_discovery_bloc.dart';
@@ -26,16 +27,19 @@ class const KeyPageProvider({
       child: BlocBuilder<KeyCubit, KeyState>(
         builder: (context, state) => switch (state) {
           KeyLoadInProgress() => const Scaffold(),
-          KeyLoadOnSuccess(:final giftKey) => BlocProvider<NfcDiscoveryBloc>(
-            create: (_) => Injector.instance<NfcDiscoveryBloc>()
-              ..add(
-                NfcDiscoveryInitializeEvent(
-                  aid: giftKey.aid,
-                  password: giftKey.password,
+          KeyLoadOnSuccess(
+            keyWithImage: GiftKeyWithImage(:final giftKey),
+          ) =>
+            BlocProvider<NfcDiscoveryBloc>(
+              create: (_) => Injector.instance<NfcDiscoveryBloc>()
+                ..add(
+                  NfcDiscoveryInitializeEvent(
+                    aid: giftKey.aid,
+                    password: giftKey.password,
+                  ),
                 ),
-              ),
-            child: child,
-          ),
+              child: child,
+            ),
           KeyLoadOnFailure() => Scaffold(
             appBar: AppBar(),
             body: Padding(

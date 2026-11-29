@@ -58,14 +58,18 @@ final class const GoRouterConfig._() {
                     name: Routes.keyPage(),
                     path: ':id',
                     builder: (context, state) => KeyPageBuilder(
-                      builder: (giftKey) => KeyPage(giftKey: giftKey),
+                      builder: (keyWithImage) =>
+                          KeyPage(giftKey: keyWithImage.giftKey),
                     ),
                     routes: [
                       GoRoute(
                         name: Routes.editKeyPage(),
                         path: 'edit',
                         builder: (_, state) => KeyPageBuilder(
-                          builder: (giftKey) => EditKeyPage(giftKey: giftKey),
+                          builder: (keyWithImage) => EditKeyPage(
+                            giftKey: keyWithImage.giftKey,
+                            image: keyWithImage.image,
+                          ),
                         ),
                       ),
                     ],

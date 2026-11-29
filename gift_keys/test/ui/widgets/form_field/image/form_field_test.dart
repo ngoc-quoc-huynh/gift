@@ -3,7 +3,6 @@ import 'package:file/memory.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/exceptions/image_exception.dart';
-import 'package:gift_keys/domain/use_cases/load_image_use_case.dart';
 import 'package:gift_keys/domain/use_cases/pick_image_use_case.dart';
 import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
@@ -24,10 +23,7 @@ void main() {
     WidgetTester tester, {
     File? initialValue,
   }) async {
-    final cubit = ImageCubit(
-      LoadImageUseCase(imageRepository),
-      PickImageUseCase(imageRepository),
-    );
+    final cubit = ImageCubit(PickImageUseCase(imageRepository));
     addTearDown(cubit.close);
     final fieldKey = GlobalKey<FormFieldState<File>>();
     await tester.pumpWidget(

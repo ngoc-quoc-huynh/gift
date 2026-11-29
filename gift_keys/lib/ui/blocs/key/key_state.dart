@@ -7,9 +7,10 @@ sealed class const KeyState() extends Equatable {
 
 final class const KeyLoadInProgress() extends KeyState;
 
-final class const KeyLoadOnSuccess(final GiftKey giftKey) extends KeyState {
+final class const KeyLoadOnSuccess(final GiftKeyWithImage keyWithImage)
+    extends KeyState {
   @override
-  List<Object?> get props => [giftKey];
+  List<Object?> get props => [keyWithImage];
 }
 
 final class const KeyLoadOnFailure() extends KeyState;

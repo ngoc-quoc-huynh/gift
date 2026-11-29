@@ -1,3 +1,4 @@
+import 'package:file/file.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/models/gift_key.dart';
 import 'package:gift_keys/injector.dart';
@@ -19,6 +20,7 @@ class const FormFieldPage({
   required final String buttonTitle,
   required final FormFieldSubmitCallback onSubmitted,
   final GiftKey? giftKey,
+  final File? image,
   super.key,
 }) extends StatelessWidget {
   @override
@@ -30,17 +32,11 @@ class const FormFieldPage({
           child: AutofillGroup(
             child: Form(
               child: BlocProvider<ImageCubit>(
-                create: (_) {
-                  final cubit = Injector.instance<ImageCubit>();
-                  if (giftKey case GiftKey(:final id)) {
-                    cubit.load(id);
-                  }
-
-                  return cubit;
-                },
+                create: (_) => Injector.instance<ImageCubit>(),
                 child: FormFieldPageBody(
                   buttonTitle: buttonTitle,
                   giftKey: giftKey,
+                  image: image,
                   onSubmitted: onSubmitted,
                 ),
               ),

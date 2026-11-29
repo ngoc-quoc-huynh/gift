@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/models/gift_key.dart';
+import 'package:gift_keys/domain/models/gift_key_with_image.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/key/key_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
@@ -55,7 +56,11 @@ class const KeyPage({required final GiftKey giftKey, super.key})
     BuildContext context,
     KeyState state,
   ) => switch (state) {
-    KeyLoadOnSuccess(giftKey: GiftKey(:final aid, :final password)) =>
+    KeyLoadOnSuccess(
+      keyWithImage: GiftKeyWithImage(
+        giftKey: GiftKey(:final aid, :final password),
+      ),
+    ) =>
       context.read<NfcDiscoveryBloc>().add(
         NfcDiscoveryInitializeEvent(aid: aid, password: password),
       ),

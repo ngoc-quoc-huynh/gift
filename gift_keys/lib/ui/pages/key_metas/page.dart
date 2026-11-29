@@ -1,7 +1,8 @@
 import 'dart:async';
 
+import 'package:file/file.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_keys/domain/models/gift_key_meta.dart';
+import 'package:gift_keys/domain/models/gift_key_meta_with_image.dart';
 import 'package:gift_keys/ui/blocs/key_metas/key_metas_cubit.dart';
 import 'package:gift_keys/ui/pages/key_metas/add_button.dart';
 import 'package:gift_keys/ui/pages/key_metas/error.dart';
@@ -18,7 +19,9 @@ class const KeyMetasPage({super.key}) extends StatelessWidget {
       body: BlocBuilder<KeyMetasCubit, KeyMetasState>(
         builder: (context, state) => switch (state) {
           KeyMetasLoadInProgress() => const LoadingIndicator(),
-          KeyMetasOperationState(:final metas) => _Body(metas),
+          KeyMetasOperationState(:final metasWithImage) => _Body(
+            metasWithImage,
+          ),
           KeyMetasLoadOnFailure() => const KeyMetasErrorView(),
         },
       ),
@@ -26,7 +29,8 @@ class const KeyMetasPage({super.key}) extends StatelessWidget {
   }
 }
 
-class const _Body(final List<GiftKeyMeta> metas) extends StatefulWidget {
+class const _Body(final List<GiftKeyMetaWithImage> metasWithImage)
+    extends StatefulWidget {
   @override
   State<_Body> createState() => _BodyState();
 }
@@ -38,12 +42,12 @@ class _BodyState() extends State<_Body> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      for (final meta in widget.metas) {
-        unawaited(_precacheImage(context, meta.id));
+      for (final metaWithImage in widget.metasWithImage) {
+        unawaited(_precacheImage(context, metaWithImage.image));
       }
     });
     _controller = CarouselController(
-      initialItem: switch (widget.metas.isEmpty) {
+      initialItem: switch (widget.metasWithImage.isEmpty) {
         true => 0,
         false => 1,
       },
@@ -53,12 +57,12 @@ class _BodyState() extends State<_Body> {
   @override
   void didUpdateWidget(_Body oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final index = widget.metas.indexWhere(
-      (meta) => !oldWidget.metas.contains(meta),
+    final index = widget.metasWithImage.indexWhere(
+      (metaWithImage) => !oldWidget.metasWithImage.contains(metaWithImage),
     );
     if (index >= 0) {
       WidgetsBinding.instance.addPostFrameCallback(
-        (_) => _onMetaChanged(widget.metas[index], index),
+        (_) => _onMetaChanged(widget.metasWithImage[index], index),
       );
     }
   }
@@ -93,14 +97,19 @@ class _BodyState() extends State<_Body> {
           ),
         ),
 
-        ...widget.metas.map((meta) => KeyMetaItem(meta: meta)),
+        ...widget.metasWithImage.map(
+          (metaWithImage) => KeyMetaItem(
+            meta: metaWithImage.meta,
+            image: metaWithImage.image,
+          ),
+        ),
       ],
     );
   }
 
   /// Shows a key that was added or updated.
-  void _onMetaChanged(GiftKeyMeta meta, int index) {
-    unawaited(_precacheImage(context, meta.id));
+  void _onMetaChanged(GiftKeyMetaWithImage metaWithImage, int index) {
+    unawaited(_precacheImage(context, metaWithImage.image));
     _controller.animateToItem(
       index + 1,
       duration: Duration(milliseconds: 500 * (index + 1)),
@@ -108,8 +117,6 @@ class _BodyState() extends State<_Body> {
     );
   }
 
-  Future<void> _precacheImage(BuildContext context, int id) {
-    final file = context.read<KeyMetasCubit>().image(id);
-    return precacheImage(FileImage(file), context);
-  }
+  Future<void> _precacheImage(BuildContext context, File image) =>
+      precacheImage(FileImage(image), context);
 }

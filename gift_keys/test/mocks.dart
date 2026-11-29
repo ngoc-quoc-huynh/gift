@@ -13,7 +13,6 @@ import 'package:gift_keys/domain/use_cases/clear_cache_use_case.dart';
 import 'package:gift_keys/domain/use_cases/connect_gift_key_use_case.dart';
 import 'package:gift_keys/domain/use_cases/delete_key_use_case.dart';
 import 'package:gift_keys/domain/use_cases/load_app_version_use_case.dart';
-import 'package:gift_keys/domain/use_cases/load_image_use_case.dart';
 import 'package:gift_keys/domain/use_cases/load_key_use_case.dart';
 import 'package:gift_keys/domain/use_cases/open_uri_use_case.dart';
 import 'package:gift_keys/domain/use_cases/pick_image_use_case.dart';
@@ -122,8 +121,6 @@ final class MockClearCacheUseCase() extends Mock implements ClearCacheUseCase;
 final class MockLoadAppVersionUseCase()
     extends Mock
     implements LoadAppVersionUseCase;
-
-final class MockLoadImageUseCase() extends Mock implements LoadImageUseCase;
 
 final class MockOpenUriUseCase() extends Mock implements OpenUriUseCase;
 

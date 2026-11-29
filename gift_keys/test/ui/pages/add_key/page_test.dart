@@ -5,12 +5,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/models/gift_key_meta.dart';
+import 'package:gift_keys/domain/models/gift_key_meta_with_image.dart';
 import 'package:gift_keys/domain/repositories/image_repository.dart';
 import 'package:gift_keys/domain/repositories/key_repository.dart';
 import 'package:gift_keys/domain/repositories/launcher_repository.dart';
 import 'package:gift_keys/domain/use_cases/add_key_use_case.dart';
 import 'package:gift_keys/domain/use_cases/delete_key_use_case.dart';
-import 'package:gift_keys/domain/use_cases/load_image_use_case.dart';
 import 'package:gift_keys/domain/use_cases/pick_image_use_case.dart';
 import 'package:gift_keys/domain/use_cases/update_key_use_case.dart';
 import 'package:gift_keys/injector.dart';
@@ -38,10 +38,7 @@ void main() {
     () => Injector.instance
       ..registerSingleton<ImageRepository>(imageRepository)
       ..registerFactory(
-        () => ImageCubit(
-          LoadImageUseCase(imageRepository),
-          PickImageUseCase(imageRepository),
-        ),
+        () => ImageCubit(PickImageUseCase(imageRepository)),
       )
       ..registerSingleton<KeyRepository>(keyRepository)
       ..registerFactory(
@@ -88,10 +85,14 @@ void main() {
       final bloc = MockKeyMetasCubit();
       whenListen(
         bloc,
-        Stream.value(KeyMetasLoadOnSuccess([giftKey])),
+        Stream.value(
+          KeyMetasLoadOnSuccess([
+            GiftKeyMetaWithImage(meta: giftKey, image: compressedImage),
+          ]),
+        ),
         initialState: const KeyMetasLoadOnSuccess([]),
       );
-      when(() => bloc.image(id)).thenReturn(compressedImage);
+      when(() => imageRepository.imageFile(id)).thenReturn(compressedImage);
 
       final goRouter = GoRouter(
         initialLocation: '/add-key',

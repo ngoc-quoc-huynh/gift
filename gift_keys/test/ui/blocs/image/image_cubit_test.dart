@@ -11,28 +11,18 @@ import 'package:mocktail/mocktail.dart';
 import '../../../mocks.dart';
 
 void main() {
-  final loadImage = MockLoadImageUseCase();
   final pickImage = MockPickImageUseCase();
   final file = MemoryFileSystem().file('1.webp');
 
-  ImageCubit build() => ImageCubit(loadImage, pickImage);
+  ImageCubit build() => ImageCubit(pickImage);
 
   tearDown(() {
-    reset(loadImage);
     reset(pickImage);
   });
 
   test(
     'initial state is ImageInitial.',
     () => expect(build().state, const ImageInitial()),
-  );
-
-  blocTest<ImageCubit, ImageState>(
-    'load emits the stored image.',
-    setUp: () => when(() => loadImage(1)).thenReturn(file),
-    build: build,
-    act: (cubit) => cubit.load(1),
-    expect: () => [ImageLoadOnSuccess(file)],
   );
 
   group('pick', () {

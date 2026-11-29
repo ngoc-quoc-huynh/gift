@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/exceptions/app_exception.dart';
-import 'package:gift_keys/domain/models/gift_key_meta.dart';
+import 'package:gift_keys/domain/models/gift_key_meta_with_image.dart';
 import 'package:gift_keys/domain/use_cases/add_key_use_case.dart';
 import 'package:gift_keys/domain/use_cases/delete_key_use_case.dart';
 import 'package:gift_keys/domain/use_cases/update_key_use_case.dart';

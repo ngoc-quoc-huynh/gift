@@ -9,17 +9,18 @@ final class const KeyMetasLoadInProgress() extends KeyMetasState;
 
 final class const KeyMetasLoadOnFailure() extends KeyMetasState;
 
-sealed class const KeyMetasOperationState(final List<GiftKeyMeta> metas)
-    extends KeyMetasState {
+sealed class const KeyMetasOperationState(
+  final List<GiftKeyMetaWithImage> metasWithImage,
+) extends KeyMetasState {
   @override
-  List<Object?> get props => [metas];
+  List<Object?> get props => [metasWithImage];
 }
 
-final class const KeyMetasLoadOnSuccess(super.metas)
+final class const KeyMetasLoadOnSuccess(super.metasWithImage)
     extends KeyMetasOperationState;
 
-final class const KeyMetasResetOnSuccess(super.metas)
+final class const KeyMetasResetOnSuccess(super.metasWithImage)
     extends KeyMetasOperationState;
 
-final class const KeyMetasResetOnFailure(super.metas)
+final class const KeyMetasResetOnFailure(super.metasWithImage)
     extends KeyMetasOperationState;

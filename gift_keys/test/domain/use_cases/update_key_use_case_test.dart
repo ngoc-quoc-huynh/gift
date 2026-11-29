@@ -1,8 +1,10 @@
+import 'package:file/memory.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/exceptions/image_exception.dart';
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/models/gift_key.dart';
 import 'package:gift_keys/domain/models/gift_key_meta.dart';
+import 'package:gift_keys/domain/models/gift_key_meta_with_image.dart';
 import 'package:gift_keys/domain/use_cases/update_key_use_case.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -21,7 +23,7 @@ void main() {
   );
   final meta = GiftKeyMeta(id: 1, name: 'Name', birthday: DateTime(2025));
 
-  Future<GiftKeyMeta> update() => useCase(
+  Future<GiftKeyMetaWithImage> update() => useCase(
     id: key.id,
     imagePath: 'image.webp',
     name: key.name,
@@ -40,8 +42,10 @@ void main() {
       () => imageRepository.saveImage('image.webp', id: 1),
     ).thenAnswer((_) => Future<void>.value());
     when(() => keyRepository.updateKey(key)).thenAnswer((_) async => meta);
+    final image = MemoryFileSystem().file('1.webp');
+    when(() => imageRepository.imageFile(1)).thenReturn(image);
 
-    expect(await update(), meta);
+    expect(await update(), GiftKeyMetaWithImage(meta: meta, image: image));
     verifyInOrder([
       () => imageRepository.saveImage('image.webp', id: 1),
       () => keyRepository.updateKey(key),

@@ -40,7 +40,7 @@ void main() {
     whenListen(
       fileCubit,
       const Stream<ImageState>.empty(),
-      initialState: ImageLoadOnSuccess(file),
+      initialState: const ImageInitial(),
     );
 
     String? resultImagePath;
@@ -60,6 +60,7 @@ void main() {
             child: FormFieldPageBody(
               buttonTitle: 'Button',
               giftKey: giftKey,
+              image: file,
               onSubmitted: (imagePath, name, birthday, aid, password) {
                 resultImagePath = imagePath;
                 resultName = name;

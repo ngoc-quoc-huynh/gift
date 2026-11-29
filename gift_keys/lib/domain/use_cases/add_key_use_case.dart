@@ -1,5 +1,5 @@
 import 'package:gift_keys/domain/exceptions/app_exception.dart';
-import 'package:gift_keys/domain/models/gift_key_meta.dart';
+import 'package:gift_keys/domain/models/gift_key_meta_with_image.dart';
 import 'package:gift_keys/domain/repositories/image_repository.dart';
 import 'package:gift_keys/domain/repositories/key_repository.dart';
 
@@ -7,7 +7,7 @@ class const AddKeyUseCase(
   final KeyRepository _keyRepository,
   final ImageRepository _imageRepository,
 ) {
-  Future<GiftKeyMeta> call({
+  Future<GiftKeyMetaWithImage> call({
     required String imagePath,
     required String name,
     required DateTime birthday,
@@ -28,6 +28,9 @@ class const AddKeyUseCase(
       rethrow;
     }
 
-    return meta;
+    return GiftKeyMetaWithImage(
+      meta: meta,
+      image: _imageRepository.imageFile(meta.id),
+    );
   }
 }

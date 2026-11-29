@@ -1,7 +1,6 @@
 import 'package:file/file.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/models/gift_key.dart';
-import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/resources/sizes.dart';
@@ -16,6 +15,7 @@ import 'package:material_ui/material_ui.dart';
 class const FormFieldPageBody({
   required final String buttonTitle,
   required final GiftKey? giftKey,
+  required final File? image,
   required final FormFieldSubmitCallback onSubmitted,
   super.key,
 }) extends StatefulWidget {
@@ -62,10 +62,7 @@ class _FormFieldPageBodyState() extends State<FormFieldPageBody> {
             ),
             children: [
               ImagePickerFormField(
-                initialValue: switch (context.read<ImageCubit>().state) {
-                  ImageLoadOnSuccess(:final file) => file,
-                  _ => null,
-                },
+                initialValue: widget.image,
                 validationMessage: context.t.widgets.form.image.validation,
                 onSaved: (image) => _image = image,
               ),

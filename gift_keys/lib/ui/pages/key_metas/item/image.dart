@@ -1,10 +1,9 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_keys/ui/blocs/key_metas/key_metas_cubit.dart';
+import 'package:file/file.dart';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
 class const KeyMetaImageBackground({
-  required final int id,
+  required final File image,
   required final Widget child,
   super.key,
 }) extends StatelessWidget {
@@ -13,7 +12,7 @@ class const KeyMetaImageBackground({
     return DecoratedBox(
       decoration: BoxDecoration(
         image: DecorationImage(
-          image: FileImage(context.read<KeyMetasCubit>().image(id)),
+          image: FileImage(image),
           fit: .cover,
           colorFilter: .mode(
             Colors.black.withValues(

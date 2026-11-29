@@ -41,7 +41,7 @@ class const _Body(final FormFieldState<File?> field) extends StatelessWidget {
           context,
           context.t.general.error,
         ),
-        ImageInitial() || ImageLoadOnSuccess() || ImagePickInProgress() => null,
+        ImageInitial() || ImagePickInProgress() => null,
       },
       child: Column(
         children: [
