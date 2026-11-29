@@ -1,6 +1,5 @@
 part of 'nfc_status_cubit.dart';
 
-@immutable
 sealed class const NfcStatusState() extends Equatable {
   @override
   List<Object?> get props => [];

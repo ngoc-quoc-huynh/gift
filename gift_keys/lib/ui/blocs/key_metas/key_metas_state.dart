@@ -1,6 +1,5 @@
 part of 'key_metas_cubit.dart';
 
-@immutable
 sealed class const KeyMetasState() extends Equatable {
   @override
   List<Object?> get props => [];

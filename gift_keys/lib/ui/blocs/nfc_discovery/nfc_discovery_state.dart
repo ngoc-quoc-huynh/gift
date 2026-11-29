@@ -1,6 +1,5 @@
 part of 'nfc_discovery_bloc.dart';
 
-@immutable
 sealed class const NfcDiscoveryState() extends Equatable {
   @override
   List<Object?> get props => [];

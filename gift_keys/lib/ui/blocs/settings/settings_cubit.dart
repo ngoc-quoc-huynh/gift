@@ -1,5 +1,4 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/exceptions/app_exception.dart';
 import 'package:gift_keys/domain/exceptions/launcher_exception.dart';

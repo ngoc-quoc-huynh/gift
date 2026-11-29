@@ -1,6 +1,5 @@
 part of 'image_cubit.dart';
 
-@immutable
 sealed class const ImageState() extends Equatable {
   @override
   List<Object?> get props => [];
