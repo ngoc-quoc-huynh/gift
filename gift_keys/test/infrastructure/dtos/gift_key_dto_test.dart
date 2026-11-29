@@ -73,4 +73,21 @@ void main() {
     expect(dto.toString(), isNot(contains('F0010203040506')));
     expect(dto.toString(), isNot(contains('secret')));
   });
+
+  test('fromJson keeps an invalid birthday out of the error.', () {
+    expect(
+      () => GiftKeyDto.fromJson(const {
+        'id': 1,
+        'name': 'Name',
+        'birthday': 'secret-date',
+        'aid': 'F000000001',
+        'password': '1234',
+      }),
+      throwsA(
+        isA<FormatException>()
+            .having((e) => e.toString(), 'toString', isNot(contains('secret')))
+            .having((e) => e.source, 'source', isNull),
+      ),
+    );
+  });
 }

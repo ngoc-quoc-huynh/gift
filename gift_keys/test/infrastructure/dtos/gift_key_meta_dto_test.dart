@@ -74,4 +74,19 @@ void main() {
       ),
     );
   });
+
+  test('fromJson keeps an invalid birthday out of the error.', () {
+    expect(
+      () => GiftKeyMetaDto.fromJson(const {
+        'id': 1,
+        'name': 'Name',
+        'birthday': 'secret-date',
+      }),
+      throwsA(
+        isA<FormatException>()
+            .having((e) => e.toString(), 'toString', isNot(contains('secret')))
+            .having((e) => e.source, 'source', isNull),
+      ),
+    );
+  });
 }

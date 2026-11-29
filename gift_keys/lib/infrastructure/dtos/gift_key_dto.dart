@@ -19,12 +19,17 @@ final class const GiftKeyDto({
       GiftKeyDto(
         id: id,
         name: name,
-        birthday: .parse(birthday),
+        birthday: _parseBirthday(birthday),
         aid: aid,
         password: password,
       ),
     _ => throw const FormatException('Invalid json structure for GiftKeyDto.'),
   };
+
+  /// Throws without the value, which is user data and would reach the logs.
+  static DateTime _parseBirthday(String birthday) =>
+      DateTime.tryParse(birthday) ??
+      (throw const FormatException('Invalid birthday for GiftKeyDto.'));
 
   domain.GiftKey toDomain() => domain.GiftKey(
     id: id,
