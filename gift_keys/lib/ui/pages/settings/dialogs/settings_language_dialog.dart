@@ -28,20 +28,20 @@ class const SettingsLanguageDialog({
   @override
   Widget build(BuildContext context) {
     final translations = context.t.pages.settings.dialogs.language;
-    return CustomDialog.radio(
+    return CustomDialog.radio<LanguageOption>(
       title: translations.title,
       initialValue: initialValue,
       options: [
         RadioDialogOption(
-          value: LanguageOption.english,
+          value: .english,
           title: translations.english,
         ),
         RadioDialogOption(
-          value: LanguageOption.german,
+          value: .german,
           title: translations.german,
         ),
         RadioDialogOption(
-          value: LanguageOption.system,
+          value: .system,
           title: translations.device,
         ),
       ],

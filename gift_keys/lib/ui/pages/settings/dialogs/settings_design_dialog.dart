@@ -27,20 +27,20 @@ class const SettingsDesignDialog({
   @override
   Widget build(BuildContext context) {
     final translations = context.t.pages.settings.dialogs.design;
-    return CustomDialog.radio(
+    return CustomDialog.radio<ThemeMode>(
       title: translations.title,
       initialValue: initialValue,
       options: [
-        RadioDialogOption<ThemeMode>(
+        RadioDialogOption(
           value: .light,
           title: translations.bright,
         ),
         RadioDialogOption(
-          value: ThemeMode.dark,
+          value: .dark,
           title: translations.dark,
         ),
         RadioDialogOption(
-          value: ThemeMode.system,
+          value: .system,
           title: translations.device,
         ),
       ],
