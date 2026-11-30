@@ -20,7 +20,6 @@ final class const GoRouterConfig._() {
   static final routes = GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: '/keys',
-    errorBuilder: (_, state) => ErrorPage(url: state.matchedLocation),
     routes: [
       ShellRoute(
         builder: (_, _, child) => KeyMetasProvider(child: child),
@@ -43,7 +42,7 @@ final class const GoRouterConfig._() {
                 routes: [
                   GoRoute(
                     name: Route.keyPage.name,
-                    path: ':id',
+                    path: r':id(\d+)',
                     builder: (context, state) => KeyPageBuilder(
                       builder: (keyWithImage) =>
                           KeyPage(keyWithImage: keyWithImage),
@@ -74,6 +73,12 @@ final class const GoRouterConfig._() {
             builder: (_, _) => const SettingsPage(),
           ),
         ],
+      ),
+      // A matched route instead of errorBuilder: go_router 18.1.4 throws in
+      // popRoute when system back is pressed on an errorBuilder page.
+      GoRoute(
+        path: '/:path(.*)',
+        builder: (_, _) => const ErrorPage(),
       ),
     ],
   );

@@ -14,7 +14,7 @@ pages:
     update: 'Aktualisieren'
   error:
     appBar: 'Seite nicht gefunden!'
-    content: 'Die URL ${url: String} konnte nicht gefunden werden.'
+    content: 'Diese Seite konnte nicht gefunden werden.'
   key:
     appBar: 'Geschenk Schlüssel'
     nfcHintEnabled: 'Suche ein Geschenk, um es mit dem Schlüssel zu öffnen.'
