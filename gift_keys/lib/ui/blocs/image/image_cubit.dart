@@ -17,12 +17,12 @@ class ImageCubit(
 
   File? _picked;
 
-  Future<void> pick({required int minWidth}) async {
+  Future<void> pick({required int minSide}) async {
     if (state is ImagePickInProgress) return;
 
     emit(const ImagePickInProgress());
     try {
-      final image = await _pickImage(minWidth: minWidth, replacing: _picked);
+      final image = await _pickImage(minSide: minSide, replacing: _picked);
       if (isClosed) {
         if (image != null) await _discardPickedImage(image);
         return;

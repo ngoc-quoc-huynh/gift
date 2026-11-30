@@ -50,7 +50,7 @@ final class FileImageRepository({
   }
 
   @override
-  Future<File> compressImage(String path, {required int minWidth}) async {
+  Future<File> compressImage(String path, {required int minSide}) async {
     try {
       await _compressedDir.create(recursive: true);
       final compressedImage = await FlutterImageCompress.compressAndGetFile(
@@ -61,7 +61,8 @@ final class FileImageRepository({
           '${clock.now().microsecondsSinceEpoch}.webp',
         ),
         format: .webp,
-        minWidth: minWidth,
+        minWidth: minSide,
+        minHeight: minSide,
         quality: 85,
       );
       if (compressedImage == null) {

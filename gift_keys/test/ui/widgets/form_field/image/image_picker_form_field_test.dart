@@ -22,8 +22,9 @@ void main() {
 
   setUp(() {
     cubit = MockImageCubit();
-    when(() => cubit.pick(minWidth: 800))
-        .thenAnswer((_) => Future<void>.value());
+    when(
+      () => cubit.pick(minSide: any(named: 'minSide')),
+    ).thenAnswer((_) => Future<void>.value());
   });
 
   Future<GlobalKey<FormFieldState<File>>> pump(
@@ -48,7 +49,7 @@ void main() {
     return fieldKey;
   }
 
-  testWidgets('picks an image at the screen width.', (tester) async {
+  testWidgets('picks an image at the physical screen width.', (tester) async {
     whenListen(
       cubit,
       const Stream<ImageState>.empty(),
@@ -58,7 +59,8 @@ void main() {
 
     await tester.tap(find.byType(ImagePickerButton));
 
-    expect(verify(() => cubit.pick(minWidth: 800)).callCount, 1);
+    final width = (800 * tester.view.devicePixelRatio).toInt();
+    expect(verify(() => cubit.pick(minSide: width)).callCount, 1);
   });
 
   testWidgets('sets the picked image as the field value.', (tester) async {

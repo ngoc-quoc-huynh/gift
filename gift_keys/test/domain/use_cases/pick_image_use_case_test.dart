@@ -27,10 +27,10 @@ void main() {
     final compressed = fileSystem.file('compressed.webp');
     when(imageRepository.pickImageFromGallery).thenAnswer((_) async => picked);
     when(
-      () => imageRepository.compressImage(picked.path, minWidth: 800),
+      () => imageRepository.compressImage(picked.path, minSide: 800),
     ).thenAnswer((_) async => compressed);
 
-    expect(await useCase(minWidth: 800), compressed);
+    expect(await useCase(minSide: 800), compressed);
     verify(() => imageRepository.deleteTempImage(picked.path)).called(1);
     verifyNever(() => imageRepository.deleteCompressedImage(any()));
   });
@@ -41,10 +41,10 @@ void main() {
     final earlier = fileSystem.file('earlier.webp');
     when(imageRepository.pickImageFromGallery).thenAnswer((_) async => picked);
     when(
-      () => imageRepository.compressImage(picked.path, minWidth: 800),
+      () => imageRepository.compressImage(picked.path, minSide: 800),
     ).thenAnswer((_) async => fileSystem.file('compressed.webp'));
 
-    await useCase(minWidth: 800, replacing: earlier);
+    await useCase(minSide: 800, replacing: earlier);
 
     verify(() => imageRepository.deleteCompressedImage(earlier.path)).called(1);
   });
@@ -53,7 +53,7 @@ void main() {
   test('keeps the replaced image when nothing is picked.', () async {
     when(imageRepository.pickImageFromGallery).thenAnswer((_) async => null);
 
-    await useCase(minWidth: 800, replacing: fileSystem.file('earlier.webp'));
+    await useCase(minSide: 800, replacing: fileSystem.file('earlier.webp'));
 
     verifyNever(() => imageRepository.deleteCompressedImage(any()));
   });
@@ -62,11 +62,11 @@ void main() {
     final picked = fileSystem.file('picked.png');
     when(imageRepository.pickImageFromGallery).thenAnswer((_) async => picked);
     when(
-      () => imageRepository.compressImage(picked.path, minWidth: 800),
+      () => imageRepository.compressImage(picked.path, minSide: 800),
     ).thenThrow(const ImagePickException());
 
     await expectLater(
-      useCase(minWidth: 800),
+      useCase(minSide: 800),
       throwsA(const ImagePickException()),
     );
     verify(() => imageRepository.deleteTempImage(picked.path)).called(1);
@@ -79,7 +79,7 @@ void main() {
     ).thenThrow(const ImagePickException());
 
     await expectLater(
-      useCase(minWidth: 800),
+      useCase(minSide: 800),
       throwsA(const ImagePickException()),
     );
     verifyNever(() => imageRepository.deleteTempImage(any()));
@@ -88,12 +88,12 @@ void main() {
   test('returns null when no image is picked.', () async {
     when(imageRepository.pickImageFromGallery).thenAnswer((_) async => null);
 
-    expect(await useCase(minWidth: 800), isNull);
+    expect(await useCase(minSide: 800), isNull);
     verifyNever(() => imageRepository.deleteTempImage(any()));
     verifyNever(
       () => imageRepository.compressImage(
         any(),
-        minWidth: any(named: 'minWidth'),
+        minSide: any(named: 'minSide'),
       ),
     );
   });

@@ -129,6 +129,7 @@ void main() {
       'picked.jpg',
       targetPath,
       minWidth: 800,
+      minHeight: 800,
       quality: 85,
       format: .webp,
     );
@@ -138,7 +139,7 @@ void main() {
 
       final result = await withClock(
         .fixed(now),
-        () => repository.compressImage('picked.jpg', minWidth: 800),
+        () => repository.compressImage('picked.jpg', minSide: 800),
       );
 
       expect(result.path, targetPath);
@@ -151,7 +152,7 @@ void main() {
       await expectLater(
         withClock(
           .fixed(now),
-          () => repository.compressImage('picked.jpg', minWidth: 800),
+          () => repository.compressImage('picked.jpg', minSide: 800),
         ),
         throwsA(const ImagePickException()),
       );
@@ -164,7 +165,7 @@ void main() {
       await expectLater(
         withClock(
           .fixed(now),
-          () => repository.compressImage('picked.jpg', minWidth: 800),
+          () => repository.compressImage('picked.jpg', minSide: 800),
         ),
         throwsA(const ImagePickException()),
       );
@@ -185,7 +186,7 @@ void main() {
             .createSync(recursive: true);
 
         await expectLater(
-          repository.compressImage('picked.jpg', minWidth: 800),
+          repository.compressImage('picked.jpg', minSide: 800),
           throwsA(const ImagePickException()),
         );
         verifyNever(compress);
@@ -200,7 +201,7 @@ void main() {
       await expectLater(
         withClock(
           .fixed(now),
-          () => repository.compressImage('picked.jpg', minWidth: 800),
+          () => repository.compressImage('picked.jpg', minSide: 800),
         ),
         throwsA(const ImagePickException()),
       );
@@ -222,6 +223,7 @@ void main() {
           any(),
           any(),
           minWidth: any(named: 'minWidth'),
+          minHeight: any(named: 'minHeight'),
           quality: any(named: 'quality'),
           format: any(named: 'format'),
         ),
@@ -232,11 +234,11 @@ void main() {
 
       final first = await withClock(
         .fixed(DateTime(2025)),
-        () => repository.compressImage('picked.jpg', minWidth: 800),
+        () => repository.compressImage('picked.jpg', minSide: 800),
       );
       final second = await withClock(
         .fixed(DateTime(2025, 1, 2)),
-        () => repository.compressImage('picked.jpg', minWidth: 800),
+        () => repository.compressImage('picked.jpg', minSide: 800),
       );
 
       expect(first.path, isNot(second.path));
