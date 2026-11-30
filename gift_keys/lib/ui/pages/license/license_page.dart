@@ -14,7 +14,11 @@ class const CustomLicensePage({super.key}) extends StatelessWidget {
         builder: (context) => LicensePage(
           applicationName: context.t.appName,
           applicationVersion: context.read<AppVersionCubit>().state,
-          applicationIcon: Image.asset(Assets.launcherIcon, height: 75),
+          applicationIcon: Image.asset(
+            Assets.launcherIcon,
+            height: 75,
+            excludeFromSemantics: true,
+          ),
           applicationLegalese: context.t.pages.license.copyright,
         ),
       ),
