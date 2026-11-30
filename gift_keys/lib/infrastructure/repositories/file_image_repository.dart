@@ -19,6 +19,9 @@ final class FileImageRepository({
   final Directory _imagesDir = _fileSystem.directory(
     join(appDir.path, 'images'),
   );
+  late final Directory _compressedDir = _fileSystem.directory(
+    join(_tmpDir.path, 'compressed'),
+  );
 
   @override
   Future<File?> pickImageFromGallery() async {
@@ -49,10 +52,14 @@ final class FileImageRepository({
   @override
   Future<File> compressImage(String path, {required int minWidth}) async {
     try {
+      await _compressedDir.create(recursive: true);
       final compressedImage = await FlutterImageCompress.compressAndGetFile(
         path,
         // A new file per pick gives each image its own image cache key.
-        join(_tmpDir.path, '${clock.now().microsecondsSinceEpoch}.webp'),
+        join(
+          _compressedDir.path,
+          '${clock.now().microsecondsSinceEpoch}.webp',
+        ),
         format: .webp,
         minWidth: minWidth,
         quality: 85,
@@ -75,6 +82,13 @@ final class FileImageRepository({
         stackTrace,
         exception: const ImagePickException(),
       );
+    } on FileSystemException catch (e, stackTrace) {
+      _fail(
+        'Could not create the compressed image directory.',
+        e,
+        stackTrace,
+        exception: const ImagePickException(),
+      );
     }
   }
 
@@ -85,6 +99,21 @@ final class FileImageRepository({
     } on FileSystemException catch (e) {
       _loggerRepository.logWarning(
         'Could not delete temporary image: ${e.message}',
+      );
+    }
+  }
+
+  @override
+  Future<void> deleteCompressedImage(String path) async {
+    if (!isWithin(_compressedDir.path, path)) return;
+
+    try {
+      // A saved image was moved away.
+      if (_fileSystem.typeSync(path) == .notFound) return;
+      await _fileSystem.file(path).delete();
+    } on FileSystemException catch (e) {
+      _loggerRepository.logWarning(
+        'Could not delete compressed image: ${e.message}',
       );
     }
   }

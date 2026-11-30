@@ -36,6 +36,7 @@ void main() {
 
   tearDown(() {
     clearInteractions(loggerRepository);
+    clearInteractions(compressPlatform);
     // Each test starts with empty directories.
     for (final directory in [appDir, tmpDir]) {
       if (directory.existsSync()) directory.deleteSync(recursive: true);
@@ -119,7 +120,11 @@ void main() {
 
   group('compressImage', () {
     final now = DateTime(2025);
-    final targetPath = join(tmpDir.path, '${now.microsecondsSinceEpoch}.webp');
+    final targetPath = join(
+      tmpDir.path,
+      'compressed',
+      '${now.microsecondsSinceEpoch}.webp',
+    );
     Future<XFile?> compress() => compressPlatform.compressAndGetFile(
       'picked.jpg',
       targetPath,
@@ -171,6 +176,22 @@ void main() {
         ),
       ).called(1);
     });
+
+    test(
+      'throws ImagePickException if the directory cannot be created.',
+      () async {
+        fileSystem
+            .file(join(tmpDir.path, 'compressed'))
+            .createSync(recursive: true);
+
+        await expectLater(
+          repository.compressImage('picked.jpg', minWidth: 800),
+          throwsA(const ImagePickException()),
+        );
+        verifyNever(compress);
+      },
+    );
+
     test('keeps the picked path out of the error log.', () async {
       when(compress).thenThrow(
         CompressError('Image file does not exist in picked.jpg.'),
@@ -219,7 +240,53 @@ void main() {
       );
 
       expect(first.path, isNot(second.path));
-      expect(dirname(first.path), tmpDir.path);
+      expect(dirname(first.path), join(tmpDir.path, 'compressed'));
+    });
+  });
+
+  group('deleteCompressedImage', () {
+    final compressedDir = fileSystem.directory(join(tmpDir.path, 'compressed'));
+
+    test('deletes only the given image.', () async {
+      final deleted = compressedDir.childFile('1.webp')
+        ..createSync(recursive: true);
+      final other = compressedDir.childFile('2.webp')..createSync();
+
+      await repository.deleteCompressedImage(deleted.path);
+
+      expect(deleted.existsSync(), isFalse);
+      expect(other.existsSync(), isTrue);
+    });
+
+    test('keeps an image outside the compressed directory.', () async {
+      final saved = fileSystem.file(join(appDir.path, 'images', '1.webp'))
+        ..createSync(recursive: true);
+
+      await repository.deleteCompressedImage(saved.path);
+
+      expect(saved.existsSync(), isTrue);
+    });
+
+    test('ignores a missing image.', () async {
+      await expectLater(
+        repository.deleteCompressedImage(
+          compressedDir.childFile('missing.webp').path,
+        ),
+        completes,
+      );
+      verifyNever(() => loggerRepository.logWarning(any()));
+    });
+
+    test('logs a failed deletion without throwing.', () async {
+      final directory = compressedDir.childDirectory('1.webp')
+        ..createSync(recursive: true);
+      directory.childFile('child').createSync();
+
+      await expectLater(
+        repository.deleteCompressedImage(directory.path),
+        completes,
+      );
+      verify(() => loggerRepository.logWarning(any())).called(1);
     });
   });
 

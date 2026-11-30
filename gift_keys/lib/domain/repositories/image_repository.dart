@@ -16,6 +16,10 @@ abstract interface class ImageRepository {
   /// since a leftover file only costs cache space.
   Future<void> deleteTempImage(String path);
 
+  /// Deletes the compressed image at [path], if it is one. A saved image is
+  /// kept. Failures are logged, not thrown, like [deleteTempImage].
+  Future<void> deleteCompressedImage(String path);
+
   /// Moves the image at [sourcePath] to the file of [id]. Does nothing if it is
   /// already there.
   ///

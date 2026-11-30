@@ -14,6 +14,7 @@ import 'package:gift_keys/domain/repositories/key_repository.dart';
 import 'package:gift_keys/domain/repositories/launcher_repository.dart';
 import 'package:gift_keys/domain/use_cases/add_key_use_case.dart';
 import 'package:gift_keys/domain/use_cases/delete_key_use_case.dart';
+import 'package:gift_keys/domain/use_cases/discard_picked_image_use_case.dart';
 import 'package:gift_keys/domain/use_cases/pick_image_use_case.dart';
 import 'package:gift_keys/domain/use_cases/update_key_use_case.dart';
 import 'package:gift_keys/injector.dart';
@@ -40,7 +41,10 @@ void main() {
     () => Injector.instance
       ..registerSingleton<ImageRepository>(imageRepository)
       ..registerFactory(
-        () => ImageCubit(PickImageUseCase(imageRepository)),
+        () => ImageCubit(
+          PickImageUseCase(imageRepository),
+          DiscardPickedImageUseCase(imageRepository),
+        ),
       )
       ..registerSingleton<KeyRepository>(keyRepository)
       ..registerFactory(

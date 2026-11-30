@@ -12,12 +12,22 @@ import '../../../mocks.dart';
 
 void main() {
   final pickImage = MockPickImageUseCase();
+  final discardPickedImage = MockDiscardPickedImageUseCase();
   final file = MemoryFileSystem().file('1.webp');
 
-  ImageCubit build() => ImageCubit(pickImage);
+  ImageCubit build() => ImageCubit(pickImage, discardPickedImage);
+
+  setUpAll(() => registerFallbackValue(file));
+
+  setUp(
+    () => when(
+      () => discardPickedImage(any()),
+    ).thenAnswer((_) => Future<void>.value()),
+  );
 
   tearDown(() {
     reset(pickImage);
+    reset(discardPickedImage);
   });
 
   test(
@@ -72,7 +82,9 @@ void main() {
       seed: () => const ImagePickInProgress(),
       act: (cubit) => cubit.pick(minWidth: 800),
       expect: () => const <ImageState>[],
-      verify: (_) => verifyNever(() => pickImage(minWidth: 800)),
+      verify: (_) => verifyNever(
+        () => pickImage(minWidth: 800, replacing: any(named: 'replacing')),
+      ),
     );
 
     test('ignores the picked image after close.', () async {
@@ -99,6 +111,44 @@ void main() {
 
       await expectLater(pick, completes);
       expect(cubit.state, const ImagePickInProgress());
+    });
+
+    test('replaces its earlier pick.', () async {
+      final next = MemoryFileSystem().file('2.webp');
+      when(() => pickImage(minWidth: 800)).thenAnswer((_) async => file);
+      when(
+        () => pickImage(minWidth: 800, replacing: file),
+      ).thenAnswer((_) async => next);
+      final cubit = build();
+
+      await cubit.pick(minWidth: 800);
+      await cubit.pick(minWidth: 800);
+
+      expect(cubit.state, ImagePickOnSuccess(next));
+      await cubit.close();
+    });
+
+    test('discards its pick on close.', () async {
+      when(() => pickImage(minWidth: 800)).thenAnswer((_) async => file);
+      final cubit = build();
+
+      await cubit.pick(minWidth: 800);
+      await cubit.close();
+
+      verify(() => discardPickedImage(file)).called(1);
+    });
+
+    test('discards a pick that arrives after close.', () async {
+      final picked = Completer<File?>();
+      when(() => pickImage(minWidth: 800)).thenAnswer((_) => picked.future);
+      final cubit = build();
+
+      final pick = cubit.pick(minWidth: 800);
+      await cubit.close();
+      picked.complete(file);
+      await pick;
+
+      verify(() => discardPickedImage(file)).called(1);
     });
   });
 }
