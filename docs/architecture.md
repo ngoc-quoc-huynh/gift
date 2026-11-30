@@ -172,4 +172,12 @@ factory UserDto.fromJson(Map<String, dynamic> json) => switch (json) {
 Each layer is tested in isolation: use cases with mocked repositories, cubits with mocked use cases, widgets with mock
 cubits.
 
+- Assert the result of calls that return data; `verify` only calls that return nothing. Use `verifyInOrder` when the
+  order is the behavior.
+- Use `verifyNever` when the test name claims a call is skipped, or when the call is stubbed and would otherwise pass
+  unnoticed. Skip `verifyZeroInteractions` and `verifyNoMoreInteractions`; they fail on harmless calls.
+- Reset mocks shared across tests in `tearDown`, or create them in `setUp`. Give a stub that several tests repeat a
+  `whenX()` helper returning `When<...>`.
+- Choose inputs so only the rule under test gives the expected result, and test limits on both sides.
+
 Existing code may differ. New and changed code follows this document.
