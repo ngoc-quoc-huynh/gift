@@ -75,6 +75,84 @@ void main() {
     ),
   );
 
+  test('updateKey stores every field and returns the new meta.', () async {
+    addTearDown(repository.deleteAllKeys);
+    final saved = await repository.saveKey(
+      name: 'name',
+      birthday: DateTime(2000),
+      aid: 'F000000001',
+      password: '1234',
+    );
+    final updated = GiftKey(
+      id: saved.id,
+      name: 'new name',
+      birthday: DateTime(2001, 2, 3),
+      aid: 'F000000002',
+      password: '5678',
+    );
+
+    final meta = await repository.updateKey(updated);
+
+    expect(
+      meta,
+      GiftKeyMeta(
+        id: saved.id,
+        name: 'new name',
+        birthday: DateTime(2001, 2, 3),
+      ),
+    );
+    expect(await repository.loadKey(saved.id), updated);
+  });
+
+  test('watchKeyMetas emits again after a key is updated.', () async {
+    addTearDown(repository.deleteAllKeys);
+    final saved = await repository.saveKey(
+      name: 'name',
+      birthday: .utc(2025),
+      aid: 'F000000001',
+      password: '1234',
+    );
+    final metas = StreamIterator(repository.watchKeyMetas());
+    addTearDown(metas.cancel);
+    expect(await metas.moveNext(), isTrue);
+
+    await repository.updateKey(
+      GiftKey(
+        id: saved.id,
+        name: 'new name',
+        birthday: DateTime(2025),
+        aid: 'F000000001',
+        password: '1234',
+      ),
+    );
+
+    expect(await metas.moveNext(), isTrue);
+    expect(metas.current, [
+      isA<GiftKeyMeta>().having((m) => m.name, 'name', 'new name'),
+    ]);
+  });
+
+  test('updateKey throws KeyStorageException if the database fails.', () async {
+    // Without migrations the table is missing.
+    final broken = SqliteKeyRepository(
+      SqliteDatabase(path: join(tmpDir.path, 'broken_update.db')),
+      MockLoggerRepository(),
+    );
+
+    await expectLater(
+      broken.updateKey(
+        GiftKey(
+          id: 1,
+          name: 'name',
+          birthday: .utc(2025),
+          aid: 'F000000001',
+          password: '1234',
+        ),
+      ),
+      throwsA(const KeyStorageException()),
+    );
+  });
+
   test('watchKeyMetas emits again after a key is saved.', () async {
     final metas = StreamIterator(repository.watchKeyMetas());
     addTearDown(metas.cancel);
