@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 class const ImagePickerAvatar({
   required final File? file,
+  required final bool isPicking,
   required final VoidCallback onImagePicked,
   super.key,
 }) extends StatefulWidget {
@@ -56,9 +57,11 @@ class _ImagePickerAvatarState() extends State<ImagePickerAvatar> {
         clipBehavior: .hardEdge,
         child: InkWell(
           onTap: widget.onImagePicked,
-          child: _image == null
-              ? const Center(child: Icon(Icons.image, size: 40))
-              : null,
+          child: switch ((widget.isPicking, _image)) {
+            (true, _) => const Center(child: CircularProgressIndicator()),
+            (false, null) => const Center(child: Icon(Icons.image, size: 40)),
+            (false, _?) => null,
+          },
         ),
       ),
     );

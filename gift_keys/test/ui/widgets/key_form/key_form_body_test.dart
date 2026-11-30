@@ -129,6 +129,30 @@ void main() {
       expect(submission?.name, 'Bob');
     });
 
+    testWidgets('keeps every value after scrolling to the button.', (
+      tester,
+    ) async {
+      // Like a phone with the keyboard open.
+      await tester.binding.setSurfaceSize(const Size(400, 300));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await pump(tester, initial: initial);
+      await tester.enterText(find.byType(CustomTextFormField).first, 'Bob');
+      await tester.scrollUntilVisible(
+        find.byType(FilledButton),
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.byType(FilledButton));
+
+      expect(submission, (
+        imagePath: image.path,
+        name: 'Bob',
+        birthday: giftKey.birthday,
+        aid: giftKey.aid,
+        password: giftKey.password,
+      ));
+    });
+
     testWidgets('does not submit an invalid form.', (tester) async {
       await pump(tester);
       await tester.tap(find.byType(FilledButton));
@@ -171,6 +195,31 @@ void main() {
 
       expect(find.byType(KeyFormBody), findsOneWidget);
       expect(find.text('home'), findsNothing);
+    });
+  });
+
+  group('while an image is picked', () {
+    setUp(
+      () => whenListen(
+        imageCubit,
+        const Stream<ImageState>.empty(),
+        initialState: const ImagePickInProgress(),
+      ),
+    );
+
+    testWidgets('disables the button.', (tester) async {
+      await pump(tester, initial: initial);
+
+      final button = tester.widget<FilledButton>(find.byType(FilledButton));
+      expect(button.onPressed, isNull);
+    });
+
+    testWidgets('ignores the done action.', (tester) async {
+      await pump(tester, initial: initial);
+      await tester.showKeyboard(find.byType(CustomTextFormField).last);
+      await tester.testTextInput.receiveAction(.done);
+
+      expect(submission, isNull);
     });
   });
 

@@ -15,11 +15,13 @@ void main() {
     File? file, {
     VoidCallback? onImagePicked,
     ThemeData? theme,
+    bool isPicking = false,
   }) => MaterialApp(
     theme: theme,
     home: Center(
       child: ImagePickerAvatar(
         file: file,
+        isPicking: isPicking,
         onImagePicked: onImagePicked ?? () {},
       ),
     ),
@@ -50,6 +52,13 @@ void main() {
 
     final image = backgroundImage(tester)! as ResizeImage;
     expect(image.imageProvider, FileImage(second));
+  });
+
+  testWidgets('shows a spinner while picking.', (tester) async {
+    await tester.pumpWidget(build(first, isPicking: true));
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byIcon(Icons.image), findsNothing);
   });
 
   for (final file in [null, first]) {
@@ -101,6 +110,19 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
 
       expect(imageCache.statusForKey(key).pending, isTrue);
+    });
+
+    testWidgets('when the pixel ratio changes.', (tester) async {
+      await tester.pumpWidget(build(first));
+      final key = await cache(tester);
+
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pump();
+
+      expect(imageCache.statusForKey(key).untracked, isTrue);
+      final image = backgroundImage(tester)! as ResizeImage;
+      expect(image.width, 200);
     });
 
     testWidgets('when disposed.', (tester) async {

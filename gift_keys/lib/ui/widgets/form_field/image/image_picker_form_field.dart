@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:file/file.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
@@ -22,10 +21,7 @@ class ImagePickerFormField extends FormField<File> {
            null => validationMessage,
            File() => null,
          },
-         builder: (field) => BlocProvider<ImageCubit>(
-           create: (_) => Injector.instance<ImageCubit>(),
-           child: _Body(field),
-         ),
+         builder: _Body.new,
        );
 }
 
@@ -50,7 +46,14 @@ class const _Body(final FormFieldState<File?> field) extends StatelessWidget {
       },
       child: Column(
         children: [
-          ImagePickerAvatar(file: field.value, onImagePicked: onImagePicked),
+          BlocSelector<ImageCubit, ImageState, bool>(
+            selector: (state) => state is ImagePickInProgress,
+            builder: (context, isPicking) => ImagePickerAvatar(
+              file: field.value,
+              isPicking: isPicking,
+              onImagePicked: onImagePicked,
+            ),
+          ),
           if (field.errorText case final errorText?)
             Text(
               errorText,

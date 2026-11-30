@@ -1,10 +1,11 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:file/file.dart';
 import 'package:file/memory.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
+import 'package:gift_keys/ui/widgets/form_field/image/image_picker_avatar.dart';
 import 'package:gift_keys/ui/widgets/form_field/image/image_picker_button.dart';
 import 'package:gift_keys/ui/widgets/form_field/image/image_picker_form_field.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,10 +16,6 @@ import '../../../../mocks.dart';
 void main() {
   late MockImageCubit cubit;
   final pickedImage = MemoryFileSystem().file('picked.webp')..createSync();
-
-  setUpAll(() => Injector.instance.registerFactory<ImageCubit>(() => cubit));
-
-  tearDownAll(Injector.instance.reset);
 
   setUp(() {
     cubit = MockImageCubit();
@@ -36,10 +33,13 @@ void main() {
       TranslationProvider(
         child: MaterialApp(
           home: Scaffold(
-            body: ImagePickerFormField(
-              key: fieldKey,
-              initialValue: initialValue,
-              validationMessage: 'validation',
+            body: BlocProvider<ImageCubit>.value(
+              value: cubit,
+              child: ImagePickerFormField(
+                key: fieldKey,
+                initialValue: initialValue,
+                validationMessage: 'validation',
+              ),
             ),
           ),
         ),
@@ -61,6 +61,20 @@ void main() {
 
     final width = (800 * tester.view.devicePixelRatio).toInt();
     expect(verify(() => cubit.pick(minSide: width)).callCount, 1);
+  });
+
+  testWidgets('shows a spinner while picking.', (tester) async {
+    whenListen(
+      cubit,
+      const Stream<ImageState>.empty(),
+      initialState: const ImagePickInProgress(),
+    );
+    await pump(tester);
+
+    final avatar = tester.widget<ImagePickerAvatar>(
+      find.byType(ImagePickerAvatar),
+    );
+    expect(avatar.isPicking, isTrue);
   });
 
   testWidgets('sets the picked image as the field value.', (tester) async {
