@@ -19,18 +19,16 @@ void main() {
     when(
       keyRepository.watchKeyMetas,
     ).thenAnswer((_) => Stream.value([older, younger]));
-    when(
-      () => imageRepository.imageFile(any()),
-    ).thenAnswer((invocation) {
-      final id = invocation.positionalArguments.single as int;
-      return fileSystem.file('$id.webp');
-    });
+    final olderImage = fileSystem.file('1.webp');
+    final youngerImage = fileSystem.file('2.webp');
+    when(() => imageRepository.imageFile(1)).thenReturn(olderImage);
+    when(() => imageRepository.imageFile(2)).thenReturn(youngerImage);
 
     expect(
       useCase(),
       emits([
-        GiftKeyMetaWithImage(meta: younger, image: fileSystem.file('2.webp')),
-        GiftKeyMetaWithImage(meta: older, image: fileSystem.file('1.webp')),
+        GiftKeyMetaWithImage(meta: younger, image: youngerImage),
+        GiftKeyMetaWithImage(meta: older, image: olderImage),
       ]),
     );
   });

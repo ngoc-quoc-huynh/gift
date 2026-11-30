@@ -47,6 +47,7 @@ void main() {
 
     expect(find.byType(Scaffold), findsOneWidget);
     expect(find.text('Name'), findsNothing);
+    expect(find.text(t.general.error), findsNothing);
   });
 
   testWidgets('builds the page with the loaded key.', (tester) async {
@@ -55,7 +56,7 @@ void main() {
     expect(find.text('Name'), findsOneWidget);
   });
 
-  testWidgets('shows an error with a back button if the key failed.', (
+  testWidgets('shows an error with a back button when the key failed.', (
     tester,
   ) async {
     await pumpBuilder(tester, const KeyLoadOnFailure());

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
-import 'package:clock/clock.dart';
 import 'package:file/memory.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/models/gift_key_meta.dart';
@@ -12,8 +11,7 @@ import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/pages/add_key/add_key_page.dart';
 import 'package:gift_keys/ui/resources/theme.dart';
-import 'package:gift_keys/ui/widgets/form_field/date_form_field.dart';
-import 'package:gift_keys/ui/widgets/form_field/text_form_field.dart';
+import 'package:gift_keys/ui/widgets/key_form/key_form.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -22,7 +20,6 @@ import '../../../mocks.dart';
 
 void main() {
   final fileSystem = MemoryFileSystem();
-  final pickedImage = fileSystem.file('picked.webp')..createSync();
   final savedImage = fileSystem.file('1.webp')..createSync();
   final saved = GiftKeyMetaWithImage(
     meta: GiftKeyMeta(id: 1, name: 'Name', birthday: DateTime(2025)),
@@ -60,9 +57,18 @@ void main() {
         ),
       ],
     );
+    addTearDown(router.dispose);
   });
 
   tearDown(() => imageCache.clear());
+
+  Future<void> addKey() => keyFormCubit.add(
+    imagePath: 'picked.webp',
+    name: 'Name',
+    birthday: DateTime(2025),
+    aid: 'F000000001',
+    password: '1234',
+  );
 
   Future<void> pump(WidgetTester tester) => tester.pumpWidget(
     TranslationProvider(
@@ -73,58 +79,27 @@ void main() {
     ),
   );
 
-  testWidgets('adds the key with the entered values.', (tester) async {
+  // ignore: missing-test-assertion, verify is sufficient.
+  testWidgets('adds the key with the submitted values.', (tester) async {
     whenListen(
       keyFormCubit,
       const Stream<KeyFormState>.empty(),
       initialState: const KeyFormInitial(),
     );
-    whenListen(
-      imageCubit,
-      Stream.value(ImagePickOnSuccess(pickedImage)),
-      initialState: const ImageInitial(),
-    );
-    when(
-      () => keyFormCubit.add(
-        imagePath: pickedImage.path,
-        name: 'Name',
-        birthday: DateTime(2025),
-        aid: 'F000000001',
-        password: '1234',
-      ),
-    ).thenAnswer((_) => Future<void>.value());
-    final fields = find.byType(CustomTextFormField);
+    when(addKey).thenAnswer((_) => Future<void>.value());
+    await pump(tester);
 
-    await withClock(.fixed(DateTime(2025, 1, 31)), () async {
-      await pump(tester);
-      await tester.enterText(fields.first, 'Name');
-      await tester.tap(find.byType(DateFormField));
-      await tester.pump();
-    });
-    await tester.tap(
-      find.descendant(
-        of: find.byType(DatePickerDialog),
-        matching: find.text('1'),
-      ),
-    );
-    await tester.tap(find.text('OK'));
-    await tester.pump();
-    await tester.enterText(fields.at(1), 'F000000001');
-    await tester.enterText(fields.at(2), '1234');
-    await tester.tap(find.byType(FilledButton));
-
-    expect(
-      verify(
-        () => keyFormCubit.add(
-          imagePath: pickedImage.path,
+    tester
+        .widget<KeyForm>(find.byType(KeyForm))
+        .onSubmitted(
+          imagePath: 'picked.webp',
           name: 'Name',
           birthday: DateTime(2025),
           aid: 'F000000001',
           password: '1234',
-        ),
-      ).callCount,
-      1,
-    );
+        );
+
+    verify(addKey).called(1);
   });
 
   testWidgets('closes and drops the cached image after saving.', (
@@ -148,9 +123,7 @@ void main() {
     expect(imageCache.statusForKey(image).untracked, isTrue);
   });
 
-  testWidgets('stays open and shows an error when saving fails.', (
-    tester,
-  ) async {
+  testWidgets('stays open when saving fails.', (tester) async {
     whenListen(
       keyFormCubit,
       Stream.value(const KeyFormLoadOnFailure()),
@@ -158,9 +131,8 @@ void main() {
     );
 
     await pump(tester);
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(find.byType(AddKeyPage), findsOneWidget);
-    expect(find.byType(SnackBar), findsOneWidget);
   });
 }

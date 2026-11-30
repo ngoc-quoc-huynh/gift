@@ -8,9 +8,11 @@ import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
+import 'package:gift_keys/ui/widgets/form_field/image/image_picker_button.dart';
 import 'package:gift_keys/ui/widgets/form_field/text_form_field.dart';
 import 'package:gift_keys/ui/widgets/key_form/key_form_body.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../../../mocks.dart';
 
@@ -163,6 +165,15 @@ void main() {
     });
   });
 
+  testWidgets('allows back navigation when not loading.', (tester) async {
+    await pump(tester, initial: initial);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text('home'), findsOneWidget);
+  });
+
   group('while loading', () {
     setUp(
       () => whenListen(
@@ -196,6 +207,18 @@ void main() {
       expect(find.byType(KeyFormBody), findsOneWidget);
       expect(find.text('home'), findsNothing);
     });
+
+    // ignore: missing-test-assertion, verify is sufficient.
+    testWidgets('ignores taps on the form.', (tester) async {
+      when(
+        () => imageCubit.pick(minSide: any(named: 'minSide')),
+      ).thenAnswer((_) => Future<void>.value());
+      await pump(tester, initial: initial);
+
+      await tester.tap(find.byType(ImagePickerButton), warnIfMissed: false);
+
+      verifyNever(() => imageCubit.pick(minSide: any(named: 'minSide')));
+    });
   });
 
   group('while an image is picked', () {
@@ -221,14 +244,5 @@ void main() {
 
       expect(submission, isNull);
     });
-  });
-
-  testWidgets('allows back navigation when not loading.', (tester) async {
-    await pump(tester, initial: initial);
-
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-
-    expect(find.text('home'), findsOneWidget);
   });
 }

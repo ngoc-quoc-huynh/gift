@@ -32,43 +32,45 @@ void main() {
       const Stream<String>.empty(),
       initialState: version,
     );
-    when(appVersionCubit.close).thenAnswer((_) => Future.value());
+    when(appVersionCubit.close).thenAnswer((_) => Future<void>.value());
   });
 
   tearDown(() => reset(appVersionCubit));
 
-  // Pushes the page on top of a home page, like the settings page does.
-  Widget app() => TranslationProvider(
-    child: Builder(
-      builder: (context) => MaterialApp.router(
-        theme: CustomTheme.lightTheme,
-        locale: TranslationProvider.of(context).flutterLocale,
-        supportedLocales: AppLocaleUtils.supportedLocales,
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        routerConfig: GoRouter(
-          routes: [
-            GoRoute(
-              path: '/',
-              builder: (context, _) => Scaffold(
-                body: TextButton(
-                  onPressed: () => context.pushRoute(.licensePage),
-                  child: const Text('home'),
-                ),
-              ),
+  /// Pushes the page on top of a home page, like the settings page does.
+  Future<void> openLicensePage(WidgetTester tester) async {
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, _) => Scaffold(
+            body: TextButton(
+              onPressed: () => context.pushRoute(.licensePage),
+              child: const Text('home'),
             ),
-            GoRoute(
-              name: Route.licensePage.name,
-              path: '/license',
-              builder: (_, _) => const CustomLicensePage(),
-            ),
-          ],
+          ),
+        ),
+        GoRoute(
+          name: Route.licensePage.name,
+          path: '/license',
+          builder: (_, _) => const CustomLicensePage(),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      TranslationProvider(
+        child: Builder(
+          builder: (context) => MaterialApp.router(
+            theme: CustomTheme.lightTheme,
+            locale: TranslationProvider.of(context).flutterLocale,
+            supportedLocales: AppLocaleUtils.supportedLocales,
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            routerConfig: router,
+          ),
         ),
       ),
-    ),
-  );
-
-  Future<void> openLicensePage(WidgetTester tester) async {
-    await tester.pumpWidget(app());
+    );
     await tester.tap(find.text('home'));
     await tester.pumpAndSettle();
   }
@@ -80,10 +82,9 @@ void main() {
   ) async {
     await openLicensePage(tester);
 
-    final translations = AppLocale.en.translations;
-    expect(find.text(translations.appName), findsOneWidget);
+    expect(find.text(t.appName), findsOneWidget);
     expect(find.text(version), findsOneWidget);
-    expect(find.text(translations.pages.license.copyright), findsOneWidget);
+    expect(find.text(t.pages.license.copyright), findsOneWidget);
     expect(icon, findsOneWidget);
   });
 
@@ -119,6 +120,7 @@ void main() {
 
   testWidgets('returns to the previous page on system back.', (tester) async {
     await openLicensePage(tester);
+
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
 

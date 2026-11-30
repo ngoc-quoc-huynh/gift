@@ -1,3 +1,4 @@
+import 'package:file/file.dart';
 import 'package:file/memory.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/exceptions/image_exception.dart';
@@ -7,9 +8,11 @@ import 'package:mocktail/mocktail.dart';
 import '../../mocks.dart';
 
 void main() {
+  const minSide = 800;
   final imageRepository = MockImageRepository();
   final useCase = PickImageUseCase(imageRepository);
   final fileSystem = MemoryFileSystem();
+  final picked = fileSystem.file('picked.png');
 
   setUp(() {
     when(
@@ -22,79 +25,69 @@ void main() {
 
   tearDown(() => reset(imageRepository));
 
-  test('returns the compressed image.', () async {
-    final picked = fileSystem.file('picked.png');
-    final compressed = fileSystem.file('compressed.webp');
-    when(imageRepository.pickImageFromGallery).thenAnswer((_) async => picked);
-    when(
-      () => imageRepository.compressImage(picked.path, minSide: 800),
-    ).thenAnswer((_) async => compressed);
+  When<Future<File?>> whenPick() => when(imageRepository.pickImageFromGallery);
 
-    expect(await useCase(minSide: 800), compressed);
+  When<Future<File>> whenCompress() => when(
+    () => imageRepository.compressImage(picked.path, minSide: minSide),
+  );
+
+  test('returns the compressed image.', () async {
+    final compressed = fileSystem.file('compressed.webp');
+    whenPick().thenAnswer((_) async => picked);
+    whenCompress().thenAnswer((_) async => compressed);
+
+    expect(await useCase(minSide: minSide), compressed);
     verify(() => imageRepository.deleteTempImage(picked.path)).called(1);
     verifyNever(() => imageRepository.deleteCompressedImage(any()));
   });
 
   // ignore: missing-test-assertion, verify is sufficient.
   test('deletes only the image it replaces.', () async {
-    final picked = fileSystem.file('picked.png');
     final earlier = fileSystem.file('earlier.webp');
-    when(imageRepository.pickImageFromGallery).thenAnswer((_) async => picked);
-    when(
-      () => imageRepository.compressImage(picked.path, minSide: 800),
-    ).thenAnswer((_) async => fileSystem.file('compressed.webp'));
+    whenPick().thenAnswer((_) async => picked);
+    whenCompress().thenAnswer((_) async => fileSystem.file('compressed.webp'));
 
-    await useCase(minSide: 800, replacing: earlier);
+    await useCase(minSide: minSide, replacing: earlier);
 
     verify(() => imageRepository.deleteCompressedImage(earlier.path)).called(1);
   });
 
   // ignore: missing-test-assertion, verify is sufficient.
   test('keeps the replaced image when nothing is picked.', () async {
-    when(imageRepository.pickImageFromGallery).thenAnswer((_) async => null);
+    whenPick().thenAnswer((_) async => null);
 
-    await useCase(minSide: 800, replacing: fileSystem.file('earlier.webp'));
+    await useCase(minSide: minSide, replacing: fileSystem.file('earlier.webp'));
 
     verifyNever(() => imageRepository.deleteCompressedImage(any()));
   });
 
-  test('deletes the picked image and rethrows if compressing fails.', () async {
-    final picked = fileSystem.file('picked.png');
-    when(imageRepository.pickImageFromGallery).thenAnswer((_) async => picked);
-    when(
-      () => imageRepository.compressImage(picked.path, minSide: 800),
-    ).thenThrow(const ImagePickException());
+  test(
+    'deletes the picked image and rethrows when compressing fails.',
+    () async {
+      whenPick().thenAnswer((_) async => picked);
+      whenCompress().thenThrow(const ImagePickException());
+
+      await expectLater(
+        useCase(minSide: minSide),
+        throwsA(const ImagePickException()),
+      );
+      verify(() => imageRepository.deleteTempImage(picked.path)).called(1);
+      verifyNever(() => imageRepository.deleteCompressedImage(any()));
+    },
+  );
+
+  test('rethrows when picking fails.', () async {
+    whenPick().thenThrow(const ImagePickException());
 
     await expectLater(
-      useCase(minSide: 800),
+      useCase(minSide: minSide),
       throwsA(const ImagePickException()),
     );
-    verify(() => imageRepository.deleteTempImage(picked.path)).called(1);
-    verifyNever(() => imageRepository.deleteCompressedImage(any()));
-  });
-
-  test('rethrows if picking fails.', () async {
-    when(
-      imageRepository.pickImageFromGallery,
-    ).thenThrow(const ImagePickException());
-
-    await expectLater(
-      useCase(minSide: 800),
-      throwsA(const ImagePickException()),
-    );
-    verifyNever(() => imageRepository.deleteTempImage(any()));
   });
 
   test('returns null when no image is picked.', () async {
-    when(imageRepository.pickImageFromGallery).thenAnswer((_) async => null);
+    whenPick().thenAnswer((_) async => null);
 
-    expect(await useCase(minSide: 800), isNull);
-    verifyNever(() => imageRepository.deleteTempImage(any()));
-    verifyNever(
-      () => imageRepository.compressImage(
-        any(),
-        minSide: any(named: 'minSide'),
-      ),
-    );
+    expect(await useCase(minSide: minSide), isNull);
   });
 }

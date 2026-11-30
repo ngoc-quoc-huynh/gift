@@ -20,16 +20,19 @@ import 'package:material_ui/material_ui.dart';
 import '../../../mocks.dart';
 
 void main() {
-  final cubit = MockKeyMetasCubit();
   final fileSystem = MemoryFileSystem.test();
   // A 1x1 PNG, so precaching the images succeeds.
   final png = base64Decode(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA'
     '60e6kgAAAABJRU5ErkJggg==',
   );
+  late MockKeyMetasCubit cubit;
   late StreamController<KeyMetasState> states;
 
-  setUp(() => states = StreamController());
+  setUp(() {
+    cubit = MockKeyMetasCubit();
+    states = StreamController();
+  });
 
   tearDown(() => states.close());
 
@@ -99,10 +102,7 @@ void main() {
 
   testWidgets('scrolls to a changed key.', (tester) async {
     final first = metaWithImage(1);
-    await pump(
-      tester,
-      KeyMetasLoadOnSuccess([first, metaWithImage(2)]),
-    );
+    await pump(tester, KeyMetasLoadOnSuccess([first, metaWithImage(2)]));
 
     states.add(KeyMetasLoadOnSuccess([first, metaWithImage(2, name: 'New')]));
     await tester.pumpAndSettle();
@@ -112,12 +112,10 @@ void main() {
 
   testWidgets('does not scroll when a key is deleted.', (tester) async {
     final first = metaWithImage(1);
-    await pump(
-      tester,
-      KeyMetasLoadOnSuccess([first, metaWithImage(2)]),
-    );
+    final third = metaWithImage(3);
+    await pump(tester, KeyMetasLoadOnSuccess([first, metaWithImage(2), third]));
 
-    states.add(KeyMetasLoadOnSuccess([first]));
+    states.add(KeyMetasLoadOnSuccess([first, third]));
     await tester.pumpAndSettle();
 
     expect(shownItem(tester), 1);

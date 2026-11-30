@@ -43,7 +43,7 @@ void main() {
     verify(nfcStatusCubit.check).called(1);
   });
 
-  testWidgets('shows green and a hint if NFC is on.', (tester) async {
+  testWidgets('shows green and a hint when NFC is on.', (tester) async {
     await pumpStatus(tester, const NfcStatusLoadOnSuccess(isEnabled: true));
 
     expect(iconColor(tester), Colors.green);
@@ -54,7 +54,7 @@ void main() {
     expect(find.text(t.pages.key.nfcHintEnabled), findsOneWidget);
   });
 
-  testWidgets('shows red and a hint if NFC is off.', (tester) async {
+  testWidgets('shows red and a hint when NFC is off.', (tester) async {
     await pumpStatus(tester, const NfcStatusLoadOnSuccess(isEnabled: false));
 
     expect(iconColor(tester), Colors.red);
@@ -64,7 +64,7 @@ void main() {
     expect(find.text(t.pages.key.nfcHintDisabled), findsOneWidget);
   });
 
-  testWidgets('shows red and an error if the check failed.', (tester) async {
+  testWidgets('shows red and an error when the check failed.', (tester) async {
     await pumpStatus(tester, const NfcStatusLoadOnFailure());
 
     expect(iconColor(tester), Colors.red);
@@ -75,6 +75,7 @@ void main() {
     expect(find.text(t.general.error), findsOneWidget);
   });
 
+  // ignore: missing-test-assertion, verify is sufficient.
   testWidgets('checks again when the app resumes.', (tester) async {
     await pumpStatus(tester, const NfcStatusLoadOnSuccess(isEnabled: false));
     clearInteractions(nfcStatusCubit);
@@ -82,6 +83,6 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(.resumed);
     await tester.pump();
 
-    expect(verify(nfcStatusCubit.check).callCount, 1);
+    verify(nfcStatusCubit.check).called(1);
   });
 }

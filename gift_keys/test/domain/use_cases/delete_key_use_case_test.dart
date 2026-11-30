@@ -11,40 +11,37 @@ void main() {
   final imageRepository = MockImageRepository();
   final useCase = DeleteKeyUseCase(keyRepository, imageRepository);
 
+  tearDown(() {
+    reset(keyRepository);
+    reset(imageRepository);
+  });
+
+  When<Future<void>> whenDeleteKey() => when(() => keyRepository.deleteKey(1));
+
+  When<Future<void>> whenDeleteImage() =>
+      when(() => imageRepository.deleteImage(1));
+
   test('deletes the key and its image.', () async {
-    when(
-      () => keyRepository.deleteKey(1),
-    ).thenAnswer((_) => Future<void>.value());
-    when(
-      () => imageRepository.deleteImage(1),
-    ).thenAnswer((_) => Future<void>.value());
+    whenDeleteKey().thenAnswer((_) => Future<void>.value());
+    whenDeleteImage().thenAnswer((_) => Future<void>.value());
 
     await expectLater(useCase(1), completes);
-
     verify(() => keyRepository.deleteKey(1)).called(1);
     verify(() => imageRepository.deleteImage(1)).called(1);
   });
 
   test('keeps the image when deleting the key fails.', () async {
-    when(
-      () => keyRepository.deleteKey(2),
-    ).thenAnswer((_) => Future.error(const KeyStorageException()));
+    whenDeleteKey().thenThrow(const KeyStorageException());
 
-    await expectLater(useCase(2), throwsA(const KeyStorageException()));
-
-    verifyNever(() => imageRepository.deleteImage(2));
+    await expectLater(useCase(1), throwsA(const KeyStorageException()));
+    verifyNever(() => imageRepository.deleteImage(1));
   });
 
   test('completes when only deleting the image fails.', () async {
-    when(
-      () => keyRepository.deleteKey(3),
-    ).thenAnswer((_) => Future<void>.value());
-    when(
-      () => imageRepository.deleteImage(3),
-    ).thenAnswer((_) => Future.error(const ImageStorageException()));
+    whenDeleteKey().thenAnswer((_) => Future<void>.value());
+    whenDeleteImage().thenThrow(const ImageStorageException());
 
-    await expectLater(useCase(3), completes);
-
-    verify(() => keyRepository.deleteKey(3)).called(1);
+    await expectLater(useCase(1), completes);
+    verify(() => imageRepository.deleteImage(1)).called(1);
   });
 }

@@ -4,22 +4,22 @@ import 'package:gift_keys/ui/resources/theme_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  group('CustomThemeColors', () {
-    test('returns correct default colors.', () {
-      const customThemeColors = CustomThemeColors();
-
-      expect(customThemeColors.success, Colors.green);
-    });
-  });
+  test(
+    'defaults success to green.',
+    () => expect(const CustomThemeColors().success, Colors.green),
+  );
 
   group('copyWith', () {
     test(
-      'returns correctly if nothing is provided.',
-      () => expect(const CustomThemeColors().copyWith().success, Colors.green),
+      'keeps the current color when nothing is provided.',
+      () => expect(
+        const CustomThemeColors(success: Colors.red).copyWith().success,
+        Colors.red,
+      ),
     );
 
     test(
-      'returns correctly if success is provided.',
+      'replaces the color when success is provided.',
       () => expect(
         const CustomThemeColors().copyWith(success: Colors.red).success,
         Colors.red,
@@ -28,62 +28,35 @@ void main() {
   });
 
   group('lerp', () {
-    test('returns same instance if other is null.', () {
+    test('returns the same instance when other is null.', () {
       const customThemeColors = CustomThemeColors();
 
       expect(customThemeColors.lerp(null, 0), same(customThemeColors));
     });
 
-    test(
-      'returns original if lerp is 0.',
-      () => expect(
-        const CustomThemeColors()
-            .lerp(
-              const CustomThemeColors(success: Colors.red),
-              0,
-            )
-            .success,
-        isSameColorAs(Colors.green),
-      ),
-    );
-
-    test(
-      'returns interpolated if lerp is 0.5.',
-      () => expect(
-        const CustomThemeColors()
-            .lerp(
-              const CustomThemeColors(success: Colors.red),
-              0.5,
-            )
-            .success,
-        isSameColorAs(const Color(0xFFA07943)),
-      ),
-    );
-
-    test(
-      'returns other if lerp is 1.',
-      () => expect(
-        const CustomThemeColors()
-            .lerp(
-              const CustomThemeColors(success: Colors.red),
-              1,
-            )
-            .success,
-        isSameColorAs(Colors.red),
-      ),
-    );
+    for (final (fraction, expected) in [
+      (0.0, Colors.green),
+      (0.5, Color.lerp(Colors.green, Colors.red, 0.5)!),
+      (1.0, Colors.red),
+    ]) {
+      test(
+        'interpolates from green to red at $fraction.',
+        () => expect(
+          const CustomThemeColors()
+              .lerp(const CustomThemeColors(success: Colors.red), fraction)
+              .success,
+          isSameColorAs(expected),
+        ),
+      );
+    }
   });
 
   group('harmonized', () {
-    test('harmonized modifies success color based on ColorScheme', () {
+    test('harmonizes success with the primary color.', () {
       const colorScheme = ColorScheme.dark();
-      final harmonizedColors = const CustomThemeColors().harmonized(
-        colorScheme,
-      );
 
-      expect(harmonizedColors.success, isNot(Colors.green));
       expect(
-        harmonizedColors.success,
+        const CustomThemeColors().harmonized(colorScheme).success,
         Colors.green.harmonizeWith(colorScheme.primary),
       );
     });

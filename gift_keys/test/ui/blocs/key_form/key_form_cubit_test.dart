@@ -24,7 +24,7 @@ void main() {
 
   KeyFormCubit build() => KeyFormCubit(addKey, updateKey, deleteKey);
 
-  Future<GiftKeyMetaWithImage> add() => addKey(
+  Future<GiftKeyMetaWithImage> addKeyCall() => addKey(
     imagePath: 'test.webp',
     name: 'Name',
     birthday: birthday,
@@ -32,7 +32,24 @@ void main() {
     password: '1234',
   );
 
-  Future<GiftKeyMetaWithImage> update() => updateKey(
+  Future<GiftKeyMetaWithImage> updateKeyCall() => updateKey(
+    id: 1,
+    imagePath: 'test.webp',
+    name: 'Name',
+    birthday: birthday,
+    aid: 'F000000001',
+    password: '1234',
+  );
+
+  Future<void> submitAdd(KeyFormCubit cubit) => cubit.add(
+    imagePath: 'test.webp',
+    name: 'Name',
+    birthday: birthday,
+    aid: 'F000000001',
+    password: '1234',
+  );
+
+  Future<void> submitUpdate(KeyFormCubit cubit) => cubit.update(
     id: 1,
     imagePath: 'test.webp',
     name: 'Name',
@@ -54,124 +71,94 @@ void main() {
 
   group('add', () {
     blocTest<KeyFormCubit, KeyFormState>(
-      'emits KeyFormLoadOnSuccess.',
-      setUp: () => when(add).thenAnswer((_) async => meta),
+      'emits KeyFormLoadInProgress, then KeyFormLoadOnSuccess.',
+      setUp: () => when(addKeyCall).thenAnswer((_) async => meta),
       build: build,
-      act: (cubit) => cubit.add(
-        imagePath: 'test.webp',
-        name: 'Name',
-        birthday: birthday,
-        aid: 'F000000001',
-        password: '1234',
-      ),
+      act: submitAdd,
       expect: () => [const KeyFormLoadInProgress(), KeyFormLoadOnSuccess(meta)],
     );
 
     blocTest<KeyFormCubit, KeyFormState>(
       'emits KeyFormLoadOnFailure when the image cannot be stored.',
-      setUp: () => when(add).thenThrow(const ImageStorageException()),
+      setUp: () => when(addKeyCall).thenThrow(const ImageStorageException()),
       build: build,
-      act: (cubit) => cubit.add(
-        imagePath: 'test.webp',
-        name: 'Name',
-        birthday: birthday,
-        aid: 'F000000001',
-        password: '1234',
-      ),
+      act: submitAdd,
       expect: () => const [KeyFormLoadInProgress(), KeyFormLoadOnFailure()],
     );
 
     blocTest<KeyFormCubit, KeyFormState>(
-      'ignores calls while loading.',
+      'emits nothing and adds no key while loading.',
       build: build,
       seed: () => const KeyFormLoadInProgress(),
-      act: (cubit) => cubit.add(
-        imagePath: 'test.webp',
-        name: 'Name',
-        birthday: birthday,
-        aid: 'F000000001',
-        password: '1234',
-      ),
+      act: submitAdd,
       expect: () => const <KeyFormState>[],
-      verify: (_) => verifyNever(add),
+      verify: (_) => verifyNever(addKeyCall),
     );
 
     blocTest<KeyFormCubit, KeyFormState>(
       'emits KeyFormLoadOnFailure and rethrows errors that are not '
       'AppExceptions.',
-      setUp: () => when(add).thenThrow(StateError('bug')),
+      setUp: () => when(addKeyCall).thenThrow(StateError('bug')),
       build: build,
-      act: (cubit) => cubit.add(
-        imagePath: 'test.webp',
-        name: 'Name',
-        birthday: birthday,
-        aid: 'F000000001',
-        password: '1234',
-      ),
+      act: submitAdd,
       expect: () => const [KeyFormLoadInProgress(), KeyFormLoadOnFailure()],
       errors: () => [isA<StateError>()],
     );
 
-    test('emits nothing when closed while loading.', () async {
+    test('emits nothing when the result arrives after close.', () async {
       final completer = Completer<GiftKeyMetaWithImage>();
-      when(add).thenAnswer((_) => completer.future);
+      when(addKeyCall).thenAnswer((_) => completer.future);
       final cubit = build();
 
-      final result = cubit.add(
-        imagePath: 'test.webp',
-        name: 'Name',
-        birthday: birthday,
-        aid: 'F000000001',
-        password: '1234',
-      );
+      final result = submitAdd(cubit);
       await cubit.close();
       completer.complete(meta);
 
-      await expectLater(result, completes);
+      await result;
+      expect(cubit.state, const KeyFormLoadInProgress());
+    });
+
+    test('emits nothing when the failure arrives after close.', () async {
+      final completer = Completer<GiftKeyMetaWithImage>();
+      when(addKeyCall).thenAnswer((_) => completer.future);
+      final cubit = build();
+
+      final result = submitAdd(cubit);
+      await cubit.close();
+      completer.completeError(const ImageStorageException());
+
+      await result;
       expect(cubit.state, const KeyFormLoadInProgress());
     });
   });
 
   group('update', () {
     blocTest<KeyFormCubit, KeyFormState>(
-      'emits KeyFormLoadOnSuccess.',
-      setUp: () => when(update).thenAnswer((_) async => meta),
+      'emits KeyFormLoadInProgress, then KeyFormLoadOnSuccess.',
+      setUp: () => when(updateKeyCall).thenAnswer((_) async => meta),
       build: build,
-      act: (cubit) => cubit.update(
-        id: 1,
-        imagePath: 'test.webp',
-        name: 'Name',
-        birthday: birthday,
-        aid: 'F000000001',
-        password: '1234',
-      ),
+      act: submitUpdate,
       expect: () => [const KeyFormLoadInProgress(), KeyFormLoadOnSuccess(meta)],
     );
 
     blocTest<KeyFormCubit, KeyFormState>(
       'emits KeyFormLoadOnFailure when the key cannot be stored.',
-      setUp: () => when(update).thenThrow(const KeyStorageException()),
+      setUp: () => when(updateKeyCall).thenThrow(const KeyStorageException()),
       build: build,
-      act: (cubit) => cubit.update(
-        id: 1,
-        imagePath: 'test.webp',
-        name: 'Name',
-        birthday: birthday,
-        aid: 'F000000001',
-        password: '1234',
-      ),
+      act: submitUpdate,
       expect: () => const [KeyFormLoadInProgress(), KeyFormLoadOnFailure()],
     );
   });
 
   group('delete', () {
     blocTest<KeyFormCubit, KeyFormState>(
-      'emits KeyFormDeleteOnSuccess.',
+      'emits KeyFormLoadInProgress, then KeyFormDeleteOnSuccess.',
       setUp: () =>
           when(() => deleteKey(1)).thenAnswer((_) => Future<void>.value()),
       build: build,
       act: (cubit) => cubit.delete(1),
       expect: () => const [KeyFormLoadInProgress(), KeyFormDeleteOnSuccess()],
+      verify: (_) => verify(() => deleteKey(1)).called(1),
     );
 
     blocTest<KeyFormCubit, KeyFormState>(

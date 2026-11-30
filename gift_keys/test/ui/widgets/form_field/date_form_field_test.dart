@@ -7,18 +7,22 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   final date = DateTime(2025);
 
-  Widget build(GlobalKey<FormFieldState<DateTime>> key, {DateTime? initial}) =>
-      TranslationProvider(
-        child: MaterialApp(
-          home: Material(
-            child: DateFormField(
-              key: key,
-              labelText: 'Date',
-              initialValue: initial,
-            ),
-          ),
+  Widget build(
+    GlobalKey<FormFieldState<DateTime>> key, {
+    DateTime? initial,
+    FormFieldValidator<DateTime>? validator,
+  }) => TranslationProvider(
+    child: MaterialApp(
+      home: Material(
+        child: DateFormField(
+          key: key,
+          labelText: 'Date',
+          initialValue: initial,
+          validator: validator,
         ),
-      );
+      ),
+    ),
+  );
 
   testWidgets('shows the initial value.', (tester) async {
     final key = GlobalKey<FormFieldState<DateTime>>();
@@ -29,15 +33,28 @@ void main() {
     expect(text.controller!.text, '01/01/2025');
   });
 
-  testWidgets('updates the value when a date is picked.', (tester) async {
-    final key = GlobalKey<FormFieldState<DateTime>>();
-    await withClock(.fixed(DateTime(2025, 1, 31)), () async {
-      await tester.pumpWidget(build(key));
+  final today = DateTime(2026, 11, 29);
+
+  Future<DatePickerDialog> open(
+    WidgetTester tester, {
+    GlobalKey<FormFieldState<DateTime>>? key,
+    DateTime? initial,
+  }) async {
+    await withClock(.fixed(today.add(const Duration(hours: 15))), () async {
+      await tester.pumpWidget(
+        build(key ?? GlobalKey<FormFieldState<DateTime>>(), initial: initial),
+      );
       await tester.tap(find.byType(TextField));
       await tester.pump();
     });
 
-    expect(find.byType(DatePickerDialog), findsOneWidget);
+    return tester.widget<DatePickerDialog>(find.byType(DatePickerDialog));
+  }
+
+  testWidgets('updates the value when a date is picked.', (tester) async {
+    final key = GlobalKey<FormFieldState<DateTime>>();
+    await open(tester, key: key);
+
     await tester.tap(
       find.descendant(
         of: find.byType(DatePickerDialog),
@@ -48,29 +65,26 @@ void main() {
     await tester.tap(find.text('OK'));
     await tester.pump();
 
-    expect(key.currentState!.value, DateTime(2025, 1, 2));
+    expect(key.currentState!.value, DateTime(2026, 11, 2));
     final text = tester.widget<TextField>(find.byType(TextField));
-    expect(text.controller!.text, '01/02/2025');
+    expect(text.controller!.text, '11/02/2026');
+  });
+
+  testWidgets('keeps the value when the picker is cancelled.', (
+    tester,
+  ) async {
+    final key = GlobalKey<FormFieldState<DateTime>>();
+    await open(tester, key: key, initial: date);
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pump();
+
+    expect(key.currentState!.value, date);
+    final text = tester.widget<TextField>(find.byType(TextField));
+    expect(text.controller!.text, '01/01/2025');
   });
 
   group('picker', () {
-    final today = DateTime(2026, 11, 29);
-
-    Future<DatePickerDialog> open(
-      WidgetTester tester, {
-      DateTime? initial,
-    }) async {
-      await withClock(.fixed(today.add(const Duration(hours: 15))), () async {
-        await tester.pumpWidget(
-          build(GlobalKey<FormFieldState<DateTime>>(), initial: initial),
-        );
-        await tester.tap(find.byType(TextField));
-        await tester.pump();
-      });
-
-      return tester.widget<DatePickerDialog>(find.byType(DatePickerDialog));
-    }
-
     testWidgets('opens on the current value.', (tester) async {
       final dialog = await open(tester, initial: DateTime(1990, 3, 7));
 
@@ -83,7 +97,7 @@ void main() {
       expect(dialog.initialDate, today);
     });
 
-    testWidgets('opens on today if the value lies in the future.', (
+    testWidgets('opens on today when the value lies in the future.', (
       tester,
     ) async {
       final dialog = await open(tester, initial: DateTime(2030));
@@ -97,40 +111,12 @@ void main() {
       expect(dialog.firstDate, DateTime(1900));
       expect(dialog.lastDate, today);
     });
-
-    testWidgets('keeps the value when the picker is cancelled.', (
-      tester,
-    ) async {
-      final key = GlobalKey<FormFieldState<DateTime>>();
-      await withClock(.fixed(today), () async {
-        await tester.pumpWidget(build(key, initial: date));
-        await tester.tap(find.byType(TextField));
-        await tester.pump();
-      });
-
-      await tester.tap(find.text('Cancel'));
-      await tester.pump();
-
-      expect(key.currentState!.value, date);
-      final text = tester.widget<TextField>(find.byType(TextField));
-      expect(text.controller!.text, '01/01/2025');
-    });
   });
 
   testWidgets('shows the validation error.', (tester) async {
     final key = GlobalKey<FormFieldState<DateTime>>();
     await tester.pumpWidget(
-      TranslationProvider(
-        child: MaterialApp(
-          home: Material(
-            child: DateFormField(
-              key: key,
-              labelText: 'Date',
-              validator: (value) => value == null ? 'required' : null,
-            ),
-          ),
-        ),
-      ),
+      build(key, validator: (value) => value == null ? 'required' : null),
     );
 
     key.currentState!.validate();

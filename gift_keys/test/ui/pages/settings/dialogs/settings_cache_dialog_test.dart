@@ -22,19 +22,15 @@ void main() {
     when(cubit.clearCache).thenAnswer((_) => Future<void>.value());
   });
 
-  tearDown(() {
-    imageCache.clear();
-    reset(cubit);
-  });
+  tearDown(() => reset(cubit));
 
   Future<void> showDialog(WidgetTester tester) async {
     await tester.pumpWidget(
       TranslationProvider(
         child: BlocProvider<SettingsCubit>.value(
           value: cubit,
-          child: TestGoRouter(
-            onTestSetup: (context) => WidgetsBinding.instance
-                .addPostFrameCallback((_) => SettingsCacheDialog.show(context)),
+          child: const TestGoRouter(
+            onReady: SettingsCacheDialog.show,
           ),
         ),
       ),
@@ -45,7 +41,7 @@ void main() {
   // ignore: missing-test-assertion, verify is sufficient.
   testWidgets('show clears the cache on confirm.', (tester) async {
     await showDialog(tester);
-    await tester.tap(find.byType(TextButton).last);
+    await tester.tap(find.text(t.general.ok));
 
     verify(cubit.clearCache).called(1);
   });
@@ -53,7 +49,7 @@ void main() {
   testWidgets('show leaves the image cache to the page.', (tester) async {
     addPendingImage();
     await showDialog(tester);
-    await tester.tap(find.byType(TextButton).last);
+    await tester.tap(find.text(t.general.ok));
 
     expect(imageCache.pendingImageCount, 1);
   });
@@ -61,7 +57,7 @@ void main() {
   // ignore: missing-test-assertion, verify is sufficient.
   testWidgets('show does nothing on cancel.', (tester) async {
     await showDialog(tester);
-    await tester.tap(find.byType(TextButton).first);
+    await tester.tap(find.text(t.general.cancel));
 
     verifyNever(cubit.clearCache);
   });

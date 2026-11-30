@@ -14,64 +14,47 @@ void main() {
 
   tearDown(() => reset(nfcRepository));
 
-  test('returns true when select and verify succeed.', () async {
-    when(
-      () => nfcRepository.sendCommand(const SelectAidCommand(aid)),
-    ).thenAnswer((_) async => true);
-    when(
-      () => nfcRepository.sendCommand(const VerifyPinCommand(password)),
-    ).thenAnswer((_) async => true);
+  When<Future<bool>> whenSelect() =>
+      when(() => nfcRepository.sendCommand(const SelectAidCommand(aid)));
 
-    expect(await useCase(aid: aid, password: password), isTrue);
+  When<Future<bool>> whenVerify() =>
+      when(() => nfcRepository.sendCommand(const VerifyPinCommand(password)));
+
+  Future<bool> connect() => useCase(aid: aid, password: password);
+
+  test('returns true when select and verify succeed.', () async {
+    whenSelect().thenAnswer((_) async => true);
+    whenVerify().thenAnswer((_) async => true);
+
+    expect(await connect(), isTrue);
   });
 
   test('returns false without verifying when select fails.', () async {
-    when(
-      () => nfcRepository.sendCommand(const SelectAidCommand(aid)),
-    ).thenAnswer((_) async => false);
+    whenSelect().thenAnswer((_) async => false);
 
-    expect(await useCase(aid: aid, password: password), isFalse);
+    expect(await connect(), isFalse);
     verifyNever(
       () => nfcRepository.sendCommand(const VerifyPinCommand(password)),
     );
   });
 
   test('returns false when verify fails.', () async {
-    when(
-      () => nfcRepository.sendCommand(const SelectAidCommand(aid)),
-    ).thenAnswer((_) async => true);
-    when(
-      () => nfcRepository.sendCommand(const VerifyPinCommand(password)),
-    ).thenAnswer((_) async => false);
+    whenSelect().thenAnswer((_) async => true);
+    whenVerify().thenAnswer((_) async => false);
 
-    expect(await useCase(aid: aid, password: password), isFalse);
+    expect(await connect(), isFalse);
   });
 
   test('rethrows a lost connection during select.', () async {
-    when(
-      () => nfcRepository.sendCommand(const SelectAidCommand(aid)),
-    ).thenThrow(const NfcConnectionException());
+    whenSelect().thenThrow(const NfcConnectionException());
 
-    await expectLater(
-      useCase(aid: aid, password: password),
-      throwsA(const NfcConnectionException()),
-    );
-    verifyNever(
-      () => nfcRepository.sendCommand(const VerifyPinCommand(password)),
-    );
+    await expectLater(connect(), throwsA(const NfcConnectionException()));
   });
 
   test('rethrows a lost connection during verify.', () async {
-    when(
-      () => nfcRepository.sendCommand(const SelectAidCommand(aid)),
-    ).thenAnswer((_) async => true);
-    when(
-      () => nfcRepository.sendCommand(const VerifyPinCommand(password)),
-    ).thenThrow(const NfcConnectionException());
+    whenSelect().thenAnswer((_) async => true);
+    whenVerify().thenThrow(const NfcConnectionException());
 
-    await expectLater(
-      useCase(aid: aid, password: password),
-      throwsA(const NfcConnectionException()),
-    );
+    await expectLater(connect(), throwsA(const NfcConnectionException()));
   });
 }

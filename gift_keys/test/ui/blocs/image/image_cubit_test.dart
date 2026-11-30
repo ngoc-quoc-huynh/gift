@@ -16,6 +16,8 @@ void main() {
   final file = MemoryFileSystem().file('1.webp');
 
   ImageCubit build() => ImageCubit(pickImage, discardPickedImage);
+  When<Future<File?>> whenPick({File? replacing}) =>
+      when(() => pickImage(minSide: 800, replacing: replacing));
 
   setUpAll(() => registerFallbackValue(file));
 
@@ -37,37 +39,33 @@ void main() {
 
   group('pick', () {
     blocTest<ImageCubit, ImageState>(
-      'emits the picked image.',
-      setUp: () =>
-          when(() => pickImage(minSide: 800)).thenAnswer((_) async => file),
+      'emits ImagePickInProgress, then ImagePickOnSuccess.',
+      setUp: () => whenPick().thenAnswer((_) async => file),
       build: build,
       act: (cubit) => cubit.pick(minSide: 800),
       expect: () => [const ImagePickInProgress(), ImagePickOnSuccess(file)],
     );
 
     blocTest<ImageCubit, ImageState>(
-      'returns to initial when nothing is picked.',
-      setUp: () =>
-          when(() => pickImage(minSide: 800)).thenAnswer((_) async => null),
+      'emits ImagePickInProgress, then ImageInitial when nothing is picked.',
+      setUp: () => whenPick().thenAnswer((_) async => null),
       build: build,
       act: (cubit) => cubit.pick(minSide: 800),
       expect: () => const [ImagePickInProgress(), ImageInitial()],
     );
 
     blocTest<ImageCubit, ImageState>(
-      'emits a failure when picking fails.',
-      setUp: () => when(
-        () => pickImage(minSide: 800),
-      ).thenThrow(const ImagePickException()),
+      'emits ImagePickOnFailure when picking fails.',
+      setUp: () => whenPick().thenThrow(const ImagePickException()),
       build: build,
       act: (cubit) => cubit.pick(minSide: 800),
       expect: () => const [ImagePickInProgress(), ImagePickOnFailure()],
     );
 
     blocTest<ImageCubit, ImageState>(
-      'emits a failure and rethrows errors that are not AppExceptions.',
-      setUp: () =>
-          when(() => pickImage(minSide: 800)).thenThrow(StateError('bug')),
+      'emits ImagePickOnFailure and rethrows errors that are not '
+      'AppExceptions.',
+      setUp: () => whenPick().thenThrow(StateError('bug')),
       build: build,
       act: (cubit) => cubit.pick(minSide: 800),
       expect: () => const [ImagePickInProgress(), ImagePickOnFailure()],
@@ -75,9 +73,8 @@ void main() {
     );
 
     blocTest<ImageCubit, ImageState>(
-      'ignores a pick while one is in progress.',
-      setUp: () =>
-          when(() => pickImage(minSide: 800)).thenAnswer((_) async => file),
+      'emits nothing and picks nothing while a pick is in progress.',
+      setUp: () => whenPick().thenAnswer((_) async => file),
       build: build,
       seed: () => const ImagePickInProgress(),
       act: (cubit) => cubit.pick(minSide: 800),
@@ -87,38 +84,36 @@ void main() {
       ),
     );
 
-    test('ignores the picked image after close.', () async {
+    test('emits nothing when the result arrives after close.', () async {
       final picked = Completer<File?>();
-      when(() => pickImage(minSide: 800)).thenAnswer((_) => picked.future);
+      whenPick().thenAnswer((_) => picked.future);
       final cubit = build();
 
       final pick = cubit.pick(minSide: 800);
       await cubit.close();
       picked.complete(file);
 
-      await expectLater(pick, completes);
+      await pick;
       expect(cubit.state, const ImagePickInProgress());
     });
 
-    test('ignores a failure after close.', () async {
+    test('emits nothing when the failure arrives after close.', () async {
       final picked = Completer<File?>();
-      when(() => pickImage(minSide: 800)).thenAnswer((_) => picked.future);
+      whenPick().thenAnswer((_) => picked.future);
       final cubit = build();
 
       final pick = cubit.pick(minSide: 800);
       await cubit.close();
       picked.completeError(const ImagePickException());
 
-      await expectLater(pick, completes);
+      await pick;
       expect(cubit.state, const ImagePickInProgress());
     });
 
     test('replaces its earlier pick.', () async {
       final next = MemoryFileSystem().file('2.webp');
-      when(() => pickImage(minSide: 800)).thenAnswer((_) async => file);
-      when(
-        () => pickImage(minSide: 800, replacing: file),
-      ).thenAnswer((_) async => next);
+      whenPick().thenAnswer((_) async => file);
+      whenPick(replacing: file).thenAnswer((_) async => next);
       final cubit = build();
 
       await cubit.pick(minSide: 800);
@@ -128,8 +123,9 @@ void main() {
       await cubit.close();
     });
 
+    // ignore: missing-test-assertion, verify is sufficient.
     test('discards its pick on close.', () async {
-      when(() => pickImage(minSide: 800)).thenAnswer((_) async => file);
+      whenPick().thenAnswer((_) async => file);
       final cubit = build();
 
       await cubit.pick(minSide: 800);
@@ -138,9 +134,10 @@ void main() {
       verify(() => discardPickedImage(file)).called(1);
     });
 
+    // ignore: missing-test-assertion, verify is sufficient.
     test('discards a pick that arrives after close.', () async {
       final picked = Completer<File?>();
-      when(() => pickImage(minSide: 800)).thenAnswer((_) => picked.future);
+      whenPick().thenAnswer((_) => picked.future);
       final cubit = build();
 
       final pick = cubit.pick(minSide: 800);
@@ -149,6 +146,29 @@ void main() {
       await pick;
 
       verify(() => discardPickedImage(file)).called(1);
+    });
+
+    // ignore: missing-test-assertion, verify is sufficient.
+    test('discards a pick that completes while close discards.', () async {
+      final next = MemoryFileSystem().file('2.webp');
+      final picked = Completer<File?>();
+      final discarded = Completer<void>();
+      whenPick().thenAnswer((_) async => file);
+      whenPick(replacing: file).thenAnswer((_) => picked.future);
+      when(() => discardPickedImage(file)).thenAnswer((_) => discarded.future);
+      final cubit = build();
+
+      await cubit.pick(minSide: 800);
+      final pick = cubit.pick(minSide: 800);
+      final close = cubit.close();
+      await Future<void>.delayed(Duration.zero);
+      picked.complete(next);
+      await pick;
+      discarded.complete();
+      await close;
+
+      verify(() => discardPickedImage(file)).called(1);
+      verify(() => discardPickedImage(next)).called(1);
     });
   });
 }

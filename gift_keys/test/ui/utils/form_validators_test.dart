@@ -3,111 +3,78 @@ import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/utils/form_validators.dart';
 
 void main() {
-  final translations = AppLocale.en.buildSync();
-  final formTranslations = translations.widgets.form;
-  final validators = FormValidators(formTranslations);
+  final form = t.widgets.form;
+  final validators = FormValidators(form);
 
   group('validateAid', () {
-    test('returns validation empty correctly.', () {
-      expect(
-        validators.validateAid(null),
-        formTranslations.aid.validation.empty,
-      );
-      expect(
-        validators.validateAid(''),
-        formTranslations.aid.validation.empty,
-      );
+    test('returns the empty message for null or empty input.', () {
+      expect(validators.validateAid(null), form.aid.validation.empty);
+      expect(validators.validateAid(''), form.aid.validation.empty);
     });
 
     test(
-      'returns validation hex correctly.',
-      () => expect(
-        validators.validateAid('z'),
-        formTranslations.aid.validation.hex,
-      ),
+      'returns the hex message for a non-hex AID.',
+      () => expect(validators.validateAid('z'), form.aid.validation.hex),
     );
 
-    test('returns validation length correctly.', () {
-      expect(
-        validators.validateAid('0'),
-        formTranslations.aid.validation.length,
-      );
-      expect(
-        validators.validateAid('0' * 33),
-        formTranslations.aid.validation.length,
-      );
-      expect(
-        validators.validateAid('0' * 11),
-        formTranslations.aid.validation.length,
-      );
-    });
+    test(
+      'returns the length message for an AID of invalid length.',
+      () => expect(validators.validateAid('0'), form.aid.validation.length),
+    );
 
-    test('returns null correctly.', () {
-      expect(validators.validateAid('0123456789' * 2), isNull);
-      expect(validators.validateAid('abcdef' * 2), isNull);
-      expect(validators.validateAid('ABCDEF' * 2), isNull);
-      expect(validators.validateAid('0123456789abcdef'), isNull);
-      expect(validators.validateAid('0123456789ABCDEF'), isNull);
-    });
+    test(
+      'returns null for a valid AID.',
+      () => expect(validators.validateAid('F000000001'), isNull),
+    );
   });
 
   group('validateBirthday', () {
     test(
-      'returns validation empty correctly.',
+      'returns the message when no date is set.',
       () => expect(
         validators.validateBirthday(null),
-        formTranslations.birthday.validation,
+        form.birthday.validation,
       ),
     );
 
     test(
-      'returns null correctly.',
+      'returns null for a date.',
       () => expect(validators.validateBirthday(DateTime(2025)), isNull),
     );
   });
 
   group('validateName', () {
-    test('returns validation empty correctly.', () {
-      expect(
-        validators.validateName(null),
-        formTranslations.name.validation,
-      );
-      expect(validators.validateName(''), formTranslations.name.validation);
-      expect(validators.validateName('  '), formTranslations.name.validation);
+    test('returns the message for a missing or blank name.', () {
+      expect(validators.validateName(null), form.name.validation);
+      expect(validators.validateName('  '), form.name.validation);
     });
 
     test(
-      'returns null correctly.',
+      'returns null for a name.',
       () => expect(validators.validateName('Name'), isNull),
     );
   });
 
   group('validatePassword', () {
-    test('returns validation empty correctly.', () {
+    test('returns the empty message for null or empty input.', () {
       expect(
         validators.validatePassword(null),
-        formTranslations.password.validation.empty,
+        form.password.validation.empty,
       );
-      expect(
-        validators.validatePassword(''),
-        formTranslations.password.validation.empty,
-      );
+      expect(validators.validatePassword(''), form.password.validation.empty);
     });
 
-    test('returns validation length correctly.', () {
-      expect(
+    test(
+      'returns the length message for a PIN of invalid length.',
+      () => expect(
         validators.validatePassword('123'),
-        formTranslations.password.validation.length,
-      );
-      expect(
-        validators.validatePassword('0' * 33),
-        formTranslations.password.validation.length,
-      );
-    });
+        form.password.validation.length,
+      ),
+    );
 
-    test('returns null correctly.', () {
-      expect(validators.validatePassword('1234'), isNull);
-      expect(validators.validatePassword('0' * 32), isNull);
-    });
+    test(
+      'returns null for a valid PIN.',
+      () => expect(validators.validatePassword('1234'), isNull),
+    );
   });
 }

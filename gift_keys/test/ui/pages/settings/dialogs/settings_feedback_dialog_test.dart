@@ -29,11 +29,8 @@ void main() {
       TranslationProvider(
         child: BlocProvider<SettingsCubit>.value(
           value: cubit,
-          child: TestGoRouter(
-            onTestSetup: (context) =>
-                WidgetsBinding.instance.addPostFrameCallback(
-                  (_) => SettingsFeedbackDialog.show(context),
-                ),
+          child: const TestGoRouter(
+            onReady: SettingsFeedbackDialog.show,
           ),
         ),
       ),

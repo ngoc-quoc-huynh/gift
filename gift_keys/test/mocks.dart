@@ -42,6 +42,10 @@ import 'package:url_launcher_platform_interface/url_launcher_platform_interface.
 
 final class MockDirectory() extends Mock implements Directory;
 
+final class MockFile() extends Mock implements File;
+
+final class MockFileSystem() extends Mock implements FileSystem;
+
 final class MockImageRepository() extends Mock implements ImageRepository;
 
 final class MockImagePicker() extends Mock implements ImagePicker;

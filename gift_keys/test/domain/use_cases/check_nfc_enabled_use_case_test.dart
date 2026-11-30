@@ -8,9 +8,11 @@ void main() {
   final nfcRepository = MockNfcRepository();
   final useCase = CheckNfcEnabledUseCase(nfcRepository);
 
-  test('returns whether NFC is enabled.', () async {
-    when(nfcRepository.isEnabled).thenAnswer((_) async => true);
+  for (final (state, enabled) in [('on', true), ('off', false)]) {
+    test('returns $enabled when NFC is $state.', () async {
+      when(nfcRepository.isEnabled).thenAnswer((_) async => enabled);
 
-    expect(await useCase(), isTrue);
-  });
+      expect(await useCase(), enabled);
+    });
+  }
 }

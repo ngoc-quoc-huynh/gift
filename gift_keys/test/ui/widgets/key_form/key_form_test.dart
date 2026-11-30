@@ -3,6 +3,8 @@ import 'package:file/memory.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/models/gift_key.dart';
+import 'package:gift_keys/domain/models/gift_key_meta.dart';
+import 'package:gift_keys/domain/models/gift_key_meta_with_image.dart';
 import 'package:gift_keys/domain/models/gift_key_with_image.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
@@ -100,5 +102,22 @@ void main() {
 
     final snackBar = tester.widget<SnackBar>(find.byType(SnackBar));
     expect(snackBar.backgroundColor, theme.colorScheme.error);
+  });
+
+  testWidgets('shows no snack bar when saving succeeds.', (tester) async {
+    final saved = GiftKeyMetaWithImage(
+      meta: GiftKeyMeta(id: 1, name: 'Name', birthday: DateTime(2025)),
+      image: MemoryFileSystem().file('test.png'),
+    );
+    whenListen(
+      keyFormCubit,
+      Stream.value(KeyFormLoadOnSuccess(saved)),
+      initialState: const KeyFormLoadInProgress(),
+    );
+
+    await pump(tester);
+    await tester.pump();
+
+    expect(find.byType(SnackBar), findsNothing);
   });
 }

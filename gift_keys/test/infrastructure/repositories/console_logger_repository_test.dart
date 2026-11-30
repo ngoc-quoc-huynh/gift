@@ -10,6 +10,8 @@ void main() {
   final logger = MockLogger();
   final repository = ConsoleLoggerRepository(logger);
 
+  tearDown(() => reset(logger));
+
   group('logError', () {
     test('logs at error level.', () {
       final error = StateError('bug');
@@ -21,21 +23,21 @@ void main() {
 
       verify(
         () => logger.e('message', error: error, stackTrace: StackTrace.empty),
-      );
+      ).called(1);
     });
   });
 
   group('logInfo', () {
     test('logs at info level.', () {
       repository.logInfo('message');
-      verify(() => logger.i('message'));
+      verify(() => logger.i('message')).called(1);
     });
   });
 
   group('logWarning', () {
     test('logs at warning level.', () {
       repository.logWarning('message');
-      verify(() => logger.w('message'));
+      verify(() => logger.w('message')).called(1);
     });
   });
 }

@@ -19,6 +19,8 @@ void main() {
   );
 
   KeyMetasCubit build() => KeyMetasCubit(watchKeyMetas);
+  When<Stream<List<GiftKeyMetaWithImage>>> whenWatch() =>
+      when(watchKeyMetas.call);
 
   tearDown(() => reset(watchKeyMetas));
 
@@ -30,15 +32,12 @@ void main() {
   group('watch', () {
     blocTest<KeyMetasCubit, KeyMetasState>(
       'emits KeyMetasLoadOnSuccess for every list.',
-      setUp: () =>
-          when(
-            watchKeyMetas.call,
-          ).thenAnswer(
-            (_) => Stream.fromIterable([
-              [],
-              [meta],
-            ]),
-          ),
+      setUp: () => whenWatch().thenAnswer(
+        (_) => Stream.fromIterable([
+          [],
+          [meta],
+        ]),
+      ),
       build: build,
       act: (cubit) => cubit.watch(),
       expect: () => [
@@ -48,10 +47,10 @@ void main() {
     );
 
     blocTest<KeyMetasCubit, KeyMetasState>(
-      'emits KeyMetasLoadOnFailure.',
-      setUp: () => when(
-        watchKeyMetas.call,
-      ).thenAnswer((_) => Stream.error(const KeyStorageException())),
+      'emits KeyMetasLoadOnFailure when the key storage fails.',
+      setUp: () => whenWatch().thenAnswer(
+        (_) => Stream.error(const KeyStorageException()),
+      ),
       build: build,
       act: (cubit) => cubit.watch(),
       expect: () => const [KeyMetasLoadOnFailure()],
@@ -60,7 +59,7 @@ void main() {
     test(
       'emits KeyMetasLoadOnFailure and rethrows unexpected errors.',
       () async {
-        when(watchKeyMetas.call).thenAnswer((_) => Stream.error(TypeError()));
+        whenWatch().thenAnswer((_) => Stream.error(TypeError()));
         final cubit = build();
         addTearDown(cubit.close);
         final errors = <Object>[];
@@ -72,5 +71,17 @@ void main() {
         expect(errors, [isA<TypeError>()]);
       },
     );
+
+    test('close cancels the subscription.', () async {
+      final metas = StreamController<List<GiftKeyMetaWithImage>>();
+      addTearDown(metas.close);
+      whenWatch().thenAnswer((_) => metas.stream);
+      final cubit = build();
+      await cubit.watch();
+
+      await cubit.close();
+
+      expect(metas.hasListener, isFalse);
+    });
   });
 }

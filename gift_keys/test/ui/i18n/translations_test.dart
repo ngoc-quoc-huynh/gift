@@ -3,7 +3,7 @@ import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  test('All locales should be supported by Flutter.', () {
+  test('supports every locale in the material localizations.', () {
     for (final locale in AppLocale.values) {
       expect(kMaterialSupportedLanguages, contains(locale.languageCode));
     }

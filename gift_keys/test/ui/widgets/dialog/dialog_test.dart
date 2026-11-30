@@ -11,9 +11,10 @@ void main() {
   group('radio', () {
     testWidgets('returns the selected value.', (tester) async {
       int? result;
-      final widget = TestGoRouter(
-        onTestSetup: (context) =>
-            WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await tester.pumpWidget(
+        TranslationProvider(
+          child: TestGoRouter(
+            onReady: (context) async {
               result = await showDialog<int>(
                 context: context,
                 builder: (_) => CustomDialog.radio(
@@ -25,25 +26,22 @@ void main() {
                   ],
                 ),
               );
-            }),
-      );
-
-      await tester.pumpWidget(
-        TranslationProvider(child: widget),
+            },
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Option 1'));
       await tester.pump();
-      final button = find.byType(TextButton);
-      expect(button, findsNWidgets(2));
-      await tester.tap(button.last);
+      await tester.tap(find.text(t.general.ok));
       await tester.pumpAndSettle();
 
-      expect(button, findsNothing);
+      expect(find.byType(AlertDialog), findsNothing);
       expect(result, 1);
     });
   });
+
   for (final (name, dialog) in [
     (
       'alert',

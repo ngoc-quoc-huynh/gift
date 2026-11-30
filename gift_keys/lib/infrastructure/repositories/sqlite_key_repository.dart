@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/models/gift_key.dart' as domain;
 import 'package:gift_keys/domain/models/gift_key_meta.dart' as domain;
@@ -196,15 +195,14 @@ WHERE id = ?;
   Never _fail(String message, Exception e, StackTrace stackTrace) {
     _loggerRepository.logError(
       message,
-      error: withoutParameters(e),
+      error: _withoutParameters(e),
       stackTrace: stackTrace,
     );
     Error.throwWithStackTrace(const KeyStorageException(), stackTrace);
   }
 
   /// Removes statement parameters, which can contain the key password.
-  @visibleForTesting
-  static Exception withoutParameters(Exception e) => switch (e) {
+  static Exception _withoutParameters(Exception e) => switch (e) {
     SqliteException() => SqliteException(
       extendedResultCode: e.extendedResultCode,
       message: e.message,

@@ -3,21 +3,17 @@ import 'package:gift_keys/domain/models/gift_key_meta.dart' as domain;
 import 'package:gift_keys/infrastructure/dtos/gift_key_meta_dto.dart';
 
 void main() {
+  const json = {'id': 1, 'name': 'Name', 'birthday': '2025-01-01'};
+  final dto = GiftKeyMetaDto(id: 1, name: 'Name', birthday: DateTime(2025));
+
   group('fromJson', () {
     test(
-      'returns correctly.',
-      () => expect(
-        GiftKeyMetaDto.fromJson(const {
-          'id': 1,
-          'name': 'Name',
-          'birthday': '2025-01-01',
-        }),
-        GiftKeyMetaDto(id: 1, name: 'Name', birthday: DateTime(2025)),
-      ),
+      'parses a valid json map.',
+      () => expect(GiftKeyMetaDto.fromJson(json), dto),
     );
 
     test(
-      'throws FormatException if json is invalid.',
+      'throws FormatException when json is invalid.',
       () => expect(
         () => GiftKeyMetaDto.fromJson(const {}),
         throwsA(
@@ -31,7 +27,7 @@ void main() {
     );
 
     test(
-      'throws FormatException if a field has the wrong type.',
+      'throws FormatException when a field has the wrong type.',
       () => expect(
         () => GiftKeyMetaDto.fromJson(const {
           'id': '1',
@@ -48,56 +44,46 @@ void main() {
       ),
     );
 
-    test(
-      'throws FormatException if birthday is not a date.',
-      () => expect(
+    test('keeps an invalid birthday out of the error.', () {
+      expect(
         () => GiftKeyMetaDto.fromJson(const {
           'id': 1,
           'name': 'Name',
-          'birthday': 'x',
+          'birthday': 'secret-date',
         }),
-        throwsFormatException,
-      ),
-    );
+        throwsA(
+          isA<FormatException>()
+              .having(
+                (e) => e.toString(),
+                'toString',
+                isNot(contains('secret')),
+              )
+              .having((e) => e.source, 'source', isNull),
+        ),
+      );
+    });
   });
 
   group('toDomain', () {
     test(
-      'returns correctly.',
+      'keeps every field.',
       () => expect(
-        GiftKeyMetaDto(
-          id: 1,
-          name: 'Name',
-          birthday: DateTime(2025),
-        ).toDomain(),
+        dto.toDomain(),
         domain.GiftKeyMeta(id: 1, name: 'Name', birthday: DateTime(2025)),
       ),
     );
   });
 
-  test('fromJson keeps an invalid birthday out of the error.', () {
-    expect(
-      () => GiftKeyMetaDto.fromJson(const {
-        'id': 1,
-        'name': 'Name',
-        'birthday': 'secret-date',
-      }),
-      throwsA(
-        isA<FormatException>()
-            .having((e) => e.toString(), 'toString', isNot(contains('secret')))
-            .having((e) => e.source, 'source', isNull),
-      ),
-    );
-  });
+  group('toString', () {
+    test('hides the name and birthday.', () {
+      final dto = GiftKeyMetaDto(
+        id: 1,
+        name: 'Secret',
+        birthday: DateTime(1999),
+      );
 
-  test('toString hides the name and birthday.', () {
-    final dto = GiftKeyMetaDto(
-      id: 1,
-      name: 'Secret',
-      birthday: DateTime(1999),
-    );
-
-    expect(dto.toString(), isNot(contains('Secret')));
-    expect(dto.toString(), isNot(contains('1999')));
+      expect(dto.toString(), isNot(contains('Secret')));
+      expect(dto.toString(), isNot(contains('1999')));
+    });
   });
 }

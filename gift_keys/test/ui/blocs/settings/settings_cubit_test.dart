@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/exceptions/image_exception.dart';
@@ -16,6 +18,8 @@ void main() {
 
   SettingsCubit build() => SettingsCubit(clearCache, openUri, resetKeys);
 
+  Future<void> openDiscussion() => openUri(Config.githubDiscussionUri);
+
   tearDown(() {
     reset(clearCache);
     reset(openUri);
@@ -27,122 +31,167 @@ void main() {
     () => expect(build().state, const SettingsInitial()),
   );
 
-  blocTest<SettingsCubit, SettingsState>(
-    'clearCache emits SettingsCacheOnSuccess.',
-    setUp: () => when(clearCache.call).thenAnswer((_) => Future<void>.value()),
-    build: build,
-    act: (cubit) => cubit.clearCache(),
-    expect: () => const [SettingsCacheOnSuccess()],
-    verify: (_) => verify(clearCache.call).called(1),
-  );
+  group('clearCache', () {
+    blocTest<SettingsCubit, SettingsState>(
+      'emits SettingsCacheOnSuccess.',
+      setUp: () =>
+          when(clearCache.call).thenAnswer((_) => Future<void>.value()),
+      build: build,
+      act: (cubit) => cubit.clearCache(),
+      expect: () => const [SettingsCacheOnSuccess()],
+      verify: (_) => verify(clearCache.call).called(1),
+    );
 
-  blocTest<SettingsCubit, SettingsState>(
-    'clearCache emits SettingsCacheOnFailure on AppException.',
-    setUp: () => when(clearCache.call).thenThrow(const ImageStorageException()),
-    build: build,
-    act: (cubit) => cubit.clearCache(),
-    expect: () => const [SettingsCacheOnFailure()],
-  );
+    blocTest<SettingsCubit, SettingsState>(
+      'emits SettingsCacheOnFailure when clearing fails.',
+      setUp: () =>
+          when(clearCache.call).thenThrow(const ImageStorageException()),
+      build: build,
+      act: (cubit) => cubit.clearCache(),
+      expect: () => const [SettingsCacheOnFailure()],
+    );
 
-  blocTest<SettingsCubit, SettingsState>(
-    'clearCache emits a repeated success again.',
-    setUp: () => when(clearCache.call).thenAnswer((_) => Future<void>.value()),
-    build: build,
-    seed: () => const SettingsCacheOnSuccess(),
-    act: (cubit) => cubit.clearCache(),
-    expect: () => const [
-      SettingsInitial(),
-      SettingsCacheOnSuccess(),
-    ],
-  );
+    blocTest<SettingsCubit, SettingsState>(
+      'emits SettingsInitial, then SettingsCacheOnSuccess when it succeeds '
+      'again.',
+      setUp: () =>
+          when(clearCache.call).thenAnswer((_) => Future<void>.value()),
+      build: build,
+      seed: () => const SettingsCacheOnSuccess(),
+      act: (cubit) => cubit.clearCache(),
+      expect: () => const [
+        SettingsInitial(),
+        SettingsCacheOnSuccess(),
+      ],
+    );
 
-  blocTest<SettingsCubit, SettingsState>(
-    'clearCache does not emit after close.',
-    setUp: () => when(clearCache.call).thenAnswer(
-      (_) => Future<void>.error(const ImageStorageException()),
-    ),
-    build: build,
-    act: (cubit) async {
-      final result = cubit.clearCache();
+    test('emits nothing when the result arrives after close.', () async {
+      final result = Completer<void>();
+      when(clearCache.call).thenAnswer((_) => result.future);
+      final cubit = build();
+
+      final action = cubit.clearCache();
       await cubit.close();
-      await result;
-    },
-    expect: () => const <SettingsState>[],
-  );
+      result.complete();
 
-  blocTest<SettingsCubit, SettingsState>(
-    'openFeedback opens the discussion page.',
-    setUp: () => when(
-      () => openUri(Config.githubDiscussionUri),
-    ).thenAnswer((_) => Future<void>.value()),
-    build: build,
-    act: (cubit) => cubit.openFeedback(),
-    expect: () => const <SettingsState>[],
-    verify: (_) => verify(() => openUri(Config.githubDiscussionUri)).called(1),
-  );
+      await action;
+      expect(cubit.state, const SettingsInitial());
+    });
 
-  blocTest<SettingsCubit, SettingsState>(
-    'openFeedback emits SettingsFeedbackOnFailure on LauncherException.',
-    setUp: () => when(
-      () => openUri(Config.githubDiscussionUri),
-    ).thenThrow(const LauncherException()),
-    build: build,
-    act: (cubit) => cubit.openFeedback(),
-    expect: () => const [SettingsFeedbackOnFailure()],
-  );
+    test('emits nothing when the failure arrives after close.', () async {
+      final result = Completer<void>();
+      when(clearCache.call).thenAnswer((_) => result.future);
+      final cubit = build();
 
-  blocTest<SettingsCubit, SettingsState>(
-    'openFeedback emits a repeated failure again.',
-    setUp: () => when(
-      () => openUri(Config.githubDiscussionUri),
-    ).thenThrow(const LauncherException()),
-    build: build,
-    seed: () => const SettingsFeedbackOnFailure(),
-    act: (cubit) => cubit.openFeedback(),
-    expect: () => const [
-      SettingsInitial(),
-      SettingsFeedbackOnFailure(),
-    ],
-  );
+      final action = cubit.clearCache();
+      await cubit.close();
+      result.completeError(const ImageStorageException());
 
-  blocTest<SettingsCubit, SettingsState>(
-    'resetKeys emits SettingsResetOnSuccess.',
-    setUp: () => when(resetKeys.call).thenAnswer((_) => Future<void>.value()),
-    build: build,
-    act: (cubit) => cubit.resetKeys(),
-    expect: () => const [SettingsResetOnSuccess()],
-    verify: (_) => verify(resetKeys.call).called(1),
-  );
+      await action;
+      expect(cubit.state, const SettingsInitial());
+    });
+  });
 
-  blocTest<SettingsCubit, SettingsState>(
-    'resetKeys emits SettingsResetOnFailure on AppException.',
-    setUp: () => when(resetKeys.call).thenThrow(const KeyStorageException()),
-    build: build,
-    act: (cubit) => cubit.resetKeys(),
-    expect: () => const [SettingsResetOnFailure()],
-  );
+  group('openFeedback', () {
+    blocTest<SettingsCubit, SettingsState>(
+      'opens the discussion page and emits nothing.',
+      setUp: () => when(openDiscussion).thenAnswer((_) => Future<void>.value()),
+      build: build,
+      act: (cubit) => cubit.openFeedback(),
+      expect: () => const <SettingsState>[],
+      verify: (_) => verify(openDiscussion).called(1),
+    );
 
-  blocTest<SettingsCubit, SettingsState>(
-    'resetKeys emits a repeated success again.',
-    setUp: () => when(resetKeys.call).thenAnswer((_) => Future<void>.value()),
-    build: build,
-    seed: () => const SettingsResetOnSuccess(),
-    act: (cubit) => cubit.resetKeys(),
-    expect: () => const [
-      SettingsInitial(),
-      SettingsResetOnSuccess(),
-    ],
-  );
+    blocTest<SettingsCubit, SettingsState>(
+      'emits SettingsFeedbackOnFailure when no app can open it.',
+      setUp: () => when(openDiscussion).thenThrow(const LauncherException()),
+      build: build,
+      act: (cubit) => cubit.openFeedback(),
+      expect: () => const [SettingsFeedbackOnFailure()],
+    );
 
-  blocTest<SettingsCubit, SettingsState>(
-    'resetKeys emits a repeated failure again.',
-    setUp: () => when(resetKeys.call).thenThrow(const KeyStorageException()),
-    build: build,
-    seed: () => const SettingsResetOnFailure(),
-    act: (cubit) => cubit.resetKeys(),
-    expect: () => const [
-      SettingsInitial(),
-      SettingsResetOnFailure(),
-    ],
-  );
+    blocTest<SettingsCubit, SettingsState>(
+      'emits SettingsInitial, then SettingsFeedbackOnFailure when it fails '
+      'again.',
+      setUp: () => when(openDiscussion).thenThrow(const LauncherException()),
+      build: build,
+      seed: () => const SettingsFeedbackOnFailure(),
+      act: (cubit) => cubit.openFeedback(),
+      expect: () => const [
+        SettingsInitial(),
+        SettingsFeedbackOnFailure(),
+      ],
+    );
+
+    test('emits nothing when the failure arrives after close.', () async {
+      final result = Completer<void>();
+      when(openDiscussion).thenAnswer((_) => result.future);
+      final cubit = build();
+
+      final action = cubit.openFeedback();
+      await cubit.close();
+      result.completeError(const LauncherException());
+
+      await action;
+      expect(cubit.state, const SettingsInitial());
+    });
+  });
+
+  group('resetKeys', () {
+    blocTest<SettingsCubit, SettingsState>(
+      'emits SettingsResetOnSuccess.',
+      setUp: () => when(resetKeys.call).thenAnswer((_) => Future<void>.value()),
+      build: build,
+      act: (cubit) => cubit.resetKeys(),
+      expect: () => const [SettingsResetOnSuccess()],
+      verify: (_) => verify(resetKeys.call).called(1),
+    );
+
+    blocTest<SettingsCubit, SettingsState>(
+      'emits SettingsResetOnFailure when resetting fails.',
+      setUp: () => when(resetKeys.call).thenThrow(const KeyStorageException()),
+      build: build,
+      act: (cubit) => cubit.resetKeys(),
+      expect: () => const [SettingsResetOnFailure()],
+    );
+
+    blocTest<SettingsCubit, SettingsState>(
+      'emits SettingsInitial, then SettingsResetOnSuccess when it succeeds '
+      'again.',
+      setUp: () => when(resetKeys.call).thenAnswer((_) => Future<void>.value()),
+      build: build,
+      seed: () => const SettingsResetOnSuccess(),
+      act: (cubit) => cubit.resetKeys(),
+      expect: () => const [
+        SettingsInitial(),
+        SettingsResetOnSuccess(),
+      ],
+    );
+
+    test('emits nothing when the result arrives after close.', () async {
+      final result = Completer<void>();
+      when(resetKeys.call).thenAnswer((_) => result.future);
+      final cubit = build();
+
+      final action = cubit.resetKeys();
+      await cubit.close();
+      result.complete();
+
+      await action;
+      expect(cubit.state, const SettingsInitial());
+    });
+
+    test('emits nothing when the failure arrives after close.', () async {
+      final result = Completer<void>();
+      when(resetKeys.call).thenAnswer((_) => result.future);
+      final cubit = build();
+
+      final action = cubit.resetKeys();
+      await cubit.close();
+      result.completeError(const KeyStorageException());
+
+      await action;
+      expect(cubit.state, const SettingsInitial());
+    });
+  });
 }

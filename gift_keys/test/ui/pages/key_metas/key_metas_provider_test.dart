@@ -1,4 +1,3 @@
-import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/injector.dart';
@@ -14,11 +13,6 @@ void main() {
 
   setUp(() {
     keyMetasCubit = MockKeyMetasCubit();
-    whenListen(
-      keyMetasCubit,
-      const Stream<KeyMetasState>.empty(),
-      initialState: const KeyMetasLoadInProgress(),
-    );
     when(keyMetasCubit.watch).thenAnswer((_) => Future<void>.value());
     Injector.instance.registerFactory<KeyMetasCubit>(() => keyMetasCubit);
   });

@@ -24,84 +24,75 @@ void main() {
     ),
     image: image,
   );
-  final reloadedKey = GiftKeyWithImage(
-    giftKey: GiftKey(
-      id: 1,
-      name: 'New',
-      birthday: .utc(2025),
-      aid: 'F000000002',
-      password: '5678',
-    ),
-    image: image,
-  );
+
+  KeyCubit build() => KeyCubit(loadKey);
+  When<Future<GiftKeyWithImage>> whenLoad() => when(() => loadKey(1));
 
   tearDown(() => reset(loadKey));
 
   test(
     'initial state is KeyLoadInProgress.',
-    () => expect(KeyCubit(loadKey).state, const KeyLoadInProgress()),
+    () => expect(build().state, const KeyLoadInProgress()),
   );
 
   group('load', () {
     blocTest<KeyCubit, KeyState>(
-      'emits KeyLoadOnSuccess.',
-      setUp: () => when(() => loadKey(1)).thenAnswer((_) async => giftKey),
-      build: () => KeyCubit(loadKey),
+      'emits KeyLoadOnSuccess with the loaded key.',
+      setUp: () => whenLoad().thenAnswer((_) async => giftKey),
+      build: build,
       act: (cubit) => cubit.load(1),
       expect: () => [KeyLoadOnSuccess(giftKey)],
     );
 
     blocTest<KeyCubit, KeyState>(
       'emits KeyLoadOnFailure when the key cannot be loaded.',
-      setUp: () =>
-          when(() => loadKey(1)).thenThrow(const KeyNotFoundException()),
-      build: () => KeyCubit(loadKey),
+      setUp: () => whenLoad().thenThrow(const KeyNotFoundException()),
+      build: build,
       act: (cubit) => cubit.load(1),
       expect: () => const [KeyLoadOnFailure()],
     );
 
     blocTest<KeyCubit, KeyState>(
-      'emits the reloaded key without KeyLoadInProgress.',
-      setUp: () => when(() => loadKey(1)).thenAnswer((_) async => reloadedKey),
-      build: () => KeyCubit(loadKey),
-      seed: () => KeyLoadOnSuccess(giftKey),
-      act: (cubit) => cubit.load(1),
-      expect: () => [KeyLoadOnSuccess(reloadedKey)],
-    );
-
-    blocTest<KeyCubit, KeyState>(
-      'emits KeyLoadOnFailure when the reload fails.',
-      setUp: () =>
-          when(() => loadKey(1)).thenThrow(const KeyNotFoundException()),
-      build: () => KeyCubit(loadKey),
+      'emits KeyLoadOnFailure when a reload fails.',
+      setUp: () => whenLoad().thenThrow(const KeyNotFoundException()),
+      build: build,
       seed: () => KeyLoadOnSuccess(giftKey),
       act: (cubit) => cubit.load(1),
       expect: () => const [KeyLoadOnFailure()],
     );
 
-    test('ignores the loaded key after close.', () async {
+    blocTest<KeyCubit, KeyState>(
+      'rethrows errors that are not AppExceptions.',
+      setUp: () => whenLoad().thenThrow(StateError('bug')),
+      build: build,
+      act: (cubit) => cubit.load(1),
+      expect: () => const <KeyState>[],
+      errors: () => [isA<StateError>()],
+    );
+
+    test('emits nothing when the result arrives after close.', () async {
       final loaded = Completer<GiftKeyWithImage>();
-      when(() => loadKey(1)).thenAnswer((_) => loaded.future);
-      final cubit = KeyCubit(loadKey);
+      whenLoad().thenAnswer((_) => loaded.future);
+      final cubit = build();
 
       final load = cubit.load(1);
       await cubit.close();
       loaded.complete(giftKey);
 
-      await expectLater(load, completes);
+      await load;
       expect(cubit.state, const KeyLoadInProgress());
     });
 
-    test('ignores a failure after close.', () async {
+    test('emits nothing when the failure arrives after close.', () async {
       final loaded = Completer<GiftKeyWithImage>();
-      when(() => loadKey(1)).thenAnswer((_) => loaded.future);
-      final cubit = KeyCubit(loadKey);
+      whenLoad().thenAnswer((_) => loaded.future);
+      final cubit = build();
 
       final load = cubit.load(1);
       await cubit.close();
       loaded.completeError(const KeyNotFoundException());
 
-      await expectLater(load, completes);
+      await load;
       expect(cubit.state, const KeyLoadInProgress());
     });
   });

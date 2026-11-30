@@ -60,14 +60,11 @@ void main() {
       const Stream<SettingsState>.empty(),
       initialState: const SettingsInitial(),
     );
-    when(themeModeCubit.close).thenAnswer((_) => Future.value());
-    when(languageOptionCubit.close).thenAnswer((_) => Future.value());
-    when(settingsCubit.close).thenAnswer((_) => Future.value());
-    when(appVersionCubit.close).thenAnswer((_) => Future.value());
+    when(settingsCubit.close).thenAnswer((_) => Future<void>.value());
+    when(appVersionCubit.close).thenAnswer((_) => Future<void>.value());
   });
 
   tearDown(() {
-    imageCache.clear();
     reset(themeModeCubit);
     reset(languageOptionCubit);
     reset(settingsCubit);
@@ -75,33 +72,40 @@ void main() {
   });
 
   // Mirrors main.dart: app-wide preference cubits above a themed router.
-  Widget app() => TranslationProvider(
-    child: MultiBlocProvider(
-      providers: [
-        BlocProvider<ThemeModeHydratedValueCubit>.value(value: themeModeCubit),
-        BlocProvider<LanguageOptionHydratedValueCubit>.value(
-          value: languageOptionCubit,
+  Widget app() {
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const SettingsPage()),
+        GoRoute(
+          name: Route.licensePage.name,
+          path: '/license',
+          builder: (_, _) => const CustomLicensePage(),
         ),
       ],
-      child: BlocBuilder<ThemeModeHydratedValueCubit, ThemeMode>(
-        builder: (_, themeMode) => MaterialApp.router(
-          theme: lightTheme,
-          darkTheme: CustomTheme.darkTheme,
-          themeMode: themeMode,
-          routerConfig: GoRouter(
-            routes: [
-              GoRoute(path: '/', builder: (_, _) => const SettingsPage()),
-              GoRoute(
-                name: Route.licensePage.name,
-                path: '/license',
-                builder: (_, _) => const CustomLicensePage(),
-              ),
-            ],
+    );
+    addTearDown(router.dispose);
+
+    return TranslationProvider(
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider<ThemeModeHydratedValueCubit>.value(
+            value: themeModeCubit,
+          ),
+          BlocProvider<LanguageOptionHydratedValueCubit>.value(
+            value: languageOptionCubit,
+          ),
+        ],
+        child: BlocBuilder<ThemeModeHydratedValueCubit, ThemeMode>(
+          builder: (_, themeMode) => MaterialApp.router(
+            theme: lightTheme,
+            darkTheme: CustomTheme.darkTheme,
+            themeMode: themeMode,
+            routerConfig: router,
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   group('items', () {
     for (final (icon, dialog) in [
@@ -111,7 +115,7 @@ void main() {
       (Icons.restart_alt, SettingsResetDialog),
       (Icons.feedback_outlined, SettingsFeedbackDialog),
     ]) {
-      testWidgets('shows $dialog.', (tester) async {
+      testWidgets('opens $dialog on tap.', (tester) async {
         await tester.pumpWidget(app());
         await tester.tap(find.byIcon(icon));
         await tester.pump();
@@ -120,13 +124,49 @@ void main() {
       });
     }
 
+    testWidgets('opens the design dialog with the current theme mode.', (
+      tester,
+    ) async {
+      whenListen(
+        themeModeCubit,
+        const Stream<ThemeMode>.empty(),
+        initialState: ThemeMode.dark,
+      );
+      await tester.pumpWidget(app());
+      await tester.tap(find.byIcon(Icons.brightness_6_rounded));
+      await tester.pump();
+
+      final dialog = tester.widget<SettingsDesignDialog>(
+        find.byType(SettingsDesignDialog),
+      );
+      expect(dialog.initialValue, ThemeMode.dark);
+    });
+
+    testWidgets('opens the language dialog with the current language.', (
+      tester,
+    ) async {
+      whenListen(
+        languageOptionCubit,
+        const Stream<LanguageOption>.empty(),
+        initialState: LanguageOption.german,
+      );
+      await tester.pumpWidget(app());
+      await tester.tap(find.byIcon(Icons.flag_outlined));
+      await tester.pump();
+
+      final dialog = tester.widget<SettingsLanguageDialog>(
+        find.byType(SettingsLanguageDialog),
+      );
+      expect(dialog.initialValue, LanguageOption.german);
+    });
+
     testWidgets('shows the app version.', (tester) async {
       await tester.pumpWidget(app());
 
       expect(find.text('1.0.0'), findsOneWidget);
     });
 
-    testWidgets('shows CustomLicensePage.', (tester) async {
+    testWidgets('opens CustomLicensePage on tap.', (tester) async {
       await tester.pumpWidget(app());
       await tester.tap(find.byIcon(Icons.library_books_outlined));
       await tester.pumpAndSettle();
@@ -135,8 +175,17 @@ void main() {
     });
   });
 
-  group('SnackBars', () {
-    testWidgets('shows success snack bar when language changes.', (
+  group('snack bars', () {
+    void expectSnackBar(WidgetTester tester, String message, Color color) {
+      expect(find.text(message), findsOneWidget);
+      expect(
+        tester.widget<SnackBar>(find.byType(SnackBar)).backgroundColor,
+        color,
+      );
+    }
+
+    // ignore: missing-test-assertion, expectSnackBar asserts.
+    testWidgets('shows a success snack bar when the language changes.', (
       tester,
     ) async {
       whenListen(
@@ -149,13 +198,14 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      final snackBar = find.byType(SnackBar);
-      expect(snackBar, findsOneWidget);
-      final snackBarWidget = tester.widget<SnackBar>(snackBar);
-      expect(snackBarWidget.backgroundColor, lightTheme.customColors.success);
+      expectSnackBar(
+        tester,
+        t.pages.settings.languageUpdate,
+        lightTheme.customColors.success,
+      );
     });
 
-    testWidgets('shows language snack bar in the new language.', (
+    testWidgets('shows the language snack bar in the new language.', (
       tester,
     ) async {
       addTearDown(() => LocaleSettings.setLocaleSync(.en));
@@ -182,7 +232,8 @@ void main() {
       );
     });
 
-    testWidgets('shows success snack bar when theme mode changes.', (
+    // ignore: missing-test-assertion, expectSnackBar asserts.
+    testWidgets('shows a success snack bar when the theme mode changes.', (
       tester,
     ) async {
       whenListen(
@@ -194,41 +245,46 @@ void main() {
       await tester.pumpWidget(app());
       await tester.pump();
 
-      final snackBar = find.byType(SnackBar);
-      expect(snackBar, findsOneWidget);
-      expect(
-        tester.widget<SnackBar>(snackBar).backgroundColor,
+      expectSnackBar(
+        tester,
+        t.pages.settings.designUpdate,
         lightTheme.customColors.success,
       );
     });
 
-    for (final (description, state, color) in [
+    for (final (description, state, message, color) in [
       (
-        'success snack bar when cache is cleared',
+        'a success snack bar when the cache is cleared',
         const SettingsCacheOnSuccess(),
+        t.pages.settings.cacheUpdate,
         lightTheme.customColors.success,
       ),
       (
-        'error snack bar when cache cannot be cleared',
+        'an error snack bar when the cache cannot be cleared',
         const SettingsCacheOnFailure(),
+        t.general.error,
         lightTheme.colorScheme.error,
       ),
       (
-        'error snack bar when feedback cannot be opened',
+        'an error snack bar when feedback cannot be opened',
         const SettingsFeedbackOnFailure(),
+        t.general.error,
         lightTheme.colorScheme.error,
       ),
       (
-        'success snack bar when keys are reset',
+        'a success snack bar when the keys are reset',
         const SettingsResetOnSuccess(),
+        t.pages.settings.resetUpdate,
         lightTheme.customColors.success,
       ),
       (
-        'error snack bar when keys cannot be reset',
+        'an error snack bar when the keys cannot be reset',
         const SettingsResetOnFailure(),
+        t.general.error,
         lightTheme.colorScheme.error,
       ),
     ]) {
+      // ignore: missing-test-assertion, expectSnackBar asserts.
       testWidgets('shows $description.', (tester) async {
         whenListen(
           settingsCubit,
@@ -239,13 +295,11 @@ void main() {
         await tester.pumpWidget(app());
         await tester.pump();
 
-        final snackBar = find.byType(SnackBar);
-        expect(snackBar, findsOneWidget);
-        final snackBarWidget = tester.widget<SnackBar>(snackBar);
-        expect(snackBarWidget.backgroundColor, color);
+        expectSnackBar(tester, message, color);
       });
     }
   });
+
   group('image cache', () {
     for (final (description, state, pendingImages) in [
       (

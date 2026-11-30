@@ -61,13 +61,16 @@ void main() {
     expect(find.byIcon(Icons.image), findsNothing);
   });
 
-  for (final file in [null, first]) {
-    testWidgets('calls onImagePicked on tap with file ${file?.path}.', (
-      tester,
-    ) async {
+  for (final (description, file) in [
+    ('without a file', null),
+    ('with a file', first),
+  ]) {
+    testWidgets('calls onImagePicked on a tap anywhere in the circle '
+        '$description.', (tester) async {
       var taps = 0;
       await tester.pumpWidget(build(file, onImagePicked: () => taps++));
 
+      // Inside the circle of radius 50, but away from the centered icon.
       await tester.tapAt(
         tester.getCenter(find.byType(CircleAvatar)) + const Offset(30, 30),
       );
@@ -78,9 +81,8 @@ void main() {
 
   group('evicts the decoded image', () {
     Future<Object> cache(WidgetTester tester) async {
-      final key = await backgroundImage(
-        tester,
-      )!.obtainKey(ImageConfiguration.empty);
+      final image = backgroundImage(tester)!;
+      final key = await image.obtainKey(.empty);
       imageCache.putIfAbsent(
         key,
         () => OneFrameImageStreamCompleter(Completer<ImageInfo>().future),
@@ -99,6 +101,18 @@ void main() {
       await tester.pump();
 
       expect(imageCache.statusForKey(key).untracked, isTrue);
+    });
+
+    testWidgets('only when the path changes, not the File.', (
+      tester,
+    ) async {
+      await tester.pumpWidget(build(first));
+      final key = await cache(tester);
+
+      await tester.pumpWidget(build(fileSystem.file(first.path)));
+      await tester.pump();
+
+      expect(imageCache.statusForKey(key).pending, isTrue);
     });
 
     testWidgets('only when the size changes, not the theme.', (tester) async {

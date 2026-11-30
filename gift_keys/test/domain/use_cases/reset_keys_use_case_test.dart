@@ -23,7 +23,6 @@ void main() {
     ).thenAnswer((_) => Future<void>.value());
 
     await expectLater(useCase(), completes);
-
     verifyInOrder([
       keyRepository.deleteAllKeys,
       imageRepository.deleteAllImages,
@@ -31,15 +30,9 @@ void main() {
   });
 
   test('keeps the images when deleting the keys fails.', () async {
-    when(
-      keyRepository.deleteAllKeys,
-    ).thenAnswer((_) => Future.error(const KeyStorageException()));
-    when(
-      imageRepository.deleteAllImages,
-    ).thenAnswer((_) => Future<void>.value());
+    when(keyRepository.deleteAllKeys).thenThrow(const KeyStorageException());
 
     await expectLater(useCase(), throwsA(const KeyStorageException()));
-
     verifyNever(imageRepository.deleteAllImages);
   });
 

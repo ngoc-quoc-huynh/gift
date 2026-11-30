@@ -26,8 +26,11 @@ void main() {
 
   Future<GlobalKey<FormFieldState<File>>> pump(
     WidgetTester tester, {
+    ImageState initialState = const ImageInitial(),
+    Stream<ImageState> states = const Stream.empty(),
     File? initialValue,
   }) async {
+    whenListen(cubit, states, initialState: initialState);
     final fieldKey = GlobalKey<FormFieldState<File>>();
     await tester.pumpWidget(
       TranslationProvider(
@@ -49,27 +52,22 @@ void main() {
     return fieldKey;
   }
 
-  testWidgets('picks an image at the physical screen width.', (tester) async {
-    whenListen(
-      cubit,
-      const Stream<ImageState>.empty(),
-      initialState: const ImageInitial(),
-    );
-    await pump(tester);
+  for (final type in [ImagePickerButton, ImagePickerAvatar]) {
+    // ignore: missing-test-assertion, verify is sufficient.
+    testWidgets('picks an image at the physical screen width on $type tap.', (
+      tester,
+    ) async {
+      await pump(tester);
 
-    await tester.tap(find.byType(ImagePickerButton));
+      await tester.tap(find.byType(type));
 
-    final width = (800 * tester.view.devicePixelRatio).toInt();
-    expect(verify(() => cubit.pick(minSide: width)).callCount, 1);
-  });
+      final width = tester.view.physicalSize.width.toInt();
+      verify(() => cubit.pick(minSide: width)).called(1);
+    });
+  }
 
   testWidgets('shows a spinner while picking.', (tester) async {
-    whenListen(
-      cubit,
-      const Stream<ImageState>.empty(),
-      initialState: const ImagePickInProgress(),
-    );
-    await pump(tester);
+    await pump(tester, initialState: const ImagePickInProgress());
 
     final avatar = tester.widget<ImagePickerAvatar>(
       find.byType(ImagePickerAvatar),
@@ -78,12 +76,10 @@ void main() {
   });
 
   testWidgets('sets the picked image as the field value.', (tester) async {
-    whenListen(
-      cubit,
-      Stream.value(ImagePickOnSuccess(pickedImage)),
-      initialState: const ImageInitial(),
+    final fieldKey = await pump(
+      tester,
+      states: Stream.value(ImagePickOnSuccess(pickedImage)),
     );
-    final fieldKey = await pump(tester);
     await tester.pump();
 
     expect(fieldKey.currentState!.value, pickedImage);
@@ -93,12 +89,11 @@ void main() {
     tester,
   ) async {
     final initialImage = MemoryFileSystem().file('initial.webp')..createSync();
-    whenListen(
-      cubit,
-      Stream.value(const ImagePickOnFailure()),
-      initialState: const ImageInitial(),
+    final fieldKey = await pump(
+      tester,
+      states: Stream.value(const ImagePickOnFailure()),
+      initialValue: initialImage,
     );
-    final fieldKey = await pump(tester, initialValue: initialImage);
     await tester.pump();
 
     expect(fieldKey.currentState!.value, initialImage);
@@ -108,11 +103,6 @@ void main() {
   testWidgets('shows the validation message in the error style.', (
     tester,
   ) async {
-    whenListen(
-      cubit,
-      const Stream<ImageState>.empty(),
-      initialState: const ImageInitial(),
-    );
     final fieldKey = await pump(tester);
 
     fieldKey.currentState!.validate();

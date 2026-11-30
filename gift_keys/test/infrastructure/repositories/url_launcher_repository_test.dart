@@ -11,7 +11,12 @@ void main() {
   final platform = MockUrlLauncherPlatform();
   final loggerRepository = MockLoggerRepository();
   final repository = UrlLauncherRepository(loggerRepository);
-  final uri = Uri.https('example.com');
+  final uri = Uri.https('example.com', '/path', {'email': 'secret'});
+  final onlySchemeAndHost = allOf(
+    contains('https://example.com'),
+    isNot(contains('path')),
+    isNot(contains('secret')),
+  );
 
   setUpAll(() {
     registerFallbackValue(const LaunchOptions());
@@ -23,9 +28,9 @@ void main() {
     reset(loggerRepository);
   });
 
-  When<Future<bool>> whenLaunch([Uri? launched]) => when(
+  When<Future<bool>> whenLaunch() => when(
     () => platform.launchUrl(
-      (launched ?? uri).toString(),
+      uri.toString(),
       any(
         that: isA<LaunchOptions>().having(
           (options) => options.mode,
@@ -36,91 +41,58 @@ void main() {
     ),
   );
 
-  test('launches the uri in an external app.', () async {
-    whenLaunch().thenAnswer((_) async => true);
+  group('launchUri', () {
+    test(
+      'launches the uri in an external app and logs only its scheme and host.',
+      () async {
+        whenLaunch().thenAnswer((_) async => true);
 
-    await expectLater(repository.launchUri(uri), completes);
-    verify(() => loggerRepository.logInfo(any())).called(1);
-  });
+        await repository.launchUri(uri);
 
-  test('throws LauncherException if no app can launch the uri.', () async {
-    whenLaunch().thenAnswer((_) async => false);
-
-    await expectLater(
-      repository.launchUri(uri),
-      throwsA(const LauncherException()),
+        final message = verify(
+          () => loggerRepository.logInfo(captureAny()),
+        ).captured.single;
+        expect(message, onlySchemeAndHost);
+      },
     );
-    verify(() => loggerRepository.logWarning(any())).called(1);
+
+    test(
+      'throws LauncherException and logs only scheme and host when no app '
+      'can launch the uri.',
+      () async {
+        whenLaunch().thenAnswer((_) async => false);
+
+        await expectLater(
+          repository.launchUri(uri),
+          throwsA(const LauncherException()),
+        );
+        final message = verify(
+          () => loggerRepository.logWarning(captureAny()),
+        ).captured.single;
+        expect(message, onlySchemeAndHost);
+      },
+    );
+
+    test(
+      'throws LauncherException and logs only scheme and host when the '
+      'platform fails.',
+      () async {
+        final exception = PlatformException(code: 'error');
+        whenLaunch().thenThrow(exception);
+
+        await expectLater(
+          repository.launchUri(uri),
+          throwsA(const LauncherException()),
+        );
+        final message = verify(
+          () => loggerRepository.logError(
+            captureAny(),
+            error: exception,
+            stackTrace: any(named: 'stackTrace'),
+          ),
+        ).captured.single;
+        expect(message, onlySchemeAndHost);
+      },
+    );
   });
-
-  group('logs only scheme and host', () {
-    final privateUri = Uri.https('example.com', '/path', {'email': 'secret'});
-    final logged = isA<String>()
-        .having((m) => m, 'message', contains('https://example.com'))
-        .having((m) => m, 'message', isNot(contains('path')))
-        .having((m) => m, 'message', isNot(contains('secret')));
-
-    test('on success.', () async {
-      whenLaunch(privateUri).thenAnswer((_) async => true);
-
-      await repository.launchUri(privateUri);
-
-      final message = verify(
-        () => loggerRepository.logInfo(captureAny()),
-      ).captured.single;
-      expect(message, logged);
-    });
-
-    test('when no app can launch it.', () async {
-      whenLaunch(privateUri).thenAnswer((_) async => false);
-
-      await expectLater(
-        repository.launchUri(privateUri),
-        throwsA(const LauncherException()),
-      );
-
-      final message = verify(
-        () => loggerRepository.logWarning(captureAny()),
-      ).captured.single;
-      expect(message, logged);
-    });
-
-    test('on PlatformException.', () async {
-      whenLaunch(privateUri).thenThrow(PlatformException(code: 'error'));
-
-      await expectLater(
-        repository.launchUri(privateUri),
-        throwsA(const LauncherException()),
-      );
-
-      final message = verify(
-        () => loggerRepository.logError(
-          captureAny(),
-          error: any(named: 'error'),
-          stackTrace: any(named: 'stackTrace'),
-        ),
-      ).captured.single;
-      expect(message, logged);
-    });
-  });
-
-  test(
-    'throws LauncherException if PlatformException is thrown.',
-    () async {
-      final exception = PlatformException(code: 'error');
-      whenLaunch().thenThrow(exception);
-
-      await expectLater(
-        repository.launchUri(uri),
-        throwsA(const LauncherException()),
-      );
-      verify(
-        () => loggerRepository.logError(
-          any(),
-          error: exception,
-          stackTrace: any(named: 'stackTrace'),
-        ),
-      ).called(1);
-    },
-  );
 }

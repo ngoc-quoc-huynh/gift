@@ -5,7 +5,6 @@ import 'package:gift_keys/ui/blocs/hydrated_value/hydrated_value_cubit.dart';
 import 'package:gift_keys/ui/blocs/language_option.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/pages/settings/dialogs/settings_language_dialog.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../mocks.dart';
@@ -26,16 +25,13 @@ void main() {
 
   tearDown(() => reset(cubit));
 
-  Future<void> showDialog(WidgetTester tester) async {
+  Future<void> showDialog(WidgetTester tester, LanguageOption current) async {
     await tester.pumpWidget(
       TranslationProvider(
         child: BlocProvider<LanguageOptionHydratedValueCubit>.value(
           value: cubit,
           child: TestGoRouter(
-            onTestSetup: (context) =>
-                WidgetsBinding.instance.addPostFrameCallback(
-                  (_) => SettingsLanguageDialog.show(context, .english),
-                ),
+            onReady: (context) => SettingsLanguageDialog.show(context, current),
           ),
         ),
       ),
@@ -43,24 +39,35 @@ void main() {
     await tester.pump();
   }
 
+  final language = t.pages.settings.dialogs.language;
+  for (final (title, picked, current) in [
+    (language.english, LanguageOption.english, LanguageOption.german),
+    (language.german, LanguageOption.german, LanguageOption.english),
+    (language.device, LanguageOption.system, LanguageOption.english),
+  ]) {
+    // ignore: missing-test-assertion, verify is sufficient.
+    testWidgets('show saves ${picked.name} when picked.', (tester) async {
+      await showDialog(tester, current);
+      await tester.tap(find.text(title));
+      await tester.pump();
+      await tester.tap(find.text(t.general.ok));
+
+      verify(() => cubit.update(picked)).called(1);
+    });
+  }
+
   // ignore: missing-test-assertion, verify is sufficient.
-  testWidgets('show saves the picked language on confirm.', (tester) async {
-    await showDialog(tester);
-    await tester.tap(
-      find.text(
-        AppLocale.en.translations.pages.settings.dialogs.language.german,
-      ),
-    );
-    await tester.pump();
-    await tester.tap(find.byType(TextButton).last);
+  testWidgets('show keeps the current language on confirm.', (tester) async {
+    await showDialog(tester, .german);
+    await tester.tap(find.text(t.general.ok));
 
     verify(() => cubit.update(.german)).called(1);
   });
 
   // ignore: missing-test-assertion, verify is sufficient.
   testWidgets('show does nothing on cancel.', (tester) async {
-    await showDialog(tester);
-    await tester.tap(find.byType(TextButton).first);
+    await showDialog(tester, .english);
+    await tester.tap(find.text(t.general.cancel));
 
     verifyNever(() => cubit.update(any()));
   });

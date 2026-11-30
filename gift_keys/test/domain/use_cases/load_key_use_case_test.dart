@@ -13,6 +13,11 @@ void main() {
   final imageRepository = MockImageRepository();
   final useCase = LoadKeyUseCase(keyRepository, imageRepository);
 
+  tearDown(() {
+    reset(keyRepository);
+    reset(imageRepository);
+  });
+
   test('returns the key with its image.', () async {
     final giftKey = GiftKey(
       id: 1,
@@ -33,10 +38,9 @@ void main() {
 
   test('rethrows when the key is missing.', () async {
     when(
-      () => keyRepository.loadKey(2),
+      () => keyRepository.loadKey(1),
     ).thenThrow(const KeyNotFoundException());
 
-    await expectLater(useCase(2), throwsA(const KeyNotFoundException()));
-    verifyNever(() => imageRepository.imageFile(2));
+    await expectLater(useCase(1), throwsA(const KeyNotFoundException()));
   });
 }

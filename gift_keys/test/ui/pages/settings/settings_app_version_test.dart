@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/ui/blocs/app_version/app_version_cubit.dart';
 import 'package:gift_keys/ui/pages/settings/settings_app_version.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../../../mocks.dart';
 
@@ -18,6 +19,8 @@ void main() {
       initialState: '1.0.0',
     ),
   );
+
+  tearDown(() => reset(cubit));
 
   // 0: no system bar, 24: gesture navigation, 48: 3-button navigation.
   for (final inset in [0.0, 24.0, 48.0]) {

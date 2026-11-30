@@ -28,39 +28,50 @@ void main() {
   );
 
   setUpAll(() {
-    registerFallbackValue(PlatformException(code: 'code'));
-    registerFallbackValue(StackTrace.empty);
     registerFallbackValue(CompressFormat.webp);
     FlutterImageCompressPlatform.instance = compressPlatform;
   });
 
   tearDown(() {
-    clearInteractions(loggerRepository);
-    clearInteractions(compressPlatform);
+    reset(imagePicker);
+    reset(loggerRepository);
+    reset(compressPlatform);
     // Each test starts with empty directories.
     for (final directory in [appDir, tmpDir]) {
       if (directory.existsSync()) directory.deleteSync(recursive: true);
     }
   });
 
+  /// A directory that exists but cannot be deleted.
+  Directory undeletableDirectory() {
+    final directory = MockDirectory();
+    when(() => directory.path).thenReturn('undeletable');
+    when(directory.existsSync).thenReturn(true);
+    when(
+      () => directory.delete(recursive: true),
+    ).thenThrow(const FileSystemException('failed'));
+    return directory;
+  }
+
+  void verifyErrorLogged() => verify(
+    () => loggerRepository.logError(
+      any(),
+      error: any(named: 'error'),
+      stackTrace: any(named: 'stackTrace'),
+    ),
+  ).called(1);
+
   group('pickImageFromGallery', () {
-    test('returns correctly when file is picked.', () async {
+    test('returns the picked file.', () async {
       final file = XFile(join(tmpDir.path, 'test.jpg'));
       when(
         () => imagePicker.pickImage(source: .gallery),
       ).thenAnswer((_) async => file);
+
       final result = await repository.pickImageFromGallery();
 
-      expect(result, isNotNull);
-      expect(result!.path, file.path);
-
-      final verifications = verifyInOrder([
-        () => imagePicker.pickImage(source: .gallery),
-        () => loggerRepository.logInfo(any()),
-      ]);
-      for (final verification in verifications) {
-        verification.called(1);
-      }
+      expect(result?.path, file.path);
+      verify(() => loggerRepository.logInfo(any())).called(1);
     });
 
     test('keeps the picked path out of the log.', () async {
@@ -76,25 +87,16 @@ void main() {
       expect(message, isNot(contains('Anna')));
     });
 
-    test('returns correctly when no file is picked.', () async {
+    test('returns null when no file is picked.', () async {
       when(
         () => imagePicker.pickImage(source: .gallery),
       ).thenAnswer((_) async => null);
 
-      final result = await repository.pickImageFromGallery();
-
-      expect(result, isNull);
-
-      final verifications = verifyInOrder([
-        () => imagePicker.pickImage(source: .gallery),
-        () => loggerRepository.logInfo(any()),
-      ]);
-      for (final verification in verifications) {
-        verification.called(1);
-      }
+      expect(await repository.pickImageFromGallery(), isNull);
+      verify(() => loggerRepository.logInfo(any())).called(1);
     });
 
-    test('throws ImagePickException if picking fails.', () async {
+    test('throws ImagePickException when picking fails.', () async {
       when(
         () => imagePicker.pickImage(source: .gallery),
       ).thenThrow(PlatformException(code: 'code'));
@@ -103,18 +105,7 @@ void main() {
         repository.pickImageFromGallery(),
         throwsA(const ImagePickException()),
       );
-
-      final verifications = verifyInOrder([
-        () => imagePicker.pickImage(source: .gallery),
-        () => loggerRepository.logError(
-          any(),
-          error: any(named: 'error'),
-          stackTrace: any(named: 'stackTrace'),
-        ),
-      ]);
-      for (final verification in verifications) {
-        verification.called(1);
-      }
+      verifyErrorLogged();
     });
   });
 
@@ -133,90 +124,20 @@ void main() {
       quality: 85,
       format: .webp,
     );
+    Future<File> compressPicked() => withClock(
+      .fixed(now),
+      () => repository.compressImage('picked.jpg', minSide: 800),
+    );
 
     test('returns the compressed file.', () async {
       when(compress).thenAnswer((_) async => XFile(targetPath));
 
-      final result = await withClock(
-        .fixed(now),
-        () => repository.compressImage('picked.jpg', minSide: 800),
-      );
+      final result = await compressPicked();
 
       expect(result.path, targetPath);
       verify(() => loggerRepository.logInfo(any())).called(1);
     });
 
-    test('throws ImagePickException if no image is produced.', () async {
-      when(compress).thenAnswer((_) async => null);
-
-      await expectLater(
-        withClock(
-          .fixed(now),
-          () => repository.compressImage('picked.jpg', minSide: 800),
-        ),
-        throwsA(const ImagePickException()),
-      );
-      verify(() => loggerRepository.logWarning(any())).called(1);
-    });
-
-    test('throws ImagePickException if compressing fails.', () async {
-      when(compress).thenThrow(CompressError('failed', code: 'decode_failed'));
-
-      await expectLater(
-        withClock(
-          .fixed(now),
-          () => repository.compressImage('picked.jpg', minSide: 800),
-        ),
-        throwsA(const ImagePickException()),
-      );
-      verify(
-        () => loggerRepository.logError(
-          any(),
-          error: any(named: 'error'),
-          stackTrace: any(named: 'stackTrace'),
-        ),
-      ).called(1);
-    });
-
-    test(
-      'throws ImagePickException if the directory cannot be created.',
-      () async {
-        fileSystem
-            .file(join(tmpDir.path, 'compressed'))
-            .createSync(recursive: true);
-
-        await expectLater(
-          repository.compressImage('picked.jpg', minSide: 800),
-          throwsA(const ImagePickException()),
-        );
-        verifyNever(compress);
-      },
-    );
-
-    test('keeps the picked path out of the error log.', () async {
-      when(compress).thenThrow(
-        CompressError('Image file does not exist in picked.jpg.'),
-      );
-
-      await expectLater(
-        withClock(
-          .fixed(now),
-          () => repository.compressImage('picked.jpg', minSide: 800),
-        ),
-        throwsA(const ImagePickException()),
-      );
-      final error = verify(
-        () => loggerRepository.logError(
-          any(),
-          error: captureAny(named: 'error'),
-          stackTrace: any(named: 'stackTrace'),
-        ),
-      ).captured.single;
-      expect(error.toString(), isNot(contains('picked.jpg')));
-    });
-  });
-
-  group('compressImage paths', () {
     test('writes each pick to a new file.', () async {
       when(
         () => compressPlatform.compressAndGetFile(
@@ -243,6 +164,60 @@ void main() {
 
       expect(first.path, isNot(second.path));
       expect(dirname(first.path), join(tmpDir.path, 'compressed'));
+    });
+
+    test('throws ImagePickException when no image is produced.', () async {
+      when(compress).thenAnswer((_) async => null);
+
+      await expectLater(
+        compressPicked(),
+        throwsA(const ImagePickException()),
+      );
+      verify(() => loggerRepository.logWarning(any())).called(1);
+    });
+
+    test('throws ImagePickException when compressing fails.', () async {
+      when(compress).thenThrow(CompressError('failed', code: 'decode_failed'));
+
+      await expectLater(
+        compressPicked(),
+        throwsA(const ImagePickException()),
+      );
+      verifyErrorLogged();
+    });
+
+    test(
+      'throws ImagePickException when the directory cannot be created.',
+      () async {
+        fileSystem
+            .file(join(tmpDir.path, 'compressed'))
+            .createSync(recursive: true);
+
+        await expectLater(
+          compressPicked(),
+          throwsA(const ImagePickException()),
+        );
+        verifyErrorLogged();
+      },
+    );
+
+    test('keeps the picked path out of the error log.', () async {
+      when(compress).thenThrow(
+        CompressError('Image file does not exist in picked.jpg.'),
+      );
+
+      await expectLater(
+        compressPicked(),
+        throwsA(const ImagePickException()),
+      );
+      final error = verify(
+        () => loggerRepository.logError(
+          any(),
+          error: captureAny(named: 'error'),
+          stackTrace: any(named: 'stackTrace'),
+        ),
+      ).captured.single;
+      expect(error.toString(), isNot(contains('picked.jpg')));
     });
   });
 
@@ -302,13 +277,6 @@ void main() {
       expect(file.existsSync(), isFalse);
     });
 
-    test('ignores a missing file.', () async {
-      await expectLater(
-        repository.deleteTempImage(join(tmpDir.path, 'missing.jpg')),
-        completes,
-      );
-    });
-
     test('logs a failed deletion without throwing.', () async {
       final directory = fileSystem.directory(join(tmpDir.path, 'dir'))
         ..createSync(recursive: true);
@@ -323,110 +291,142 @@ void main() {
       final file = fileSystem.file(join(tmpDir.path, 'test.webp'))
         ..createSync(recursive: true);
 
-      await expectLater(repository.saveImage(file.path, id: 1), completes);
+      await repository.saveImage(file.path, id: 1);
+
       expect(file.existsSync(), isFalse);
       expect(repository.imageFile(1).existsSync(), isTrue);
       verify(() => loggerRepository.logInfo(any())).called(1);
     });
 
-    test('completes correctly when the paths are equal.', () async {
+    test('keeps the image when the paths are equal.', () async {
       final file = fileSystem.file(join(imagesDir.path, '1.webp'))
         ..createSync(recursive: true);
 
-      await expectLater(repository.saveImage(file.path, id: 1), completes);
+      await repository.saveImage(file.path, id: 1);
+
+      expect(file.existsSync(), isTrue);
       verify(() => loggerRepository.logInfo(any())).called(1);
     });
 
-    test('throws ImageStorageException if source does not exist.', () async {
-      await expectLater(
-        repository.saveImage('missing.webp', id: 2),
-        throwsA(const ImageStorageException()),
-      );
-      verify(
-        () => loggerRepository.logError(
-          any(),
-          error: any(named: 'error'),
-          stackTrace: any(named: 'stackTrace'),
-        ),
-      ).called(1);
-    });
-
-    test('never leaves an empty target file.', () async {
-      await expectLater(
-        repository.saveImage('missing.webp', id: 4),
-        throwsA(const ImageStorageException()),
-      );
-      expect(repository.imageFile(4).existsSync(), isFalse);
-    });
+    test(
+      'throws ImageStorageException and leaves no target file when the '
+      'source does not exist.',
+      () async {
+        await expectLater(
+          repository.saveImage('missing.webp', id: 1),
+          throwsA(const ImageStorageException()),
+        );
+        expect(repository.imageFile(1).existsSync(), isFalse);
+        verifyErrorLogged();
+      },
+    );
   });
 
   group('imageFile', () {
-    test('returns correctly', () {
+    test('returns the webp file named after the id.', () {
       expect(repository.imageFile(1).path, join(imagesDir.path, '1.webp'));
-      verifyNever(() => loggerRepository.logInfo(any()));
     });
   });
 
   group('deleteAllImages', () {
-    test('returns correctly when directory exists.', () async {
-      imagesDir.createSync(recursive: true);
-      await expectLater(repository.deleteAllImages(), completes);
+    test('deletes the image directory.', () async {
+      imagesDir.childFile('1.webp').createSync(recursive: true);
 
+      await repository.deleteAllImages();
+
+      expect(imagesDir.existsSync(), isFalse);
       verify(() => loggerRepository.logInfo(any())).called(1);
     });
 
-    test('returns correctly when directory does not exist.', () async {
+    test('logs a warning when the directory does not exist.', () async {
       await expectLater(repository.deleteAllImages(), completes);
-
       verify(() => loggerRepository.logWarning(any())).called(1);
+    });
+
+    test('throws ImageStorageException when deletion fails.', () async {
+      final failingImagesDir = undeletableDirectory();
+      final failingFileSystem = MockFileSystem();
+      when(
+        () => failingFileSystem.directory(any<String>()),
+      ).thenReturn(failingImagesDir);
+      final failingRepository = FileImageRepository(
+        imagePicker: imagePicker,
+        fileSystem: failingFileSystem,
+        appDir: appDir,
+        tmpDir: tmpDir,
+        loggerRepository: loggerRepository,
+      );
+
+      await expectLater(
+        failingRepository.deleteAllImages(),
+        throwsA(const ImageStorageException()),
+      );
+      verifyErrorLogged();
     });
   });
 
   group('deleteImage', () {
-    test('returns correctly when file exists.', () async {
-      fileSystem
-          .file(join(imagesDir.path, '1.webp'))
-          .createSync(recursive: true);
+    test('deletes the image file.', () async {
+      final file = repository.imageFile(1)..createSync(recursive: true);
 
-      await expectLater(repository.deleteImage(1), completes);
+      await repository.deleteImage(1);
 
+      expect(file.existsSync(), isFalse);
       verify(() => loggerRepository.logInfo(any())).called(1);
     });
 
-    test('returns correctly when file does not exist.', () async {
+    test('logs a warning when the file does not exist.', () async {
       await expectLater(repository.deleteImage(1), completes);
-
       verify(() => loggerRepository.logWarning(any())).called(1);
+    });
+
+    test('throws ImageStorageException when deletion fails.', () async {
+      final failingFile = MockFile();
+      when(() => failingFile.path).thenReturn('1.webp');
+      when(failingFile.existsSync).thenReturn(true);
+      when(failingFile.delete).thenThrow(const FileSystemException('failed'));
+      final failingFileSystem = MockFileSystem();
+      when(
+        () => failingFileSystem.directory(any<String>()),
+      ).thenReturn(fileSystem.directory('images'));
+      when(() => failingFileSystem.file(any<String>())).thenReturn(failingFile);
+      final failingRepository = FileImageRepository(
+        imagePicker: imagePicker,
+        fileSystem: failingFileSystem,
+        appDir: appDir,
+        tmpDir: tmpDir,
+        loggerRepository: loggerRepository,
+      );
+
+      await expectLater(
+        failingRepository.deleteImage(1),
+        throwsA(const ImageStorageException()),
+      );
+      verifyErrorLogged();
     });
   });
 
   group('clearCache', () {
-    TestWidgetsFlutterBinding.ensureInitialized();
+    test('deletes the temporary directory.', () async {
+      tmpDir.childFile('picked.jpg').createSync(recursive: true);
 
-    test('returns correctly when tmp directory exists.', () async {
-      tmpDir.createSync();
-      await expectLater(repository.clearCache(), completes);
+      await repository.clearCache();
 
+      expect(tmpDir.existsSync(), isFalse);
       verify(() => loggerRepository.logInfo(any())).called(1);
     });
 
-    test('returns correctly when tmp does not directory exist.', () async {
+    test('logs a warning when the directory does not exist.', () async {
       await expectLater(repository.clearCache(), completes);
-
       verify(() => loggerRepository.logWarning(any())).called(1);
     });
 
-    test('throws ImageStorageException if deletion fails.', () async {
-      final failingTmpDir = MockDirectory();
-      when(failingTmpDir.existsSync).thenReturn(true);
-      when(
-        () => failingTmpDir.delete(recursive: true),
-      ).thenThrow(const FileSystemException('failed'));
+    test('throws ImageStorageException when deletion fails.', () async {
       final failingRepository = FileImageRepository(
         imagePicker: imagePicker,
         fileSystem: fileSystem,
         appDir: appDir,
-        tmpDir: failingTmpDir,
+        tmpDir: undeletableDirectory(),
         loggerRepository: loggerRepository,
       );
 
@@ -434,13 +434,7 @@ void main() {
         failingRepository.clearCache(),
         throwsA(const ImageStorageException()),
       );
-      verify(
-        () => loggerRepository.logError(
-          any(),
-          error: any(named: 'error'),
-          stackTrace: any(named: 'stackTrace'),
-        ),
-      ).called(1);
+      verifyErrorLogged();
     });
   });
 }

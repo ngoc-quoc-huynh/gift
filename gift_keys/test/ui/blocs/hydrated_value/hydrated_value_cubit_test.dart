@@ -30,7 +30,7 @@ void main() {
 
     group('update', () {
       blocTest<LanguageOptionHydratedValueCubit, LanguageOption>(
-        'emits new state correctly.',
+        'emits the new value.',
         build: LanguageOptionHydratedValueCubit.new,
         act: (cubit) => cubit.update(.english),
         expect: () => [LanguageOption.english],
@@ -38,11 +38,13 @@ void main() {
     });
 
     group('fromJson', () {
-      test('returns correctly.', () {
-        final result = LanguageOptionHydratedValueCubit().fromJson({
-          'option': 'english',
-        });
-        expect(result, LanguageOption.english);
+      test('restores the value that toJson stores.', () {
+        final cubit = LanguageOptionHydratedValueCubit();
+
+        final json = cubit.toJson(.english);
+
+        expect(json, {'option': 'english'});
+        expect(cubit.fromJson(json), LanguageOption.english);
       });
 
       test('returns null for a missing key.', () {
@@ -50,19 +52,10 @@ void main() {
       });
 
       test('returns null for an unknown name.', () {
-        final result = LanguageOptionHydratedValueCubit().fromJson({
-          'option': 'klingon',
-        });
-        expect(result, isNull);
-      });
-    });
-
-    group('toJson', () {
-      test('returns correctly.', () {
-        final result = LanguageOptionHydratedValueCubit().toJson(
-          .system,
+        expect(
+          LanguageOptionHydratedValueCubit().fromJson({'option': 'klingon'}),
+          isNull,
         );
-        expect(result, {'option': 'system'});
       });
     });
 
@@ -83,7 +76,7 @@ void main() {
 
     group('update', () {
       blocTest<ThemeModeHydratedValueCubit, ThemeMode>(
-        'emits new state correctly.',
+        'emits the new value.',
         build: ThemeModeHydratedValueCubit.new,
         act: (cubit) => cubit.update(.dark),
         expect: () => [ThemeMode.dark],
@@ -91,11 +84,13 @@ void main() {
     });
 
     group('fromJson', () {
-      test('returns correctly.', () {
-        final result = ThemeModeHydratedValueCubit().fromJson({
-          'theme_mode': 'dark',
-        });
-        expect(result, ThemeMode.dark);
+      test('restores the value that toJson stores.', () {
+        final cubit = ThemeModeHydratedValueCubit();
+
+        final json = cubit.toJson(.dark);
+
+        expect(json, {'theme_mode': 'dark'});
+        expect(cubit.fromJson(json), ThemeMode.dark);
       });
 
       test('returns null for a missing key.', () {
@@ -103,17 +98,10 @@ void main() {
       });
 
       test('returns null for an unknown name.', () {
-        final result = ThemeModeHydratedValueCubit().fromJson({
-          'theme_mode': 'sepia',
-        });
-        expect(result, isNull);
-      });
-    });
-
-    group('toJson', () {
-      test('returns correctly.', () {
-        final result = ThemeModeHydratedValueCubit().toJson(.system);
-        expect(result, {'theme_mode': 'system'});
+        expect(
+          ThemeModeHydratedValueCubit().fromJson({'theme_mode': 'sepia'}),
+          isNull,
+        );
       });
     });
 

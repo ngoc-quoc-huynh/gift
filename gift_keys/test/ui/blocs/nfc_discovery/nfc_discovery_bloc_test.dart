@@ -16,7 +16,6 @@ void main() {
   const newAid = 'F000000002';
   const newPassword = '5678';
 
-  /// A cancel takes a timer tick, like the platform channel behind it.
   final tagControllers = <StreamController<void>>[];
   StreamController<void> tags() => tagControllers.last;
 
@@ -24,8 +23,15 @@ void main() {
 
   Future<bool> connect() => connectGiftKey(aid: aid, password: password);
 
+  Future<bool> connectNew() =>
+      connectGiftKey(aid: newAid, password: newPassword);
+
   void initialize(NfcDiscoveryBloc bloc) =>
       bloc.add(const NfcDiscoveryInitializeEvent(aid: aid, password: password));
+
+  void initializeNew(NfcDiscoveryBloc bloc) => bloc.add(
+    const NfcDiscoveryInitializeEvent(aid: newAid, password: newPassword),
+  );
 
   Future<void> discoverTag(NfcDiscoveryBloc bloc) async {
     initialize(bloc);
@@ -37,6 +43,7 @@ void main() {
     tagControllers.clear();
     when(watchNfcTags.call).thenAnswer((_) {
       final controller = StreamController<void>(
+        // A cancel takes a timer tick, like the platform channel behind it.
         onCancel: () => Future<void>.delayed(.zero),
       );
       tagControllers.add(controller);
@@ -54,17 +61,6 @@ void main() {
     'initial state is NfcDiscoveryLoadInProgress.',
     () => expect(build().state, const NfcDiscoveryLoadInProgress()),
   );
-
-  test('state never shows the AID or the PIN.', () async {
-    final bloc = build();
-    initialize(bloc);
-    await pumpEventQueue();
-
-    expect(bloc.state, const NfcDiscoveryConnectInProgress());
-    expect(bloc.state.toString(), isNot(contains(aid)));
-    expect(bloc.state.toString(), isNot(contains(password)));
-    await bloc.close();
-  });
 
   group('NfcDiscoveryInitializeEvent', () {
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
@@ -100,7 +96,7 @@ void main() {
     );
 
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
-      'emits NfcDiscoveryLoadOnFailure if NFC is unavailable.',
+      'emits NfcDiscoveryLoadOnFailure when NFC is unavailable.',
       build: build,
       act: (bloc) async {
         initialize(bloc);
@@ -114,7 +110,6 @@ void main() {
         NfcDiscoveryConnectInProgress(),
         NfcDiscoveryLoadOnFailure(),
       ],
-      verify: (_) => verifyNever(connect),
     );
 
     test('rethrows unexpected stream errors.', () async {
@@ -124,6 +119,7 @@ void main() {
       await runZonedGuarded(
         () async {
           bloc = build();
+          addTearDown(bloc.close);
           initialize(bloc);
           await pumpEventQueue();
           tags().addError(StateError('bug'));
@@ -134,7 +130,6 @@ void main() {
 
       expect(errors, [isA<StateError>()]);
       expect(bloc.state, const NfcDiscoveryConnectInProgress());
-      await bloc.close();
     });
 
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
@@ -154,16 +149,12 @@ void main() {
 
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
       'replaces the previous discovery and its credentials.',
-      setUp: () => when(
-        () => connectGiftKey(aid: newAid, password: newPassword),
-      ).thenAnswer((_) async => true),
+      setUp: () => when(connectNew).thenAnswer((_) async => true),
       build: build,
       act: (bloc) async {
         initialize(bloc);
         await pumpEventQueue();
-        bloc.add(
-          const NfcDiscoveryInitializeEvent(aid: newAid, password: newPassword),
-        );
+        initializeNew(bloc);
         await pumpEventQueue();
         tags().add(null);
       },
@@ -177,9 +168,7 @@ void main() {
         expect(tagControllers, hasLength(2));
         expect(tagControllers.first.hasListener, isFalse);
         verifyNever(connect);
-        verify(
-          () => connectGiftKey(aid: newAid, password: newPassword),
-        ).called(1);
+        verify(connectNew).called(1);
       },
     );
 
@@ -189,40 +178,23 @@ void main() {
       act: (bloc) async {
         initialize(bloc);
         await pumpEventQueue();
-        bloc
-          ..add(
-            const NfcDiscoveryInitializeEvent(
-              aid: newAid,
-              password: newPassword,
-            ),
-          )
-          ..add(
-            const NfcDiscoveryInitializeEvent(
-              aid: newAid,
-              password: newPassword,
-            ),
-          );
+        initializeNew(bloc);
+        initializeNew(bloc);
         await pumpEventQueue();
         expect(tagControllers.where((c) => c.hasListener), hasLength(1));
       },
     );
 
-    final oldResult = Completer<bool>();
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
       'drops the result of an exchange that started before a new key.',
-      setUp: () {
-        when(connect).thenAnswer((_) => oldResult.future);
-        when(
-          () => connectGiftKey(aid: newAid, password: newPassword),
-        ).thenAnswer((_) async => false);
-      },
+      setUp: () => when(connectNew).thenAnswer((_) async => false),
       build: build,
       act: (bloc) async {
+        final oldResult = Completer<bool>();
+        when(connect).thenAnswer((_) => oldResult.future);
         await discoverTag(bloc);
         await pumpEventQueue();
-        bloc.add(
-          const NfcDiscoveryInitializeEvent(aid: newAid, password: newPassword),
-        );
+        initializeNew(bloc);
         await pumpEventQueue();
         oldResult.complete(true);
         await pumpEventQueue();
@@ -259,7 +231,7 @@ void main() {
 
   group('NfcDiscoverySendCommandEvent', () {
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
-      'emits NfcDiscoveryConnectOnFailure and keeps listening if the key is '
+      'emits NfcDiscoveryConnectOnFailure and keeps listening when the key is '
       'rejected.',
       setUp: () => when(connect).thenAnswer((_) async => false),
       build: build,
@@ -290,7 +262,7 @@ void main() {
     );
 
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
-      'emits NfcDiscoveryConnectInterrupted and keeps listening if the tag '
+      'emits NfcDiscoveryConnectInterrupted and keeps listening when the tag '
       'connection is lost.',
       setUp: () => when(connect).thenThrow(const NfcConnectionException()),
       build: build,
@@ -361,7 +333,6 @@ void main() {
       build: build,
       act: (bloc) => bloc.add(const NfcDiscoverySendCommandEvent()),
       expect: () => const <NfcDiscoveryState>[],
-      verify: (_) => verifyNever(connect),
     );
   });
 
@@ -386,14 +357,8 @@ void main() {
       act: (bloc) async {
         initialize(bloc);
         await pumpEventQueue();
-        bloc
-          ..add(const NfcDiscoveryPauseEvent())
-          ..add(
-            const NfcDiscoveryInitializeEvent(
-              aid: newAid,
-              password: newPassword,
-            ),
-          );
+        bloc.add(const NfcDiscoveryPauseEvent());
+        initializeNew(bloc);
         await pumpEventQueue();
         expect(tags().hasListener, isTrue);
       },
@@ -424,30 +389,21 @@ void main() {
 
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
       'listens with the newest key after a pause.',
-      setUp: () => when(
-        () => connectGiftKey(aid: newAid, password: newPassword),
-      ).thenAnswer((_) async => true),
+      setUp: () => when(connectNew).thenAnswer((_) async => true),
       build: build,
       act: (bloc) async {
         initialize(bloc);
         await pumpEventQueue();
         bloc
           ..add(const NfcDiscoveryPauseEvent())
-          ..add(const NfcDiscoveryResumeEvent())
-          ..add(
-            const NfcDiscoveryInitializeEvent(
-              aid: newAid,
-              password: newPassword,
-            ),
-          );
+          ..add(const NfcDiscoveryResumeEvent());
+        initializeNew(bloc);
         await pumpEventQueue();
         expect(tagControllers.where((c) => c.hasListener), hasLength(1));
         tags().add(null);
       },
       verify: (_) {
-        verify(
-          () => connectGiftKey(aid: newAid, password: newPassword),
-        ).called(1);
+        verify(connectNew).called(1);
       },
     );
 

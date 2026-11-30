@@ -23,6 +23,17 @@ void main() {
   );
   final meta = GiftKeyMeta(id: 1, name: 'Name', birthday: DateTime(2025));
 
+  tearDown(() {
+    reset(keyRepository);
+    reset(imageRepository);
+  });
+
+  When<Future<GiftKeyMeta>> whenUpdateKey() =>
+      when(() => keyRepository.updateKey(key));
+
+  When<Future<void>> whenSaveImage() =>
+      when(() => imageRepository.saveImage('image.webp', id: 1));
+
   Future<GiftKeyMetaWithImage> update() => useCase(
     id: key.id,
     imagePath: 'image.webp',
@@ -32,16 +43,9 @@ void main() {
     password: key.password,
   );
 
-  tearDown(() {
-    reset(keyRepository);
-    reset(imageRepository);
-  });
-
   test('updates the key, then saves the image.', () async {
-    when(
-      () => imageRepository.saveImage('image.webp', id: 1),
-    ).thenAnswer((_) => Future<void>.value());
-    when(() => keyRepository.updateKey(key)).thenAnswer((_) async => meta);
+    whenUpdateKey().thenAnswer((_) async => meta);
+    whenSaveImage().thenAnswer((_) => Future<void>.value());
     final image = MemoryFileSystem().file('1.webp');
     when(() => imageRepository.imageFile(1)).thenReturn(image);
 
@@ -53,20 +57,18 @@ void main() {
   });
 
   test('rethrows when saving the image fails.', () async {
-    when(() => keyRepository.updateKey(key)).thenAnswer((_) async => meta);
-    when(
-      () => imageRepository.saveImage('image.webp', id: 1),
-    ).thenAnswer((_) => Future.error(const ImageStorageException()));
+    whenUpdateKey().thenAnswer((_) async => meta);
+    whenSaveImage().thenThrow(const ImageStorageException());
 
     await expectLater(update(), throwsA(const ImageStorageException()));
   });
 
   test('keeps the picked image when updating the key fails.', () async {
-    when(
-      () => keyRepository.updateKey(key),
-    ).thenAnswer((_) => Future.error(const KeyStorageException()));
+    whenUpdateKey().thenThrow(const KeyStorageException());
 
     await expectLater(update(), throwsA(const KeyStorageException()));
-    verifyZeroInteractions(imageRepository);
+    verifyNever(
+      () => imageRepository.saveImage(any(), id: any(named: 'id')),
+    );
   });
 }

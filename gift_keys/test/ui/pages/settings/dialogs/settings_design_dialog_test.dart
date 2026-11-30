@@ -25,16 +25,13 @@ void main() {
 
   tearDown(() => reset(cubit));
 
-  Future<void> showDialog(WidgetTester tester) async {
+  Future<void> showDialog(WidgetTester tester, ThemeMode current) async {
     await tester.pumpWidget(
       TranslationProvider(
         child: BlocProvider<ThemeModeHydratedValueCubit>.value(
           value: cubit,
           child: TestGoRouter(
-            onTestSetup: (context) =>
-                WidgetsBinding.instance.addPostFrameCallback(
-                  (_) => SettingsDesignDialog.show(context, .light),
-                ),
+            onReady: (context) => SettingsDesignDialog.show(context, current),
           ),
         ),
       ),
@@ -42,22 +39,35 @@ void main() {
     await tester.pump();
   }
 
+  final design = t.pages.settings.dialogs.design;
+  for (final (title, picked, current) in [
+    (design.bright, ThemeMode.light, ThemeMode.dark),
+    (design.dark, ThemeMode.dark, ThemeMode.light),
+    (design.device, ThemeMode.system, ThemeMode.light),
+  ]) {
+    // ignore: missing-test-assertion, verify is sufficient.
+    testWidgets('show saves ${picked.name} when picked.', (tester) async {
+      await showDialog(tester, current);
+      await tester.tap(find.text(title));
+      await tester.pump();
+      await tester.tap(find.text(t.general.ok));
+
+      verify(() => cubit.update(picked)).called(1);
+    });
+  }
+
   // ignore: missing-test-assertion, verify is sufficient.
-  testWidgets('show saves the picked theme mode on confirm.', (tester) async {
-    await showDialog(tester);
-    await tester.tap(
-      find.text(AppLocale.en.translations.pages.settings.dialogs.design.dark),
-    );
-    await tester.pump();
-    await tester.tap(find.byType(TextButton).last);
+  testWidgets('show keeps the current theme mode on confirm.', (tester) async {
+    await showDialog(tester, .dark);
+    await tester.tap(find.text(t.general.ok));
 
     verify(() => cubit.update(.dark)).called(1);
   });
 
   // ignore: missing-test-assertion, verify is sufficient.
   testWidgets('show does nothing on cancel.', (tester) async {
-    await showDialog(tester);
-    await tester.tap(find.byType(TextButton).first);
+    await showDialog(tester, .light);
+    await tester.tap(find.text(t.general.cancel));
 
     verifyNever(() => cubit.update(any()));
   });

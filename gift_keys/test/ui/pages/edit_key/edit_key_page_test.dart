@@ -17,15 +17,13 @@ import 'package:gift_keys/ui/blocs/nfc_status/nfc_status_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/pages/edit_key/edit_key_page.dart';
 import 'package:gift_keys/ui/pages/key/key_page.dart';
-import 'package:gift_keys/ui/pages/key/key_page_builder.dart';
-import 'package:gift_keys/ui/pages/key/key_page_provider.dart';
 import 'package:gift_keys/ui/resources/theme.dart';
-import 'package:gift_keys/ui/router/route.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart' hide Route;
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../mocks.dart';
+import '../../../utils.dart';
 
 void main() {
   const id = 1;
@@ -53,6 +51,15 @@ void main() {
   late StreamController<KeyState> keyStates;
   late StreamController<KeyFormState> keyFormStates;
 
+  Future<void> updateKey() => keyFormCubit.update(
+    id: id,
+    imagePath: image.path,
+    name: 'Name',
+    birthday: birthday,
+    aid: aid,
+    password: password,
+  );
+
   setUpAll(() => registerFallbackValue(const NfcDiscoveryPauseEvent()));
 
   setUp(() {
@@ -74,16 +81,7 @@ void main() {
       keyFormStates.stream,
       initialState: const KeyFormInitial(),
     );
-    when(
-      () => keyFormCubit.update(
-        id: id,
-        imagePath: image.path,
-        name: 'Name',
-        birthday: birthday,
-        aid: aid,
-        password: password,
-      ),
-    ).thenAnswer((_) => Future<void>.value());
+    when(updateKey).thenAnswer((_) => Future<void>.value());
     whenListen(
       imageCubit,
       const Stream<ImageState>.empty(),
@@ -114,7 +112,7 @@ void main() {
 
   group('page', () {
     /// Shows the page above a home route, so a pop has somewhere to go.
-    Future<GoRouter> pump(WidgetTester tester) async {
+    Future<void> pump(WidgetTester tester) async {
       final router = GoRouter(
         initialLocation: '/edit',
         routes: [
@@ -146,31 +144,18 @@ void main() {
           ),
         ),
       );
-
-      return router;
     }
 
+    // ignore: missing-test-assertion, verify is sufficient.
     testWidgets('updates the key with the shown values.', (tester) async {
       await pump(tester);
 
       await tester.tap(find.byType(FilledButton));
 
-      expect(
-        verify(
-          () => keyFormCubit.update(
-            id: id,
-            imagePath: image.path,
-            name: 'Name',
-            birthday: birthday,
-            aid: aid,
-            password: password,
-          ),
-        ).callCount,
-        1,
-      );
+      verify(updateKey).called(1);
     });
 
-    testWidgets('after saving, reloads the key and resumes discovery.', (
+    testWidgets('reloads the key and resumes discovery after saving.', (
       tester,
     ) async {
       await pump(tester);
@@ -204,17 +189,7 @@ void main() {
       verifyNever(() => keyCubit.load(any()));
     });
 
-    testWidgets('back resumes discovery.', (tester) async {
-      await pump(tester);
-
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-
-      expect(find.text('home'), findsOneWidget);
-      expect(addedEvents(), [const NfcDiscoveryResumeEvent()]);
-    });
-
-    testWidgets('back while saving keeps the page and discovery paused.', (
+    testWidgets('keeps the page and discovery paused on back while saving.', (
       tester,
     ) async {
       await pump(tester);
@@ -247,52 +222,16 @@ void main() {
         ..registerFactory<NfcStatusCubit>(() => nfcStatusCubit);
     });
 
-    /// Mirrors the key routes in `router/config.dart`.
     Future<void> pumpEditPage(WidgetTester tester) async {
-      final router = GoRouter(
-        initialLocation: '/keys/$id',
-        routes: [
-          GoRoute(
-            path: '/keys',
-            builder: (_, _) => const Scaffold(body: Text('Keys')),
-            routes: [
-              ShellRoute(
-                builder: (_, state, child) => KeyPageProvider(
-                  id: int.parse(state.pathParameters['id']!),
-                  child: child,
-                ),
-                routes: [
-                  GoRoute(
-                    name: Route.keyPage.name,
-                    path: ':id',
-                    builder: (_, _) => KeyPageBuilder(
-                      builder: (keyWithImage) =>
-                          KeyPage(keyWithImage: keyWithImage),
-                    ),
-                    routes: [
-                      GoRoute(
-                        name: Route.editKeyPage.name,
-                        path: 'edit',
-                        builder: (_, _) => KeyPageBuilder(
-                          builder: (keyWithImage) =>
-                              EditKeyPage(keyWithImage: keyWithImage),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ],
-      );
-      addTearDown(router.dispose);
-
       await tester.pumpWidget(
         TranslationProvider(
           child: MaterialApp.router(
             theme: CustomTheme.lightTheme,
-            routerConfig: router,
+            routerConfig: keyRouter(
+              id: id,
+              editPage: (keyWithImage) =>
+                  EditKeyPage(keyWithImage: keyWithImage),
+            ),
           ),
         ),
       );
@@ -304,7 +243,7 @@ void main() {
       clearInteractions(nfcDiscoveryBloc);
     }
 
-    testWidgets('back returns to the key and resumes discovery.', (
+    testWidgets('returns to the key and resumes discovery on back.', (
       tester,
     ) async {
       await pumpEditPage(tester);
@@ -317,7 +256,7 @@ void main() {
       expect(addedEvents(), [const NfcDiscoveryResumeEvent()]);
     });
 
-    testWidgets('a new AID restarts discovery after saving.', (tester) async {
+    testWidgets('restarts discovery after saving a new AID.', (tester) async {
       final newKey = GiftKeyWithImage(
         giftKey: GiftKey(
           id: id,
@@ -348,19 +287,20 @@ void main() {
       ]);
     });
 
-    testWidgets('an unchanged AID and PIN only resume discovery.', (
-      tester,
-    ) async {
-      await pumpEditPage(tester);
-      when(() => keyCubit.load(id)).thenAnswer((_) {
-        keyStates.add(KeyLoadOnSuccess(keyWithImage));
-        return Future<void>.value();
-      });
+    testWidgets(
+      'only resumes discovery after saving an unchanged AID and PIN.',
+      (tester) async {
+        await pumpEditPage(tester);
+        when(() => keyCubit.load(id)).thenAnswer((_) {
+          keyStates.add(KeyLoadOnSuccess(keyWithImage));
+          return Future<void>.value();
+        });
 
-      keyFormStates.add(KeyFormLoadOnSuccess(saved));
-      await tester.pumpAndSettle();
+        keyFormStates.add(KeyFormLoadOnSuccess(saved));
+        await tester.pumpAndSettle();
 
-      expect(addedEvents(), [const NfcDiscoveryResumeEvent()]);
-    });
+        expect(addedEvents(), [const NfcDiscoveryResumeEvent()]);
+      },
+    );
   });
 }

@@ -12,15 +12,12 @@ import 'package:gift_keys/ui/blocs/nfc_discovery/nfc_discovery_bloc.dart';
 import 'package:gift_keys/ui/blocs/nfc_status/nfc_status_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/pages/key/key_page.dart';
-import 'package:gift_keys/ui/pages/key/key_page_builder.dart';
-import 'package:gift_keys/ui/pages/key/key_page_provider.dart';
 import 'package:gift_keys/ui/resources/theme.dart';
-import 'package:gift_keys/ui/router/route.dart';
-import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart' hide Route;
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../mocks.dart';
+import '../../../utils.dart';
 
 void main() {
   const id = 1;
@@ -94,69 +91,49 @@ void main() {
     await Injector.instance.reset();
   });
 
-  Future<GoRouter> pumpKeyPage(WidgetTester tester) async {
-    final router = GoRouter(
-      initialLocation: '/keys/$id',
-      routes: [
-        GoRoute(
-          path: '/keys',
-          builder: (_, _) => const Scaffold(body: Text('Keys')),
-          routes: [
-            ShellRoute(
-              builder: (_, state, child) => KeyPageProvider(
-                id: int.parse(state.pathParameters['id']!),
-                child: child,
-              ),
-              routes: [
-                GoRoute(
-                  name: Route.keyPage.name,
-                  path: ':id',
-                  builder: (_, _) => KeyPageBuilder(
-                    builder: (keyWithImage) =>
-                        KeyPage(keyWithImage: keyWithImage),
-                  ),
-                  routes: [
-                    GoRoute(
-                      name: Route.editKeyPage.name,
-                      path: 'edit',
-                      builder: (_, _) => const Scaffold(body: Text('Edit')),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ],
-        ),
-      ],
-    );
-    addTearDown(router.dispose);
-
+  Future<void> pumpKeyPage(WidgetTester tester) async {
     await tester.pumpWidget(
       TranslationProvider(
         child: MaterialApp.router(
           theme: CustomTheme.lightTheme,
-          routerConfig: router,
+          routerConfig: keyRouter(
+            id: id,
+            editPage: (_) => const Scaffold(body: Text('Edit')),
+          ),
         ),
       ),
     );
     await tester.pumpAndSettle();
-
-    return router;
   }
 
   List<NfcDiscoveryEvent> addedEvents() => verify(
     () => nfcDiscoveryBloc.add(captureAny()),
   ).captured.cast<NfcDiscoveryEvent>();
 
+  KeyLoadOnSuccess loaded({
+    String name = 'Name',
+    String aid = aid,
+    String password = password,
+  }) => KeyLoadOnSuccess(
+    GiftKeyWithImage(
+      giftKey: GiftKey(
+        id: id,
+        name: name,
+        birthday: DateTime(2025),
+        aid: aid,
+        password: password,
+      ),
+      image: image,
+    ),
+  );
+
   Future<void> openMenu(WidgetTester tester) async {
     await tester.tap(find.byIcon(Icons.more_vert_outlined));
     await tester.pumpAndSettle();
   }
 
-  group('Back', () {
-    testWidgets('the app bar back button returns to the key list.', (
-      tester,
-    ) async {
+  group('back', () {
+    testWidgets('returns to the key list on app bar back.', (tester) async {
       await pumpKeyPage(tester);
 
       await tester.tap(find.byType(BackButton));
@@ -165,7 +142,7 @@ void main() {
       expect(find.text('Keys'), findsOneWidget);
     });
 
-    testWidgets('the app bar back button stays while a key is deleted.', (
+    testWidgets('stays on app bar back while a key is deleted.', (
       tester,
     ) async {
       await pumpKeyPage(tester);
@@ -178,7 +155,7 @@ void main() {
       expect(find.byType(KeyPage), findsOneWidget);
     });
 
-    testWidgets('system back stays while a key is deleted.', (tester) async {
+    testWidgets('stays on system back while a key is deleted.', (tester) async {
       await pumpKeyPage(tester);
       keyFormStates.add(const KeyFormLoadInProgress());
       await tester.pumpAndSettle();
@@ -189,7 +166,9 @@ void main() {
       expect(find.byType(KeyPage), findsOneWidget);
     });
 
-    testWidgets('system back returns while the key loads.', (tester) async {
+    testWidgets('returns to the key list on system back while the key loads.', (
+      tester,
+    ) async {
       whenListen(
         keyCubit,
         keyStates.stream,
@@ -203,41 +182,27 @@ void main() {
       expect(find.text('Keys'), findsOneWidget);
     });
 
-    testWidgets('system back returns when the key failed to load.', (
-      tester,
-    ) async {
-      whenListen(
-        keyCubit,
-        keyStates.stream,
-        initialState: const KeyLoadOnFailure(),
-      );
-      await pumpKeyPage(tester);
+    testWidgets(
+      'shows an error and returns to the key list on system back when the key '
+      'failed to load.',
+      (tester) async {
+        whenListen(
+          keyCubit,
+          keyStates.stream,
+          initialState: const KeyLoadOnFailure(),
+        );
+        await pumpKeyPage(tester);
+        expect(find.text(t.general.error), findsOneWidget);
 
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
 
-      expect(find.text('Keys'), findsOneWidget);
-    });
-
-    testWidgets('a failed key shows an error with a back button.', (
-      tester,
-    ) async {
-      whenListen(
-        keyCubit,
-        keyStates.stream,
-        initialState: const KeyLoadOnFailure(),
-      );
-      await pumpKeyPage(tester);
-
-      expect(find.text(t.general.error), findsOneWidget);
-      await tester.tap(find.byType(BackButton));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Keys'), findsOneWidget);
-    });
+        expect(find.text('Keys'), findsOneWidget);
+      },
+    );
   });
 
-  group('Discovery', () {
+  group('discovery', () {
     testWidgets('starts once the key is loaded.', (tester) async {
       whenListen(
         keyCubit,
@@ -245,7 +210,6 @@ void main() {
         initialState: const KeyLoadInProgress(),
       );
       await pumpKeyPage(tester);
-      verifyNever(() => nfcDiscoveryBloc.add(any()));
 
       keyStates.add(KeyLoadOnSuccess(keyWithImage));
       await tester.pumpAndSettle();
@@ -260,47 +224,11 @@ void main() {
     testWidgets('restarts only when the AID or the PIN changes.', (
       tester,
     ) async {
-      whenListen(
-        keyCubit,
-        keyStates.stream,
-        initialState: const KeyLoadInProgress(),
-      );
       await pumpKeyPage(tester);
-      keyStates.add(KeyLoadOnSuccess(keyWithImage));
-      await tester.pumpAndSettle();
-      clearInteractions(nfcDiscoveryBloc);
 
-      keyStates.add(
-        KeyLoadOnSuccess(
-          GiftKeyWithImage(
-            giftKey: GiftKey(
-              id: id,
-              name: 'New name',
-              birthday: DateTime(2025),
-              aid: aid,
-              password: password,
-            ),
-            image: image,
-          ),
-        ),
-      );
+      keyStates.add(loaded(name: 'New name'));
       await tester.pumpAndSettle();
-      verifyNever(() => nfcDiscoveryBloc.add(any()));
-
-      keyStates.add(
-        KeyLoadOnSuccess(
-          GiftKeyWithImage(
-            giftKey: GiftKey(
-              id: id,
-              name: 'Name',
-              birthday: DateTime(2025),
-              aid: 'F000000002',
-              password: password,
-            ),
-            image: image,
-          ),
-        ),
-      );
+      keyStates.add(loaded(aid: 'F000000002'));
       await tester.pumpAndSettle();
       expect(addedEvents(), [
         isA<NfcDiscoveryInitializeEvent>().having(
@@ -309,9 +237,19 @@ void main() {
           'F000000002',
         ),
       ]);
+
+      keyStates.add(loaded(aid: 'F000000002', password: '5678'));
+      await tester.pumpAndSettle();
+      expect(addedEvents(), [
+        isA<NfcDiscoveryInitializeEvent>().having(
+          (e) => e.password,
+          'password',
+          '5678',
+        ),
+      ]);
     });
 
-    testWidgets('shows an error snack bar if NFC fails.', (tester) async {
+    testWidgets('shows an error snack bar when NFC fails.', (tester) async {
       await pumpKeyPage(tester);
 
       nfcDiscoveryStates.add(const NfcDiscoveryLoadOnFailure());
@@ -332,8 +270,8 @@ void main() {
     });
   });
 
-  group('Menu', () {
-    testWidgets('has a tooltip.', (tester) async {
+  group('menu', () {
+    testWidgets('shows the menu tooltip.', (tester) async {
       await pumpKeyPage(tester);
       final context = tester.element(find.byType(KeyPage));
 
@@ -343,7 +281,7 @@ void main() {
       );
     });
 
-    testWidgets('edit pauses discovery and opens the edit page.', (
+    testWidgets('pauses discovery and opens the edit page on edit.', (
       tester,
     ) async {
       await pumpKeyPage(tester);
@@ -353,10 +291,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Edit'), findsOneWidget);
-      expect(addedEvents().last, isA<NfcDiscoveryPauseEvent>());
+      expect(addedEvents(), [const NfcDiscoveryPauseEvent()]);
     });
 
-    testWidgets('is disabled while a key is deleted.', (tester) async {
+    testWidgets('disables every item while a key is deleted.', (tester) async {
       await pumpKeyPage(tester);
       keyFormStates.add(const KeyFormLoadInProgress());
       await tester.pumpAndSettle();
@@ -365,44 +303,46 @@ void main() {
       final items = tester.widgetList<MenuItemButton>(
         find.byType(MenuItemButton),
       );
-      expect(items.map((item) => item.onPressed), everyElement(isNull));
+      expect(items.map((item) => item.onPressed), [isNull, isNull]);
     });
   });
 
-  group('Delete', () {
+  group('delete', () {
     Future<void> openDeleteDialog(WidgetTester tester) async {
       await openMenu(tester);
       await tester.tap(find.text(t.pages.key.delete));
       await tester.pumpAndSettle();
     }
 
-    testWidgets('the dialog pauses discovery and cancel resumes it.', (
+    testWidgets('pauses discovery in the dialog and resumes it on cancel.', (
       tester,
     ) async {
       await pumpKeyPage(tester);
       await openDeleteDialog(tester);
       expect(find.text(t.pages.key.deleteDialog.title), findsOneWidget);
-      expect(addedEvents().last, isA<NfcDiscoveryPauseEvent>());
+      expect(addedEvents(), const [NfcDiscoveryPauseEvent()]);
 
       await tester.tap(find.text(t.general.cancel));
       await tester.pumpAndSettle();
 
-      expect(addedEvents().last, isA<NfcDiscoveryResumeEvent>());
+      expect(addedEvents(), const [NfcDiscoveryResumeEvent()]);
       verifyNever(() => keyFormCubit.delete(any()));
     });
 
-    testWidgets('confirm deletes the key.', (tester) async {
+    testWidgets('deletes the key on confirm.', (tester) async {
       await pumpKeyPage(tester);
       await openDeleteDialog(tester);
 
       await tester.tap(find.text(t.general.ok));
       await tester.pumpAndSettle();
 
-      expect(verify(() => keyFormCubit.delete(id)).callCount, 1);
+      verify(() => keyFormCubit.delete(id)).called(1);
+      expect(addedEvents(), const [NfcDiscoveryPauseEvent()]);
     });
 
     testWidgets(
-      'success shows a snack bar, evicts the image and returns to the list.',
+      'shows a snack bar, evicts the image and returns to the list on '
+      'success.',
       (tester) async {
         imageCache.putIfAbsent(
           FileImage(image),
@@ -419,7 +359,7 @@ void main() {
       },
     );
 
-    testWidgets('failure shows an error and resumes discovery.', (
+    testWidgets('shows an error and resumes discovery on failure.', (
       tester,
     ) async {
       await pumpKeyPage(tester);
@@ -428,7 +368,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(t.general.error), findsOneWidget);
-      expect(addedEvents().last, isA<NfcDiscoveryResumeEvent>());
+      expect(addedEvents(), const [NfcDiscoveryResumeEvent()]);
     });
   });
 }

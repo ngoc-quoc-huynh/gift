@@ -3,23 +3,6 @@ import 'package:gift_keys/ui/widgets/app_lifecycle_observer.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('calls onResume when app resumes.', (tester) async {
-    bool wasCalled = false;
-
-    await tester.pumpWidget(
-      MaterialApp(
-        home: AppLifecycleObserver(
-          onResume: () => wasCalled = true,
-          child: const Scaffold(),
-        ),
-      ),
-    );
-    tester.binding.handleAppLifecycleStateChanged(.resumed);
-    await tester.pump();
-
-    expect(wasCalled, isTrue);
-  });
-
   testWidgets('calls onResume after a pause, but not on the pause.', (
     tester,
   ) async {
@@ -68,5 +51,23 @@ void main() {
 
     expect(calledFirst, isFalse);
     expect(calledSecond, isTrue);
+  });
+
+  testWidgets('stops calling onResume once removed.', (tester) async {
+    var calls = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AppLifecycleObserver(
+          onResume: () => calls++,
+          child: const Scaffold(),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(const SizedBox());
+    tester.binding.handleAppLifecycleStateChanged(.resumed);
+    await tester.pump();
+
+    expect(calls, 0);
   });
 }

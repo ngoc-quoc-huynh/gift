@@ -6,226 +6,231 @@ import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/models/gift_key.dart';
 import 'package:gift_keys/domain/models/gift_key_meta.dart';
 import 'package:gift_keys/infrastructure/repositories/sqlite_key_repository.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart';
-import 'package:sqlite3/sqlite3.dart';
 import 'package:sqlite_async/sqlite_async.dart';
 
 import '../../mocks.dart';
 
 void main() {
   late io.Directory tmpDir;
+  late SqliteDatabase appDb;
   late SqliteKeyRepository repository;
 
   setUpAll(() async {
     tmpDir = io.Directory.systemTemp.createTempSync('gift_keys_test');
+    appDb = SqliteDatabase(path: join(tmpDir.path, 'app.db'));
     repository = await SqliteKeyRepository(
-      SqliteDatabase(path: join(tmpDir.path, 'app.db')),
+      appDb,
       MockLoggerRepository(),
     ).initialize();
   });
 
-  tearDownAll(() => tmpDir.deleteSync(recursive: true));
+  tearDown(() => repository.deleteAllKeys());
 
-  test('deleteAllKeys removes all keys.', () async {
-    await repository.saveKey(
-      name: 'name',
-      birthday: .utc(2025),
-      aid: 'F000000001',
-      password: '1234',
-    );
-
-    await repository.deleteAllKeys();
-
-    expect(await repository.watchKeyMetas().first, isEmpty);
+  tearDownAll(() async {
+    await appDb.close();
+    tmpDir.deleteSync(recursive: true);
   });
 
-  test(
-    'loadKey throws KeyNotFoundException if key does not exist.',
-    () => expect(
-      () => repository.loadKey(404),
-      throwsA(const KeyNotFoundException()),
-    ),
+  Future<GiftKeyMeta> saveKey({String name = 'name', DateTime? birthday}) =>
+      repository.saveKey(
+        name: name,
+        birthday: birthday ?? .utc(2025),
+        aid: 'F000000001',
+        password: '1234',
+      );
+
+  GiftKey giftKey({required int id, String name = 'name'}) => GiftKey(
+    id: id,
+    name: name,
+    birthday: .utc(2025),
+    aid: 'F000000001',
+    password: '1234',
   );
 
-  test('loadKey returns the saved birthday unchanged.', () async {
-    addTearDown(repository.deleteAllKeys);
-    final meta = await repository.saveKey(
-      name: 'name',
-      birthday: DateTime(2000, 2, 29),
-      aid: 'F000000001',
-      password: '1234',
-    );
+  /// A repository without migrations, so the table is missing.
+  SqliteKeyRepository brokenRepository(String name) {
+    final db = SqliteDatabase(path: join(tmpDir.path, '$name.db'));
+    addTearDown(db.close);
 
-    expect((await repository.loadKey(meta.id)).birthday, DateTime(2000, 2, 29));
+    return SqliteKeyRepository(db, MockLoggerRepository());
+  }
+
+  group('saveKey', () {
+    test(
+      'throws KeyStorageException and logs no parameters when the database '
+      'fails.',
+      () async {
+        final loggerRepository = MockLoggerRepository();
+        final db = SqliteDatabase(path: join(tmpDir.path, 'rejecting.db'));
+        addTearDown(db.close);
+        final rejecting = await SqliteKeyRepository(
+          db,
+          loggerRepository,
+        ).initialize();
+        // Fails after binding, so the exception carries the parameters.
+        await db.execute('''
+CREATE TRIGGER reject BEFORE INSERT ON key
+BEGIN SELECT RAISE(ABORT, 'rejected'); END;
+''');
+
+        await expectLater(
+          rejecting.saveKey(
+            name: 'name',
+            birthday: .utc(2025),
+            aid: 'F000000001',
+            password: 'secret-pin',
+          ),
+          throwsA(const KeyStorageException()),
+        );
+        final error = verify(
+          () => loggerRepository.logError(
+            any(),
+            error: captureAny(named: 'error'),
+            stackTrace: any(named: 'stackTrace'),
+          ),
+        ).captured.single;
+        expect(error.toString(), isNot(contains('secret-pin')));
+      },
+    );
   });
 
-  test(
-    'updateKey throws KeyNotFoundException if key does not exist.',
-    () => expect(
-      () => repository.updateKey(
-        GiftKey(
-          id: 404,
-          name: 'name',
-          birthday: .utc(2025),
-          aid: 'F000000001',
-          password: '1234',
-        ),
+  group('loadKey', () {
+    test('returns the saved birthday unchanged.', () async {
+      final meta = await saveKey(birthday: DateTime(2000, 2, 29));
+
+      expect(
+        (await repository.loadKey(meta.id)).birthday,
+        DateTime(2000, 2, 29),
+      );
+    });
+
+    test(
+      'throws KeyNotFoundException when the key does not exist.',
+      () => expectLater(
+        repository.loadKey(404),
+        throwsA(const KeyNotFoundException()),
       ),
-      throwsA(const KeyNotFoundException()),
-    ),
-  );
-
-  test('updateKey stores every field and returns the new meta.', () async {
-    addTearDown(repository.deleteAllKeys);
-    final saved = await repository.saveKey(
-      name: 'name',
-      birthday: DateTime(2000),
-      aid: 'F000000001',
-      password: '1234',
     );
-    final updated = GiftKey(
-      id: saved.id,
-      name: 'new name',
-      birthday: DateTime(2001, 2, 3),
-      aid: 'F000000002',
-      password: '5678',
-    );
+  });
 
-    final meta = await repository.updateKey(updated);
-
-    expect(
-      meta,
-      GiftKeyMeta(
+  group('updateKey', () {
+    test('stores every field and returns the new meta.', () async {
+      final saved = await saveKey();
+      final updated = GiftKey(
         id: saved.id,
         name: 'new name',
         birthday: DateTime(2001, 2, 3),
-      ),
-    );
-    expect(await repository.loadKey(saved.id), updated);
-  });
-
-  test('watchKeyMetas emits again after a key is updated.', () async {
-    addTearDown(repository.deleteAllKeys);
-    final saved = await repository.saveKey(
-      name: 'name',
-      birthday: .utc(2025),
-      aid: 'F000000001',
-      password: '1234',
-    );
-    final metas = StreamIterator(repository.watchKeyMetas());
-    addTearDown(metas.cancel);
-    expect(await metas.moveNext(), isTrue);
-
-    await repository.updateKey(
-      GiftKey(
-        id: saved.id,
-        name: 'new name',
-        birthday: DateTime(2025),
-        aid: 'F000000001',
-        password: '1234',
-      ),
-    );
-
-    expect(await metas.moveNext(), isTrue);
-    expect(metas.current, [
-      isA<GiftKeyMeta>().having((m) => m.name, 'name', 'new name'),
-    ]);
-  });
-
-  test('updateKey throws KeyStorageException if the database fails.', () async {
-    // Without migrations the table is missing.
-    final broken = SqliteKeyRepository(
-      SqliteDatabase(path: join(tmpDir.path, 'broken_update.db')),
-      MockLoggerRepository(),
-    );
-
-    await expectLater(
-      broken.updateKey(
-        GiftKey(
-          id: 1,
-          name: 'name',
-          birthday: .utc(2025),
-          aid: 'F000000001',
-          password: '1234',
-        ),
-      ),
-      throwsA(const KeyStorageException()),
-    );
-  });
-
-  test('watchKeyMetas emits again after a key is saved.', () async {
-    final metas = StreamIterator(repository.watchKeyMetas());
-    addTearDown(metas.cancel);
-
-    expect(await metas.moveNext(), isTrue);
-    expect(metas.current, isEmpty);
-
-    await repository.saveKey(
-      name: 'name',
-      birthday: .utc(2025),
-      aid: 'F000000001',
-      password: '1234',
-    );
-
-    expect(await metas.moveNext(), isTrue);
-    expect(metas.current, [
-      isA<GiftKeyMeta>().having((m) => m.name, 'name', 'name'),
-    ]);
-    await repository.deleteAllKeys();
-  });
-
-  test('watchKeyMetas emits an empty list after deleteAllKeys.', () async {
-    await repository.saveKey(
-      name: 'name',
-      birthday: .utc(2025),
-      aid: 'F000000001',
-      password: '1234',
-    );
-    final metas = StreamIterator(repository.watchKeyMetas());
-    addTearDown(metas.cancel);
-
-    expect(await metas.moveNext(), isTrue);
-    expect(metas.current, hasLength(1));
-
-    await repository.deleteAllKeys();
-
-    expect(await metas.moveNext(), isTrue);
-    expect(metas.current, isEmpty);
-  });
-
-  test('saveKey throws KeyStorageException if the database fails.', () async {
-    // Without migrations the table is missing.
-    final broken = SqliteKeyRepository(
-      SqliteDatabase(path: join(tmpDir.path, 'broken.db')),
-      MockLoggerRepository(),
-    );
-
-    await expectLater(
-      broken.saveKey(
-        name: 'name',
-        birthday: .utc(2025),
-        aid: 'F000000001',
-        password: '1234',
-      ),
-      throwsA(const KeyStorageException()),
-    );
-  });
-
-  test(
-    'withoutParameters drops statement parameters from SqliteException.',
-    () {
-      final exception = SqliteException(
-        extendedResultCode: 1,
-        message: 'error',
-        causingStatement: 'INSERT INTO key VALUES (?)',
-        parametersToStatement: ['secret'],
+        aid: 'F000000002',
+        password: '5678',
       );
 
-      final result = SqliteKeyRepository.withoutParameters(exception);
+      final meta = await repository.updateKey(updated);
 
-      expect(result.toString(), isNot(contains('secret')));
-      expect(result.toString(), contains('error'));
-      expect(result.toString(), contains('INSERT INTO key VALUES (?)'));
-    },
-  );
+      expect(
+        meta,
+        GiftKeyMeta(
+          id: saved.id,
+          name: 'new name',
+          birthday: DateTime(2001, 2, 3),
+        ),
+      );
+      expect(await repository.loadKey(saved.id), updated);
+    });
+
+    test(
+      'throws KeyNotFoundException when the key does not exist.',
+      () => expectLater(
+        repository.updateKey(giftKey(id: 404)),
+        throwsA(const KeyNotFoundException()),
+      ),
+    );
+
+    test(
+      'throws KeyStorageException when the database fails.',
+      () => expectLater(
+        brokenRepository('broken_update').updateKey(giftKey(id: 1)),
+        throwsA(const KeyStorageException()),
+      ),
+    );
+  });
+
+  group('deleteKey', () {
+    test('deletes only the given key.', () async {
+      final deleted = await saveKey(name: 'deleted');
+      final kept = await saveKey(name: 'kept');
+
+      await repository.deleteKey(deleted.id);
+
+      expect(await repository.watchKeyMetas().first, [kept]);
+      await expectLater(
+        repository.loadKey(deleted.id),
+        throwsA(const KeyNotFoundException()),
+      );
+    });
+  });
+
+  group('deleteAllKeys', () {
+    test('deletes all keys.', () async {
+      await saveKey();
+
+      await repository.deleteAllKeys();
+
+      expect(await repository.watchKeyMetas().first, isEmpty);
+    });
+  });
+
+  group('watchKeyMetas', () {
+    test('emits again after a key is saved.', () async {
+      final metas = StreamIterator(repository.watchKeyMetas());
+      addTearDown(metas.cancel);
+
+      expect(await metas.moveNext(), isTrue);
+      expect(metas.current, isEmpty);
+
+      await saveKey();
+
+      expect(await metas.moveNext(), isTrue);
+      expect(metas.current, [
+        isA<GiftKeyMeta>().having((m) => m.name, 'name', 'name'),
+      ]);
+    });
+
+    test('emits again after a key is updated.', () async {
+      final saved = await saveKey();
+      final metas = StreamIterator(repository.watchKeyMetas());
+      addTearDown(metas.cancel);
+      expect(await metas.moveNext(), isTrue);
+
+      await repository.updateKey(giftKey(id: saved.id, name: 'new name'));
+
+      expect(await metas.moveNext(), isTrue);
+      expect(metas.current, [
+        isA<GiftKeyMeta>().having((m) => m.name, 'name', 'new name'),
+      ]);
+    });
+
+    test('emits an empty list after deleteAllKeys.', () async {
+      await saveKey();
+      final metas = StreamIterator(repository.watchKeyMetas());
+      addTearDown(metas.cancel);
+
+      expect(await metas.moveNext(), isTrue);
+      expect(metas.current, hasLength(1));
+
+      await repository.deleteAllKeys();
+
+      expect(await metas.moveNext(), isTrue);
+      expect(metas.current, isEmpty);
+    });
+
+    test(
+      'emits KeyStorageException when the database fails.',
+      () => expectLater(
+        brokenRepository('broken_watch').watchKeyMetas(),
+        emitsError(const KeyStorageException()),
+      ),
+    );
+  });
 }

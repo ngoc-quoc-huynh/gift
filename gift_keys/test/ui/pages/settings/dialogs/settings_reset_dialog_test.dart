@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/ui/blocs/settings/settings_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/pages/settings/dialogs/settings_reset_dialog.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../mocks.dart';
@@ -29,9 +28,8 @@ void main() {
       TranslationProvider(
         child: BlocProvider<SettingsCubit>.value(
           value: cubit,
-          child: TestGoRouter(
-            onTestSetup: (context) => WidgetsBinding.instance
-                .addPostFrameCallback((_) => SettingsResetDialog.show(context)),
+          child: const TestGoRouter(
+            onReady: SettingsResetDialog.show,
           ),
         ),
       ),
@@ -42,7 +40,7 @@ void main() {
   // ignore: missing-test-assertion, verify is sufficient.
   testWidgets('show resets the keys on confirm.', (tester) async {
     await showDialog(tester);
-    await tester.tap(find.byType(TextButton).last);
+    await tester.tap(find.text(t.general.ok));
 
     verify(cubit.resetKeys).called(1);
   });
@@ -50,7 +48,7 @@ void main() {
   // ignore: missing-test-assertion, verify is sufficient.
   testWidgets('show does nothing on cancel.', (tester) async {
     await showDialog(tester);
-    await tester.tap(find.byType(TextButton).first);
+    await tester.tap(find.text(t.general.cancel));
 
     verifyNever(cubit.resetKeys);
   });

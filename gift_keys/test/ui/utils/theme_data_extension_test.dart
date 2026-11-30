@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('customColors', () {
-    test('returns correctly.', () {
+    test('returns the registered extension.', () {
       const customColors = CustomThemeColors();
       final themeData = ThemeData(extensions: const [customColors]);
 

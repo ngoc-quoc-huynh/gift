@@ -6,60 +6,50 @@ import 'package:material_ui/material_ui.dart';
 import '../../../utils.dart';
 
 void main() {
-  group('cancel', () {
-    testWidgets('pops correctly.', (tester) async {
-      final widget = TestGoRouter(
-        onTestSetup: (context) => WidgetsBinding.instance.addPostFrameCallback(
-          (_) => showDialog<void>(
+  Future<Object?> tapAction(
+    WidgetTester tester,
+    AlertDialogAction action,
+  ) async {
+    late Future<Object?> result;
+    await tester.pumpWidget(
+      TranslationProvider(
+        child: TestGoRouter(
+          onReady: (context) => result = showDialog<Object>(
             context: context,
-            builder: (context) =>
-                const Dialog(child: AlertDialogAction.cancel()),
+            builder: (_) => Dialog(child: action),
           ),
         ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(TextButton));
+    await tester.pumpAndSettle();
+
+    return await result;
+  }
+
+  group('cancel', () {
+    testWidgets('closes the dialog without a result.', (tester) async {
+      final result = await tapAction(
+        tester,
+        const AlertDialogAction.cancel(),
       );
 
-      await tester.pumpWidget(
-        TranslationProvider(child: widget),
-      );
-      await tester.pumpAndSettle();
-
-      final button = find.byType(TextButton);
-      expect(button, findsOneWidget);
-
-      await tester.tap(button);
-      await tester.pumpAndSettle();
-
-      expect(button, findsNothing);
+      expect(find.byType(Dialog), findsNothing);
+      expect(result, isNull);
     });
   });
 
   group('confirm', () {
-    testWidgets('pops correctly.', (tester) async {
-      final widget = TestGoRouter(
-        onTestSetup: (context) =>
-            WidgetsBinding.instance.addPostFrameCallback((_) async {
-              final result = await showDialog<bool>(
-                context: context,
-                builder: (context) => Dialog(
-                  child: AlertDialogAction.confirm(result: () => true),
-                ),
-              );
-              expect(result, isTrue);
-            }),
+    testWidgets('closes the dialog with the result.', (tester) async {
+      final result = await tapAction(
+        tester,
+        AlertDialogAction.confirm(result: () => 'picked'),
       );
 
-      await tester.pumpWidget(
-        TranslationProvider(child: widget),
-      );
-      await tester.pumpAndSettle();
-
-      final button = find.byType(TextButton);
-      expect(button, findsOneWidget);
-
-      await tester.tap(button);
-      await tester.pumpAndSettle();
-
-      expect(button, findsNothing);
+      expect(find.byType(Dialog), findsNothing);
+      expect(result, 'picked');
     });
   });
 }

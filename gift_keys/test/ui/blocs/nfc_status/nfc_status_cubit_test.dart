@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/exceptions/nfc_exception.dart';
@@ -9,63 +11,74 @@ import '../../../mocks.dart';
 void main() {
   final checkNfcEnabled = MockCheckNfcEnabledUseCase();
 
+  NfcStatusCubit build() => NfcStatusCubit(checkNfcEnabled);
+  When<Future<bool>> whenCheck() => when(checkNfcEnabled.call);
+
+  tearDown(() => reset(checkNfcEnabled));
+
   test(
     'initial state is NfcStatusLoadInProgress.',
-    () => expect(
-      NfcStatusCubit(checkNfcEnabled).state,
-      const NfcStatusLoadInProgress(),
-    ),
+    () => expect(build().state, const NfcStatusLoadInProgress()),
   );
 
-  blocTest<NfcStatusCubit, NfcStatusState>(
-    'check emits NfcStatusLoadOnSuccess.',
-    setUp: () => when(checkNfcEnabled.call).thenAnswer((_) async => true),
-    build: () => NfcStatusCubit(checkNfcEnabled),
-    act: (cubit) => cubit.check(),
-    expect: () => const [NfcStatusLoadOnSuccess(isEnabled: true)],
-  );
+  group('check', () {
+    blocTest<NfcStatusCubit, NfcStatusState>(
+      'emits NfcStatusLoadOnSuccess when NFC is enabled.',
+      setUp: () => whenCheck().thenAnswer((_) async => true),
+      build: build,
+      act: (cubit) => cubit.check(),
+      expect: () => const [NfcStatusLoadOnSuccess(isEnabled: true)],
+    );
 
-  blocTest<NfcStatusCubit, NfcStatusState>(
-    'check emits NfcStatusLoadOnSuccess if NFC is disabled.',
-    setUp: () => when(checkNfcEnabled.call).thenAnswer((_) async => false),
-    build: () => NfcStatusCubit(checkNfcEnabled),
-    act: (cubit) => cubit.check(),
-    expect: () => const [NfcStatusLoadOnSuccess(isEnabled: false)],
-  );
+    blocTest<NfcStatusCubit, NfcStatusState>(
+      'emits NfcStatusLoadOnSuccess when NFC is disabled.',
+      setUp: () => whenCheck().thenAnswer((_) async => false),
+      build: build,
+      act: (cubit) => cubit.check(),
+      expect: () => const [NfcStatusLoadOnSuccess(isEnabled: false)],
+    );
 
-  blocTest<NfcStatusCubit, NfcStatusState>(
-    'check emits nothing if closed before the check completes.',
-    setUp: () => when(checkNfcEnabled.call).thenAnswer((_) async => true),
-    build: () => NfcStatusCubit(checkNfcEnabled),
-    act: (cubit) async {
+    blocTest<NfcStatusCubit, NfcStatusState>(
+      'emits NfcStatusLoadOnFailure when NFC is unavailable.',
+      setUp: () => whenCheck().thenThrow(const NfcUnavailableException()),
+      build: build,
+      act: (cubit) => cubit.check(),
+      expect: () => const [NfcStatusLoadOnFailure()],
+    );
+
+    blocTest<NfcStatusCubit, NfcStatusState>(
+      'rethrows errors that are not NfcUnavailableException.',
+      setUp: () => whenCheck().thenThrow(StateError('bug')),
+      build: build,
+      act: (cubit) => cubit.check(),
+      expect: () => const <NfcStatusState>[],
+      errors: () => [isA<StateError>()],
+    );
+
+    test('emits nothing when the result arrives after close.', () async {
+      final result = Completer<bool>();
+      whenCheck().thenAnswer((_) => result.future);
+      final cubit = build();
+
       final check = cubit.check();
       await cubit.close();
-      await check;
-    },
-    expect: () => const <NfcStatusState>[],
-  );
+      result.complete(true);
 
-  blocTest<NfcStatusCubit, NfcStatusState>(
-    'check emits nothing if closed before the check fails.',
-    setUp: () => when(
-      checkNfcEnabled.call,
-    ).thenAnswer((_) async => throw const NfcUnavailableException()),
-    build: () => NfcStatusCubit(checkNfcEnabled),
-    act: (cubit) async {
+      await check;
+      expect(cubit.state, const NfcStatusLoadInProgress());
+    });
+
+    test('emits nothing when the failure arrives after close.', () async {
+      final result = Completer<bool>();
+      whenCheck().thenAnswer((_) => result.future);
+      final cubit = build();
+
       final check = cubit.check();
       await cubit.close();
-      await check;
-    },
-    expect: () => const <NfcStatusState>[],
-  );
+      result.completeError(const NfcUnavailableException());
 
-  blocTest<NfcStatusCubit, NfcStatusState>(
-    'check emits NfcStatusLoadOnFailure if NFC is unavailable.',
-    setUp: () => when(
-      checkNfcEnabled.call,
-    ).thenThrow(const NfcUnavailableException()),
-    build: () => NfcStatusCubit(checkNfcEnabled),
-    act: (cubit) => cubit.check(),
-    expect: () => const [NfcStatusLoadOnFailure()],
-  );
+      await check;
+      expect(cubit.state, const NfcStatusLoadInProgress());
+    });
+  });
 }

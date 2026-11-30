@@ -8,9 +8,10 @@ void main() {
   final nfcRepository = MockNfcRepository();
   final useCase = WatchNfcTagsUseCase(nfcRepository);
 
-  test('emits discovered tags.', () {
-    when(nfcRepository.watchTags).thenAnswer((_) => Stream<void>.value(null));
+  test('returns the repository tag stream.', () {
+    final tags = Stream<void>.value(null);
+    when(nfcRepository.watchTags).thenAnswer((_) => tags);
 
-    expect(useCase(), emits(null));
+    expect(useCase(), same(tags));
   });
 }
