@@ -37,7 +37,7 @@ void main() {
     reset(imageRepository);
   });
 
-  test('saves the image, then updates the key.', () async {
+  test('updates the key, then saves the image.', () async {
     when(
       () => imageRepository.saveImage('image.webp', id: 1),
     ).thenAnswer((_) => Future<void>.value());
@@ -47,29 +47,26 @@ void main() {
 
     expect(await update(), GiftKeyMetaWithImage(meta: meta, image: image));
     verifyInOrder([
-      () => imageRepository.saveImage('image.webp', id: 1),
       () => keyRepository.updateKey(key),
+      () => imageRepository.saveImage('image.webp', id: 1),
     ]);
   });
 
-  test('keeps the key when saving the image fails.', () async {
+  test('rethrows when saving the image fails.', () async {
+    when(() => keyRepository.updateKey(key)).thenAnswer((_) async => meta);
     when(
       () => imageRepository.saveImage('image.webp', id: 1),
     ).thenAnswer((_) => Future.error(const ImageStorageException()));
-    when(() => keyRepository.updateKey(key)).thenAnswer((_) async => meta);
 
     await expectLater(update(), throwsA(const ImageStorageException()));
-    verifyZeroInteractions(keyRepository);
   });
 
-  test('rethrows when updating the key fails.', () async {
-    when(
-      () => imageRepository.saveImage('image.webp', id: 1),
-    ).thenAnswer((_) => Future<void>.value());
+  test('keeps the picked image when updating the key fails.', () async {
     when(
       () => keyRepository.updateKey(key),
     ).thenAnswer((_) => Future.error(const KeyStorageException()));
 
     await expectLater(update(), throwsA(const KeyStorageException()));
+    verifyZeroInteractions(imageRepository);
   });
 }

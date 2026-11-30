@@ -15,9 +15,6 @@ class const UpdateKeyUseCase(
     required String aid,
     required String password,
   }) async {
-    // Move the image first, so watchers see the new row with its image.
-    await _imageRepository.saveImage(imagePath, id: id);
-
     final meta = await _keyRepository.updateKey(
       GiftKey(
         id: id,
@@ -27,6 +24,9 @@ class const UpdateKeyUseCase(
         password: password,
       ),
     );
+    // Moved last, so a failed update keeps the picked image for a retry.
+    await _imageRepository.saveImage(imagePath, id: id);
+
     return GiftKeyMetaWithImage(
       meta: meta,
       image: _imageRepository.imageFile(id),
