@@ -89,4 +89,15 @@ void main() {
       ),
     );
   });
+
+  test('toString hides the name and birthday.', () {
+    final dto = GiftKeyMetaDto(
+      id: 1,
+      name: 'Secret',
+      birthday: DateTime(1999),
+    );
+
+    expect(dto.toString(), isNot(contains('Secret')));
+    expect(dto.toString(), isNot(contains('1999')));
+  });
 }

@@ -32,4 +32,8 @@ final class const GiftKeyMetaDto({
 
   @override
   List<Object?> get props => [id, name, birthday];
+
+  /// Keeps [name] and [birthday] out of logs and test output.
+  @override
+  bool get stringify => false;
 }

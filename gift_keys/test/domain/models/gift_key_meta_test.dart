@@ -2,6 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/models/gift_key_meta.dart';
 
 void main() {
+  test('toString hides the name and birthday.', () {
+    final meta = GiftKeyMeta(id: 1, name: 'Secret', birthday: DateTime(1999));
+
+    expect(meta.toString(), isNot(contains('Secret')));
+    expect(meta.toString(), isNot(contains('1999')));
+  });
+
   group('compareTo', () {
     test('sorts younger birthdays first.', () {
       final older = GiftKeyMeta(id: 1, name: 'A', birthday: DateTime(2024));
