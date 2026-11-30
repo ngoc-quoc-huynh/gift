@@ -66,5 +66,5 @@ flutter {
 }
 
 dependencies {
-    implementation("androidx.window:window-core-android:1.5.0")
+    implementation("androidx.window:window-core-android:1.5.1")
 }
