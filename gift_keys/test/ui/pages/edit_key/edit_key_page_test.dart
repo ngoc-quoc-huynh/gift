@@ -4,6 +4,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:file/memory.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/models/gift_key.dart';
 import 'package:gift_keys/domain/models/gift_key_meta.dart';
 import 'package:gift_keys/domain/models/gift_key_meta_with_image.dart';
@@ -155,7 +156,7 @@ void main() {
       verify(updateKey).called(1);
     });
 
-    testWidgets('reloads the key and resumes discovery after saving.', (
+    testWidgets('reloads the key after saving.', (
       tester,
     ) async {
       await pump(tester);
@@ -171,7 +172,6 @@ void main() {
       expect(find.text('home'), findsOneWidget);
       expect(imageCache.statusForKey(cached).untracked, isTrue);
       verify(() => keyCubit.load(id)).called(1);
-      expect(addedEvents(), [const NfcDiscoveryResumeEvent()]);
     });
 
     testWidgets('stays open and keeps discovery paused when saving fails.', (
@@ -206,9 +206,12 @@ void main() {
   });
 
   group('from the key page', () {
+    late MockLoadKeyUseCase loadKey;
     late MockNfcStatusCubit nfcStatusCubit;
 
     setUp(() {
+      loadKey = MockLoadKeyUseCase();
+      when(() => loadKey(id)).thenAnswer((_) async => keyWithImage);
       nfcStatusCubit = MockNfcStatusCubit();
       whenListen(
         nfcStatusCubit,
@@ -217,7 +220,7 @@ void main() {
       );
       when(nfcStatusCubit.check).thenAnswer((_) => Future<void>.value());
       Injector.instance
-        ..registerFactory<KeyCubit>(() => keyCubit)
+        ..registerFactory<KeyCubit>(() => KeyCubit(loadKey))
         ..registerFactory<NfcDiscoveryBloc>(() => nfcDiscoveryBloc)
         ..registerFactory<NfcStatusCubit>(() => nfcStatusCubit);
     });
@@ -243,20 +246,36 @@ void main() {
       clearInteractions(nfcDiscoveryBloc);
     }
 
-    testWidgets('returns to the key and resumes discovery on back.', (
+    testWidgets('returns to the key and reloads it, then resumes on back.', (
       tester,
     ) async {
       await pumpEditPage(tester);
+      // Back after a save that failed halfway still shows the saved row.
+      when(() => loadKey(id)).thenAnswer(
+        (_) async => GiftKeyWithImage(
+          giftKey: GiftKey(
+            id: id,
+            name: 'Saved name',
+            birthday: birthday,
+            aid: aid,
+            password: password,
+          ),
+          image: image,
+        ),
+      );
 
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
 
       expect(find.byType(KeyPage), findsOneWidget);
       expect(find.byType(EditKeyPage), findsNothing);
+      expect(find.text('Saved name'), findsOneWidget);
       expect(addedEvents(), [const NfcDiscoveryResumeEvent()]);
     });
 
-    testWidgets('restarts discovery after saving a new AID.', (tester) async {
+    testWidgets('resumes discovery only with the saved AID after saving.', (
+      tester,
+    ) async {
       final newKey = GiftKeyWithImage(
         giftKey: GiftKey(
           id: id,
@@ -268,33 +287,44 @@ void main() {
         image: image,
       );
       await pumpEditPage(tester);
-      when(() => keyCubit.load(id)).thenAnswer((_) {
-        keyStates.add(KeyLoadOnSuccess(newKey));
-        return Future<void>.value();
-      });
+      final reload = Completer<GiftKeyWithImage>();
+      when(() => loadKey(id)).thenAnswer((_) => reload.future);
 
       keyFormStates.add(KeyFormLoadOnSuccess(saved));
       await tester.pumpAndSettle();
 
       expect(find.byType(KeyPage), findsOneWidget);
+      verifyNever(() => nfcDiscoveryBloc.add(any()));
+
+      reload.complete(newKey);
+      await tester.pumpAndSettle();
+
       expect(addedEvents(), [
-        const NfcDiscoveryResumeEvent(),
         isA<NfcDiscoveryInitializeEvent>().having(
           (e) => e.aid,
           'aid',
           'F000000002',
         ),
+        const NfcDiscoveryResumeEvent(),
       ]);
+    });
+
+    testWidgets('stops discovery when reloading after saving fails.', (
+      tester,
+    ) async {
+      await pumpEditPage(tester);
+      when(() => loadKey(id)).thenThrow(const KeyNotFoundException());
+
+      keyFormStates.add(KeyFormLoadOnSuccess(saved));
+      await tester.pumpAndSettle();
+
+      expect(addedEvents(), [const NfcDiscoveryFailEvent()]);
     });
 
     testWidgets(
       'only resumes discovery after saving an unchanged AID and PIN.',
       (tester) async {
         await pumpEditPage(tester);
-        when(() => keyCubit.load(id)).thenAnswer((_) {
-          keyStates.add(KeyLoadOnSuccess(keyWithImage));
-          return Future<void>.value();
-        });
 
         keyFormStates.add(KeyFormLoadOnSuccess(saved));
         await tester.pumpAndSettle();

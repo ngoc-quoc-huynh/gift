@@ -16,7 +16,8 @@ class const KeyPageBuilder({
     return BlocBuilder<KeyCubit, KeyState>(
       builder: (context, state) => switch (state) {
         KeyLoadInProgress() => const Scaffold(),
-        KeyLoadOnSuccess(:final keyWithImage) => builder(keyWithImage),
+        KeyLoadOnSuccess(:final keyWithImage) ||
+        KeyReloadInProgress(:final keyWithImage) => builder(keyWithImage),
         KeyLoadOnFailure() => Scaffold(
           appBar: AppBar(leading: const KeyBackButton()),
           body: Padding(

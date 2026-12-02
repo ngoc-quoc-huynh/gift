@@ -249,6 +249,19 @@ void main() {
       ]);
     });
 
+    testWidgets('only resumes when an unchanged key reloads.', (
+      tester,
+    ) async {
+      await pumpKeyPage(tester);
+
+      keyStates.add(KeyReloadInProgress(keyWithImage));
+      await tester.pumpAndSettle();
+      keyStates.add(KeyLoadOnSuccess(keyWithImage));
+      await tester.pumpAndSettle();
+
+      expect(addedEvents(), [const NfcDiscoveryResumeEvent()]);
+    });
+
     testWidgets('shows an error snack bar when NFC fails.', (tester) async {
       await pumpKeyPage(tester);
 
@@ -297,6 +310,18 @@ void main() {
     testWidgets('disables every item while a key is deleted.', (tester) async {
       await pumpKeyPage(tester);
       keyFormStates.add(const KeyFormLoadInProgress());
+      await tester.pumpAndSettle();
+      await openMenu(tester);
+
+      final items = tester.widgetList<MenuItemButton>(
+        find.byType(MenuItemButton),
+      );
+      expect(items.map((item) => item.onPressed), [isNull, isNull]);
+    });
+
+    testWidgets('disables every item while the key reloads.', (tester) async {
+      await pumpKeyPage(tester);
+      keyStates.add(KeyReloadInProgress(keyWithImage));
       await tester.pumpAndSettle();
       await openMenu(tester);
 

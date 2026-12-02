@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/models/gift_key.dart';
 import 'package:gift_keys/domain/models/gift_key_with_image.dart';
 import 'package:gift_keys/injector.dart';
+import 'package:gift_keys/ui/blocs/key/key_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
 import 'package:gift_keys/ui/blocs/nfc_discovery/nfc_discovery_bloc.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
@@ -47,7 +48,13 @@ class const KeyPage({
                 leading: const KeyBackButton(),
                 title: Text(context.t.pages.key.appBar),
                 actions: [
-                  KeyMenuAnchor(id: giftKey.id, isEnabled: !isDeleting),
+                  BlocSelector<KeyCubit, KeyState, bool>(
+                    selector: (state) => state is KeyReloadInProgress,
+                    builder: (context, isReloading) => KeyMenuAnchor(
+                      id: giftKey.id,
+                      isEnabled: !isDeleting && !isReloading,
+                    ),
+                  ),
                 ],
               ),
               body: _Body(giftKey),

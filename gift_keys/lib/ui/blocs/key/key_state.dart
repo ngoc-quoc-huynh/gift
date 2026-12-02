@@ -13,4 +13,11 @@ final class const KeyLoadOnSuccess(final GiftKeyWithImage keyWithImage)
   List<Object?> get props => [keyWithImage];
 }
 
+/// A reload keeps showing the loaded key.
+final class const KeyReloadInProgress(final GiftKeyWithImage keyWithImage)
+    extends KeyState {
+  @override
+  List<Object?> get props => [keyWithImage];
+}
+
 final class const KeyLoadOnFailure() extends KeyState;

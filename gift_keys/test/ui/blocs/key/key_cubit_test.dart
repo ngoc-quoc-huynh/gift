@@ -53,12 +53,21 @@ void main() {
     );
 
     blocTest<KeyCubit, KeyState>(
+      'keeps the loaded key while it reloads.',
+      setUp: () => whenLoad().thenAnswer((_) async => giftKey),
+      build: build,
+      seed: () => KeyLoadOnSuccess(giftKey),
+      act: (cubit) => cubit.load(1),
+      expect: () => [KeyReloadInProgress(giftKey), KeyLoadOnSuccess(giftKey)],
+    );
+
+    blocTest<KeyCubit, KeyState>(
       'emits KeyLoadOnFailure when a reload fails.',
       setUp: () => whenLoad().thenThrow(const KeyNotFoundException()),
       build: build,
       seed: () => KeyLoadOnSuccess(giftKey),
       act: (cubit) => cubit.load(1),
-      expect: () => const [KeyLoadOnFailure()],
+      expect: () => [KeyReloadInProgress(giftKey), const KeyLoadOnFailure()],
     );
 
     blocTest<KeyCubit, KeyState>(

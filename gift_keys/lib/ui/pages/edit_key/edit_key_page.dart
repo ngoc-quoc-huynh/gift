@@ -5,7 +5,6 @@ import 'package:gift_keys/domain/models/gift_key_with_image.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/key/key_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
-import 'package:gift_keys/ui/blocs/nfc_discovery/nfc_discovery_bloc.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/widgets/key_form/key_form.dart';
 import 'package:go_router/go_router.dart';
@@ -52,18 +51,18 @@ class const EditKeyPage({
     );
   }
 
-  /// A blocked pop, e.g. during a save, keeps the page and its paused NFC
-  /// discovery.
+  /// Reloads on every pop, so the key shows what was saved, even after a save
+  /// that failed halfway. A blocked pop, e.g. during a save, keeps the page.
+  /// The key page resumes its paused discovery once the reload ends.
   void _onPopInvoked(BuildContext context, bool didPop) {
     if (didPop) {
-      context.read<NfcDiscoveryBloc>().add(const NfcDiscoveryResumeEvent());
+      unawaited(context.read<KeyCubit>().load(keyWithImage.giftKey.id));
     }
   }
 
   void _onKeyFormStateChanged(BuildContext context, KeyFormState state) {
     if (state case KeyFormLoadOnSuccess(:final metaWithImage)) {
       unawaited(FileImage(metaWithImage.image).evict());
-      unawaited(context.read<KeyCubit>().load(metaWithImage.meta.id));
       context.pop();
     }
   }

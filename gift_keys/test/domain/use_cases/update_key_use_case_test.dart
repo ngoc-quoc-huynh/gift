@@ -56,12 +56,17 @@ void main() {
     ]);
   });
 
-  test('rethrows when saving the image fails.', () async {
-    whenUpdateKey().thenAnswer((_) async => meta);
-    whenSaveImage().thenThrow(const ImageStorageException());
+  // The edit page reloads the key on leaving, so it shows the saved row.
+  test(
+    'keeps the saved key and rethrows when saving the image fails.',
+    () async {
+      whenUpdateKey().thenAnswer((_) async => meta);
+      whenSaveImage().thenThrow(const ImageStorageException());
 
-    await expectLater(update(), throwsA(const ImageStorageException()));
-  });
+      await expectLater(update(), throwsA(const ImageStorageException()));
+      verifyNever(() => keyRepository.deleteKey(any()));
+    },
+  );
 
   test('keeps the picked image when updating the key fails.', () async {
     whenUpdateKey().thenThrow(const KeyStorageException());

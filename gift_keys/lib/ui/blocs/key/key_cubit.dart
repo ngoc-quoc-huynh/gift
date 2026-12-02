@@ -10,6 +10,9 @@ class KeyCubit(final LoadKeyUseCase _loadKey) extends Cubit<KeyState> {
   this : super(const KeyLoadInProgress());
 
   Future<void> load(int id) async {
+    if (state case KeyLoadOnSuccess(:final keyWithImage)) {
+      emit(KeyReloadInProgress(keyWithImage));
+    }
     try {
       final keyWithImage = await _loadKey(id);
       if (!isClosed) emit(KeyLoadOnSuccess(keyWithImage));
