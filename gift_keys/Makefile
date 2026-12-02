@@ -44,7 +44,8 @@ apk:
 		--split-debug-info=./build/app/outputs/symbols
 
 jks:
-	keytool -genkey -v -keystore android/app/gift_keys.jks -keyalg RSA -keysize 2048 -validity 10000 -alias gift_keys
+	mkdir -p android/.signing
+	keytool -genkey -v -keystore android/.signing/keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias gift_keys
 
 encode-jks:
-	base64 -i android/app/gift_keys.jks -w 0
+	base64 -i android/.signing/keystore.jks -w 0

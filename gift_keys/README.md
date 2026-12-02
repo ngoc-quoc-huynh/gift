@@ -69,11 +69,11 @@ lefthook install
 
 To generate a release APK for your application, follow the steps below:
 
-1. Create a `key.properties` file in the android root directory. Use the
+1. Create a `key.properties` file in `android/.signing`. Use the
    [`key.example.properties`](android/key.example.properties) file as a template:
 
    ```sh
-   cp android/key.example.properties android/key.properties
+   mkdir -p android/.signing && cp android/key.example.properties android/.signing/key.properties
    ```
 2. Create a `keystore` file:
    - **Option 1**: Using Android Studio
@@ -93,13 +93,13 @@ To generate a release APK for your application, follow the steps below:
    Next, you need to set up the following secrets in your GitHub repository:
 
    - **KEY_PASSWORD**: The password for the key.
-   - **STORE_PASSWORD**: The password for the keystore.
+   - **KEYSTORE_PASSWORD**: The password for the keystore.
    - **KEY_ALIAS**: The alias of the key, by default it is `gift_keys`.
    - **KEYSTORE**: The base64-encoded version of your keystore file.
 
 ### Encoding the keystore file
 
-1. Run the following command to encode your [`gift_keys.jks`](android/app/gift_keys.jks) file:
+1. Run the following command to encode your `android/.signing/keystore.jks` file:
 
    ```sh
    make encode-jks
