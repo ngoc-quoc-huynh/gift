@@ -3,36 +3,16 @@ flutter_native_splash:
   ios: false
   web: false
 
-  # Hide notification bar if set to true.
   fullscreen: false
 
   color: '#FFFFFF'
+  color_dark: '#000000'
   image: 'assets/splash_screen/image.png'
 
-  ### Dark Mode ###
-  color_dark: "#000000"
-
-  ### Android 12 ###
-  # Android 12 handles the splash_screen screen differently than previous versions.
-  # https://developer.android.com/guide/topics/ui/splash_screen-screen
   android_12:
-    # The image used in the splash_screen screen. If not specified, the app's launcher icon will be used instead.
-    # Note that the splash_screen screen will be clipped to a circle on the center of the screen.
-    # App icon with an icon background: This should be 960×960 pixels, and fit within a circle
-    # 640 pixels in diameter.
-    # App icon without an icon background: This should be 1152×1152 pixels, and fit within a circle
-    # 768 pixels in diameter.
     image: 'assets/splash_screen/android_12.png'
-    color: "#FFFFFF"
+    color: '#FFFFFF'
+    color_dark: '#000000'
 
-    ### Dark Mode ###
-    color_dark: "#000000"
-
-  ### Splash screen position ###
-
-  # android_gravity can be one of the following Android Gravity (see
-  # https://developer.android.com/reference/android/view/Gravity): bottom, center,
-  # center_horizontal, center_vertical, clip_horizontal, clip_vertical, end, fill, fill_horizontal,
-  # fill_vertical, left, right, start, or top.
   android_gravity: center
-
+  android_screen_orientation: portrait
