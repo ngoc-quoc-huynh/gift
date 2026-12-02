@@ -13,7 +13,7 @@ check-files:
 	dart run dart_code_linter:metrics check-unused-files lib
 
 style:
-	dart format lib
+	dart format lib test
 	flutter analyze
 	dart run dart_code_linter:metrics analyze . --set-exit-on-violation-level=warning
 
@@ -28,8 +28,6 @@ test-unit:
 test-ui:
 	flutter test test/ui --coverage --test-randomize-ordering-seed=$(or $(seed),random)
 	dart run test_cov_console --exclude=ui/i18n,ui/resources,domain,infrastructure,injector.dart
-
-
 
 launcher-icon:
 	dart run flutter_launcher_icons --file launcher_icon.yaml
