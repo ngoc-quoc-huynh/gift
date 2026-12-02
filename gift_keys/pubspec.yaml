@@ -1,5 +1,5 @@
 name: gift_keys
-description: A new Flutter project.
+description: Manages gift keys and reads gift box cards over NFC.
 publish_to: none
 version: 0.1.0+1
 
@@ -14,7 +14,6 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: ^0.20.2
-
 
   # Local storage
   sqlite_async: ^0.14.0
@@ -35,12 +34,11 @@ dependencies:
 
   # Utils
   clock: ^1.1.2
-  collection: ^1.19.1
   equatable: ^3.0.0
   file: ^7.0.1
   flutter_image_compress: ^2.4.0
   image_picker: ^1.2.0
-  get_it: 9.3.0
+  get_it: ^9.3.0
   logger: ^2.6.2
   nfc_manager:
     git:
@@ -54,7 +52,7 @@ dependencies:
 
 dev_dependencies:
   # Linter
-  cosee_lints: 0.16.0
+  cosee_lints: ^0.16.0
   dart_code_linter: ^4.0.0
 
   # Localization
@@ -71,7 +69,6 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   bloc_test: ^10.0.0
-  meta: ^1.16.0
   mocktail: ^1.0.4
   plugin_platform_interface: ^2.1.8
   test_cov_console: ^0.2.2
