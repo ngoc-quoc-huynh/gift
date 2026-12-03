@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/models/gift_key_with_image.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
-import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
+import 'package:gift_keys/ui/blocs/key_editor/key_editor_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/resources/sizes.dart';
 import 'package:gift_keys/ui/utils/form_validators.dart';
@@ -41,8 +41,8 @@ class _KeyFormBodyState() extends State<KeyFormBody> {
   Widget build(BuildContext context) {
     return BlocProvider<ImageCubit>(
       create: (_) => Injector.instance<ImageCubit>(),
-      child: BlocSelector<KeyFormCubit, KeyFormState, bool>(
-        selector: (state) => state is KeyFormLoadInProgress,
+      child: BlocSelector<KeyEditorCubit, KeyEditorState, bool>(
+        selector: (state) => state is KeyEditorLoadInProgress,
         builder: (context, isLoading) =>
             BlocSelector<ImageCubit, ImageState, bool>(
               selector: (state) => state is ImagePickInProgress,

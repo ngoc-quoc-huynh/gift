@@ -7,7 +7,7 @@ import 'package:gift_keys/domain/models/gift_key_meta.dart';
 import 'package:gift_keys/domain/models/gift_key_meta_with_image.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
-import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
+import 'package:gift_keys/ui/blocs/key_editor/key_editor_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/pages/add_key/add_key_page.dart';
 import 'package:gift_keys/ui/resources/theme.dart';
@@ -25,20 +25,20 @@ void main() {
     meta: GiftKeyMeta(id: 1, name: 'Name', birthday: DateTime(2025)),
     image: savedImage,
   );
-  late MockKeyFormCubit keyFormCubit;
+  late MockKeyFormCubit keyEditorCubit;
   late MockImageCubit imageCubit;
   late GoRouter router;
 
   setUpAll(
     () => Injector.instance
-      ..registerFactory<KeyFormCubit>(() => keyFormCubit)
+      ..registerFactory<KeyEditorCubit>(() => keyEditorCubit)
       ..registerFactory<ImageCubit>(() => imageCubit),
   );
 
   tearDownAll(Injector.instance.reset);
 
   setUp(() {
-    keyFormCubit = MockKeyFormCubit();
+    keyEditorCubit = MockKeyFormCubit();
     imageCubit = MockImageCubit();
     whenListen(
       imageCubit,
@@ -62,7 +62,7 @@ void main() {
 
   tearDown(() => imageCache.clear());
 
-  Future<void> addKey() => keyFormCubit.add(
+  Future<void> addKey() => keyEditorCubit.add(
     imagePath: 'picked.webp',
     name: 'Name',
     birthday: DateTime(2025),
@@ -82,9 +82,9 @@ void main() {
   // ignore: missing-test-assertion, verify is sufficient.
   testWidgets('adds the key with the submitted values.', (tester) async {
     whenListen(
-      keyFormCubit,
-      const Stream<KeyFormState>.empty(),
-      initialState: const KeyFormInitial(),
+      keyEditorCubit,
+      const Stream<KeyEditorState>.empty(),
+      initialState: const KeyEditorInitial(),
     );
     when(addKey).thenAnswer((_) => Future<void>.value());
     await pump(tester);
@@ -111,9 +111,9 @@ void main() {
       () => OneFrameImageStreamCompleter(Completer<ImageInfo>().future),
     );
     whenListen(
-      keyFormCubit,
-      Stream.value(KeyFormLoadOnSuccess(saved)),
-      initialState: const KeyFormLoadInProgress(),
+      keyEditorCubit,
+      Stream.value(KeyEditorLoadOnSuccess(saved)),
+      initialState: const KeyEditorLoadInProgress(),
     );
 
     await pump(tester);
@@ -125,9 +125,9 @@ void main() {
 
   testWidgets('stays open when saving fails.', (tester) async {
     whenListen(
-      keyFormCubit,
-      Stream.value(const KeyFormLoadOnFailure()),
-      initialState: const KeyFormLoadInProgress(),
+      keyEditorCubit,
+      Stream.value(const KeyEditorLoadOnFailure()),
+      initialState: const KeyEditorLoadInProgress(),
     );
 
     await pump(tester);

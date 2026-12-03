@@ -7,7 +7,7 @@ import 'package:gift_keys/domain/models/gift_key.dart';
 import 'package:gift_keys/domain/models/gift_key_with_image.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/key/key_cubit.dart';
-import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
+import 'package:gift_keys/ui/blocs/key_editor/key_editor_cubit.dart';
 import 'package:gift_keys/ui/blocs/nfc_discovery/nfc_discovery_bloc.dart';
 import 'package:gift_keys/ui/blocs/nfc_status/nfc_status_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
@@ -34,22 +34,22 @@ void main() {
   final keyWithImage = GiftKeyWithImage(giftKey: giftKey, image: image);
 
   late MockKeyCubit keyCubit;
-  late MockKeyFormCubit keyFormCubit;
+  late MockKeyFormCubit keyEditorCubit;
   late MockNfcDiscoveryBloc nfcDiscoveryBloc;
   late MockNfcStatusCubit nfcStatusCubit;
   late StreamController<KeyState> keyStates;
-  late StreamController<KeyFormState> keyFormStates;
+  late StreamController<KeyEditorState> keyEditorStates;
   late StreamController<NfcDiscoveryState> nfcDiscoveryStates;
 
   setUpAll(() => registerFallbackValue(const NfcDiscoveryPauseEvent()));
 
   setUp(() {
     keyCubit = MockKeyCubit();
-    keyFormCubit = MockKeyFormCubit();
+    keyEditorCubit = MockKeyFormCubit();
     nfcDiscoveryBloc = MockNfcDiscoveryBloc();
     nfcStatusCubit = MockNfcStatusCubit();
     keyStates = StreamController();
-    keyFormStates = StreamController();
+    keyEditorStates = StreamController();
     nfcDiscoveryStates = StreamController();
 
     whenListen(
@@ -59,11 +59,12 @@ void main() {
     );
     when(() => keyCubit.load(id)).thenAnswer((_) => Future<void>.value());
     whenListen(
-      keyFormCubit,
-      keyFormStates.stream,
-      initialState: const KeyFormInitial(),
+      keyEditorCubit,
+      keyEditorStates.stream,
+      initialState: const KeyEditorInitial(),
     );
-    when(() => keyFormCubit.delete(id)).thenAnswer((_) => Future<void>.value());
+    when(() => keyEditorCubit.delete(id))
+        .thenAnswer((_) => Future<void>.value());
     whenListen(
       nfcDiscoveryBloc,
       nfcDiscoveryStates.stream,
@@ -78,7 +79,7 @@ void main() {
 
     Injector.instance
       ..registerFactory<KeyCubit>(() => keyCubit)
-      ..registerFactory<KeyFormCubit>(() => keyFormCubit)
+      ..registerFactory<KeyEditorCubit>(() => keyEditorCubit)
       ..registerFactory<NfcDiscoveryBloc>(() => nfcDiscoveryBloc)
       ..registerFactory<NfcStatusCubit>(() => nfcStatusCubit);
   });
@@ -86,7 +87,7 @@ void main() {
   tearDown(() async {
     // A close only completes once a listener got the done event.
     unawaited(keyStates.close());
-    unawaited(keyFormStates.close());
+    unawaited(keyEditorStates.close());
     unawaited(nfcDiscoveryStates.close());
     await Injector.instance.reset();
   });
@@ -145,7 +146,7 @@ void main() {
       tester,
     ) async {
       await pumpKeyPage(tester);
-      keyFormStates.add(const KeyFormLoadInProgress());
+      keyEditorStates.add(const KeyEditorLoadInProgress());
       await tester.pumpAndSettle();
 
       await tester.tap(find.byType(BackButton));
@@ -156,7 +157,7 @@ void main() {
 
     testWidgets('stays on system back while a key is deleted.', (tester) async {
       await pumpKeyPage(tester);
-      keyFormStates.add(const KeyFormLoadInProgress());
+      keyEditorStates.add(const KeyEditorLoadInProgress());
       await tester.pumpAndSettle();
 
       await tester.binding.handlePopRoute();
@@ -301,7 +302,7 @@ void main() {
 
     testWidgets('disables every item while a key is deleted.', (tester) async {
       await pumpKeyPage(tester);
-      keyFormStates.add(const KeyFormLoadInProgress());
+      keyEditorStates.add(const KeyEditorLoadInProgress());
       await tester.pumpAndSettle();
       await openMenu(tester);
 
@@ -343,7 +344,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(addedEvents(), const [NfcDiscoveryResumeEvent()]);
-      verifyNever(() => keyFormCubit.delete(any()));
+      verifyNever(() => keyEditorCubit.delete(any()));
     });
 
     testWidgets('deletes the key on confirm.', (tester) async {
@@ -353,7 +354,7 @@ void main() {
       await tester.tap(find.text(t.general.ok));
       await tester.pumpAndSettle();
 
-      verify(() => keyFormCubit.delete(id)).called(1);
+      verify(() => keyEditorCubit.delete(id)).called(1);
       expect(addedEvents(), const [NfcDiscoveryPauseEvent()]);
     });
 
@@ -367,7 +368,7 @@ void main() {
         );
         await pumpKeyPage(tester);
 
-        keyFormStates.add(const KeyFormDeleteOnSuccess());
+        keyEditorStates.add(const KeyEditorDeleteOnSuccess());
         await tester.pumpAndSettle();
 
         expect(find.text('Keys'), findsOneWidget);
@@ -381,7 +382,7 @@ void main() {
     ) async {
       await pumpKeyPage(tester);
 
-      keyFormStates.add(const KeyFormLoadOnFailure());
+      keyEditorStates.add(const KeyEditorLoadOnFailure());
       await tester.pumpAndSettle();
 
       expect(find.text(t.general.error), findsOneWidget);

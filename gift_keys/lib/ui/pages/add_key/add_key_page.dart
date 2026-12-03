@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/injector.dart';
-import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
+import 'package:gift_keys/ui/blocs/key_editor/key_editor_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/widgets/key_form/key_form.dart';
 import 'package:go_router/go_router.dart';
@@ -11,9 +11,9 @@ import 'package:material_ui/material_ui.dart';
 class const AddKeyPage({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<KeyFormCubit>(
-      create: (_) => Injector.instance<KeyFormCubit>(),
-      child: BlocListener<KeyFormCubit, KeyFormState>(
+    return BlocProvider<KeyEditorCubit>(
+      create: (_) => Injector.instance<KeyEditorCubit>(),
+      child: BlocListener<KeyEditorCubit, KeyEditorState>(
         listener: _onKeyFormStateChanged,
         child: Builder(
           builder: (context) => KeyForm(
@@ -27,7 +27,7 @@ class const AddKeyPage({super.key}) extends StatelessWidget {
                   required aid,
                   required password,
                 }) => unawaited(
-                  context.read<KeyFormCubit>().add(
+                  context.read<KeyEditorCubit>().add(
                     imagePath: imagePath,
                     name: name,
                     birthday: birthday,
@@ -41,8 +41,8 @@ class const AddKeyPage({super.key}) extends StatelessWidget {
     );
   }
 
-  void _onKeyFormStateChanged(BuildContext context, KeyFormState state) {
-    if (state case KeyFormLoadOnSuccess(:final metaWithImage)) {
+  void _onKeyFormStateChanged(BuildContext context, KeyEditorState state) {
+    if (state case KeyEditorLoadOnSuccess(:final metaWithImage)) {
       // The list may have resolved the image before it was moved.
       unawaited(FileImage(metaWithImage.image).evict());
       context.pop();

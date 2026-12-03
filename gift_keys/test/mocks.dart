@@ -25,7 +25,7 @@ import 'package:gift_keys/ui/blocs/app_version/app_version_cubit.dart';
 import 'package:gift_keys/ui/blocs/hydrated_value/hydrated_value_cubit.dart';
 import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
 import 'package:gift_keys/ui/blocs/key/key_cubit.dart';
-import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
+import 'package:gift_keys/ui/blocs/key_editor/key_editor_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_metas/key_metas_cubit.dart';
 import 'package:gift_keys/ui/blocs/language_option.dart';
 import 'package:gift_keys/ui/blocs/nfc_discovery/nfc_discovery_bloc.dart';
@@ -78,8 +78,8 @@ final class MockStorage() extends Mock implements Storage;
 final class MockKeyCubit() extends MockCubit<KeyState> implements KeyCubit;
 
 final class MockKeyFormCubit()
-    extends MockCubit<KeyFormState>
-    implements KeyFormCubit;
+    extends MockCubit<KeyEditorState>
+    implements KeyEditorCubit;
 
 final class MockKeyMetasCubit()
     extends MockCubit<KeyMetasState>

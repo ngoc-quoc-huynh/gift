@@ -7,7 +7,7 @@ import 'package:gift_keys/domain/models/gift_key.dart';
 import 'package:gift_keys/domain/models/gift_key_with_image.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
-import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
+import 'package:gift_keys/ui/blocs/key_editor/key_editor_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/resources/theme.dart';
 import 'package:gift_keys/ui/widgets/form_field/image/image_picker_button.dart';
@@ -43,7 +43,7 @@ void main() {
     aid: giftKey.aid,
     password: giftKey.password,
   );
-  late MockKeyFormCubit keyFormCubit;
+  late MockKeyFormCubit keyEditorCubit;
   late MockImageCubit imageCubit;
   _Submission? submission;
 
@@ -55,11 +55,11 @@ void main() {
 
   setUp(() {
     submission = null;
-    keyFormCubit = MockKeyFormCubit();
+    keyEditorCubit = MockKeyFormCubit();
     whenListen(
-      keyFormCubit,
-      const Stream<KeyFormState>.empty(),
-      initialState: const KeyFormInitial(),
+      keyEditorCubit,
+      const Stream<KeyEditorState>.empty(),
+      initialState: const KeyEditorInitial(),
     );
     imageCubit = MockImageCubit();
     whenListen(
@@ -75,8 +75,8 @@ void main() {
     GiftKeyWithImage? initial,
   }) => tester.pumpWidget(
     TranslationProvider(
-      child: BlocProvider<KeyFormCubit>.value(
-        value: keyFormCubit,
+      child: BlocProvider<KeyEditorCubit>.value(
+        value: keyEditorCubit,
         child: MaterialApp(
           theme: CustomTheme.lightTheme,
           initialRoute: '/form',
@@ -192,9 +192,9 @@ void main() {
   group('while loading', () {
     setUp(
       () => whenListen(
-        keyFormCubit,
-        const Stream<KeyFormState>.empty(),
-        initialState: const KeyFormLoadInProgress(),
+        keyEditorCubit,
+        const Stream<KeyEditorState>.empty(),
+        initialState: const KeyEditorLoadInProgress(),
       ),
     );
 

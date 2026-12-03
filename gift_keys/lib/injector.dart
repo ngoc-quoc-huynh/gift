@@ -29,7 +29,7 @@ import 'package:gift_keys/infrastructure/repositories/url_launcher_repository.da
 import 'package:gift_keys/ui/blocs/app_version/app_version_cubit.dart';
 import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
 import 'package:gift_keys/ui/blocs/key/key_cubit.dart';
-import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
+import 'package:gift_keys/ui/blocs/key_editor/key_editor_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_metas/key_metas_cubit.dart';
 import 'package:gift_keys/ui/blocs/nfc_discovery/nfc_discovery_bloc.dart';
 import 'package:gift_keys/ui/blocs/nfc_status/nfc_status_cubit.dart';
@@ -122,7 +122,7 @@ final class const Injector._() {
     ..registerFactory(() => AppVersionCubit(instance()))
     ..registerFactory(() => ImageCubit(instance(), instance()))
     ..registerFactory(() => KeyCubit(instance()))
-    ..registerFactory(() => KeyFormCubit(instance(), instance(), instance()))
+    ..registerFactory(() => KeyEditorCubit(instance(), instance(), instance()))
     ..registerFactory(() => KeyMetasCubit(instance()))
     ..registerFactory(() => NfcDiscoveryBloc(instance(), instance()))
     ..registerFactory(() => NfcStatusCubit(instance()))

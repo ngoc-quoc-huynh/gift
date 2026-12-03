@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
+import 'package:gift_keys/ui/blocs/key_editor/key_editor_cubit.dart';
 import 'package:gift_keys/ui/blocs/nfc_discovery/nfc_discovery_bloc.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/widgets/dialog/dialog.dart';
@@ -20,7 +20,7 @@ class const KeyDeleteDialog({super.key}) extends StatelessWidget {
 
     if (!context.mounted) return;
     if (confirmed ?? false) {
-      unawaited(context.read<KeyFormCubit>().delete(id));
+      unawaited(context.read<KeyEditorCubit>().delete(id));
     } else {
       context.read<NfcDiscoveryBloc>().add(const NfcDiscoveryResumeEvent());
     }

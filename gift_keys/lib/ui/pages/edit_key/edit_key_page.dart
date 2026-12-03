@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/domain/models/gift_key_with_image.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/key/key_cubit.dart';
-import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
+import 'package:gift_keys/ui/blocs/key_editor/key_editor_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/widgets/key_form/key_form.dart';
 import 'package:go_router/go_router.dart';
@@ -18,9 +18,9 @@ class const EditKeyPage({
   Widget build(BuildContext context) {
     return PopScope(
       onPopInvokedWithResult: (didPop, _) => _onPopInvoked(context, didPop),
-      child: BlocProvider<KeyFormCubit>(
-        create: (_) => Injector.instance<KeyFormCubit>(),
-        child: BlocListener<KeyFormCubit, KeyFormState>(
+      child: BlocProvider<KeyEditorCubit>(
+        create: (_) => Injector.instance<KeyEditorCubit>(),
+        child: BlocListener<KeyEditorCubit, KeyEditorState>(
           listener: _onKeyFormStateChanged,
           child: Builder(
             builder: (context) => KeyForm(
@@ -35,7 +35,7 @@ class const EditKeyPage({
                     required aid,
                     required password,
                   }) => unawaited(
-                    context.read<KeyFormCubit>().update(
+                    context.read<KeyEditorCubit>().update(
                       id: keyWithImage.giftKey.id,
                       imagePath: imagePath,
                       name: name,
@@ -60,8 +60,8 @@ class const EditKeyPage({
     }
   }
 
-  void _onKeyFormStateChanged(BuildContext context, KeyFormState state) {
-    if (state case KeyFormLoadOnSuccess(:final metaWithImage)) {
+  void _onKeyFormStateChanged(BuildContext context, KeyEditorState state) {
+    if (state case KeyEditorLoadOnSuccess(:final metaWithImage)) {
       unawaited(FileImage(metaWithImage.image).evict());
       context.pop();
     }

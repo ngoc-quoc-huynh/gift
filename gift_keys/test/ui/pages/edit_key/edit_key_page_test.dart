@@ -12,7 +12,7 @@ import 'package:gift_keys/domain/models/gift_key_with_image.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
 import 'package:gift_keys/ui/blocs/key/key_cubit.dart';
-import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
+import 'package:gift_keys/ui/blocs/key_editor/key_editor_cubit.dart';
 import 'package:gift_keys/ui/blocs/nfc_discovery/nfc_discovery_bloc.dart';
 import 'package:gift_keys/ui/blocs/nfc_status/nfc_status_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
@@ -46,13 +46,13 @@ void main() {
   );
 
   late MockKeyCubit keyCubit;
-  late MockKeyFormCubit keyFormCubit;
+  late MockKeyFormCubit keyEditorCubit;
   late MockImageCubit imageCubit;
   late MockNfcDiscoveryBloc nfcDiscoveryBloc;
   late StreamController<KeyState> keyStates;
-  late StreamController<KeyFormState> keyFormStates;
+  late StreamController<KeyEditorState> keyEditorStates;
 
-  Future<void> updateKey() => keyFormCubit.update(
+  Future<void> updateKey() => keyEditorCubit.update(
     id: id,
     imagePath: image.path,
     name: 'Name',
@@ -65,11 +65,11 @@ void main() {
 
   setUp(() {
     keyCubit = MockKeyCubit();
-    keyFormCubit = MockKeyFormCubit();
+    keyEditorCubit = MockKeyFormCubit();
     imageCubit = MockImageCubit();
     nfcDiscoveryBloc = MockNfcDiscoveryBloc();
     keyStates = StreamController();
-    keyFormStates = StreamController();
+    keyEditorStates = StreamController();
 
     whenListen(
       keyCubit,
@@ -78,9 +78,9 @@ void main() {
     );
     when(() => keyCubit.load(id)).thenAnswer((_) => Future<void>.value());
     whenListen(
-      keyFormCubit,
-      keyFormStates.stream,
-      initialState: const KeyFormInitial(),
+      keyEditorCubit,
+      keyEditorStates.stream,
+      initialState: const KeyEditorInitial(),
     );
     when(updateKey).thenAnswer((_) => Future<void>.value());
     whenListen(
@@ -95,14 +95,14 @@ void main() {
     );
 
     Injector.instance
-      ..registerFactory<KeyFormCubit>(() => keyFormCubit)
+      ..registerFactory<KeyEditorCubit>(() => keyEditorCubit)
       ..registerFactory<ImageCubit>(() => imageCubit);
   });
 
   tearDown(() async {
     // A close only completes once a listener got the done event.
     unawaited(keyStates.close());
-    unawaited(keyFormStates.close());
+    unawaited(keyEditorStates.close());
     imageCache.clear();
     await Injector.instance.reset();
   });
@@ -166,7 +166,7 @@ void main() {
         () => OneFrameImageStreamCompleter(Completer<ImageInfo>().future),
       );
 
-      keyFormStates.add(KeyFormLoadOnSuccess(saved));
+      keyEditorStates.add(KeyEditorLoadOnSuccess(saved));
       await tester.pumpAndSettle();
 
       expect(find.text('home'), findsOneWidget);
@@ -179,9 +179,9 @@ void main() {
     ) async {
       await pump(tester);
 
-      keyFormStates
-        ..add(const KeyFormLoadInProgress())
-        ..add(const KeyFormLoadOnFailure());
+      keyEditorStates
+        ..add(const KeyEditorLoadInProgress())
+        ..add(const KeyEditorLoadOnFailure());
       await tester.pumpAndSettle();
 
       expect(find.byType(EditKeyPage), findsOneWidget);
@@ -193,7 +193,7 @@ void main() {
       tester,
     ) async {
       await pump(tester);
-      keyFormStates.add(const KeyFormLoadInProgress());
+      keyEditorStates.add(const KeyEditorLoadInProgress());
       await tester.pump();
 
       await tester.binding.handlePopRoute();
@@ -293,7 +293,7 @@ void main() {
       final reload = Completer<GiftKeyWithImage>();
       when(() => loadKey(id)).thenAnswer((_) => reload.future);
 
-      keyFormStates.add(KeyFormLoadOnSuccess(saved));
+      keyEditorStates.add(KeyEditorLoadOnSuccess(saved));
       await tester.pumpAndSettle();
 
       expect(find.byType(KeyPage), findsOneWidget);
@@ -318,7 +318,7 @@ void main() {
       await pumpEditPage(tester);
       when(() => loadKey(id)).thenThrow(const KeyNotFoundException());
 
-      keyFormStates.add(KeyFormLoadOnSuccess(saved));
+      keyEditorStates.add(KeyEditorLoadOnSuccess(saved));
       await tester.pumpAndSettle();
 
       expect(addedEvents(), [const NfcDiscoveryFailEvent()]);

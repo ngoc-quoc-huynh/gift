@@ -5,7 +5,7 @@ import 'package:gift_keys/domain/models/gift_key.dart';
 import 'package:gift_keys/domain/models/gift_key_with_image.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/key/key_cubit.dart';
-import 'package:gift_keys/ui/blocs/key_form/key_form_cubit.dart';
+import 'package:gift_keys/ui/blocs/key_editor/key_editor_cubit.dart';
 import 'package:gift_keys/ui/blocs/nfc_discovery/nfc_discovery_bloc.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/pages/key/key_back_button.dart';
@@ -28,19 +28,19 @@ class const KeyPage({
   Widget build(BuildContext context) {
     final giftKey = keyWithImage.giftKey;
 
-    return BlocProvider<KeyFormCubit>(
-      create: (_) => Injector.instance<KeyFormCubit>(),
+    return BlocProvider<KeyEditorCubit>(
+      create: (_) => Injector.instance<KeyEditorCubit>(),
       child: MultiBlocListener(
         listeners: [
-          BlocListener<KeyFormCubit, KeyFormState>(
+          BlocListener<KeyEditorCubit, KeyEditorState>(
             listener: _onKeyFormStateChanged,
           ),
           BlocListener<NfcDiscoveryBloc, NfcDiscoveryState>(
             listener: _onNfcDiscoveryStateChanged,
           ),
         ],
-        child: BlocSelector<KeyFormCubit, KeyFormState, bool>(
-          selector: (state) => state is KeyFormLoadInProgress,
+        child: BlocSelector<KeyEditorCubit, KeyEditorState, bool>(
+          selector: (state) => state is KeyEditorLoadInProgress,
           builder: (context, isDeleting) => PopScope(
             canPop: !isDeleting,
             child: Scaffold(
@@ -65,18 +65,18 @@ class const KeyPage({
     );
   }
 
-  void _onKeyFormStateChanged(BuildContext context, KeyFormState state) {
+  void _onKeyFormStateChanged(BuildContext context, KeyEditorState state) {
     switch (state) {
-      case KeyFormLoadOnFailure():
+      case KeyEditorLoadOnFailure():
         CustomSnackBar.showError(context, context.t.general.error);
         context.read<NfcDiscoveryBloc>().add(const NfcDiscoveryResumeEvent());
-      case KeyFormDeleteOnSuccess():
+      case KeyEditorDeleteOnSuccess():
         unawaited(FileImage(keyWithImage.image).evict());
         CustomSnackBar.showSuccess(context, context.t.pages.key.deleteSuccess);
         context.pop();
-      case KeyFormInitial() ||
-          KeyFormLoadInProgress() ||
-          KeyFormLoadOnSuccess():
+      case KeyEditorInitial() ||
+          KeyEditorLoadInProgress() ||
+          KeyEditorLoadOnSuccess():
         break;
     }
   }
