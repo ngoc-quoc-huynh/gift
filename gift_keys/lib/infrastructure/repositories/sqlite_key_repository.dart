@@ -1,6 +1,6 @@
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
-import 'package:gift_keys/domain/models/gift_key.dart' as domain;
-import 'package:gift_keys/domain/models/gift_key_meta.dart' as domain;
+import 'package:gift_keys/domain/models/gift_key.dart';
+import 'package:gift_keys/domain/models/gift_key_meta.dart';
 import 'package:gift_keys/domain/repositories/key_repository.dart';
 import 'package:gift_keys/domain/repositories/logger_repository.dart';
 import 'package:gift_keys/infrastructure/dtos/gift_key_dto.dart';
@@ -26,7 +26,7 @@ final class const SqliteKeyRepository(
   }
 
   @override
-  Stream<List<domain.GiftKeyMeta>> watchKeyMetas() => _db
+  Stream<List<GiftKeyMeta>> watchKeyMetas() => _db
       .watch('''
 SELECT id,
        name,
@@ -51,7 +51,7 @@ FROM $_tableName;
       );
 
   @override
-  Future<domain.GiftKey> loadKey(int id) async {
+  Future<GiftKey> loadKey(int id) async {
     try {
       final json = await _db.getOptional(
         '''
@@ -82,7 +82,7 @@ WHERE id = ?;
   }
 
   @override
-  Future<domain.GiftKeyMeta> saveKey({
+  Future<GiftKeyMeta> saveKey({
     required String name,
     required DateTime birthday,
     required String aid,
@@ -118,7 +118,7 @@ RETURNING
   }
 
   @override
-  Future<domain.GiftKeyMeta> updateKey(domain.GiftKey key) async {
+  Future<GiftKeyMeta> updateKey(GiftKey key) async {
     try {
       final result = await _db.execute(
         '''

@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:gift_keys/domain/models/gift_key_meta.dart' as domain;
+import 'package:gift_keys/domain/models/gift_key_meta.dart';
 
 final class const GiftKeyMetaDto({
   required final int id,
@@ -27,8 +27,7 @@ final class const GiftKeyMetaDto({
       DateTime.tryParse(birthday) ??
       (throw const FormatException('Invalid birthday for GiftKeyMetaDto.'));
 
-  domain.GiftKeyMeta toDomain() =>
-      domain.GiftKeyMeta(id: id, name: name, birthday: birthday);
+  GiftKeyMeta toDomain() => GiftKeyMeta(id: id, name: name, birthday: birthday);
 
   @override
   List<Object?> get props => [id, name, birthday];

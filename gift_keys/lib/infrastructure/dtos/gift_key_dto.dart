@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:gift_keys/domain/models/gift_key.dart' as domain;
+import 'package:gift_keys/domain/models/gift_key.dart';
 
 final class const GiftKeyDto({
   required final int id,
@@ -31,7 +31,7 @@ final class const GiftKeyDto({
       DateTime.tryParse(birthday) ??
       (throw const FormatException('Invalid birthday for GiftKeyDto.'));
 
-  domain.GiftKey toDomain() => domain.GiftKey(
+  GiftKey toDomain() => GiftKey(
     id: id,
     name: name,
     birthday: birthday,

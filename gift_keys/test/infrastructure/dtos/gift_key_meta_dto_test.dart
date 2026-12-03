@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_keys/domain/models/gift_key_meta.dart' as domain;
+import 'package:gift_keys/domain/models/gift_key_meta.dart';
 import 'package:gift_keys/infrastructure/dtos/gift_key_meta_dto.dart';
 
 void main() {
@@ -69,7 +69,7 @@ void main() {
       'keeps every field.',
       () => expect(
         dto.toDomain(),
-        domain.GiftKeyMeta(id: 1, name: 'Name', birthday: DateTime(2025)),
+        GiftKeyMeta(id: 1, name: 'Name', birthday: DateTime(2025)),
       ),
     );
   });
