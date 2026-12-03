@@ -69,6 +69,7 @@ final class FileImageRepository({
         _loggerRepository.logWarning('Compressing produced no image.');
         throw const ImagePickException();
       }
+      await _deleteOtherCompressedImages(compressedImage.path);
       _loggerRepository.logInfo('Compressed image: ${compressedImage.path}');
 
       return _fileSystem.file(compressedImage.path);
@@ -104,17 +105,15 @@ final class FileImageRepository({
     }
   }
 
-  @override
-  Future<void> deleteCompressedImage(String path) async {
-    if (!isWithin(_compressedDir.path, path)) return;
-
+  /// Only the latest pick can still be saved, so earlier picks go.
+  Future<void> _deleteOtherCompressedImages(String keptPath) async {
     try {
-      // A saved image was moved away.
-      if (_fileSystem.typeSync(path) == .notFound) return;
-      await _fileSystem.file(path).delete();
+      await for (final entity in _compressedDir.list()) {
+        if (!equals(entity.path, keptPath)) await entity.delete();
+      }
     } on FileSystemException catch (e) {
       _loggerRepository.logWarning(
-        'Could not delete compressed image: ${e.message}',
+        'Could not delete earlier compressed images: ${e.message}',
       );
     }
   }

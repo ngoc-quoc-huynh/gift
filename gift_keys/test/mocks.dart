@@ -12,7 +12,6 @@ import 'package:gift_keys/domain/use_cases/check_nfc_enabled_use_case.dart';
 import 'package:gift_keys/domain/use_cases/clear_cache_use_case.dart';
 import 'package:gift_keys/domain/use_cases/connect_gift_key_use_case.dart';
 import 'package:gift_keys/domain/use_cases/delete_key_use_case.dart';
-import 'package:gift_keys/domain/use_cases/discard_picked_image_use_case.dart';
 import 'package:gift_keys/domain/use_cases/load_app_version_use_case.dart';
 import 'package:gift_keys/domain/use_cases/load_key_use_case.dart';
 import 'package:gift_keys/domain/use_cases/open_uri_use_case.dart';
@@ -136,10 +135,6 @@ final class MockLoadAppVersionUseCase()
 final class MockOpenUriUseCase() extends Mock implements OpenUriUseCase;
 
 final class MockPickImageUseCase() extends Mock implements PickImageUseCase;
-
-final class MockDiscardPickedImageUseCase()
-    extends Mock
-    implements DiscardPickedImageUseCase;
 
 final class MockImageCubit()
     extends MockCubit<ImageState>

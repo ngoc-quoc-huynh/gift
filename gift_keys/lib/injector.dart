@@ -11,7 +11,6 @@ import 'package:gift_keys/domain/use_cases/check_nfc_enabled_use_case.dart';
 import 'package:gift_keys/domain/use_cases/clear_cache_use_case.dart';
 import 'package:gift_keys/domain/use_cases/connect_gift_key_use_case.dart';
 import 'package:gift_keys/domain/use_cases/delete_key_use_case.dart';
-import 'package:gift_keys/domain/use_cases/discard_picked_image_use_case.dart';
 import 'package:gift_keys/domain/use_cases/load_app_version_use_case.dart';
 import 'package:gift_keys/domain/use_cases/load_key_use_case.dart';
 import 'package:gift_keys/domain/use_cases/open_uri_use_case.dart';
@@ -112,7 +111,6 @@ final class const Injector._() {
     ..registerFactory(() => LoadKeyUseCase(instance(), instance()))
     ..registerFactory(() => OpenUriUseCase(instance()))
     ..registerFactory(() => PickImageUseCase(instance()))
-    ..registerFactory(() => DiscardPickedImageUseCase(instance()))
     ..registerFactory(() => ResetKeysUseCase(instance(), instance()))
     ..registerFactory(() => UpdateKeyUseCase(instance(), instance()))
     ..registerFactory(() => WatchKeyMetasUseCase(instance(), instance()))
@@ -120,7 +118,7 @@ final class const Injector._() {
 
   static void _registerBlocs() => instance
     ..registerFactory(() => AppVersionCubit(instance()))
-    ..registerFactory(() => ImageCubit(instance(), instance()))
+    ..registerFactory(() => ImageCubit(instance()))
     ..registerFactory(() => KeyCubit(instance()))
     ..registerFactory(() => KeyEditorCubit(instance(), instance(), instance()))
     ..registerFactory(() => KeyMetasCubit(instance()))

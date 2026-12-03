@@ -14,14 +14,11 @@ void main() {
   final fileSystem = MemoryFileSystem();
   final picked = fileSystem.file('picked.png');
 
-  setUp(() {
-    when(
+  setUp(
+    () => when(
       () => imageRepository.deleteTempImage(any()),
-    ).thenAnswer((_) => Future<void>.value());
-    when(
-      () => imageRepository.deleteCompressedImage(any()),
-    ).thenAnswer((_) => Future<void>.value());
-  });
+    ).thenAnswer((_) => Future<void>.value()),
+  );
 
   tearDown(() => reset(imageRepository));
 
@@ -38,27 +35,6 @@ void main() {
 
     expect(await useCase(minSide: minSide), compressed);
     verify(() => imageRepository.deleteTempImage(picked.path)).called(1);
-    verifyNever(() => imageRepository.deleteCompressedImage(any()));
-  });
-
-  // ignore: missing-test-assertion, verify is sufficient.
-  test('deletes only the image it replaces.', () async {
-    final earlier = fileSystem.file('earlier.webp');
-    whenPick().thenAnswer((_) async => picked);
-    whenCompress().thenAnswer((_) async => fileSystem.file('compressed.webp'));
-
-    await useCase(minSide: minSide, replacing: earlier);
-
-    verify(() => imageRepository.deleteCompressedImage(earlier.path)).called(1);
-  });
-
-  // ignore: missing-test-assertion, verify is sufficient.
-  test('keeps the replaced image when nothing is picked.', () async {
-    whenPick().thenAnswer((_) async => null);
-
-    await useCase(minSide: minSide, replacing: fileSystem.file('earlier.webp'));
-
-    verifyNever(() => imageRepository.deleteCompressedImage(any()));
   });
 
   test(
@@ -72,7 +48,6 @@ void main() {
         throwsA(const ImagePickException()),
       );
       verify(() => imageRepository.deleteTempImage(picked.path)).called(1);
-      verifyNever(() => imageRepository.deleteCompressedImage(any()));
     },
   );
 

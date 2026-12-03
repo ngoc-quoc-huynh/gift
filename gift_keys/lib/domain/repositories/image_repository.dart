@@ -8,7 +8,7 @@ abstract interface class ImageRepository {
   Future<File?> pickImageFromGallery();
 
   /// Returns the image at [path] scaled down so its shorter side is [minSide].
-  /// A smaller image keeps its size.
+  /// A smaller image keeps its size. Deletes the images compressed before.
   ///
   /// Throws [ImagePickException] if compressing fails or produces no image.
   Future<File> compressImage(String path, {required int minSide});
@@ -16,10 +16,6 @@ abstract interface class ImageRepository {
   /// Deletes the temporary image at [path]. Failures are logged, not thrown,
   /// since a leftover file only costs cache space.
   Future<void> deleteTempImage(String path);
-
-  /// Deletes the compressed image at [path], if it is one. A saved image is
-  /// kept. Failures are logged, not thrown, like [deleteTempImage].
-  Future<void> deleteCompressedImage(String path);
 
   /// Moves the image at [sourcePath] to the file of [id]. Does nothing if it is
   /// already there.
