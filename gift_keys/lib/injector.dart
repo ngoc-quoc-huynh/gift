@@ -49,7 +49,7 @@ final class const Injector._() {
   /// Registers the logger first, so startup errors can be logged.
   static void setupLogger() => instance.registerLazySingleton<LoggerRepository>(
     () => ConsoleLoggerRepository(
-      Logger(printer: PrettyPrinter(stackTraceBeginIndex: 2, methodCount: 4)),
+      Logger(printer: PrettyPrinter(stackTraceBeginIndex: 1, methodCount: 4)),
     ),
   );
 
