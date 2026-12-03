@@ -10,19 +10,15 @@ class const SettingsLanguageDialog({
   required final LanguageOption initialValue,
   super.key,
 }) extends StatelessWidget {
-  static Future<void> show(
-    BuildContext context,
-    LanguageOption currentOption,
-  ) async {
+  static Future<void> show(BuildContext context) async {
+    final cubit = context.read<LanguageOptionHydratedValueCubit>();
     final option = await showDialog<LanguageOption>(
       context: context,
       useRootNavigator: false,
-      builder: (_) => SettingsLanguageDialog(initialValue: currentOption),
+      builder: (_) => SettingsLanguageDialog(initialValue: cubit.state),
     );
 
-    if (context.mounted && option != null) {
-      context.read<LanguageOptionHydratedValueCubit>().update(option);
-    }
+    if (option != null) cubit.update(option);
   }
 
   @override

@@ -9,19 +9,15 @@ class const SettingsDesignDialog({
   required final ThemeMode initialValue,
   super.key,
 }) extends StatelessWidget {
-  static Future<void> show(
-    BuildContext context,
-    ThemeMode currentThemeMode,
-  ) async {
+  static Future<void> show(BuildContext context) async {
+    final cubit = context.read<ThemeModeHydratedValueCubit>();
     final themeMode = await showDialog<ThemeMode>(
       context: context,
       useRootNavigator: false,
-      builder: (_) => SettingsDesignDialog(initialValue: currentThemeMode),
+      builder: (_) => SettingsDesignDialog(initialValue: cubit.state),
     );
 
-    if (context.mounted && themeMode != null) {
-      context.read<ThemeModeHydratedValueCubit>().update(themeMode);
-    }
+    if (themeMode != null) cubit.update(themeMode);
   }
 
   @override

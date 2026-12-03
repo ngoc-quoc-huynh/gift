@@ -26,12 +26,13 @@ void main() {
   tearDown(() => reset(cubit));
 
   Future<void> showDialog(WidgetTester tester, LanguageOption current) async {
+    when(() => cubit.state).thenReturn(current);
     await tester.pumpWidget(
       TranslationProvider(
         child: BlocProvider<LanguageOptionHydratedValueCubit>.value(
           value: cubit,
-          child: TestGoRouter(
-            onReady: (context) => SettingsLanguageDialog.show(context, current),
+          child: const TestGoRouter(
+            onReady: SettingsLanguageDialog.show,
           ),
         ),
       ),

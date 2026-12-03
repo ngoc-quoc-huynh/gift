@@ -26,12 +26,13 @@ void main() {
   tearDown(() => reset(cubit));
 
   Future<void> showDialog(WidgetTester tester, ThemeMode current) async {
+    when(() => cubit.state).thenReturn(current);
     await tester.pumpWidget(
       TranslationProvider(
         child: BlocProvider<ThemeModeHydratedValueCubit>.value(
           value: cubit,
-          child: TestGoRouter(
-            onReady: (context) => SettingsDesignDialog.show(context, current),
+          child: const TestGoRouter(
+            onReady: SettingsDesignDialog.show,
           ),
         ),
       ),

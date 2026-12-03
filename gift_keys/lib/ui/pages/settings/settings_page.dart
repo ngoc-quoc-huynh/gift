@@ -113,20 +113,14 @@ class const _SettingsView() extends StatelessWidget {
                     icon: Icons.brightness_6_rounded,
                     title: translations.design,
                     onTap: () => unawaited(
-                      SettingsDesignDialog.show(
-                        context,
-                        context.read<ThemeModeHydratedValueCubit>().state,
-                      ),
+                      SettingsDesignDialog.show(context),
                     ),
                   ),
                   SettingsItem(
                     icon: Icons.flag_outlined,
                     title: translations.language,
                     onTap: () => unawaited(
-                      SettingsLanguageDialog.show(
-                        context,
-                        context.read<LanguageOptionHydratedValueCubit>().state,
-                      ),
+                      SettingsLanguageDialog.show(context),
                     ),
                   ),
                 ],
