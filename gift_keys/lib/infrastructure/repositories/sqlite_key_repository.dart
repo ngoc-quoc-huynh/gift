@@ -15,9 +15,7 @@ final class const SqliteKeyRepository(
   Future<SqliteKeyRepository> initialize() async {
     try {
       await _db.initialize();
-      final migrations = SqliteMigrations()
-        ..createDatabase = _createDatabaseMigration
-        ..add(_createDatabaseMigration);
+      final migrations = SqliteMigrations()..add(_createDatabaseMigration);
       await migrations.migrate(_db);
     } on SqliteException catch (e, stackTrace) {
       _fail('Failed to initialize the database.', e, stackTrace);
