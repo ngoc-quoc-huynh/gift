@@ -24,9 +24,9 @@ class const SettingsResetDialog({super.key}) extends StatelessWidget {
     return CustomDialog.alert(
       title: context.t.pages.settings.dialogs.reset.title,
       content: Text(context.t.pages.settings.dialogs.reset.content),
-      actions: [
-        const .cancel(),
-        .confirm(result: () => true),
+      actions: const [
+        .cancel(),
+        .confirm(result: true),
       ],
     );
   }

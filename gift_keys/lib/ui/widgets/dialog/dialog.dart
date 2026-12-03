@@ -20,7 +20,7 @@ sealed class const CustomDialog({super.key}) extends StatelessWidget {
     Key? key,
   }) = _Normal;
 
-  static CustomDialog radio<T extends Object>({
+  static Widget radio<T extends Object>({
     required String title,
     required T initialValue,
     required List<RadioDialogOption<T>> options,
@@ -102,25 +102,12 @@ final class const _Radio<T extends Object>({
   required final T initialValue,
   required final List<RadioDialogOption<T>> options,
   super.key,
-}) extends CustomDialog {
-  @override
-  Widget build(BuildContext context) => _RadioBody<T>(
-    title: title,
-    initialValue: initialValue,
-    options: options,
-  );
-}
-
-class const _RadioBody<T extends Object>({
-  required final String title,
-  required final T initialValue,
-  required final List<RadioDialogOption<T>> options,
 }) extends StatefulWidget {
   @override
-  State<_RadioBody<T>> createState() => _RadioBodyState<T>();
+  State<_Radio<T>> createState() => _RadioState<T>();
 }
 
-class _RadioBodyState<T extends Object>() extends State<_RadioBody<T>> {
+class _RadioState<T extends Object>() extends State<_Radio<T>> {
   late T _selected = widget.initialValue;
 
   @override
@@ -141,7 +128,7 @@ class _RadioBodyState<T extends Object>() extends State<_RadioBody<T>> {
       ),
       actions: [
         const AlertDialogAction.cancel(),
-        AlertDialogAction.confirm(result: () => _selected),
+        AlertDialogAction.confirm(result: _selected),
       ],
     );
   }

@@ -24,9 +24,9 @@ class const SettingsCacheDialog({super.key}) extends StatelessWidget {
     return CustomDialog.alert(
       title: context.t.pages.settings.dialogs.cache.title,
       content: Text(context.t.pages.settings.dialogs.cache.content),
-      actions: [
-        const .cancel(),
-        .confirm(result: () => true),
+      actions: const [
+        .cancel(),
+        .confirm(result: true),
       ],
     );
   }

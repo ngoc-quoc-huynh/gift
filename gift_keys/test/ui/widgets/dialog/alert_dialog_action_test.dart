@@ -45,7 +45,7 @@ void main() {
     testWidgets('closes the dialog with the result.', (tester) async {
       final result = await tapAction(
         tester,
-        AlertDialogAction.confirm(result: () => 'picked'),
+        const AlertDialogAction.confirm(result: 'picked'),
       );
 
       expect(find.byType(Dialog), findsNothing);

@@ -31,9 +31,9 @@ class const KeyDeleteDialog({super.key}) extends StatelessWidget {
     return CustomDialog.alert(
       title: context.t.pages.key.deleteDialog.title,
       content: Text(context.t.pages.key.deleteDialog.content),
-      actions: [
-        const .cancel(),
-        .confirm(result: () => true),
+      actions: const [
+        .cancel(),
+        .confirm(result: true),
       ],
     );
   }
