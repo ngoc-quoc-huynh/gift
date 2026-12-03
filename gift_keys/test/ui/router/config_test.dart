@@ -7,6 +7,8 @@ import 'package:gift_keys/ui/blocs/key_metas/key_metas_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/pages/error/error_page.dart';
 import 'package:gift_keys/ui/pages/key/key_page_builder.dart';
+import 'package:gift_keys/ui/pages/key_metas/key_metas_page.dart';
+import 'package:gift_keys/ui/pages/key_metas/key_metas_provider.dart';
 import 'package:gift_keys/ui/router/config.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -57,7 +59,7 @@ void main() {
     expect(methods, contains('SystemNavigator.pop'));
   });
 
-  testWidgets('shows the key page for a numeric id.', (tester) async {
+  void registerKeyMetasCubit() {
     final keyMetasCubit = MockKeyMetasCubit();
     whenListen(
       keyMetasCubit,
@@ -65,6 +67,26 @@ void main() {
       initialState: const KeyMetasLoadInProgress(),
     );
     when(keyMetasCubit.watch).thenAnswer((_) => Future<void>.value());
+    Injector.instance.registerFactory<KeyMetasCubit>(() => keyMetasCubit);
+    addTearDown(Injector.instance.reset);
+  }
+
+  testWidgets('provides the key list on the keys page.', (tester) async {
+    registerKeyMetasCubit();
+
+    await pumpLocation(tester, '/keys');
+
+    expect(
+      find.descendant(
+        of: find.byType(KeyMetasProvider),
+        matching: find.byType(KeyMetasPage),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('shows the key page for a numeric id.', (tester) async {
+    registerKeyMetasCubit();
     final keyCubit = MockKeyCubit();
     whenListen(
       keyCubit,
@@ -72,10 +94,7 @@ void main() {
       initialState: const KeyLoadInProgress(),
     );
     when(() => keyCubit.load(1)).thenAnswer((_) => Future<void>.value());
-    Injector.instance
-      ..registerFactory<KeyMetasCubit>(() => keyMetasCubit)
-      ..registerFactory<KeyCubit>(() => keyCubit);
-    addTearDown(Injector.instance.reset);
+    Injector.instance.registerFactory<KeyCubit>(() => keyCubit);
 
     await pumpLocation(tester, '/keys/1');
 
