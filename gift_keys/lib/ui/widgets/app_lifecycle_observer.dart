@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 class const AppLifecycleObserver({
   required final Widget child,
-  final VoidCallback? onResume,
+  required final VoidCallback onResume,
   super.key,
 }) extends StatefulWidget {
   @override
@@ -17,7 +17,7 @@ class _AppLifecycleObserverState() extends State<AppLifecycleObserver> {
     super.initState();
     // Calls the current widget's callback, so a rebuild with a new one counts.
     _listener = AppLifecycleListener(
-      onResume: () => widget.onResume?.call(),
+      onResume: () => widget.onResume(),
     );
   }
 
