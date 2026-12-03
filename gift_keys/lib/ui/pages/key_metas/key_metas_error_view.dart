@@ -1,7 +1,7 @@
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/pages/key_metas/key_metas_settings_button.dart';
 import 'package:gift_keys/ui/resources/sizes.dart';
-import 'package:gift_keys/ui/utils/build_context_extension.dart';
+import 'package:gift_keys/ui/widgets/error_text.dart';
 import 'package:material_ui/material_ui.dart';
 
 class const KeyMetasErrorView({super.key}) extends StatelessWidget {
@@ -15,13 +15,7 @@ class const KeyMetasErrorView({super.key}) extends StatelessWidget {
               horizontal: Sizes.horizontalPadding,
               vertical: Sizes.verticalPadding,
             ),
-            child: Center(
-              child: Text(
-                context.t.pages.keys.error.load,
-                textAlign: .center,
-                style: context.textTheme.bodyLarge,
-              ),
-            ),
+            child: ErrorText(text: context.t.pages.keys.error.load),
           ),
           const KeyMetasSettingsButton(),
         ],
