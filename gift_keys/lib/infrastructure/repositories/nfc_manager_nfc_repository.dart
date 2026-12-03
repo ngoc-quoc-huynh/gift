@@ -46,11 +46,17 @@ final class const NfcManagerNfcRepository(
     EventSink<void> sink,
   ) {
     switch (error) {
-      // Discovery keeps running after these per-tag errors. An unknown error
-      // can also mean discovery could not start; the stream then closes.
-      case TagConnectionException() ||
-          IsoDepNotSupportedException() ||
-          NfcUnknownException():
+      // Discovery keeps running after these per-tag errors.
+      case TagConnectionException():
+        _loggerRepository.logError(
+          'Connecting to the NFC tag failed.',
+          error: error,
+          stackTrace: stackTrace,
+        );
+        sink.addError(const NfcConnectionException(), stackTrace);
+      // An unknown error can also mean discovery could not start; the stream
+      // then closes.
+      case IsoDepNotSupportedException() || NfcUnknownException():
         _loggerRepository.logError(
           'NFC reader reported an error.',
           error: error,

@@ -59,6 +59,8 @@ class NfcDiscoveryBloc(
         _generation++;
         await _cancelSub();
         emit(const NfcDiscoveryLoadOnFailure());
+      case NfcDiscoveryInterruptEvent():
+        if (_wantsTags) emit(const NfcDiscoveryConnectInterrupted());
     }
   }
 
@@ -80,11 +82,15 @@ class NfcDiscoveryBloc(
   }
 
   void _onWatchNfcTagsError(Object error, StackTrace stackTrace) {
-    if (error is! NfcUnavailableException) {
-      Error.throwWithStackTrace(error, stackTrace);
+    switch (error) {
+      case NfcConnectionException():
+        add(const NfcDiscoveryInterruptEvent());
+      case NfcUnavailableException():
+        add(const NfcDiscoveryFailEvent());
+      default:
+        add(const NfcDiscoveryFailEvent());
+        Error.throwWithStackTrace(error, stackTrace);
     }
-
-    add(const NfcDiscoveryFailEvent());
   }
 
   Future<void> _onNfcDiscoverySendCommandEvent(

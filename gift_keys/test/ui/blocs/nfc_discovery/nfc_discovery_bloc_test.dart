@@ -112,7 +112,22 @@ void main() {
       ],
     );
 
-    test('rethrows unexpected stream errors.', () async {
+    blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
+      'emits NfcDiscoveryConnectInterrupted and keeps listening when a tag is '
+      'lost while connecting.',
+      build: build,
+      act: (bloc) async {
+        initialize(bloc);
+        await pumpEventQueue();
+        tags().addError(const NfcConnectionException());
+        await pumpEventQueue();
+        expect(tags().hasListener, isTrue);
+      },
+      skip: 2,
+      expect: () => const [NfcDiscoveryConnectInterrupted()],
+    );
+
+    test('emits a failure and rethrows unexpected stream errors.', () async {
       final errors = <Object>[];
       late NfcDiscoveryBloc bloc;
 
@@ -129,7 +144,8 @@ void main() {
       );
 
       expect(errors, [isA<StateError>()]);
-      expect(bloc.state, const NfcDiscoveryConnectInProgress());
+      expect(bloc.state, const NfcDiscoveryLoadOnFailure());
+      expect(tags().hasListener, isFalse);
     });
 
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(

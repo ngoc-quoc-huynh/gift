@@ -75,9 +75,8 @@ void main() {
       expect(messages, [isNot(contains('tag1')), isNot(contains('tag2'))]);
     });
 
-    test('logs and skips per-tag errors.', () async {
+    test('logs and skips unsupported tags and reader errors.', () async {
       final controller = StreamController<String>()
-        ..addError(const TagConnectionException())
         ..addError(const IsoDepNotSupportedException())
         // The plugin also reports other per-tag reader errors this way.
         ..addError(const NfcUnknownException(code: 'NFC_ERROR'))
@@ -89,8 +88,30 @@ void main() {
         repository.watchTags(),
         emitsInOrder([null, emitsDone]),
       );
-      verifyErrorLogged(isA<NfcException>()).called(3);
+      verifyErrorLogged(isA<NfcException>()).called(2);
     });
+
+    test(
+      'emits NfcConnectionException and keeps listening when a tag is lost '
+      'while connecting.',
+      () async {
+        final controller = StreamController<String>()
+          ..addError(const TagConnectionException())
+          ..add('tag1');
+        unawaited(controller.close());
+        when(nfcManager.startDiscovery).thenAnswer((_) => controller.stream);
+
+        await expectLater(
+          repository.watchTags(),
+          emitsInOrder([
+            emitsError(const NfcConnectionException()),
+            null,
+            emitsDone,
+          ]),
+        );
+        verifyErrorLogged(equals(const TagConnectionException())).called(1);
+      },
+    );
 
     test(
       'emits NfcUnavailableException when discovery cannot start.',

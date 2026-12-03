@@ -18,3 +18,6 @@ final class const NfcDiscoveryPauseEvent() extends _NfcDiscoveryLifecycleEvent;
 final class const NfcDiscoveryResumeEvent() extends _NfcDiscoveryLifecycleEvent;
 
 final class const NfcDiscoveryFailEvent() extends _NfcDiscoveryLifecycleEvent;
+
+final class const NfcDiscoveryInterruptEvent()
+    extends _NfcDiscoveryLifecycleEvent;
