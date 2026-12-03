@@ -10,6 +10,11 @@ class const RiveKey({super.key}) extends StatefulWidget {
 }
 
 class _RiveKeyState() extends State<RiveKey> {
+  // Without the native library, loading throws an Error that
+  // RiveWidgetBuilder does not catch.
+  final _fileLoader = RiveNative.isInitialized
+      ? FileLoader.fromAsset(Assets.key, riveFactory: .rive)
+      : null;
   BooleanInput? _isCorrect;
   BooleanInput? _isWrong;
 
@@ -17,6 +22,7 @@ class _RiveKeyState() extends State<RiveKey> {
   void dispose() {
     _isCorrect?.dispose();
     _isWrong?.dispose();
+    _fileLoader?.dispose();
     super.dispose();
   }
 
@@ -24,12 +30,10 @@ class _RiveKeyState() extends State<RiveKey> {
   Widget build(BuildContext context) {
     return BlocListener<NfcDiscoveryBloc, NfcDiscoveryState>(
       listener: _onNfcDiscoveryStateChanged,
-      // Without the native library, loading throws an Error that
-      // RiveWidgetBuilder does not catch.
-      child: switch (RiveNative.isInitialized) {
-        false => const SizedBox.shrink(),
-        true => RiveWidgetBuilder(
-          fileLoader: .fromAsset(Assets.key, riveFactory: .rive),
+      child: switch (_fileLoader) {
+        null => const SizedBox.shrink(),
+        final fileLoader => RiveWidgetBuilder(
+          fileLoader: fileLoader,
           onLoaded: _onLoaded,
           builder: (context, state) => switch (state) {
             RiveLoaded(:final controller) => RiveWidget(controller: controller),
