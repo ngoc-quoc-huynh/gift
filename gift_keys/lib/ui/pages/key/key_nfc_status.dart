@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/nfc_status/nfc_status_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
+import 'package:gift_keys/ui/utils/build_context_extension.dart';
+import 'package:gift_keys/ui/utils/theme_data_extension.dart';
 import 'package:gift_keys/ui/widgets/app_lifecycle_observer.dart';
 import 'package:gift_keys/ui/widgets/snack_bar.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,8 +32,8 @@ class const KeyNfcStatus({super.key}) extends StatelessWidget {
                 icon: Icon(
                   Icons.nfc,
                   color: switch (isEnabled) {
-                    false => Colors.red,
-                    true => Colors.green,
+                    false => context.colorScheme.error,
+                    true => context.theme.customColors.success,
                   },
                 ),
               ),
@@ -39,7 +41,7 @@ class const KeyNfcStatus({super.key}) extends StatelessWidget {
                 tooltip: context.t.pages.key.nfcStatus,
                 onPressed: () =>
                     CustomSnackBar.showError(context, context.t.general.error),
-                icon: const Icon(Icons.nfc, color: Colors.red),
+                icon: Icon(Icons.nfc, color: context.colorScheme.error),
               ),
             },
           ),
