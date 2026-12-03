@@ -173,6 +173,26 @@ void main() {
     );
 
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
+      'ignores unchanged credentials and keeps the exchange running.',
+      build: build,
+      act: (bloc) async {
+        final result = Completer<bool>();
+        when(connect).thenAnswer((_) => result.future);
+        await discoverTag(bloc);
+        await pumpEventQueue();
+        initialize(bloc);
+        await pumpEventQueue();
+        result.complete(true);
+      },
+      expect: () => const [
+        NfcDiscoveryLoadInProgress(),
+        NfcDiscoveryConnectInProgress(),
+        NfcDiscoveryConnectOnSuccess(),
+      ],
+      verify: (_) => verify(watchNfcTags.call).called(1),
+    );
+
+    blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
       'keeps one listener when the key changes quickly.',
       build: build,
       act: (bloc) async {

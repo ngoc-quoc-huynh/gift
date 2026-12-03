@@ -41,8 +41,10 @@ class NfcDiscoveryBloc(
   ) async {
     switch (event) {
       case NfcDiscoveryInitializeEvent(:final aid, :final password):
+        final credentials = (aid: aid, password: password);
+        if (credentials == _credentials) return;
         _generation++;
-        _credentials = (aid: aid, password: password);
+        _credentials = credentials;
         emit(const NfcDiscoveryLoadInProgress());
         await _cancelSub();
         emit(const NfcDiscoveryConnectInProgress());

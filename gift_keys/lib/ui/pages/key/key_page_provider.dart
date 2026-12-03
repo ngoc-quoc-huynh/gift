@@ -29,65 +29,32 @@ class const KeyPageProvider({
           create: (_) => Injector.instance<NfcDiscoveryBloc>(),
         ),
       ],
-      child: _NfcDiscoveryListener(child: child),
+      child: BlocListener<KeyCubit, KeyState>(
+        listener: _onKeyStateChanged,
+        child: child,
+      ),
     );
   }
-}
 
-/// Drives discovery from the key. One listener adds the events, so a reload
-/// initializes changed credentials before it resumes.
-class const _NfcDiscoveryListener({required final Widget child})
-    extends StatefulWidget {
-  @override
-  State<_NfcDiscoveryListener> createState() => _NfcDiscoveryListenerState();
-}
-
-class _NfcDiscoveryListenerState() extends State<_NfcDiscoveryListener> {
-  late KeyState _previous;
-
-  @override
-  void initState() {
-    super.initState();
-    _previous = context.read<KeyCubit>().state;
-  }
-
-  @override
-  Widget build(BuildContext context) => BlocListener<KeyCubit, KeyState>(
-    listener: _onKeyStateChanged,
-    child: widget.child,
-  );
-
+  /// Initialize restarts discovery only for changed credentials, so every load
+  /// also sends resume, which ends a pause from the edit page.
   void _onKeyStateChanged(BuildContext context, KeyState state) {
-    final previous = _previous;
-    _previous = state;
     final nfcDiscoveryBloc = context.read<NfcDiscoveryBloc>();
 
-    final credentials = _credentials(state);
-    if (credentials != null && credentials != _credentials(previous)) {
-      nfcDiscoveryBloc.add(
-        NfcDiscoveryInitializeEvent(
-          aid: credentials.aid,
-          password: credentials.password,
-        ),
-      );
-    }
-    // Only the edit page reloads, and it pauses discovery first.
-    if (previous is KeyReloadInProgress) {
-      nfcDiscoveryBloc.add(
-        state is KeyLoadOnSuccess
-            ? const NfcDiscoveryResumeEvent()
-            : const NfcDiscoveryFailEvent(),
-      );
+    switch (state) {
+      case KeyLoadOnSuccess(:final keyWithImage):
+        nfcDiscoveryBloc
+          ..add(
+            NfcDiscoveryInitializeEvent(
+              aid: keyWithImage.giftKey.aid,
+              password: keyWithImage.giftKey.password,
+            ),
+          )
+          ..add(const NfcDiscoveryResumeEvent());
+      case KeyLoadOnFailure():
+        nfcDiscoveryBloc.add(const NfcDiscoveryFailEvent());
+      case KeyLoadInProgress() || KeyReloadInProgress():
+        break;
     }
   }
-
-  static ({String aid, String password})? _credentials(KeyState state) =>
-      switch (state) {
-        KeyLoadOnSuccess(:final keyWithImage) ||
-        KeyReloadInProgress(:final keyWithImage) => (
-          aid: keyWithImage.giftKey.aid,
-          password: keyWithImage.giftKey.password,
-        ),
-        KeyLoadInProgress() || KeyLoadOnFailure() => null,
-      };
 }

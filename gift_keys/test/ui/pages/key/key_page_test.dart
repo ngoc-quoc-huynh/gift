@@ -111,14 +111,13 @@ void main() {
   ).captured.cast<NfcDiscoveryEvent>();
 
   KeyLoadOnSuccess loaded({
-    String name = 'Name',
     String aid = aid,
     String password = password,
   }) => KeyLoadOnSuccess(
     GiftKeyWithImage(
       giftKey: GiftKey(
         id: id,
-        name: name,
+        name: 'Name',
         birthday: DateTime(2025),
         aid: aid,
         password: password,
@@ -218,48 +217,41 @@ void main() {
         isA<NfcDiscoveryInitializeEvent>()
             .having((e) => e.aid, 'aid', aid)
             .having((e) => e.password, 'password', password),
+        const NfcDiscoveryResumeEvent(),
       ]);
     });
 
-    testWidgets('restarts only when the AID or the PIN changes.', (
-      tester,
-    ) async {
-      await pumpKeyPage(tester);
-
-      keyStates.add(loaded(name: 'New name'));
-      await tester.pumpAndSettle();
-      keyStates.add(loaded(aid: 'F000000002'));
-      await tester.pumpAndSettle();
-      expect(addedEvents(), [
-        isA<NfcDiscoveryInitializeEvent>().having(
-          (e) => e.aid,
-          'aid',
-          'F000000002',
-        ),
-      ]);
-
-      keyStates.add(loaded(aid: 'F000000002', password: '5678'));
-      await tester.pumpAndSettle();
-      expect(addedEvents(), [
-        isA<NfcDiscoveryInitializeEvent>().having(
-          (e) => e.password,
-          'password',
-          '5678',
-        ),
-      ]);
-    });
-
-    testWidgets('only resumes when an unchanged key reloads.', (
+    testWidgets('initializes with the reloaded credentials, then resumes.', (
       tester,
     ) async {
       await pumpKeyPage(tester);
 
       keyStates.add(KeyReloadInProgress(keyWithImage));
       await tester.pumpAndSettle();
-      keyStates.add(KeyLoadOnSuccess(keyWithImage));
+      verifyNever(() => nfcDiscoveryBloc.add(any()));
+
+      keyStates.add(loaded(aid: 'F000000002', password: '5678'));
+      await tester.pumpAndSettle();
+      expect(addedEvents(), [
+        isA<NfcDiscoveryInitializeEvent>()
+            .having((e) => e.aid, 'aid', 'F000000002')
+            .having((e) => e.password, 'password', '5678'),
+        const NfcDiscoveryResumeEvent(),
+      ]);
+    });
+
+    testWidgets('stops when the key fails to load.', (tester) async {
+      whenListen(
+        keyCubit,
+        keyStates.stream,
+        initialState: const KeyLoadInProgress(),
+      );
+      await pumpKeyPage(tester);
+
+      keyStates.add(const KeyLoadOnFailure());
       await tester.pumpAndSettle();
 
-      expect(addedEvents(), [const NfcDiscoveryResumeEvent()]);
+      expect(addedEvents(), [const NfcDiscoveryFailEvent()]);
     });
 
     testWidgets('shows an error snack bar when NFC fails.', (tester) async {

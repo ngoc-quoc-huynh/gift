@@ -270,10 +270,13 @@ void main() {
       expect(find.byType(KeyPage), findsOneWidget);
       expect(find.byType(EditKeyPage), findsNothing);
       expect(find.text('Saved name'), findsOneWidget);
-      expect(addedEvents(), [const NfcDiscoveryResumeEvent()]);
+      expect(addedEvents(), [
+        isA<NfcDiscoveryInitializeEvent>().having((e) => e.aid, 'aid', aid),
+        const NfcDiscoveryResumeEvent(),
+      ]);
     });
 
-    testWidgets('resumes discovery only with the saved AID after saving.', (
+    testWidgets('resumes discovery with the saved AID after saving.', (
       tester,
     ) async {
       final newKey = GiftKeyWithImage(
@@ -320,17 +323,5 @@ void main() {
 
       expect(addedEvents(), [const NfcDiscoveryFailEvent()]);
     });
-
-    testWidgets(
-      'only resumes discovery after saving an unchanged AID and PIN.',
-      (tester) async {
-        await pumpEditPage(tester);
-
-        keyFormStates.add(KeyFormLoadOnSuccess(saved));
-        await tester.pumpAndSettle();
-
-        expect(addedEvents(), [const NfcDiscoveryResumeEvent()]);
-      },
-    );
   });
 }
