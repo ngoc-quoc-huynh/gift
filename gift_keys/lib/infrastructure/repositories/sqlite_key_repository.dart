@@ -13,11 +13,15 @@ final class const SqliteKeyRepository(
   final LoggerRepository _loggerRepository,
 ) implements KeyRepository {
   Future<SqliteKeyRepository> initialize() async {
-    await _db.initialize();
-    final migrations = SqliteMigrations()
-      ..createDatabase = _createDatabaseMigration
-      ..add(_createDatabaseMigration);
-    await migrations.migrate(_db);
+    try {
+      await _db.initialize();
+      final migrations = SqliteMigrations()
+        ..createDatabase = _createDatabaseMigration
+        ..add(_createDatabaseMigration);
+      await migrations.migrate(_db);
+    } on SqliteException catch (e, stackTrace) {
+      _fail('Failed to initialize the database.', e, stackTrace);
+    }
     _loggerRepository.logInfo('SQLite database initialized.');
 
     return this;

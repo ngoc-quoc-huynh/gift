@@ -57,6 +57,18 @@ void main() {
     return SqliteKeyRepository(db, MockLoggerRepository());
   }
 
+  group('initialize', () {
+    test('throws KeyStorageException when the database fails.', () async {
+      // Never opens, so it needs no close.
+      final db = SqliteDatabase(path: join(tmpDir.path, 'missing', 'app.db'));
+
+      await expectLater(
+        SqliteKeyRepository(db, MockLoggerRepository()).initialize(),
+        throwsA(const KeyStorageException()),
+      );
+    });
+  });
+
   group('saveKey', () {
     test(
       'throws KeyStorageException and logs no parameters when the database '

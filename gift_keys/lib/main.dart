@@ -8,21 +8,42 @@ import 'package:gift_keys/ui/blocs/language_option.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/resources/theme.dart';
 import 'package:gift_keys/ui/router/config.dart';
+import 'package:gift_keys/ui/widgets/error_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rive/rive.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   Injector.setupLogger();
-  _registerErrorHandlers(Injector.instance<LoggerRepository>());
-  await Future.wait([
-    Injector.setupDependencies(),
-    RiveNative.init(),
-  ]);
-  runApp(TranslationProvider(child: const App()));
+  _registerErrorHandlers();
+  try {
+    await Future.wait([
+      Injector.setupDependencies(),
+      RiveNative.init(),
+    ]);
+  } on Object catch (error, stackTrace) {
+    Injector.instance<LoggerRepository>().logError(
+      'Failed to start.',
+      error: error,
+      stackTrace: stackTrace,
+    );
+    LocaleSettings.useDeviceLocaleSync();
+    runApp(
+      TranslationProvider(
+        child: const StartupErrorApp(),
+      ),
+    );
+    return;
+  }
+  runApp(
+    TranslationProvider(
+      child: const App(),
+    ),
+  );
 }
 
-void _registerErrorHandlers(LoggerRepository loggerRepository) {
+void _registerErrorHandlers() {
+  final loggerRepository = Injector.instance<LoggerRepository>();
   FlutterError.onError = (details) => loggerRepository.logError(
     details.exceptionAsString(),
     error: details.exception,
@@ -37,6 +58,23 @@ void _registerErrorHandlers(LoggerRepository loggerRepository) {
 
     return true;
   };
+}
+
+class const StartupErrorApp({super.key}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    title: context.t.appName,
+    theme: CustomTheme.lightTheme,
+    darkTheme: CustomTheme.darkTheme,
+    locale: TranslationProvider.of(context).flutterLocale,
+    supportedLocales: AppLocaleUtils.supportedLocales,
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    home: Scaffold(
+      body: ErrorText(
+        text: context.t.general.error,
+      ),
+    ),
+  );
 }
 
 class const App({super.key}) extends StatelessWidget {
