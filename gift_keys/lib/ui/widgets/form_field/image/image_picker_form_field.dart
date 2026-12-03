@@ -6,7 +6,6 @@ import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/utils/build_context_extension.dart';
 import 'package:gift_keys/ui/widgets/form_field/image/image_picker_avatar.dart';
-import 'package:gift_keys/ui/widgets/form_field/image/image_picker_button.dart';
 import 'package:gift_keys/ui/widgets/snack_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -61,7 +60,10 @@ class const _Body(final FormFieldState<File?> field) extends StatelessWidget {
                 color: context.colorScheme.error,
               ),
             ),
-          ImagePickerButton(onImagePicked: onImagePicked),
+          TextButton(
+            onPressed: onImagePicked,
+            child: Text(context.t.widgets.form.image.add),
+          ),
         ],
       ),
     );

@@ -14,7 +14,6 @@ import 'package:gift_keys/ui/pages/key_metas/key_metas_add_button.dart';
 import 'package:gift_keys/ui/pages/key_metas/key_metas_error_view.dart';
 import 'package:gift_keys/ui/pages/key_metas/key_metas_page.dart';
 import 'package:gift_keys/ui/resources/theme.dart';
-import 'package:gift_keys/ui/widgets/loading_indicator.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../mocks.dart';
@@ -68,7 +67,7 @@ void main() {
   testWidgets('shows a loading indicator while loading.', (tester) async {
     await pump(tester, const KeyMetasLoadInProgress());
 
-    expect(find.byType(LoadingIndicator), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
   testWidgets('shows the error view on failure.', (tester) async {

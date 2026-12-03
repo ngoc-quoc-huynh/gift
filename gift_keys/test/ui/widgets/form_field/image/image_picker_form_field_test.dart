@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/widgets/form_field/image/image_picker_avatar.dart';
-import 'package:gift_keys/ui/widgets/form_field/image/image_picker_button.dart';
 import 'package:gift_keys/ui/widgets/form_field/image/image_picker_form_field.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -52,7 +51,7 @@ void main() {
     return fieldKey;
   }
 
-  for (final type in [ImagePickerButton, ImagePickerAvatar]) {
+  for (final type in [TextButton, ImagePickerAvatar]) {
     // ignore: missing-test-assertion, verify is sufficient.
     testWidgets('picks an image at the physical screen width on $type tap.', (
       tester,

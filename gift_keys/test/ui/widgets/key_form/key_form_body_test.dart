@@ -10,7 +10,6 @@ import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
 import 'package:gift_keys/ui/blocs/key_editor/key_editor_cubit.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/resources/theme.dart';
-import 'package:gift_keys/ui/widgets/form_field/image/image_picker_button.dart';
 import 'package:gift_keys/ui/widgets/form_field/text_form_field.dart';
 import 'package:gift_keys/ui/widgets/key_form/key_form_body.dart';
 import 'package:material_ui/material_ui.dart';
@@ -230,7 +229,10 @@ void main() {
       ).thenAnswer((_) => Future<void>.value());
       await pump(tester, initial: initial);
 
-      await tester.tap(find.byType(ImagePickerButton), warnIfMissed: false);
+      await tester.tap(
+        find.text(t.widgets.form.image.add),
+        warnIfMissed: false,
+      );
 
       verifyNever(() => imageCubit.pick(minSide: any(named: 'minSide')));
     });

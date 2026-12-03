@@ -10,7 +10,6 @@ import 'package:gift_keys/ui/pages/key_metas/key_metas_add_button.dart';
 import 'package:gift_keys/ui/pages/key_metas/key_metas_error_view.dart';
 import 'package:gift_keys/ui/pages/key_metas/key_metas_settings_button.dart';
 import 'package:gift_keys/ui/resources/sizes.dart';
-import 'package:gift_keys/ui/widgets/loading_indicator.dart';
 import 'package:material_ui/material_ui.dart';
 
 class const KeyMetasPage({super.key}) extends StatelessWidget {
@@ -19,7 +18,9 @@ class const KeyMetasPage({super.key}) extends StatelessWidget {
     return Scaffold(
       body: BlocBuilder<KeyMetasCubit, KeyMetasState>(
         builder: (context, state) => switch (state) {
-          KeyMetasLoadInProgress() => const LoadingIndicator(),
+          KeyMetasLoadInProgress() => const Center(
+            child: CircularProgressIndicator(),
+          ),
           KeyMetasLoadOnSuccess(:final metasWithImage) => _Body(
             metasWithImage,
           ),
