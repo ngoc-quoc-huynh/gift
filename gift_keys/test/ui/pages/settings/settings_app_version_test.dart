@@ -1,7 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/app_version/app_version_cubit.dart';
 import 'package:gift_keys/ui/pages/settings/settings_app_version.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,13 +12,16 @@ import '../../../mocks.dart';
 void main() {
   final cubit = MockAppVersionCubit();
 
-  setUp(
-    () => whenListen(
-      cubit,
-      const Stream<String>.empty(),
-      initialState: '1.0.0',
-    ),
+  setUpAll(
+    () => Injector.instance.registerFactory<AppVersionCubit>(() => cubit),
   );
+
+  tearDownAll(Injector.instance.reset);
+
+  setUp(() {
+    whenListen(cubit, const Stream<String>.empty(), initialState: '1.0.0');
+    when(cubit.close).thenAnswer((_) => Future<void>.value());
+  });
 
   tearDown(() => reset(cubit));
 
@@ -31,10 +34,7 @@ void main() {
         MaterialApp(
           home: MediaQuery(
             data: MediaQueryData(padding: .only(bottom: inset)),
-            child: BlocProvider<AppVersionCubit>.value(
-              value: cubit,
-              child: const Scaffold(bottomNavigationBar: SettingsAppVersion()),
-            ),
+            child: const Scaffold(bottomNavigationBar: SettingsAppVersion()),
           ),
         ),
       );
