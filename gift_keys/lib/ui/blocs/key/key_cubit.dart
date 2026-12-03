@@ -16,8 +16,9 @@ class KeyCubit(final LoadKeyUseCase _loadKey) extends Cubit<KeyState> {
     try {
       final keyWithImage = await _loadKey(id);
       if (!isClosed) emit(KeyLoadOnSuccess(keyWithImage));
-    } on AppException {
+    } catch (error, stackTrace) {
       if (!isClosed) emit(const KeyLoadOnFailure());
+      if (error is! AppException) Error.throwWithStackTrace(error, stackTrace);
     }
   }
 }

@@ -71,11 +71,22 @@ void main() {
     );
 
     blocTest<KeyCubit, KeyState>(
-      'rethrows errors that are not AppExceptions.',
+      'emits KeyLoadOnFailure and rethrows errors that are not AppExceptions.',
       setUp: () => whenLoad().thenThrow(StateError('bug')),
       build: build,
       act: (cubit) => cubit.load(1),
-      expect: () => const <KeyState>[],
+      expect: () => const [KeyLoadOnFailure()],
+      errors: () => [isA<StateError>()],
+    );
+
+    blocTest<KeyCubit, KeyState>(
+      'emits KeyLoadOnFailure and rethrows when a reload fails with an error '
+      'that is not an AppException.',
+      setUp: () => whenLoad().thenThrow(StateError('bug')),
+      build: build,
+      seed: () => KeyLoadOnSuccess(giftKey),
+      act: (cubit) => cubit.load(1),
+      expect: () => [KeyReloadInProgress(giftKey), const KeyLoadOnFailure()],
       errors: () => [isA<StateError>()],
     );
 
