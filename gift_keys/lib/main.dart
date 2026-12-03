@@ -7,7 +7,7 @@ import 'package:gift_keys/ui/blocs/hydrated_value/hydrated_value_cubit.dart';
 import 'package:gift_keys/ui/blocs/language_option.dart';
 import 'package:gift_keys/ui/i18n/translations.g.dart';
 import 'package:gift_keys/ui/resources/theme.dart';
-import 'package:gift_keys/ui/router/config.dart';
+import 'package:gift_keys/ui/router/go_router_config.dart';
 import 'package:gift_keys/ui/widgets/error_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rive/rive.dart';

@@ -59,7 +59,7 @@ void addPendingImage() {
   addTearDown(imageCache.clear);
 }
 
-/// Mirrors the key routes in `router/config.dart`, opened at the key page
+/// Mirrors the key routes in `router/go_router_config.dart`, opened at the key page
 /// above a key list that shows 'Keys'.
 GoRouter keyRouter({
   required int id,

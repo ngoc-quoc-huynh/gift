@@ -4,7 +4,7 @@ import 'package:gift_keys/domain/repositories/launcher_repository.dart';
 import 'package:gift_keys/domain/repositories/logger_repository.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-final class const UrlLauncherRepository(
+final class const UrlLauncherLauncherRepository(
   final LoggerRepository _loggerRepository,
 ) implements LauncherRepository {
   @override

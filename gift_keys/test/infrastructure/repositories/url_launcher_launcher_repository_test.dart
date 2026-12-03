@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/exceptions/launcher_exception.dart';
-import 'package:gift_keys/infrastructure/repositories/url_launcher_repository.dart';
+import 'package:gift_keys/infrastructure/repositories/url_launcher_launcher_repository.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
@@ -10,7 +10,7 @@ import '../../mocks.dart';
 void main() {
   final platform = MockUrlLauncherPlatform();
   final loggerRepository = MockLoggerRepository();
-  final repository = UrlLauncherRepository(loggerRepository);
+  final repository = UrlLauncherLauncherRepository(loggerRepository);
   final uri = Uri.https('example.com', '/path', {'email': 'secret'});
   final onlySchemeAndHost = allOf(
     contains('https://example.com'),

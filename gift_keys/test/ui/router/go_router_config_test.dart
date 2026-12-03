@@ -9,7 +9,7 @@ import 'package:gift_keys/ui/pages/error/error_page.dart';
 import 'package:gift_keys/ui/pages/key/key_page_builder.dart';
 import 'package:gift_keys/ui/pages/key_metas/key_metas_page.dart';
 import 'package:gift_keys/ui/pages/key_metas/key_metas_provider.dart';
-import 'package:gift_keys/ui/router/config.dart';
+import 'package:gift_keys/ui/router/go_router_config.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 

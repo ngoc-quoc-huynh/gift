@@ -25,7 +25,7 @@ import 'package:gift_keys/infrastructure/repositories/file_image_repository.dart
 import 'package:gift_keys/infrastructure/repositories/nfc_manager_nfc_repository.dart';
 import 'package:gift_keys/infrastructure/repositories/package_info_app_info_repository.dart';
 import 'package:gift_keys/infrastructure/repositories/sqlite_key_repository.dart';
-import 'package:gift_keys/infrastructure/repositories/url_launcher_repository.dart';
+import 'package:gift_keys/infrastructure/repositories/url_launcher_launcher_repository.dart';
 import 'package:gift_keys/ui/blocs/app_version/app_version_cubit.dart';
 import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
 import 'package:gift_keys/ui/blocs/key/key_cubit.dart';
@@ -83,7 +83,7 @@ final class const Injector._() {
         ).initialize(),
       )
       ..registerLazySingleton<LauncherRepository>(
-        () => UrlLauncherRepository(instance<LoggerRepository>()),
+        () => UrlLauncherLauncherRepository(instance<LoggerRepository>()),
       )
       ..registerLazySingleton<NfcRepository>(
         () => NfcManagerNfcRepository(
