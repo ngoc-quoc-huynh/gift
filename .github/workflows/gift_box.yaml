@@ -37,7 +37,7 @@ jobs:
       - name: Setup mise
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
-          version: '2026.11.14'
+          version: '2026.12.3'
           install_args: 'flutter'
 
       - name: Cache flutter dependencies
@@ -86,7 +86,7 @@ jobs:
       - name: Setup mise
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
-          version: '2026.11.14'
+          version: '2026.12.3'
           install_args: 'flutter'
 
       - name: Cache flutter dependencies
@@ -139,7 +139,7 @@ jobs:
       - name: Setup mise
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
-          version: '2026.11.14'
+          version: '2026.12.3'
           install_args: 'flutter java'
 
       - name: Cache flutter dependencies
