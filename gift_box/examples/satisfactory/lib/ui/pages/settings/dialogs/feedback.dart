@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/blocs/settings_cubit.dart';
 import 'package:gift_box_satisfactory/ui/widgets/dialog/dialog.dart';
@@ -11,8 +12,8 @@ class SettingsFeedbackDialog extends StatelessWidget {
   static Future<void> show(BuildContext context) => showDialog<void>(
     context: context,
     useRootNavigator: false,
-    builder: (_) => BlocProvider<SettingsCubit>.value(
-      value: context.read<SettingsCubit>(),
+    builder: (_) => BlocProvider<SettingsCubit>(
+      create: (_) => Injector.instance<SettingsCubit>(),
       child: const SettingsFeedbackDialog._(),
     ),
   );
@@ -25,21 +26,22 @@ class SettingsFeedbackDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final translations = context.t.pages.settings.feedback;
-    return CustomDialog.normal(
-      title: translations.title,
-      content: Text(translations.description),
-      action: FilledButton(
-        child: Text(translations.button),
-        onPressed: () => _onPressed(context),
+    return BlocListener<SettingsCubit, SettingsState>(
+      listener: _onSettingsStateChanged,
+      child: CustomDialog.normal(
+        title: translations.title,
+        content: Text(translations.description),
+        action: FilledButton(
+          child: Text(translations.button),
+          onPressed: () =>
+              context.read<SettingsCubit>().openFeedback(_feedbackUrl),
+        ),
       ),
     );
   }
 
-  Future<void> _onPressed(BuildContext context) async {
-    final hasOpened = await context.read<SettingsCubit>().openFeedback(
-      _feedbackUrl,
-    );
-    if (context.mounted && !hasOpened) {
+  void _onSettingsStateChanged(BuildContext context, SettingsState state) {
+    if (state is SettingsFeedbackOnFailure) {
       CustomSnackBar.showInfo(context, context.t.general.error);
     }
   }

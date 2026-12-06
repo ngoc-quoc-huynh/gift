@@ -21,6 +21,8 @@ import 'package:gift_box_satisfactory/domain/use_cases/vibrate_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/watch_purchased_item_ids_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/watch_remaining_time_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/watch_shop_item_metas_use_case.dart';
+import 'package:gift_box_satisfactory/ui/blocs/ada_audio_bloc.dart';
+import 'package:gift_box_satisfactory/ui/blocs/app_version_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/purchased_items_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/settings_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_metas_cubit.dart';
@@ -104,6 +106,12 @@ final class MockVibrateUseCase extends Mock implements VibrateUseCase {}
 
 final class MockWatchRemainingTimeUseCase extends Mock
     implements WatchRemainingTimeUseCase {}
+
+final class MockAdaAudioBloc extends MockBloc<AdaAudioEvent, AdaAudioState>
+    implements AdaAudioBloc {}
+
+final class MockAppVersionCubit extends MockCubit<String>
+    implements AppVersionCubit {}
 
 final class MockPurchasedItemsCubit extends MockCubit<PurchasedItemsState>
     implements PurchasedItemsCubit {}

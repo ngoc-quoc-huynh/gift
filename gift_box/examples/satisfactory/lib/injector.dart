@@ -32,6 +32,7 @@ import 'package:gift_box_satisfactory/infrastructure/repositories/package_info_a
 import 'package:gift_box_satisfactory/infrastructure/repositories/url_launcher_repository.dart';
 import 'package:gift_box_satisfactory/infrastructure/repositories/vibration_haptics_repository.dart';
 import 'package:gift_box_satisfactory/ui/blocs/ada_audio_bloc.dart';
+import 'package:gift_box_satisfactory/ui/blocs/app_version_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/countdown_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/gift_box_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/images_cubit.dart';
@@ -41,6 +42,7 @@ import 'package:gift_box_satisfactory/ui/blocs/purchased_items_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/settings_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_metas_cubit.dart';
+import 'package:gift_box_satisfactory/ui/blocs/shop_item_purchase_cubit.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:just_audio/just_audio.dart';
@@ -157,6 +159,9 @@ final class Injector {
         instance<CreateAudioPlaybackUseCase>(),
       ),
     )
+    ..registerFactory<AppVersionCubit>(
+      () => AppVersionCubit(instance<LoadAppVersionUseCase>()),
+    )
     ..registerFactory<CountdownCubit>(
       () => CountdownCubit(instance<WatchRemainingTimeUseCase>()),
     )
@@ -182,19 +187,16 @@ final class Injector {
       () => PurchasedItemsCubit(instance<WatchPurchasedItemIdsUseCase>()),
     )
     ..registerFactory<SettingsCubit>(
-      () => SettingsCubit(
-        instance<OpenUriUseCase>(),
-        instance<LoadAppVersionUseCase>(),
-      ),
+      () => SettingsCubit(instance<OpenUriUseCase>()),
     )
     ..registerFactory<ShopItemCubit>(
       () => ShopItemCubit(instance<LoadShopItemUseCase>()),
     )
     ..registerFactory<ShopItemMetasCubit>(
-      () => ShopItemMetasCubit(
-        instance<WatchShopItemMetasUseCase>(),
-        instance<BuyShopItemUseCase>(),
-      ),
+      () => ShopItemMetasCubit(instance<WatchShopItemMetasUseCase>()),
+    )
+    ..registerFactory<ShopItemPurchaseCubit>(
+      () => ShopItemPurchaseCubit(instance<BuyShopItemUseCase>()),
     );
 
   static Future<Box<bool>> _initHive() async {

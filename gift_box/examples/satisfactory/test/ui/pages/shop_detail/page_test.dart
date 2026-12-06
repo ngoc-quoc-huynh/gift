@@ -4,9 +4,10 @@ import 'package:gift_box_satisfactory/domain/exceptions/shop_exception.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
+import 'package:gift_box_satisfactory/ui/blocs/ada_audio_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/hydrated_value_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_cubit.dart';
-import 'package:gift_box_satisfactory/ui/blocs/shop_item_metas_cubit.dart';
+import 'package:gift_box_satisfactory/ui/blocs/shop_item_purchase_cubit.dart';
 import 'package:gift_box_satisfactory/ui/pages/error/page.dart';
 import 'package:gift_box_satisfactory/ui/pages/shop_detail/page.dart';
 import 'package:go_router/go_router.dart';
@@ -18,6 +19,7 @@ import '../../../mocks.dart';
 
 void main() {
   final loadShopItem = MockLoadShopItemUseCase();
+  final buyShopItem = MockBuyShopItemUseCase();
   final storage = MockStorage();
   const item = ShopItem(
     id: 'coffee-cup',
@@ -30,10 +32,14 @@ void main() {
       () => storage.write(any(), any<dynamic>()),
     ).thenAnswer((_) => Future.value());
     HydratedBloc.storage = storage;
-    Injector.instance.registerFactory<ShopItemCubit>(
-      () => ShopItemCubit(loadShopItem),
-    );
+    Injector.instance
+      ..registerFactory<ShopItemCubit>(() => ShopItemCubit(loadShopItem))
+      ..registerFactory<ShopItemPurchaseCubit>(
+        () => ShopItemPurchaseCubit(buyShopItem),
+      );
   });
+
+  tearDown(() => reset(buyShopItem));
 
   tearDownAll(() async {
     HydratedBloc.storage = null;
@@ -96,10 +102,7 @@ void main() {
   testWidgets('keeps the coupons when the purchase fails.', (tester) async {
     await tester.binding.setSurfaceSize(const Size(400, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    final watchShopItemMetas = MockWatchShopItemMetasUseCase();
-    final buyShopItem = MockBuyShopItemUseCase();
     when(() => loadShopItem(item.id)).thenAnswer((_) async => item);
-    when(watchShopItemMetas.call).thenAnswer((_) => const Stream.empty());
     when(() => buyShopItem(item.id)).thenThrow(const ShopStorageException());
     final coupons = HydratedIntCubit(
       initialState: 10,
@@ -115,14 +118,8 @@ void main() {
             routes: [
               GoRoute(
                 path: '/shop/:id',
-                builder: (_, state) => MultiBlocProvider(
-                  providers: [
-                    BlocProvider<HydratedIntCubit>.value(value: coupons),
-                    BlocProvider<ShopItemMetasCubit>(
-                      create: (_) =>
-                          ShopItemMetasCubit(watchShopItemMetas, buyShopItem),
-                    ),
-                  ],
+                builder: (_, state) => BlocProvider<HydratedIntCubit>.value(
+                  value: coupons,
                   child: ShopDetailPage(id: state.pathParameters['id']!),
                 ),
               ),
@@ -139,5 +136,57 @@ void main() {
 
     expect(coupons.state, 10);
     expect(find.byType(SnackBar), findsOneWidget);
+  });
+
+  testWidgets('charges the coupons once the purchase is saved.', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(400, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    when(() => loadShopItem(item.id)).thenAnswer((_) async => item);
+    when(() => buyShopItem(item.id)).thenAnswer((_) => Future<void>.value());
+    final coupons = HydratedIntCubit(
+      initialState: 10,
+      storageKey: 'coupon_amount',
+    );
+    addTearDown(coupons.close);
+
+    await tester.pumpWidget(
+      TranslationProvider(
+        child: MaterialApp.router(
+          routerConfig: GoRouter(
+            initialLocation: '/shop/${item.id}',
+            routes: [
+              GoRoute(
+                path: '/shop',
+                builder: (_, _) => const SizedBox.shrink(),
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    builder: (_, state) => MultiBlocProvider(
+                      providers: [
+                        BlocProvider<AdaAudioBloc>(
+                          create: (_) => MockAdaAudioBloc(),
+                        ),
+                        BlocProvider<HydratedIntCubit>.value(value: coupons),
+                      ],
+                      child: ShopDetailPage(id: state.pathParameters['id']!),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Buy'));
+    await tester.pumpAndSettle();
+
+    expect(coupons.state, 5);
+    expect(find.byType(ShopDetailPage), findsNothing);
   });
 }

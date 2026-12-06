@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/ui/blocs/ada_audio_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/hydrated_value_cubit.dart';
-import 'package:gift_box_satisfactory/ui/blocs/settings_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_metas_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/value_cubit.dart';
 import 'package:gift_box_satisfactory/ui/pages/error/page.dart';
@@ -56,18 +55,12 @@ final class GoRouterConfig {
           GoRoute(
             name: AppRoute.settings(),
             path: '/settings',
-            builder: (_, _) => BlocProvider<SettingsCubit>(
-              create: (_) => Injector.instance<SettingsCubit>(),
-              child: const SettingsPage(),
-            ),
+            builder: (_, _) => const SettingsPage(),
           ),
           GoRoute(
             name: AppRoute.license(),
             path: '/license',
-            builder: (_, _) => BlocProvider<SettingsCubit>(
-              create: (_) => Injector.instance<SettingsCubit>(),
-              child: const CustomLicensePage(),
-            ),
+            builder: (_, _) => const CustomLicensePage(),
           ),
         ],
       ),

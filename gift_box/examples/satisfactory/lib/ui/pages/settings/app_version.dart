@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_box_satisfactory/ui/blocs/settings_cubit.dart';
+import 'package:gift_box_satisfactory/injector.dart';
+import 'package:gift_box_satisfactory/ui/blocs/app_version_cubit.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SettingsAppVersion extends StatelessWidget {
@@ -7,13 +8,18 @@ class SettingsAppVersion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      minimum: const EdgeInsets.only(bottom: 20),
-      child: SizedBox(
-        height: kBottomNavigationBarHeight,
-        child: Align(
-          alignment: Alignment.bottomCenter,
-          child: Text(context.read<SettingsCubit>().state.version),
+    return BlocProvider<AppVersionCubit>(
+      create: (_) => Injector.instance<AppVersionCubit>(),
+      child: Builder(
+        builder: (context) => SafeArea(
+          minimum: const EdgeInsets.only(bottom: 20),
+          child: SizedBox(
+            height: kBottomNavigationBarHeight,
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: Text(context.read<AppVersionCubit>().state),
+            ),
+          ),
         ),
       ),
     );

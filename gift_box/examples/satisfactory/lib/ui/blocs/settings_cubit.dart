@@ -2,25 +2,30 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box/domain.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/load_app_version_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/open_uri_use_case.dart';
 
 part 'settings_state.dart';
 
 class SettingsCubit extends Cubit<SettingsState> {
-  SettingsCubit(this._openUri, LoadAppVersionUseCase loadAppVersion)
-    : super(SettingsState(version: loadAppVersion()));
+  SettingsCubit(this._openUri) : super(const SettingsInitial());
 
   final OpenUriUseCase _openUri;
 
-  /// Opens the feedback page and returns whether it could be opened.
-  Future<bool> openFeedback(Uri uri) async {
+  Future<void> openFeedback(Uri uri) async {
+    _reset();
     try {
       await _openUri(uri);
-
-      return true;
     } on AppException {
-      return false;
+      if (!isClosed) {
+        emit(const SettingsFeedbackOnFailure());
+      }
+    }
+  }
+
+  /// Equal states are dropped, so a repeated result needs a state in between.
+  void _reset() {
+    if (state is! SettingsInitial) {
+      emit(const SettingsInitial());
     }
   }
 }

@@ -9,24 +9,15 @@ import '../../mocks.dart';
 
 void main() {
   final watchShopItemMetas = MockWatchShopItemMetasUseCase();
-  final buyShopItem = MockBuyShopItemUseCase();
   const ada = ShopItemMeta(
     id: 'ada',
     price: 2,
     isPurchased: false,
   );
 
-  ShopItemMetasCubit build() =>
-      ShopItemMetasCubit(watchShopItemMetas, buyShopItem);
+  ShopItemMetasCubit build() => ShopItemMetasCubit(watchShopItemMetas);
 
-  setUp(() {
-    when(() => buyShopItem(any())).thenAnswer((_) => Future<void>.value());
-  });
-
-  tearDown(() {
-    reset(watchShopItemMetas);
-    reset(buyShopItem);
-  });
+  tearDown(() => reset(watchShopItemMetas));
 
   blocTest<ShopItemMetasCubit, ShopItemMetasState>(
     'watch emits every list.',
@@ -45,13 +36,6 @@ void main() {
   );
 
   blocTest<ShopItemMetasCubit, ShopItemMetasState>(
-    'buy buys the item.',
-    build: build,
-    act: (cubit) => cubit.buy('ada'),
-    verify: (_) => verify(() => buyShopItem('ada')).called(1),
-  );
-
-  blocTest<ShopItemMetasCubit, ShopItemMetasState>(
     'watch emits ShopItemMetasLoadOnFailure on a storage error.',
     setUp: () => when(
       watchShopItemMetas.call,
@@ -60,19 +44,4 @@ void main() {
     act: (cubit) => cubit.watch(),
     expect: () => const [ShopItemMetasLoadOnFailure()],
   );
-
-  test('buy returns false when the purchase cannot be saved.', () async {
-    when(() => buyShopItem('ada')).thenThrow(const ShopStorageException());
-    final cubit = build();
-    addTearDown(cubit.close);
-
-    expect(await cubit.buy('ada'), isFalse);
-  });
-
-  test('buy returns true when the purchase is saved.', () async {
-    final cubit = build();
-    addTearDown(cubit.close);
-
-    expect(await cubit.buy('ada'), isTrue);
-  });
 }

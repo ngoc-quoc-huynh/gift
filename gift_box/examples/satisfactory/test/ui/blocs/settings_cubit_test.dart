@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box_satisfactory/domain/exceptions/launcher_exception.dart';
@@ -8,35 +10,51 @@ import '../../mocks.dart';
 
 void main() {
   final openUri = MockOpenUriUseCase();
-  final loadAppVersion = MockLoadAppVersionUseCase();
-
-  setUp(() => when(loadAppVersion.call).thenReturn('1.0.0'));
+  final uri = Uri.parse('https://example.com');
 
   tearDown(() => reset(openUri));
 
   test(
-    'initial state carries the app version.',
-    () => expect(
-      SettingsCubit(openUri, loadAppVersion).state,
-      const SettingsState(version: '1.0.0'),
-    ),
+    'initial state is SettingsInitial.',
+    () => expect(SettingsCubit(openUri).state, const SettingsInitial()),
   );
 
-  final uri = Uri.parse('https://example.com');
   blocTest<SettingsCubit, SettingsState>(
     'openFeedback opens the uri.',
     setUp: () => when(() => openUri(uri)).thenAnswer((_) => Future.value()),
-    build: () => SettingsCubit(openUri, loadAppVersion),
-    act: (cubit) async => expect(await cubit.openFeedback(uri), isTrue),
+    build: () => SettingsCubit(openUri),
+    act: (cubit) => cubit.openFeedback(uri),
     expect: () => const <SettingsState>[],
     verify: (_) => verify(() => openUri(uri)).called(1),
   );
 
-  test('openFeedback returns false when no app can open the link.', () async {
-    when(() => openUri(uri)).thenThrow(const LauncherException());
-    final cubit = SettingsCubit(openUri, loadAppVersion);
-    addTearDown(cubit.close);
+  blocTest<SettingsCubit, SettingsState>(
+    'openFeedback emits SettingsFeedbackOnFailure when no app can open the '
+    'link.',
+    setUp: () => when(() => openUri(uri)).thenThrow(const LauncherException()),
+    build: () => SettingsCubit(openUri),
+    act: (cubit) => cubit.openFeedback(uri),
+    expect: () => const [SettingsFeedbackOnFailure()],
+  );
 
-    expect(await cubit.openFeedback(uri), isFalse);
+  blocTest<SettingsCubit, SettingsState>(
+    'openFeedback emits a repeated failure again.',
+    setUp: () => when(() => openUri(uri)).thenThrow(const LauncherException()),
+    build: () => SettingsCubit(openUri),
+    seed: () => const SettingsFeedbackOnFailure(),
+    act: (cubit) => cubit.openFeedback(uri),
+    expect: () => const [SettingsInitial(), SettingsFeedbackOnFailure()],
+  );
+
+  test('openFeedback does not emit after the cubit is closed.', () async {
+    final completer = Completer<void>();
+    when(() => openUri(uri)).thenAnswer((_) => completer.future);
+    final cubit = SettingsCubit(openUri);
+
+    final opening = cubit.openFeedback(uri);
+    await cubit.close();
+    completer.completeError(const LauncherException());
+
+    await expectLater(opening, completes);
   });
 }

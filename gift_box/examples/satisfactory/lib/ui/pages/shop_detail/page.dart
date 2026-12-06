@@ -13,6 +13,7 @@ import 'package:gift_box_satisfactory/ui/blocs/hydrated_value_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/music_tape_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_metas_cubit.dart';
+import 'package:gift_box_satisfactory/ui/blocs/shop_item_purchase_cubit.dart';
 import 'package:gift_box_satisfactory/ui/pages/error/page.dart';
 import 'package:gift_box_satisfactory/ui/pages/shop_detail/confirmation_dialog.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
@@ -35,13 +36,20 @@ class ShopDetailPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = context.textTheme;
 
-    return BlocProvider<ShopItemCubit>(
-      create: (_) {
-        final cubit = Injector.instance<ShopItemCubit>();
-        unawaited(cubit.load(id));
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<ShopItemCubit>(
+          create: (_) {
+            final cubit = Injector.instance<ShopItemCubit>();
+            unawaited(cubit.load(id));
 
-        return cubit;
-      },
+            return cubit;
+          },
+        ),
+        BlocProvider<ShopItemPurchaseCubit>(
+          create: (_) => Injector.instance<ShopItemPurchaseCubit>(),
+        ),
+      ],
       child: BlocBuilder<ShopItemCubit, ShopItemState>(
         builder: (context, state) => switch (state) {
           ShopItemLoadInProgress() => Scaffold(
@@ -56,63 +64,71 @@ class ShopDetailPage extends StatelessWidget {
               :final price,
             ),
           ) =>
-            Scaffold(
-              appBar: AppBar(
-                title: Text(ShopItemId.byId(id).name(context.t)),
+            BlocListener<ShopItemPurchaseCubit, ShopItemPurchaseState>(
+              listener: (context, state) => _onPurchaseStateChanged(
+                context: context,
+                state: state,
+                id: id,
+                price: price,
               ),
-              body: SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Sizes.horizontalPadding,
-                    vertical: Sizes.verticalPadding,
-                  ),
-                  child: MaxWidthBox(
-                    child: Column(
-                      spacing: 20,
-                      children: [
-                        ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxHeight: ShopItemId.byId(id).detailHeight,
-                          ),
-                          child: CustomAssetImage(
-                            asset: ShopItemId.byId(id).image,
-                            height: ShopItemId.byId(id).detailHeight,
-                          ),
-                        ),
-                        Text(
-                          ShopItemId.byId(id).description(context.t),
-                          style: textTheme.bodyLarge,
-                        ),
-                        const Spacer(),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              context.t.pages.shopItem.price,
-                              style: textTheme.headlineMedium,
+              child: Scaffold(
+                appBar: AppBar(
+                  title: Text(ShopItemId.byId(id).name(context.t)),
+                ),
+                body: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Sizes.horizontalPadding,
+                      vertical: Sizes.verticalPadding,
+                    ),
+                    child: MaxWidthBox(
+                      child: Column(
+                        spacing: 20,
+                        children: [
+                          ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxHeight: ShopItemId.byId(id).detailHeight,
                             ),
-                            CouponDisplay.large(amount: price),
-                          ],
-                        ),
-                        SizedBox(
-                          width: double.infinity,
-                          child: FilledButton(
-                            onPressed:
-                                context.select(
-                                      (HydratedIntCubit cubit) => cubit.state,
-                                    ) <
-                                    price
-                                ? null
-                                : () => _onPressed(
-                                    context: context,
-                                    id: id,
-                                    name: ShopItemId.byId(id).name(context.t),
-                                    price: price,
-                                  ),
-                            child: Text(context.t.pages.shopItem.checkOut),
+                            child: CustomAssetImage(
+                              asset: ShopItemId.byId(id).image,
+                              height: ShopItemId.byId(id).detailHeight,
+                            ),
                           ),
-                        ),
-                      ],
+                          Text(
+                            ShopItemId.byId(id).description(context.t),
+                            style: textTheme.bodyLarge,
+                          ),
+                          const Spacer(),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                context.t.pages.shopItem.price,
+                                style: textTheme.headlineMedium,
+                              ),
+                              CouponDisplay.large(amount: price),
+                            ],
+                          ),
+                          SizedBox(
+                            width: double.infinity,
+                            child: FilledButton(
+                              onPressed:
+                                  context.select(
+                                        (HydratedIntCubit cubit) => cubit.state,
+                                      ) <
+                                      price
+                                  ? null
+                                  : () => _onPressed(
+                                      context: context,
+                                      id: id,
+                                      name: ShopItemId.byId(id).name(context.t),
+                                      price: price,
+                                    ),
+                              child: Text(context.t.pages.shopItem.checkOut),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -139,21 +155,28 @@ class ShopDetailPage extends StatelessWidget {
       return;
     }
 
-    // Charge coupons and apply the effect only once the purchase is saved.
-    final hasSaved = await context.read<ShopItemMetasCubit>().buy(id);
-    if (!context.mounted) {
-      return;
-    }
-    if (!hasSaved) {
-      return CustomSnackBar.showInfo(context, context.t.general.error);
-    }
+    await context.read<ShopItemPurchaseCubit>().buy(id);
+  }
 
-    final cubit = context.read<HydratedIntCubit>();
-    cubit.update(cubit.state - price);
-    _applyShopItemEffect(context, id);
-    context
-      ..read<AdaAudioBloc>().add(AdaAudioPlayUnlockEvent(id))
-      ..pop();
+  void _onPurchaseStateChanged({
+    required BuildContext context,
+    required ShopItemPurchaseState state,
+    required String id,
+    required int price,
+  }) {
+    switch (state) {
+      case ShopItemPurchaseInitial():
+        break;
+      case ShopItemPurchaseOnSuccess():
+        final cubit = context.read<HydratedIntCubit>();
+        cubit.update(cubit.state - price);
+        _applyShopItemEffect(context, id);
+        context
+          ..read<AdaAudioBloc>().add(AdaAudioPlayUnlockEvent(id))
+          ..pop();
+      case ShopItemPurchaseOnFailure():
+        CustomSnackBar.showInfo(context, context.t.general.error);
+    }
   }
 
   void _applyShopItemEffect(BuildContext context, String id) {
