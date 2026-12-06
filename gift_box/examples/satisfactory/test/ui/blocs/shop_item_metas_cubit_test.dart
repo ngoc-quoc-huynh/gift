@@ -10,7 +10,6 @@ import '../../mocks.dart';
 void main() {
   final watchShopItemMetas = MockWatchShopItemMetasUseCase();
   final buyShopItem = MockBuyShopItemUseCase();
-  final resetPurchasedItems = MockResetPurchasedItemsUseCase();
   const ada = ShopItemMeta(
     id: 'ada',
     price: 2,
@@ -18,17 +17,15 @@ void main() {
   );
 
   ShopItemMetasCubit build() =>
-      ShopItemMetasCubit(watchShopItemMetas, buyShopItem, resetPurchasedItems);
+      ShopItemMetasCubit(watchShopItemMetas, buyShopItem);
 
   setUp(() {
     when(() => buyShopItem(any())).thenAnswer((_) => Future<void>.value());
-    when(resetPurchasedItems.call).thenAnswer((_) => Future<void>.value());
   });
 
   tearDown(() {
     reset(watchShopItemMetas);
     reset(buyShopItem);
-    reset(resetPurchasedItems);
   });
 
   blocTest<ShopItemMetasCubit, ShopItemMetasState>(
@@ -48,23 +45,10 @@ void main() {
   );
 
   blocTest<ShopItemMetasCubit, ShopItemMetasState>(
-    'buy buys the item without resetting.',
+    'buy buys the item.',
     build: build,
     act: (cubit) => cubit.buy('ada'),
-    verify: (_) {
-      verify(() => buyShopItem('ada')).called(1);
-      verifyNever(resetPurchasedItems.call);
-    },
-  );
-
-  blocTest<ShopItemMetasCubit, ShopItemMetasState>(
-    'buying reset also resets the purchases.',
-    build: build,
-    act: (cubit) => cubit.buy('reset'),
-    verify: (_) {
-      verify(() => buyShopItem('reset')).called(1);
-      verify(resetPurchasedItems.call).called(1);
-    },
+    verify: (_) => verify(() => buyShopItem('ada')).called(1),
   );
 
   blocTest<ShopItemMetasCubit, ShopItemMetasState>(

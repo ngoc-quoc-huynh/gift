@@ -16,7 +16,6 @@ import 'package:gift_box_satisfactory/domain/use_cases/load_music_tape_use_case.
 import 'package:gift_box_satisfactory/domain/use_cases/load_purchased_item_ids_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_shop_item_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/open_uri_use_case.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/reset_purchased_items_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/start_emulation_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/vibrate_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/watch_purchased_item_ids_use_case.dart';
@@ -97,9 +96,6 @@ final class MockLoadShopItemUseCase extends Mock
     implements LoadShopItemUseCase {}
 
 final class MockOpenUriUseCase extends Mock implements OpenUriUseCase {}
-
-final class MockResetPurchasedItemsUseCase extends Mock
-    implements ResetPurchasedItemsUseCase {}
 
 final class MockStartEmulationUseCase extends Mock
     implements StartEmulationUseCase {}

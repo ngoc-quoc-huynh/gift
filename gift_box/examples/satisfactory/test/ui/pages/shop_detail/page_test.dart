@@ -119,11 +119,8 @@ void main() {
                   providers: [
                     BlocProvider<HydratedIntCubit>.value(value: coupons),
                     BlocProvider<ShopItemMetasCubit>(
-                      create: (_) => ShopItemMetasCubit(
-                        watchShopItemMetas,
-                        buyShopItem,
-                        MockResetPurchasedItemsUseCase(),
-                      ),
+                      create: (_) =>
+                          ShopItemMetasCubit(watchShopItemMetas, buyShopItem),
                     ),
                   ],
                   child: ShopDetailPage(id: state.pathParameters['id']!),

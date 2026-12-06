@@ -20,7 +20,6 @@ import 'package:gift_box_satisfactory/domain/use_cases/load_music_tape_use_case.
 import 'package:gift_box_satisfactory/domain/use_cases/load_purchased_item_ids_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_shop_item_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/open_uri_use_case.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/reset_purchased_items_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/start_emulation_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/vibrate_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/watch_purchased_item_ids_use_case.dart';
@@ -140,9 +139,6 @@ final class Injector {
     ..registerFactory<OpenUriUseCase>(
       () => OpenUriUseCase(instance<LauncherRepository>()),
     )
-    ..registerFactory<ResetPurchasedItemsUseCase>(
-      () => ResetPurchasedItemsUseCase(instance<ShopRepository>()),
-    )
     ..registerFactory<StartEmulationUseCase>(
       () => StartEmulationUseCase(instance<NfcRepository>()),
     )
@@ -198,7 +194,6 @@ final class Injector {
       () => ShopItemMetasCubit(
         instance<WatchShopItemMetasUseCase>(),
         instance<BuyShopItemUseCase>(),
-        instance<ResetPurchasedItemsUseCase>(),
       ),
     );
 
