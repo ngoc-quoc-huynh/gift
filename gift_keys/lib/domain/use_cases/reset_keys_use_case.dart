@@ -6,6 +6,9 @@ class const ResetKeysUseCase(
   final KeyRepository _keyRepository,
   final ImageRepository _imageRepository,
 ) {
+  /// Deletes all keys, then all images.
+  ///
+  /// A failed image delete is ignored; only a failed key delete throws.
   Future<void> call() async {
     // Delete the keys first, so a failure never leaves keys without images.
     await _keyRepository.deleteAllKeys();

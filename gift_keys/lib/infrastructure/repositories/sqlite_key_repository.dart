@@ -13,6 +13,10 @@ final class const SqliteKeyRepository(
   final SqliteDatabase _db,
   final LoggerRepository _loggerRepository,
 ) implements KeyRepository {
+  /// Opens the database and runs pending migrations.
+  ///
+  /// Call it before any other method. Throws [KeyStorageException] if it
+  /// fails.
   Future<SqliteKeyRepository> initialize() async {
     try {
       await _db.initialize();

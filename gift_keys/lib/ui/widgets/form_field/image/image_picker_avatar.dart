@@ -20,8 +20,8 @@ class _ImagePickerAvatarState() extends State<ImagePickerAvatar> {
   ImageProvider? _image;
   int? _imageWidth;
 
-  /// Runs on every dependency change, e.g. the theme, so it rebuilds the image
-  /// only when the decode width changes.
+  // Runs on every dependency change, e.g. the theme, so it rebuilds the image
+  // only when the decode width changes.
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();

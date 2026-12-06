@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+/// A saved key without its credentials.
 final class const GiftKeyMeta({
   required final int id,
   required final String name,

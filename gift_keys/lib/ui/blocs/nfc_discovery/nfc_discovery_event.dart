@@ -5,7 +5,7 @@ sealed class const NfcDiscoveryEvent();
 
 sealed class const _NfcDiscoveryLifecycleEvent() extends NfcDiscoveryEvent;
 
-/// Restarts discovery with new credentials and ignores unchanged ones.
+/// A restart of discovery with new credentials; unchanged ones are ignored.
 final class const NfcDiscoveryInitializeEvent({
   required final String aid,
   required final String password,

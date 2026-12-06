@@ -2,6 +2,11 @@ import 'dart:convert';
 
 import 'package:equatable/equatable.dart';
 
+/// A saved key with the credentials that unlock its gift box.
+///
+/// [aid] is the hex AID of the gift box's HCE service and [password] its PIN.
+/// Both are validated on input, not here, so a stored value may break a newer
+/// rule.
 final class const GiftKey({
   required final int id,
   required final String name,
@@ -19,6 +24,7 @@ final class const GiftKey({
   static bool hasValidAidLength(String aid) =>
       aid.length.isEven && aid.length >= 10 && aid.length <= 32;
 
+  /// Whether [password] has fewer than 4 characters.
   static bool isPasswordTooShort(String password) => password.length < 4;
 
   /// Whether [password] is too long for a VERIFY APDU, whose 255 data bytes

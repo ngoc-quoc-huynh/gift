@@ -9,6 +9,9 @@ import 'package:gift_keys/domain/repositories/logger_repository.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart';
 
+/// Stores key images as `images/<id>.webp` in `appDir`.
+///
+/// `tmpDir` must belong to the app: [clearCache] deletes all of it.
 final class FileImageRepository({
   required final ImagePicker _imagePicker,
   required final FileSystem _fileSystem,

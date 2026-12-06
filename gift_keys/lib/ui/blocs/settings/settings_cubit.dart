@@ -45,6 +45,8 @@ class SettingsCubit(
     }
   }
 
+  /// Emits [SettingsInitial] between results.
+  ///
   /// Equal states are dropped, so a repeated result needs a state in between.
   void _reset() {
     if (state is! SettingsInitial) emit(const SettingsInitial());

@@ -8,7 +8,10 @@ import 'package:gift_keys/ui/widgets/dialog/dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
 class const KeyDeleteDialog({super.key}) extends StatelessWidget {
-  /// A failed delete resumes discovery on the key page.
+  /// Pauses discovery and deletes the key with [id] if the user confirms.
+  ///
+  /// A cancel resumes discovery here; a failed delete resumes it on the key
+  /// page.
   static Future<void> show(BuildContext context, int id) async {
     context.read<NfcDiscoveryBloc>().add(const NfcDiscoveryPauseEvent());
 

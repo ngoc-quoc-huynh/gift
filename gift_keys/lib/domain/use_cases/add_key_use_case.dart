@@ -8,6 +8,9 @@ class const AddKeyUseCase(
   final KeyRepository _keyRepository,
   final ImageRepository _imageRepository,
 ) {
+  /// Saves [draft] as a new key and moves the image at [imagePath] to it.
+  ///
+  /// If the image cannot be saved, deletes the key again and rethrows.
   Future<GiftKeyMetaWithImage> call(
     GiftKeyDraft draft, {
     required String imagePath,

@@ -4,6 +4,7 @@ import 'package:gift_keys/domain/exceptions/image_exception.dart';
 abstract interface class ImageRepository {
   /// Returns the picked image, or `null` if the user picked none.
   ///
+  /// The file is a temporary full-size copy; delete it with [deleteTempImage].
   /// Throws [ImagePickException] if picking fails.
   Future<File?> pickImageFromGallery();
 
@@ -26,9 +27,16 @@ abstract interface class ImageRepository {
   /// Returns the file for the image of [id], which may not exist.
   File imageFile(int id);
 
+  /// Throws [ImageStorageException] if deleting fails.
   Future<void> deleteAllImages();
 
+  /// Deletes the image of [id], if there is one.
+  ///
+  /// Throws [ImageStorageException] if deleting fails.
   Future<void> deleteImage(int id);
 
+  /// Deletes all temporary files, including images not saved yet.
+  ///
+  /// Throws [ImageStorageException] if deleting fails.
   Future<void> clearCache();
 }

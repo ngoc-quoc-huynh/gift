@@ -7,6 +7,9 @@ class const UpdateKeyUseCase(
   final KeyRepository _keyRepository,
   final ImageRepository _imageRepository,
 ) {
+  /// Updates the key with [id] and moves the image at [imagePath] to it.
+  ///
+  /// If the image cannot be saved, the key stays updated with its old image.
   Future<GiftKeyMetaWithImage> call(
     GiftKeyDraft draft, {
     required int id,
