@@ -27,23 +27,13 @@ class const EditKeyPage({
               title: context.t.pages.editKey.appBar,
               buttonTitle: context.t.pages.editKey.update,
               initial: keyWithImage,
-              onSubmitted:
-                  ({
-                    required imagePath,
-                    required name,
-                    required birthday,
-                    required aid,
-                    required password,
-                  }) => unawaited(
-                    context.read<KeyEditorCubit>().update(
-                      id: keyWithImage.giftKey.id,
-                      imagePath: imagePath,
-                      name: name,
-                      birthday: birthday,
-                      aid: aid,
-                      password: password,
-                    ),
-                  ),
+              onSubmitted: (draft, {required imagePath}) => unawaited(
+                context.read<KeyEditorCubit>().update(
+                  draft,
+                  id: keyWithImage.giftKey.id,
+                  imagePath: imagePath,
+                ),
+              ),
             ),
           ),
         ),

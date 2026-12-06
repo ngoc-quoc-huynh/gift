@@ -19,22 +19,9 @@ class const AddKeyPage({super.key}) extends StatelessWidget {
           builder: (context) => KeyForm(
             title: context.t.pages.addKey.appBar,
             buttonTitle: context.t.pages.addKey.create,
-            onSubmitted:
-                ({
-                  required imagePath,
-                  required name,
-                  required birthday,
-                  required aid,
-                  required password,
-                }) => unawaited(
-                  context.read<KeyEditorCubit>().add(
-                    imagePath: imagePath,
-                    name: name,
-                    birthday: birthday,
-                    aid: aid,
-                    password: password,
-                  ),
-                ),
+            onSubmitted: (draft, {required imagePath}) => unawaited(
+              context.read<KeyEditorCubit>().add(draft, imagePath: imagePath),
+            ),
           ),
         ),
       ),

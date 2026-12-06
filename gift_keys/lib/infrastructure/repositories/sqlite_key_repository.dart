@@ -1,5 +1,6 @@
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/models/gift_key.dart';
+import 'package:gift_keys/domain/models/gift_key_draft.dart';
 import 'package:gift_keys/domain/models/gift_key_meta.dart';
 import 'package:gift_keys/domain/repositories/key_repository.dart';
 import 'package:gift_keys/domain/repositories/logger_repository.dart';
@@ -82,12 +83,7 @@ WHERE id = ?;
   }
 
   @override
-  Future<GiftKeyMeta> saveKey({
-    required String name,
-    required DateTime birthday,
-    required String aid,
-    required String password,
-  }) async {
+  Future<GiftKeyMeta> saveKey(GiftKeyDraft draft) async {
     try {
       final result = await _db.execute(
         '''
@@ -103,7 +99,12 @@ RETURNING
   name,
   birthday;
 ''',
-        [name, _formatDate(birthday), aid, password],
+        [
+          draft.name,
+          _formatDate(draft.birthday),
+          draft.aid,
+          draft.password,
+        ],
       );
 
       final meta = GiftKeyMetaDto.fromJson(result.first).toDomain();
@@ -118,7 +119,7 @@ RETURNING
   }
 
   @override
-  Future<GiftKeyMeta> updateKey(GiftKey key) async {
+  Future<GiftKeyMeta> updateKey(GiftKeyDraft draft, {required int id}) async {
     try {
       final result = await _db.execute(
         '''
@@ -135,11 +136,11 @@ RETURNING
   birthday;
 ''',
         [
-          key.name,
-          _formatDate(key.birthday),
-          key.aid,
-          key.password,
-          key.id,
+          draft.name,
+          _formatDate(draft.birthday),
+          draft.aid,
+          draft.password,
+          id,
         ],
       );
 
@@ -152,9 +153,9 @@ RETURNING
 
       return meta;
     } on SqliteException catch (e, stackTrace) {
-      _fail('Failed to update key: ${key.id}.', e, stackTrace);
+      _fail('Failed to update key: $id.', e, stackTrace);
     } on FormatException catch (e, stackTrace) {
-      _fail('Failed to update key: ${key.id}.', e, stackTrace);
+      _fail('Failed to update key: $id.', e, stackTrace);
     }
   }
 

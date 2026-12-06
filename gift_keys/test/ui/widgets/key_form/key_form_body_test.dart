@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/models/gift_key.dart';
+import 'package:gift_keys/domain/models/gift_key_draft.dart';
 import 'package:gift_keys/domain/models/gift_key_with_image.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
@@ -17,13 +18,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../mocks.dart';
 
-typedef _Submission = ({
-  String imagePath,
-  String name,
-  DateTime birthday,
-  String aid,
-  String password,
-});
+typedef _Submission = ({GiftKeyDraft draft, String imagePath});
 
 void main() {
   final giftKey = GiftKey(
@@ -36,11 +31,13 @@ void main() {
   final image = MemoryFileSystem().file('test.webp')..createSync();
   final initial = GiftKeyWithImage(giftKey: giftKey, image: image);
   final expected = (
+    draft: GiftKeyDraft(
+      name: giftKey.name,
+      birthday: giftKey.birthday,
+      aid: giftKey.aid,
+      password: giftKey.password,
+    ),
     imagePath: image.path,
-    name: giftKey.name,
-    birthday: giftKey.birthday,
-    aid: giftKey.aid,
-    password: giftKey.password,
   );
   late MockKeyFormCubit keyEditorCubit;
   late MockImageCubit imageCubit;
@@ -86,20 +83,8 @@ void main() {
                 child: KeyFormBody(
                   buttonTitle: 'Button',
                   initial: initial,
-                  onSubmitted:
-                      ({
-                        required imagePath,
-                        required name,
-                        required birthday,
-                        required aid,
-                        required password,
-                      }) => submission = (
-                        imagePath: imagePath,
-                        name: name,
-                        birthday: birthday,
-                        aid: aid,
-                        password: password,
-                      ),
+                  onSubmitted: (draft, {required imagePath}) =>
+                      submission = (draft: draft, imagePath: imagePath),
                 ),
               ),
             ),
@@ -130,7 +115,7 @@ void main() {
       await tester.enterText(find.byType(CustomTextFormField).first, ' Bob ');
       await tester.tap(find.byType(FilledButton));
 
-      expect(submission?.name, 'Bob');
+      expect(submission?.draft.name, 'Bob');
     });
 
     testWidgets('keeps every value after scrolling to the button.', (
@@ -149,11 +134,13 @@ void main() {
       await tester.tap(find.byType(FilledButton));
 
       expect(submission, (
+        draft: GiftKeyDraft(
+          name: 'Bob',
+          birthday: giftKey.birthday,
+          aid: giftKey.aid,
+          password: giftKey.password,
+        ),
         imagePath: image.path,
-        name: 'Bob',
-        birthday: giftKey.birthday,
-        aid: giftKey.aid,
-        password: giftKey.password,
       ));
     });
 

@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/models/gift_key.dart';
+import 'package:gift_keys/domain/models/gift_key_draft.dart';
 import 'package:gift_keys/domain/models/gift_key_meta.dart';
 import 'package:gift_keys/domain/models/gift_key_meta_with_image.dart';
 import 'package:gift_keys/domain/models/gift_key_with_image.dart';
@@ -53,12 +54,14 @@ void main() {
   late StreamController<KeyEditorState> keyEditorStates;
 
   Future<void> updateKey() => keyEditorCubit.update(
+    GiftKeyDraft(
+      name: 'Name',
+      birthday: birthday,
+      aid: aid,
+      password: password,
+    ),
     id: id,
     imagePath: image.path,
-    name: 'Name',
-    birthday: birthday,
-    aid: aid,
-    password: password,
   );
 
   setUpAll(() => registerFallbackValue(const NfcDiscoveryPauseEvent()));

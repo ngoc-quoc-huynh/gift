@@ -1,5 +1,6 @@
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/models/gift_key.dart';
+import 'package:gift_keys/domain/models/gift_key_draft.dart';
 import 'package:gift_keys/domain/models/gift_key_meta.dart';
 
 /// Methods throw [KeyStorageException] if the storage fails.
@@ -11,15 +12,10 @@ abstract interface class KeyRepository {
   Future<GiftKey> loadKey(int id);
 
   /// Returns the meta of the new key.
-  Future<GiftKeyMeta> saveKey({
-    required String name,
-    required DateTime birthday,
-    required String aid,
-    required String password,
-  });
+  Future<GiftKeyMeta> saveKey(GiftKeyDraft draft);
 
-  /// Throws [KeyNotFoundException] if no key has the id of [key].
-  Future<GiftKeyMeta> updateKey(GiftKey key);
+  /// Throws [KeyNotFoundException] if no key has [id].
+  Future<GiftKeyMeta> updateKey(GiftKeyDraft draft, {required int id});
 
   Future<void> deleteKey(int id);
 

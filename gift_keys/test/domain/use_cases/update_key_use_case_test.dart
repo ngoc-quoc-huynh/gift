@@ -2,7 +2,7 @@ import 'package:file/memory.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/exceptions/image_exception.dart';
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
-import 'package:gift_keys/domain/models/gift_key.dart';
+import 'package:gift_keys/domain/models/gift_key_draft.dart';
 import 'package:gift_keys/domain/models/gift_key_meta.dart';
 import 'package:gift_keys/domain/models/gift_key_meta_with_image.dart';
 import 'package:gift_keys/domain/use_cases/update_key_use_case.dart';
@@ -14,8 +14,7 @@ void main() {
   final keyRepository = MockKeyRepository();
   final imageRepository = MockImageRepository();
   final useCase = UpdateKeyUseCase(keyRepository, imageRepository);
-  final key = GiftKey(
-    id: 1,
+  final draft = GiftKeyDraft(
     name: 'Name',
     birthday: DateTime(2025),
     aid: 'F000000001',
@@ -29,19 +28,13 @@ void main() {
   });
 
   When<Future<GiftKeyMeta>> whenUpdateKey() =>
-      when(() => keyRepository.updateKey(key));
+      when(() => keyRepository.updateKey(draft, id: 1));
 
   When<Future<void>> whenSaveImage() =>
       when(() => imageRepository.saveImage('image.webp', id: 1));
 
-  Future<GiftKeyMetaWithImage> update() => useCase(
-    id: key.id,
-    imagePath: 'image.webp',
-    name: key.name,
-    birthday: key.birthday,
-    aid: key.aid,
-    password: key.password,
-  );
+  Future<GiftKeyMetaWithImage> update() =>
+      useCase(draft, id: 1, imagePath: 'image.webp');
 
   test('updates the key, then saves the image.', () async {
     whenUpdateKey().thenAnswer((_) async => meta);
@@ -51,7 +44,7 @@ void main() {
 
     expect(await update(), GiftKeyMetaWithImage(meta: meta, image: image));
     verifyInOrder([
-      () => keyRepository.updateKey(key),
+      () => keyRepository.updateKey(draft, id: 1),
       () => imageRepository.saveImage('image.webp', id: 1),
     ]);
   });

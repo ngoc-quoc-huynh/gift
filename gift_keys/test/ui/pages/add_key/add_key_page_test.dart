@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:file/memory.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gift_keys/domain/models/gift_key_draft.dart';
 import 'package:gift_keys/domain/models/gift_key_meta.dart';
 import 'package:gift_keys/domain/models/gift_key_meta_with_image.dart';
 import 'package:gift_keys/injector.dart';
@@ -62,13 +63,14 @@ void main() {
 
   tearDown(() => imageCache.clear());
 
-  Future<void> addKey() => keyEditorCubit.add(
-    imagePath: 'picked.webp',
+  final draft = GiftKeyDraft(
     name: 'Name',
     birthday: DateTime(2025),
     aid: 'F000000001',
     password: '1234',
   );
+
+  Future<void> addKey() => keyEditorCubit.add(draft, imagePath: 'picked.webp');
 
   Future<void> pump(WidgetTester tester) => tester.pumpWidget(
     TranslationProvider(
@@ -91,13 +93,7 @@ void main() {
 
     tester
         .widget<KeyForm>(find.byType(KeyForm))
-        .onSubmitted(
-          imagePath: 'picked.webp',
-          name: 'Name',
-          birthday: DateTime(2025),
-          aid: 'F000000001',
-          password: '1234',
-        );
+        .onSubmitted(draft, imagePath: 'picked.webp');
 
     verify(addKey).called(1);
   });

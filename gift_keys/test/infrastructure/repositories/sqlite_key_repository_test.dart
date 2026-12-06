@@ -4,6 +4,7 @@ import 'dart:io' as io;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
 import 'package:gift_keys/domain/models/gift_key.dart';
+import 'package:gift_keys/domain/models/gift_key_draft.dart';
 import 'package:gift_keys/domain/models/gift_key_meta.dart';
 import 'package:gift_keys/infrastructure/repositories/sqlite_key_repository.dart';
 import 'package:mocktail/mocktail.dart';
@@ -35,14 +36,15 @@ void main() {
 
   Future<GiftKeyMeta> saveKey({String name = 'name', DateTime? birthday}) =>
       repository.saveKey(
-        name: name,
-        birthday: birthday ?? .utc(2025),
-        aid: 'F000000001',
-        password: '1234',
+        GiftKeyDraft(
+          name: name,
+          birthday: birthday ?? .utc(2025),
+          aid: 'F000000001',
+          password: '1234',
+        ),
       );
 
-  GiftKey giftKey({required int id, String name = 'name'}) => GiftKey(
-    id: id,
+  GiftKeyDraft draft({String name = 'name'}) => GiftKeyDraft(
     name: name,
     birthday: .utc(2025),
     aid: 'F000000001',
@@ -89,10 +91,12 @@ BEGIN SELECT RAISE(ABORT, 'rejected'); END;
 
         await expectLater(
           rejecting.saveKey(
-            name: 'name',
-            birthday: .utc(2025),
-            aid: 'F000000001',
-            password: 'secret-pin',
+            GiftKeyDraft(
+              name: 'name',
+              birthday: .utc(2025),
+              aid: 'F000000001',
+              password: 'secret-pin',
+            ),
           ),
           throwsA(const KeyStorageException()),
         );
@@ -130,15 +134,15 @@ BEGIN SELECT RAISE(ABORT, 'rejected'); END;
   group('updateKey', () {
     test('stores every field and returns the new meta.', () async {
       final saved = await saveKey();
-      final updated = GiftKey(
+      final meta = await repository.updateKey(
+        GiftKeyDraft(
+          name: 'new name',
+          birthday: DateTime(2001, 2, 3),
+          aid: 'F000000002',
+          password: '5678',
+        ),
         id: saved.id,
-        name: 'new name',
-        birthday: DateTime(2001, 2, 3),
-        aid: 'F000000002',
-        password: '5678',
       );
-
-      final meta = await repository.updateKey(updated);
 
       expect(
         meta,
@@ -148,13 +152,22 @@ BEGIN SELECT RAISE(ABORT, 'rejected'); END;
           birthday: DateTime(2001, 2, 3),
         ),
       );
-      expect(await repository.loadKey(saved.id), updated);
+      expect(
+        await repository.loadKey(saved.id),
+        GiftKey(
+          id: saved.id,
+          name: 'new name',
+          birthday: DateTime(2001, 2, 3),
+          aid: 'F000000002',
+          password: '5678',
+        ),
+      );
     });
 
     test(
       'throws KeyNotFoundException when the key does not exist.',
       () => expectLater(
-        repository.updateKey(giftKey(id: 404)),
+        repository.updateKey(draft(), id: 404),
         throwsA(const KeyNotFoundException()),
       ),
     );
@@ -162,7 +175,7 @@ BEGIN SELECT RAISE(ABORT, 'rejected'); END;
     test(
       'throws KeyStorageException when the database fails.',
       () => expectLater(
-        brokenRepository('broken_update').updateKey(giftKey(id: 1)),
+        brokenRepository('broken_update').updateKey(draft(), id: 1),
         throwsA(const KeyStorageException()),
       ),
     );
@@ -216,7 +229,7 @@ BEGIN SELECT RAISE(ABORT, 'rejected'); END;
       addTearDown(metas.cancel);
       expect(await metas.moveNext(), isTrue);
 
-      await repository.updateKey(giftKey(id: saved.id, name: 'new name'));
+      await repository.updateKey(draft(name: 'new name'), id: saved.id);
 
       expect(await metas.moveNext(), isTrue);
       expect(metas.current, [

@@ -1,5 +1,6 @@
 import 'package:file/file.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gift_keys/domain/models/gift_key_draft.dart';
 import 'package:gift_keys/domain/models/gift_key_with_image.dart';
 import 'package:gift_keys/injector.dart';
 import 'package:gift_keys/ui/blocs/image/image_cubit.dart';
@@ -12,12 +13,9 @@ import 'package:gift_keys/ui/widgets/form_field/image/image_picker_form_field.da
 import 'package:gift_keys/ui/widgets/form_field/text_form_field.dart';
 import 'package:material_ui/material_ui.dart';
 
-typedef KeyFormSubmitCallback = void Function({
+typedef KeyFormSubmitCallback = void Function(
+  GiftKeyDraft draft, {
   required String imagePath,
-  required String name,
-  required DateTime birthday,
-  required String aid,
-  required String password,
 });
 
 class const KeyFormBody({
@@ -139,11 +137,13 @@ class _KeyFormBodyState() extends State<KeyFormBody> {
     form.save();
     FocusScope.of(context).unfocus();
     widget.onSubmitted(
+      GiftKeyDraft(
+        name: _name!,
+        birthday: _birthday!,
+        aid: _aid!,
+        password: _password!,
+      ),
       imagePath: _image!.path,
-      name: _name!,
-      birthday: _birthday!,
-      aid: _aid!,
-      password: _password!,
     );
   }
 }

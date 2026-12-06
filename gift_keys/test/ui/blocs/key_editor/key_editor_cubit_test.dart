@@ -5,6 +5,7 @@ import 'package:file/memory.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/domain/exceptions/image_exception.dart';
 import 'package:gift_keys/domain/exceptions/key_exception.dart';
+import 'package:gift_keys/domain/models/gift_key_draft.dart';
 import 'package:gift_keys/domain/models/gift_key_meta.dart';
 import 'package:gift_keys/domain/models/gift_key_meta_with_image.dart';
 import 'package:gift_keys/ui/blocs/key_editor/key_editor_cubit.dart';
@@ -24,39 +25,24 @@ void main() {
 
   KeyEditorCubit build() => KeyEditorCubit(addKey, updateKey, deleteKey);
 
-  Future<GiftKeyMetaWithImage> addKeyCall() => addKey(
-    imagePath: 'test.webp',
+  final draft = GiftKeyDraft(
     name: 'Name',
     birthday: birthday,
     aid: 'F000000001',
     password: '1234',
   );
 
-  Future<GiftKeyMetaWithImage> updateKeyCall() => updateKey(
-    id: 1,
-    imagePath: 'test.webp',
-    name: 'Name',
-    birthday: birthday,
-    aid: 'F000000001',
-    password: '1234',
-  );
+  Future<GiftKeyMetaWithImage> addKeyCall() =>
+      addKey(draft, imagePath: 'test.webp');
 
-  Future<void> submitAdd(KeyEditorCubit cubit) => cubit.add(
-    imagePath: 'test.webp',
-    name: 'Name',
-    birthday: birthday,
-    aid: 'F000000001',
-    password: '1234',
-  );
+  Future<GiftKeyMetaWithImage> updateKeyCall() =>
+      updateKey(draft, id: 1, imagePath: 'test.webp');
 
-  Future<void> submitUpdate(KeyEditorCubit cubit) => cubit.update(
-    id: 1,
-    imagePath: 'test.webp',
-    name: 'Name',
-    birthday: birthday,
-    aid: 'F000000001',
-    password: '1234',
-  );
+  Future<void> submitAdd(KeyEditorCubit cubit) =>
+      cubit.add(draft, imagePath: 'test.webp');
+
+  Future<void> submitUpdate(KeyEditorCubit cubit) =>
+      cubit.update(draft, id: 1, imagePath: 'test.webp');
 
   tearDown(() {
     reset(addKey);
