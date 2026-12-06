@@ -5,7 +5,6 @@ import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/ui/blocs/ada_audio_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/hydrated_value_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_metas_cubit.dart';
-import 'package:gift_box_satisfactory/ui/blocs/value_cubit.dart';
 import 'package:gift_box_satisfactory/ui/pages/error/page.dart';
 import 'package:gift_box_satisfactory/ui/pages/gift/page.dart';
 import 'package:gift_box_satisfactory/ui/pages/license/page.dart';
@@ -15,6 +14,7 @@ import 'package:gift_box_satisfactory/ui/pages/shop_catalog/destinations/customi
 import 'package:gift_box_satisfactory/ui/pages/shop_catalog/destinations/equipment.dart';
 import 'package:gift_box_satisfactory/ui/pages/shop_catalog/destinations/specials.dart';
 import 'package:gift_box_satisfactory/ui/pages/shop_catalog/page.dart';
+import 'package:gift_box_satisfactory/ui/pages/shop_catalog/welcome_scope.dart';
 import 'package:gift_box_satisfactory/ui/pages/shop_detail/page.dart';
 import 'package:gift_box_satisfactory/ui/pages/sink/page.dart';
 import 'package:gift_box_satisfactory/ui/pages/timer/page.dart';
@@ -68,10 +68,7 @@ final class GoRouterConfig {
   );
 
   static final _shopRoute = ShellRoute(
-    builder: (_, _, child) => BlocProvider<WelcomeOverlayCubit>(
-      create: (_) => WelcomeOverlayCubit(false),
-      child: child,
-    ),
+    builder: (_, _, child) => WelcomeOverlayScope(child: child),
     routes: [
       GoRoute(
         name: AppRoute.shop(),

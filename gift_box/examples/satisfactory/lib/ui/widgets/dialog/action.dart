@@ -12,7 +12,7 @@ sealed class AlertDialogAction extends StatelessWidget {
   }) = _Cancel;
 
   const factory AlertDialogAction.confirm({
-    required Object Function() result,
+    required Object result,
     Key? key,
   }) = _Confirm;
 }
@@ -35,12 +35,12 @@ final class _Confirm extends AlertDialogAction {
     super.key,
   });
 
-  final Object Function() result;
+  final Object result;
 
   @override
   Widget build(BuildContext context) {
     return TextButton(
-      onPressed: () => context.pop(result.call()),
+      onPressed: () => context.pop(result),
       child: Text(context.t.general.confirm),
     );
   }

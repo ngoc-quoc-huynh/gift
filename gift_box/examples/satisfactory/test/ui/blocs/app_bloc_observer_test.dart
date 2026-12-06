@@ -1,6 +1,6 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box_satisfactory/ui/blocs/app_bloc_observer.dart';
-import 'package:gift_box_satisfactory/ui/blocs/value_cubit.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../mocks.dart';
@@ -10,7 +10,7 @@ import '../../mocks.dart';
 void main() {
   test('onError logs the error.', () {
     final loggerRepository = MockLoggerRepository();
-    final cubit = BoolCubit(false);
+    final cubit = _Cubit();
     addTearDown(cubit.close);
     final error = StateError('bug');
 
@@ -24,4 +24,8 @@ void main() {
       ),
     ).called(1);
   });
+}
+
+final class _Cubit extends Cubit<int> {
+  _Cubit() : super(0);
 }

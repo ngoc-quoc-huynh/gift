@@ -2,15 +2,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box_satisfactory/domain/models/locale.dart';
 import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/blocs/hydrated_value_cubit.dart';
-import 'package:gift_box_satisfactory/ui/blocs/value_cubit.dart';
 import 'package:gift_box_satisfactory/ui/widgets/dialog/radio/dialog.dart';
 import 'package:gift_box_satisfactory/ui/widgets/dialog/radio/option.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SettingsLanguageDialog extends StatelessWidget {
-  const SettingsLanguageDialog._(this._locale);
+  const SettingsLanguageDialog._(this._initialValue);
 
-  final TranslationLocalePreference _locale;
+  final TranslationLocalePreference _initialValue;
 
   static Future<void> show(BuildContext context) async {
     final cubit = context.read<HydratedTranslationLocalePreferenceCubit>();
@@ -28,25 +27,23 @@ class SettingsLanguageDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final translations = context.t.pages.settings.language;
-    return BlocProvider<TranslationLocalePreferenceCubit>(
-      create: (_) => TranslationLocalePreferenceCubit(_locale),
-      child: RadioDialog<TranslationLocalePreference>(
-        title: translations.title,
-        options: [
-          RadioDialogOption(
-            title: translations.german,
-            value: TranslationLocalePreference.german,
-          ),
-          RadioDialogOption(
-            title: translations.english,
-            value: TranslationLocalePreference.english,
-          ),
-          RadioDialogOption(
-            title: translations.system,
-            value: TranslationLocalePreference.system,
-          ),
-        ],
-      ),
+    return RadioDialog<TranslationLocalePreference>(
+      title: translations.title,
+      initialValue: _initialValue,
+      options: [
+        RadioDialogOption(
+          title: translations.german,
+          value: TranslationLocalePreference.german,
+        ),
+        RadioDialogOption(
+          title: translations.english,
+          value: TranslationLocalePreference.english,
+        ),
+        RadioDialogOption(
+          title: translations.system,
+          value: TranslationLocalePreference.system,
+        ),
+      ],
     );
   }
 }

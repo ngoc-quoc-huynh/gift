@@ -1,0 +1,31 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gift_box_satisfactory/static/config.dart';
+import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
+import 'package:gift_box_satisfactory/ui/pages/shop_catalog/welcome.dart';
+import 'package:gift_box_satisfactory/ui/pages/shop_catalog/welcome_scope.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  final welcome = find.textContaining(Config.name, findRichText: true);
+
+  Future<void> pumpOverlay(WidgetTester tester, Key key) => tester.pumpWidget(
+    TranslationProvider(
+      child: MaterialApp(
+        home: WelcomeOverlayScope(
+          child: WelcomeOverlay(key: key, child: const SizedBox()),
+        ),
+      ),
+    ),
+  );
+
+  testWidgets('shows the welcome once per scope.', (tester) async {
+    await pumpOverlay(tester, const ValueKey(1));
+    expect(welcome, findsOneWidget);
+
+    await tester.pumpAndSettle();
+    expect(welcome, findsNothing);
+
+    await pumpOverlay(tester, const ValueKey(2));
+    expect(welcome, findsNothing);
+  });
+}

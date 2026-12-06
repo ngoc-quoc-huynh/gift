@@ -1,39 +1,42 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_box_satisfactory/ui/blocs/value_cubit.dart';
 import 'package:gift_box_satisfactory/ui/widgets/dialog/action.dart';
 import 'package:gift_box_satisfactory/ui/widgets/dialog/dialog.dart';
 import 'package:gift_box_satisfactory/ui/widgets/dialog/radio/option.dart';
 import 'package:material_ui/material_ui.dart';
 
-class RadioDialog<T extends Object> extends StatelessWidget {
+class RadioDialog<T extends Object> extends StatefulWidget {
   const RadioDialog({
     required this.title,
+    required this.initialValue,
     required this.options,
     super.key,
   });
 
   final String title;
+  final T initialValue;
   final List<RadioDialogOption<T>> options;
+
+  @override
+  State<RadioDialog<T>> createState() => _RadioDialogState<T>();
+}
+
+class _RadioDialogState<T extends Object> extends State<RadioDialog<T>> {
+  late T _selected = widget.initialValue;
 
   @override
   Widget build(BuildContext context) {
     return CustomDialog.alert(
-      title: title,
-      content: BlocBuilder<ValueCubit<T>, T>(
-        builder: (context, option) => RadioGroup(
-          groupValue: option,
-          onChanged: (value) => context.read<ValueCubit<T>>().update(value!),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: options,
-          ),
+      title: widget.title,
+      content: RadioGroup<T>(
+        groupValue: _selected,
+        onChanged: (value) => setState(() => _selected = value!),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: widget.options,
         ),
       ),
       actions: [
         const AlertDialogAction.cancel(),
-        AlertDialogAction.confirm(
-          result: () => context.read<ValueCubit<T>>().state,
-        ),
+        AlertDialogAction.confirm(result: _selected),
       ],
     );
   }

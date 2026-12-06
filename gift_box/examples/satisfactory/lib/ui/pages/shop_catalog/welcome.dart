@@ -1,8 +1,7 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box_satisfactory/static/config.dart';
 import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/static/resources/colors.dart';
-import 'package:gift_box_satisfactory/ui/blocs/value_cubit.dart';
+import 'package:gift_box_satisfactory/ui/pages/shop_catalog/welcome_scope.dart';
 import 'package:gift_box_satisfactory/ui/widgets/max_width_box.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,7 +23,7 @@ class _WelcomeOverlayState extends State<WelcomeOverlay> {
   @override
   void initState() {
     super.initState();
-    if (!context.read<WelcomeOverlayCubit>().state) {
+    if (!WelcomeOverlayScope.hasShown(context)) {
       _controller.show();
     }
   }
@@ -42,7 +41,7 @@ class _WelcomeOverlayState extends State<WelcomeOverlay> {
 
   void _onWelcomeAnimationEnd() {
     _controller.hide();
-    context.read<WelcomeOverlayCubit>().update(true);
+    WelcomeOverlayScope.markShown(context);
   }
 }
 

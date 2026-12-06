@@ -1,15 +1,14 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/blocs/hydrated_value_cubit.dart';
-import 'package:gift_box_satisfactory/ui/blocs/value_cubit.dart';
 import 'package:gift_box_satisfactory/ui/widgets/dialog/radio/dialog.dart';
 import 'package:gift_box_satisfactory/ui/widgets/dialog/radio/option.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SettingsDesignDialog extends StatelessWidget {
-  const SettingsDesignDialog._(this._themeMode);
+  const SettingsDesignDialog._(this._initialValue);
 
-  final ThemeMode _themeMode;
+  final ThemeMode _initialValue;
 
   static Future<void> show(BuildContext context) async {
     final cubit = context.read<HydratedThemeModeCubit>();
@@ -27,25 +26,23 @@ class SettingsDesignDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final translations = context.t.pages.settings.design;
-    return BlocProvider<ThemeModeCubit>(
-      create: (_) => ThemeModeCubit(_themeMode),
-      child: RadioDialog<ThemeMode>(
-        title: translations.title,
-        options: [
-          RadioDialogOption(
-            title: translations.light,
-            value: ThemeMode.light,
-          ),
-          RadioDialogOption(
-            title: translations.dark,
-            value: ThemeMode.dark,
-          ),
-          RadioDialogOption(
-            title: translations.system,
-            value: ThemeMode.system,
-          ),
-        ],
-      ),
+    return RadioDialog<ThemeMode>(
+      title: translations.title,
+      initialValue: _initialValue,
+      options: [
+        RadioDialogOption(
+          title: translations.light,
+          value: ThemeMode.light,
+        ),
+        RadioDialogOption(
+          title: translations.dark,
+          value: ThemeMode.dark,
+        ),
+        RadioDialogOption(
+          title: translations.system,
+          value: ThemeMode.system,
+        ),
+      ],
     );
   }
 }
