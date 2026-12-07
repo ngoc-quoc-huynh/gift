@@ -1,5 +1,5 @@
-import 'package:gift_box_satisfactory/static/resources/asset.dart';
-import 'package:gift_box_satisfactory/static/resources/sizes.dart';
+import 'package:gift_box_satisfactory/ui/resources/assets.dart';
+import 'package:gift_box_satisfactory/ui/resources/sizes.dart';
 import 'package:gift_box_satisfactory/ui/widgets/rive_player.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rive/rive.dart';
@@ -50,7 +50,7 @@ class _Body extends StatelessWidget {
     return SizedBox(
       height: AdaRive._height,
       child: RivePlayer(
-        asset: Asset.satisfactory(),
+        asset: Assets.satisfactory,
         artboardName: 'ADA',
         onLoaded: _onInit,
       ),

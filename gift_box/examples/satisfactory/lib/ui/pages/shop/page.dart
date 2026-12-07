@@ -1,8 +1,8 @@
 import 'package:animated_text_kit/animated_text_kit.dart';
-import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
-import 'package:gift_box_satisfactory/static/resources/asset.dart';
-import 'package:gift_box_satisfactory/static/resources/colors.dart';
-import 'package:gift_box_satisfactory/static/resources/sizes.dart';
+import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
+import 'package:gift_box_satisfactory/ui/resources/assets.dart';
+import 'package:gift_box_satisfactory/ui/resources/colors.dart';
+import 'package:gift_box_satisfactory/ui/resources/sizes.dart';
 import 'package:gift_box_satisfactory/ui/router/route.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:gift_box_satisfactory/ui/widgets/max_width_box.dart';
@@ -26,8 +26,8 @@ class ShopPage extends StatelessWidget {
         onTap: () => context.goRoute(AppRoute.shopSpecials),
         child: Stack(
           children: [
-            RivePlayer(
-              asset: Asset.satisfactory(),
+            const RivePlayer(
+              asset: Assets.satisfactory,
               artboardName: 'Awesome Shop',
             ),
             SafeArea(

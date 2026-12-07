@@ -32,7 +32,7 @@ to the JDK home.
 ### Local development
 
 1. Choose a gift box skin
-    - In [config](lib/static/config.dart#1), set your preferred app skin.
+    - In [config](lib/ui/resources/config.dart#1), set your preferred app skin.
     ```dart
     static const skin = Skin.red;
     ```
@@ -42,16 +42,16 @@ to the JDK home.
    ```
 2. Use own images in assets
    - If needed replace the images in [assets](assets/images) with your own images and update the
-     corresponding paths in the [Assets](lib/static/resources/assets.dart) class.
+     corresponding paths in the [Assets](lib/ui/resources/assets.dart) class.
 2. Configure the AID
     - Update the AID in [apduservice.xml](android/app/src/main/res/xml/apduservice.xml) to a custom
       one if needed
-    - Set the AID in [config](lib/static/config.dart) to the one in the apduservice.xml
+    - Set the AID in [config](lib/ui/resources/config.dart) to the one in the apduservice.xml
    ```dart
    static const aid = 'F0010203040506';
    ```
 3. Set a PIN
-    - Set a PIN in [config](lib/static/config.dart)
+    - Set a PIN in [config](lib/ui/resources/config.dart)
    ```dart
    static const pin = '1234';
    ```

@@ -1,4 +1,4 @@
-import 'package:gift_box_satisfactory/static/resources/skin.dart';
+import 'package:gift_box_satisfactory/ui/resources/skin.dart';
 
 final class Config {
   const Config._();

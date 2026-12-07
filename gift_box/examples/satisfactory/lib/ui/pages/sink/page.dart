@@ -1,5 +1,5 @@
-import 'package:gift_box_satisfactory/static/resources/asset.dart';
-import 'package:gift_box_satisfactory/static/resources/colors.dart';
+import 'package:gift_box_satisfactory/ui/resources/assets.dart';
+import 'package:gift_box_satisfactory/ui/resources/colors.dart';
 import 'package:gift_box_satisfactory/ui/router/route.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:gift_box_satisfactory/ui/widgets/rive_player.dart';
@@ -19,7 +19,7 @@ class _SinkPageState extends State<SinkPage> {
     return Scaffold(
       backgroundColor: CustomColors.grey,
       body: RivePlayer(
-        asset: Asset.satisfactory(),
+        asset: Assets.satisfactory,
         artboardName: 'Awesome Sink',
         onLoaded: _onLoaded,
       ),

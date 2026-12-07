@@ -1,15 +1,15 @@
 import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
-import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
-import 'package:gift_box_satisfactory/static/resources/asset.dart';
+import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
+import 'package:gift_box_satisfactory/ui/resources/assets.dart';
 
 extension ShopItemIdExtension on ShopItemId {
-  Asset get image => switch (this) {
-    ShopItemId.ada => Asset.ada,
-    ShopItemId.coffeeCup => Asset.coffeeCup,
-    ShopItemId.darkMode => Asset.darkMode,
-    ShopItemId.germanDrive => Asset.germanDrive,
-    ShopItemId.reset => Asset.reset,
-    ShopItemId.musicTape => Asset.musicTape,
+  String get image => switch (this) {
+    ShopItemId.ada => Assets.ada,
+    ShopItemId.coffeeCup => Assets.coffeeCup,
+    ShopItemId.darkMode => Assets.darkMode,
+    ShopItemId.germanDrive => Assets.germanDrive,
+    ShopItemId.reset => Assets.reset,
+    ShopItemId.musicTape => Assets.musicTape,
   };
 
   double get catalogHeight => switch (this) {

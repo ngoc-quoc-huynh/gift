@@ -1,10 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box_satisfactory/injector.dart';
-import 'package:gift_box_satisfactory/static/config.dart';
-import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
-import 'package:gift_box_satisfactory/static/resources/asset.dart';
 import 'package:gift_box_satisfactory/ui/blocs/gift_box_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/hydrated_value_cubit.dart';
+import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
+import 'package:gift_box_satisfactory/ui/resources/assets.dart';
+import 'package:gift_box_satisfactory/ui/resources/config.dart';
 import 'package:gift_box_satisfactory/ui/router/route.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:gift_box_satisfactory/ui/widgets/rive_player.dart';
@@ -40,7 +40,7 @@ class _GiftBoxState extends State<GiftBox> {
       child: BlocListener<GiftBoxBloc, GiftBoxState>(
         listener: _onGiftBoxStateChanged,
         child: RivePlayer(
-          asset: Asset.gift(),
+          asset: Assets.gift,
           artboardName: 'Gift',
           onLoaded: _onInit,
         ),

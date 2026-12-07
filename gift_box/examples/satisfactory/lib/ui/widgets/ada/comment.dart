@@ -1,8 +1,8 @@
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
-import 'package:gift_box_satisfactory/static/resources/sizes.dart';
 import 'package:gift_box_satisfactory/ui/blocs/ada_audio_bloc.dart';
+import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
+import 'package:gift_box_satisfactory/ui/resources/sizes.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:gift_box_satisfactory/ui/utils/shop_item_id_extension.dart';
 import 'package:material_ui/material_ui.dart';

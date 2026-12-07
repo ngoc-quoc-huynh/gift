@@ -19,15 +19,15 @@ style:
 
 test:
 	flutter test --coverage --test-randomize-ordering-seed=$(or $(seed),random)
-	dart run test_cov_console --exclude=static,domain/repositories,injector.dart
+	dart run test_cov_console --exclude=ui/i18n,ui/resources,domain/repositories,injector.dart
 
 test-unit:
 	flutter test test/domain test/infrastructure --coverage --test-randomize-ordering-seed=$(or $(seed),random)
-	dart run test_cov_console --exclude=static,ui,domain/repositories,injector.dart
+	dart run test_cov_console --exclude=ui,domain/repositories,injector.dart
 
 test-ui:
 	flutter test test/ui --coverage --test-randomize-ordering-seed=$(or $(seed),random)
-	dart run test_cov_console --exclude=static,domain,infrastructure,injector.dart
+	dart run test_cov_console --exclude=ui/i18n,ui/resources,domain,infrastructure,injector.dart
 
 launcher-icon:
 	@$(MAKE) check-color

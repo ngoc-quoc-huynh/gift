@@ -1,4 +1,4 @@
-import 'package:gift_box_satisfactory/static/resources/sizes.dart';
+import 'package:gift_box_satisfactory/ui/resources/sizes.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RadioDialogOption<T> extends StatelessWidget {

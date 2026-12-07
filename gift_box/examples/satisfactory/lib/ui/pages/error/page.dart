@@ -1,5 +1,5 @@
-import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
-import 'package:gift_box_satisfactory/static/resources/sizes.dart';
+import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
+import 'package:gift_box_satisfactory/ui/resources/sizes.dart';
 import 'package:gift_box_satisfactory/ui/widgets/error_text.dart';
 import 'package:gift_box_satisfactory/ui/widgets/responsive_box.dart';
 import 'package:material_ui/material_ui.dart';

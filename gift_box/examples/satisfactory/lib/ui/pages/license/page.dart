@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box_satisfactory/injector.dart';
-import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
-import 'package:gift_box_satisfactory/static/resources/asset.dart';
 import 'package:gift_box_satisfactory/ui/blocs/app_version_cubit.dart';
+import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
+import 'package:gift_box_satisfactory/ui/resources/assets.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CustomLicensePage extends StatelessWidget {
@@ -18,7 +18,7 @@ class CustomLicensePage extends StatelessWidget {
           applicationVersion: context.read<AppVersionCubit>().state,
           applicationLegalese: context.t.pages.settings.license.legalese,
           applicationIcon: Image.asset(
-            Asset.launcherIcon(),
+            Assets.launcherIcon,
             width: 75,
             height: 75,
           ),

@@ -1,4 +1,3 @@
-import 'package:gift_box_satisfactory/static/resources/asset.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CustomAssetImage extends StatelessWidget {
@@ -9,7 +8,7 @@ class CustomAssetImage extends StatelessWidget {
     super.key,
   });
 
-  final Asset asset;
+  final String asset;
   final double height;
   final bool isDisabled;
 
@@ -25,7 +24,7 @@ class CustomAssetImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final image = Image.asset(
-      asset(),
+      asset,
       height: height,
       fit: BoxFit.contain,
     );

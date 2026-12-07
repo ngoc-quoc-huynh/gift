@@ -1,7 +1,7 @@
-import 'package:gift_box_satisfactory/static/config.dart';
-import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
-import 'package:gift_box_satisfactory/static/resources/colors.dart';
+import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/pages/shop_catalog/welcome_scope.dart';
+import 'package:gift_box_satisfactory/ui/resources/colors.dart';
+import 'package:gift_box_satisfactory/ui/resources/config.dart';
 import 'package:gift_box_satisfactory/ui/widgets/max_width_box.dart';
 import 'package:material_ui/material_ui.dart';
 

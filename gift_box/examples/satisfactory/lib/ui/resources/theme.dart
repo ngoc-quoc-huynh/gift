@@ -1,5 +1,5 @@
-import 'package:gift_box_satisfactory/static/resources/colors.dart';
-import 'package:gift_box_satisfactory/static/resources/sizes.dart';
+import 'package:gift_box_satisfactory/ui/resources/colors.dart';
+import 'package:gift_box_satisfactory/ui/resources/sizes.dart';
 import 'package:material_ui/material_ui.dart';
 
 final class CustomTheme {

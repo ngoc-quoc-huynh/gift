@@ -1,7 +1,7 @@
-import 'package:gift_box_satisfactory/static/resources/sizes.dart';
 import 'package:gift_box_satisfactory/ui/pages/gift/box.dart';
 import 'package:gift_box_satisfactory/ui/pages/gift/confetti.dart';
 import 'package:gift_box_satisfactory/ui/pages/gift/nfc_status.dart';
+import 'package:gift_box_satisfactory/ui/resources/sizes.dart';
 import 'package:material_ui/material_ui.dart';
 
 class GiftPage extends StatelessWidget {

@@ -117,7 +117,7 @@ jobs:
         if: matrix.coverage
         run: |
           flutter test --no-pub --coverage --test-randomize-ordering-seed=random
-          dart run test_cov_console --exclude=static,domain/repositories,injector.dart
+          dart run test_cov_console --exclude=ui/i18n,ui/resources,domain/repositories,injector.dart
 
   release:
     name: Release APK (satisfactory)

@@ -1,6 +1,6 @@
 import 'package:animated_flip_counter/animated_flip_counter.dart';
-import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
-import 'package:gift_box_satisfactory/static/resources/asset.dart';
+import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
+import 'package:gift_box_satisfactory/ui/resources/assets.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:gift_box_satisfactory/ui/widgets/asset_image.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,7 +42,7 @@ class _Body extends StatelessWidget {
       spacing: 10,
       children: [
         CustomAssetImage(
-          asset: Asset.coupon,
+          asset: Assets.coupon,
           height: assetHeight,
         ),
         builder.call(
