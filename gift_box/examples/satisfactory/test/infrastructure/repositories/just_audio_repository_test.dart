@@ -205,6 +205,31 @@ void main() {
     ).called(1);
   });
 
+  test('playLoop throws AudioPlaybackException without logging or playing '
+      'when interrupted.', () async {
+    when(
+      () => player.setLoopMode(.all),
+    ).thenAnswer((_) => Future<void>.value());
+    when(
+      () => player.setAudioSources(any()),
+    ).thenAnswer(
+      (_) async => throw PlayerInterruptedException('Loading interrupted'),
+    );
+
+    await expectLater(
+      playback.playLoop(['assets/a.mp3']),
+      throwsA(isA<AudioPlaybackException>()),
+    );
+    verifyNever(player.play);
+    verifyNever(
+      () => logger.logError(
+        any(),
+        error: any(named: 'error'),
+        stackTrace: any(named: 'stackTrace'),
+      ),
+    );
+  });
+
   test('setVolume forwards to the player.', () async {
     when(() => player.setVolume(any())).thenAnswer((_) => Future<void>.value());
 

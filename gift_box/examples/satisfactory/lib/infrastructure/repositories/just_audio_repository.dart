@@ -62,6 +62,9 @@ final class const JustAudioPlayback(
       ]);
     } on PlayerException catch (e, stackTrace) {
       _fail('Failed to load the music tape.', e, stackTrace);
+    } on PlayerInterruptedException catch (_, stackTrace) {
+      // Disposing the player interrupts loading on purpose, so skip the log.
+      Error.throwWithStackTrace(const AudioPlaybackException(), stackTrace);
     }
     unawaited(_player.play());
   }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter/foundation.dart';
+import 'package:gift_box/domain.dart';
 import 'package:gift_box_satisfactory/domain/repositories/audio_repository.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/create_audio_playback_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_music_tape_use_case.dart';
@@ -18,13 +19,12 @@ class MusicTapeBloc(
       _onMusicTapeInitializeEvent,
       transformer: droppable(),
     );
-    on<MusicTapePlayEvent>(
-      _onMusicTapePlayEvent,
-      transformer: droppable(),
-    );
-    on<MusicTapeStopEvent>(
-      _onMusicTapeStopEvent,
-      transformer: droppable(),
+    on<MusicTapePlaybackEvent>(
+      (event, emit) => switch (event) {
+        MusicTapePlayEvent() => _play(emit),
+        MusicTapeStopEvent() => _stop(emit),
+      },
+      transformer: sequential(),
     );
     on<MusicTapeDuckVolumeEvent>(
       _onMusicTapeDuckVolumeEvent,
@@ -35,32 +35,38 @@ class MusicTapeBloc(
   static const _storageKey = 'music_tape';
 
   AudioPlayback? _playback;
-  late final List<String> _assets;
 
-  Future<void> _onMusicTapeInitializeEvent(
+  void _onMusicTapeInitializeEvent(
     MusicTapeInitializeEvent event,
     Emitter<bool> emit,
-  ) async {
-    _assets = await _loadMusicTape();
+  ) {
     if (state) {
       add(const MusicTapePlayEvent());
     }
   }
 
-  Future<void> _onMusicTapePlayEvent(
-    MusicTapePlayEvent event,
-    Emitter<bool> emit,
-  ) async {
+  Future<void> _play(Emitter<bool> emit) async {
+    final assets = await _loadMusicTape();
+    if (isClosed) {
+      return;
+    }
     await _disposePlayback();
     final playback = _playback = _createAudioPlayback();
-    await playback.playLoop(_assets);
-    emit(true);
+    try {
+      await playback.playLoop(assets);
+      emit(true);
+    } on AppException {
+      // Only close() disposes a playback while it loads. Keep the saved state
+      // then, so the tape resumes at the next start.
+      if (_playback == null) {
+        return;
+      }
+      await _disposePlayback();
+      emit(false);
+    }
   }
 
-  Future<void> _onMusicTapeStopEvent(
-    MusicTapeStopEvent event,
-    Emitter<bool> emit,
-  ) async {
+  Future<void> _stop(Emitter<bool> emit) async {
     await _disposePlayback();
     emit(false);
   }
@@ -77,8 +83,9 @@ class MusicTapeBloc(
   }
 
   Future<void> _disposePlayback() async {
-    await _playback?.dispose();
+    final playback = _playback;
     _playback = null;
+    await playback?.dispose();
   }
 
   // A fixed prefix, because --obfuscate renames the runtime type between

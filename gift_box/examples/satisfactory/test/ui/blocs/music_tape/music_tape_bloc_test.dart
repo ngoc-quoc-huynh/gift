@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gift_box_satisfactory/domain/exceptions/audio_exception.dart';
 import 'package:gift_box_satisfactory/ui/blocs/music_tape/music_tape_bloc.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:mocktail/mocktail.dart';
@@ -58,10 +61,25 @@ void main() {
         ..add(const MusicTapePlayEvent());
       await Future<void>.delayed(.zero);
       bloc.add(const MusicTapeStopEvent());
+      await Future<void>.delayed(.zero);
+      // Closing the bloc also disposes the playback, so check before that.
+      verify(playback.dispose).called(1);
     },
-    wait: .zero,
     expect: () => const [true, false],
-    verify: (_) => verify(playback.dispose).called(1),
+  );
+
+  blocTest<MusicTapeBloc, bool>(
+    'play again disposes the previous playback.',
+    build: build,
+    act: (bloc) async {
+      bloc
+        ..add(const MusicTapePlayEvent())
+        ..add(const MusicTapePlayEvent());
+      await Future<void>.delayed(.zero);
+      // Closing the bloc also disposes the playback, so check before that.
+      verify(playback.dispose).called(1);
+    },
+    expect: () => const [true],
   );
 
   blocTest<MusicTapeBloc, bool>(
@@ -71,6 +89,100 @@ void main() {
     act: (bloc) => bloc.add(const MusicTapeInitializeEvent()),
     wait: .zero,
     verify: (_) => verify(() => playback.playLoop(paths)).called(1),
+  );
+
+  test('close during the track load starts no playback.', () async {
+    final tracks = Completer<List<String>>();
+    when(loadMusicTape.call).thenAnswer((_) => tracks.future);
+    final bloc = build()..add(const MusicTapePlayEvent());
+    await Future<void>.delayed(.zero);
+
+    final closing = bloc.close();
+    tracks.complete(paths);
+    await expectLater(closing, completes);
+
+    verifyNever(createAudioPlayback.call);
+  });
+
+  blocTest<MusicTapeBloc, bool>(
+    'each play loads a new track order.',
+    setUp: () {
+      final orders = [
+        paths,
+        paths.reversed.toList(),
+      ];
+      when(loadMusicTape.call).thenAnswer((_) async => orders.removeAt(0));
+      when(() => playback.playLoop(any())).thenAnswer((_) => Future.value());
+    },
+    build: build,
+    act: (bloc) => bloc
+      ..add(const MusicTapeInitializeEvent())
+      ..add(const MusicTapePlayEvent())
+      ..add(const MusicTapePlayEvent()),
+    wait: .zero,
+    verify: (_) => verifyInOrder([
+      () => playback.playLoop(paths),
+      () => playback.playLoop(paths.reversed.toList()),
+    ]),
+  );
+
+  late Completer<void> playing;
+
+  blocTest<MusicTapeBloc, bool>(
+    'stop during play ends stopped.',
+    setUp: () {
+      playing = Completer<void>();
+      when(() => playback.playLoop(paths)).thenAnswer((_) => playing.future);
+    },
+    build: build,
+    act: (bloc) async {
+      bloc
+        ..add(const MusicTapeInitializeEvent())
+        ..add(const MusicTapePlayEvent())
+        ..add(const MusicTapeStopEvent());
+      await Future<void>.delayed(.zero);
+      playing.complete();
+      await Future<void>.delayed(.zero);
+      // Closing the bloc also disposes the playback, so check before that.
+      verify(playback.dispose).called(1);
+    },
+    expect: () => const [true, false],
+  );
+
+  blocTest<MusicTapeBloc, bool>(
+    'close while the tracks load keeps the tape on.',
+    setUp: () {
+      playing = Completer<void>();
+      when(() => playback.playLoop(paths)).thenAnswer((_) => playing.future);
+      when(playback.dispose).thenAnswer(
+        (_) async => playing.completeError(const AudioPlaybackException()),
+      );
+    },
+    build: build,
+    seed: () => true,
+    act: (bloc) async {
+      bloc.add(const MusicTapePlayEvent());
+      await Future<void>.delayed(.zero);
+      await bloc.close();
+    },
+    expect: () => const <bool>[],
+    verify: (_) => verify(playback.dispose).called(1),
+  );
+
+  blocTest<MusicTapeBloc, bool>(
+    'play stays off when the tracks cannot be played.',
+    setUp: () => when(
+      () => playback.playLoop(paths),
+    ).thenThrow(const AudioPlaybackException()),
+    build: build,
+    seed: () => true,
+    act: (bloc) async {
+      bloc.add(const MusicTapePlayEvent());
+      await Future<void>.delayed(.zero);
+      // Closing the bloc also disposes the playback, so check before that.
+      verify(playback.dispose).called(1);
+    },
+    expect: () => const [false],
   );
 
   test(
