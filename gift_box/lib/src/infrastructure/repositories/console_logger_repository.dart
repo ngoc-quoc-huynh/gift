@@ -1,11 +1,8 @@
 import 'package:gift_box/src/domain/repositories/logger_repository.dart';
 import 'package:logger/logger.dart';
 
-final class ConsoleLoggerRepository implements LoggerRepository {
-  const ConsoleLoggerRepository(this._logger);
-
-  final Logger _logger;
-
+final class const ConsoleLoggerRepository(final Logger _logger)
+    implements LoggerRepository {
   @override
   void logError(
     String message, {

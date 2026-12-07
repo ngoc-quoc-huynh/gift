@@ -51,10 +51,8 @@ import 'package:nfc_manager/nfc_manager.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 
-final class Injector {
-  const Injector._();
-
-  static final GetIt instance = GetIt.instance;
+final class const Injector._() {
+  static final GetIt instance = .instance;
 
   /// Registers the logger first, so startup errors can be logged.
   static void setupLogger() => instance.registerLazySingleton<LoggerRepository>(

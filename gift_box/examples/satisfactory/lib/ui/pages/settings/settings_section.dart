@@ -1,20 +1,15 @@
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SettingsSection extends StatelessWidget {
-  const SettingsSection({
-    required this.title,
-    required this.items,
-    super.key,
-  });
-
-  final String title;
-  final List<Widget> items;
-
+class const SettingsSection({
+  required final String title,
+  required final List<Widget> items,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: .start,
       spacing: 10,
       children: [
         Text(
@@ -36,9 +31,7 @@ class SettingsSection extends StatelessWidget {
   }
 }
 
-class _Divider extends StatelessWidget {
-  const _Divider();
-
+class const _Divider() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Divider(

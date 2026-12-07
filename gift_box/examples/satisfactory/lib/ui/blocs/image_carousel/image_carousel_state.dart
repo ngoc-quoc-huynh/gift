@@ -1,11 +1,9 @@
 part of 'image_carousel_cubit.dart';
 
-class ImageCarouselState extends Equatable {
-  const ImageCarouselState({required this.index, required this.isReverse});
-
-  final int index;
-  final bool isReverse;
-
+class const ImageCarouselState({
+  required final int index,
+  required final bool isReverse,
+}) extends Equatable {
   @override
   List<Object?> get props => [index, isReverse];
 }

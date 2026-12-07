@@ -4,11 +4,9 @@ import 'package:gift_box_satisfactory/domain/exceptions/haptics_exception.dart';
 import 'package:gift_box_satisfactory/domain/repositories/haptics_repository.dart';
 import 'package:vibration/vibration.dart';
 
-final class VibrationHapticsRepository implements HapticsRepository {
-  const VibrationHapticsRepository(this._loggerRepository);
-
-  final LoggerRepository _loggerRepository;
-
+final class const VibrationHapticsRepository(
+  final LoggerRepository _loggerRepository,
+) implements HapticsRepository {
   @override
   Future<void> vibrate() async {
     try {

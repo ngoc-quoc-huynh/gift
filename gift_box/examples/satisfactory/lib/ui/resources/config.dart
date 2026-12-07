@@ -1,8 +1,6 @@
 import 'package:gift_box_satisfactory/ui/resources/skin.dart';
 
-final class Config {
-  const Config._();
-
+final class const Config._() {
   // TODO: Adjust skin color if needed.
   static const skin = Skin.red;
 

@@ -2,26 +2,16 @@ import 'package:dynamic_color/dynamic_color.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SettingsItem extends StatelessWidget {
-  const SettingsItem({
-    required this.icon,
-    required this.iconColor,
-    required this.title,
-    this.enabled = true,
-    this.subtitle,
-    this.onPressed,
-    this.trailing,
-    super.key,
-  });
-
-  final IconData icon;
-  final Color iconColor;
-  final String title;
-  final bool enabled;
-  final String? subtitle;
-  final VoidCallback? onPressed;
-  final Widget? trailing;
-
+class const SettingsItem({
+  required final IconData icon,
+  required final Color iconColor,
+  required final String title,
+  final bool enabled = true,
+  final String? subtitle,
+  final VoidCallback? onPressed,
+  final Widget? trailing,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (onPressed, iconAlpha) = switch (enabled) {
@@ -36,7 +26,7 @@ class SettingsItem extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: iconColor.withValues(alpha: 0.1),
-            borderRadius: const BorderRadius.all(Radius.circular(10)),
+            borderRadius: const BorderRadius.all(.circular(10)),
           ),
           child: Icon(
             icon,

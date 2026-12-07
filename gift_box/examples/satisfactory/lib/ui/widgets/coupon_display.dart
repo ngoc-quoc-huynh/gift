@@ -5,40 +5,32 @@ import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:gift_box_satisfactory/ui/widgets/asset_image.dart';
 import 'package:material_ui/material_ui.dart';
 
-sealed class CouponDisplay extends StatelessWidget {
-  const CouponDisplay({required this.amount, super.key});
-
-  const factory CouponDisplay.animated({
+sealed class const CouponDisplay({required final int amount, super.key})
+    extends StatelessWidget {
+  const factory animated({
     required int amount,
     Key? key,
   }) = _Animated;
 
-  const factory CouponDisplay.small({
+  const factory small({
     required int amount,
     Key? key,
   }) = _Small;
 
-  const factory CouponDisplay.large({
+  const factory large({
     required int amount,
     Key? key,
   }) = _Large;
-
-  final int amount;
 }
 
-class _Body extends StatelessWidget {
-  const _Body({
-    required this.assetHeight,
-    required this.builder,
-  });
-
-  final double assetHeight;
-  final Widget Function(TextStyle?) builder;
-
+class const _Body({
+  required final double assetHeight,
+  required final Widget Function(TextStyle?) builder,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisSize: .min,
       spacing: 10,
       children: [
         CustomAssetImage(
@@ -47,7 +39,7 @@ class _Body extends StatelessWidget {
         ),
         builder.call(
           context.textTheme.headlineLarge?.copyWith(
-            fontWeight: FontWeight.w600,
+            fontWeight: .w600,
           ),
         ),
       ],
@@ -55,9 +47,8 @@ class _Body extends StatelessWidget {
   }
 }
 
-class _Animated extends CouponDisplay {
-  const _Animated({required super.amount, super.key});
-
+class const _Animated({required super.amount, super.key})
+    extends CouponDisplay {
   @override
   Widget build(BuildContext context) {
     return _Body(
@@ -73,9 +64,7 @@ class _Animated extends CouponDisplay {
   }
 }
 
-class _Small extends CouponDisplay {
-  const _Small({required super.amount, super.key});
-
+class const _Small({required super.amount, super.key}) extends CouponDisplay {
   @override
   Widget build(BuildContext context) {
     return _Body(
@@ -88,9 +77,7 @@ class _Small extends CouponDisplay {
   }
 }
 
-class _Large extends CouponDisplay {
-  const _Large({required super.amount, super.key});
-
+class const _Large({required super.amount, super.key}) extends CouponDisplay {
   @override
   Widget build(BuildContext context) {
     return _Body(

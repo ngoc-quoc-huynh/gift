@@ -10,9 +10,7 @@ import 'package:gift_box_satisfactory/ui/widgets/app_lifecycle_observer.dart';
 import 'package:gift_box_satisfactory/ui/widgets/snack_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
-class GiftNfcStatus extends StatelessWidget {
-  const GiftNfcStatus({super.key});
-
+class const GiftNfcStatus({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final primaryColor = context.colorScheme.primary;

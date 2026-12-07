@@ -64,7 +64,7 @@ void main() {
 
   test('playLoop loops all tracks.', () async {
     when(
-      () => player.setLoopMode(LoopMode.all),
+      () => player.setLoopMode(.all),
     ).thenAnswer((_) => Future<void>.value());
     when(
       () => player.setAudioSources(any()),
@@ -77,7 +77,7 @@ void main() {
         verify(() => player.setAudioSources(captureAny())).captured.single
             as List<AudioSource>;
     expect(sources, hasLength(2));
-    verify(() => player.setLoopMode(LoopMode.all)).called(1);
+    verify(() => player.setLoopMode(.all)).called(1);
     verify(player.play).called(1);
   });
 

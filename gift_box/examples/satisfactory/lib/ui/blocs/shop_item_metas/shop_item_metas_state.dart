@@ -1,25 +1,16 @@
 part of 'shop_item_metas_cubit.dart';
 
-sealed class ShopItemMetasState extends Equatable {
-  const ShopItemMetasState();
-
+sealed class const ShopItemMetasState() extends Equatable {
   @override
   List<Object?> get props => [];
 }
 
-final class ShopItemMetasLoadInProgress extends ShopItemMetasState {
-  const ShopItemMetasLoadInProgress();
-}
+final class const ShopItemMetasLoadInProgress() extends ShopItemMetasState;
 
-final class ShopItemMetasLoadOnSuccess extends ShopItemMetasState {
-  const ShopItemMetasLoadOnSuccess(this.metas);
-
-  final List<ShopItemMeta> metas;
-
+final class const ShopItemMetasLoadOnSuccess(final List<ShopItemMeta> metas)
+    extends ShopItemMetasState {
   @override
   List<Object?> get props => [metas];
 }
 
-final class ShopItemMetasLoadOnFailure extends ShopItemMetasState {
-  const ShopItemMetasLoadOnFailure();
-}
+final class const ShopItemMetasLoadOnFailure() extends ShopItemMetasState;

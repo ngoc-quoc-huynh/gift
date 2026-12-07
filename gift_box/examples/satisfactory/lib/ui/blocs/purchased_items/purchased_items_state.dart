@@ -1,25 +1,16 @@
 part of 'purchased_items_cubit.dart';
 
-sealed class PurchasedItemsState extends Equatable {
-  const PurchasedItemsState();
-
+sealed class const PurchasedItemsState() extends Equatable {
   @override
   List<Object?> get props => [];
 }
 
-final class PurchasedItemsLoadInProgress extends PurchasedItemsState {
-  const PurchasedItemsLoadInProgress();
-}
+final class const PurchasedItemsLoadInProgress() extends PurchasedItemsState;
 
-final class PurchasedItemsLoadOnSuccess extends PurchasedItemsState {
-  const PurchasedItemsLoadOnSuccess(this.ids);
-
-  final Set<ShopItemId> ids;
-
+final class const PurchasedItemsLoadOnSuccess(final Set<ShopItemId> ids)
+    extends PurchasedItemsState {
   @override
   List<Object?> get props => [ids];
 }
 
-final class PurchasedItemsLoadOnFailure extends PurchasedItemsState {
-  const PurchasedItemsLoadOnFailure();
-}
+final class const PurchasedItemsLoadOnFailure() extends PurchasedItemsState;

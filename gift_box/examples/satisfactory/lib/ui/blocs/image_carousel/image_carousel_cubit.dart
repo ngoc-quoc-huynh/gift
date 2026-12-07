@@ -6,13 +6,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 part 'image_carousel_state.dart';
 
 /// Moves the carousel back and forth. Pure UI timing, so it needs no use case.
-class ImageCarouselCubit extends Cubit<ImageCarouselState> {
-  ImageCarouselCubit({required this.count, required this.imageDuration})
+class ImageCarouselCubit({
+  required final int count,
+  required final Duration imageDuration,
+}) extends Cubit<ImageCarouselState> {
+  this
     : assert(count > 1, 'count must be at least two.'),
       super(const ImageCarouselState(index: 0, isReverse: false));
-
-  final int count;
-  final Duration imageDuration;
 
   Timer? _timer;
 

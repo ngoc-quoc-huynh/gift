@@ -2,13 +2,13 @@ import 'package:gift_box_satisfactory/ui/resources/sizes.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
-final class CustomSnackBar extends SnackBar {
-  const CustomSnackBar({
-    required super.content,
-    required super.backgroundColor,
-    required super.width,
-    super.key,
-  }) : super(behavior: SnackBarBehavior.floating);
+final class const CustomSnackBar({
+  required super.content,
+  required super.backgroundColor,
+  required super.width,
+  super.key,
+}) extends SnackBar {
+  this : super(behavior: .floating);
 
   static void showInfo(BuildContext context, String text) => _show(
     context: context,

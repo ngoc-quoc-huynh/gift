@@ -96,7 +96,7 @@ void main() {
         {ShopItemId.ada},
       ]),
     );
-    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(.zero);
     purchased = true;
     changes.add(const BoxEvent('ada', true, false));
 

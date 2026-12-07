@@ -3,23 +3,17 @@ import 'package:gift_box_satisfactory/ui/widgets/dialog/dialog.dart';
 import 'package:gift_box_satisfactory/ui/widgets/dialog/radio_dialog_option.dart';
 import 'package:material_ui/material_ui.dart';
 
-class RadioDialog<T extends Object> extends StatefulWidget {
-  const RadioDialog({
-    required this.title,
-    required this.initialValue,
-    required this.options,
-    super.key,
-  });
-
-  final String title;
-  final T initialValue;
-  final List<RadioDialogOption<T>> options;
-
+class const RadioDialog<T extends Object>({
+  required final String title,
+  required final T initialValue,
+  required final List<RadioDialogOption<T>> options,
+  super.key,
+}) extends StatefulWidget {
   @override
   State<RadioDialog<T>> createState() => _RadioDialogState<T>();
 }
 
-class _RadioDialogState<T extends Object> extends State<RadioDialog<T>> {
+class _RadioDialogState<T extends Object>() extends State<RadioDialog<T>> {
   late T _selected = widget.initialValue;
 
   @override
@@ -30,7 +24,7 @@ class _RadioDialogState<T extends Object> extends State<RadioDialog<T>> {
         groupValue: _selected,
         onChanged: (value) => setState(() => _selected = value!),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: .min,
           children: widget.options,
         ),
       ),

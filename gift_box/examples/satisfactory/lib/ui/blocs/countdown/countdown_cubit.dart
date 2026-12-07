@@ -6,17 +6,16 @@ import 'package:gift_box_satisfactory/domain/use_cases/watch_remaining_time_use_
 
 part 'countdown_state.dart';
 
-class CountdownCubit extends Cubit<CountdownState> {
-  CountdownCubit(this._watchRemainingTime)
-    : super(const CountdownLoadInProgress());
+class CountdownCubit(final WatchRemainingTimeUseCase _watchRemainingTime)
+    extends Cubit<CountdownState> {
+  this : super(const CountdownLoadInProgress());
 
-  final WatchRemainingTimeUseCase _watchRemainingTime;
   StreamSubscription<Duration>? _subscription;
 
   Future<void> watch(DateTime target) async {
     await _subscription?.cancel();
     _subscription = _watchRemainingTime(target).listen((remaining) async {
-      if (remaining > Duration.zero) {
+      if (remaining > .zero) {
         emit(CountdownRunning(remaining));
       } else {
         await _subscription?.cancel();

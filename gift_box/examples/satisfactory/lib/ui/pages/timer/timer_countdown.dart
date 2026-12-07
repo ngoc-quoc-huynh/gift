@@ -6,14 +6,11 @@ import 'package:gift_box_satisfactory/ui/blocs/countdown/countdown_cubit.dart';
 import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/pages/timer/frosted_background.dart';
 import 'package:gift_box_satisfactory/ui/resources/config.dart';
-import 'package:gift_box_satisfactory/ui/router/app_route.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:gift_box_satisfactory/ui/utils/duration_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
-class TimerCountdown extends StatelessWidget {
-  const TimerCountdown({super.key});
-
+class const TimerCountdown({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
@@ -44,9 +41,7 @@ class TimerCountdown extends StatelessWidget {
   }
 }
 
-class _Button extends StatelessWidget {
-  const _Button();
-
+class const _Button() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
@@ -58,11 +53,11 @@ class _Button extends StatelessWidget {
       style: FilledButton.styleFrom(
         backgroundColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(16)),
+          borderRadius: BorderRadius.all(.circular(16)),
         ),
         padding: EdgeInsets.zero,
       ),
-      onPressed: () => context.goRoute(AppRoute.gift),
+      onPressed: () => context.goRoute(.gift),
       child: FrostedBackground(
         child: Text(
           context.t.pages.timer.tapMe,

@@ -1,13 +1,9 @@
 abstract interface class AudioRepository {
-  const AudioRepository();
-
   /// Creates a player. Dispose it when done.
   AudioPlayback createPlayback();
 }
 
 abstract interface class AudioPlayback {
-  const AudioPlayback();
-
   /// The current playback position.
   Stream<Duration> get positions;
 

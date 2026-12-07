@@ -1,14 +1,10 @@
 import 'package:gift_box_satisfactory/ui/resources/sizes.dart';
 import 'package:material_ui/material_ui.dart';
 
-class MaxWidthBox extends StatelessWidget {
-  const MaxWidthBox({
-    required this.child,
-    super.key,
-  });
-
-  final Widget child;
-
+class const MaxWidthBox({
+  required final Widget child,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(

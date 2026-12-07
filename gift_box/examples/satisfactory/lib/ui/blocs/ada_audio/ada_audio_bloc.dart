@@ -16,12 +16,12 @@ import 'package:stream_transform/stream_transform.dart';
 part 'ada_audio_event.dart';
 part 'ada_audio_state.dart';
 
-class AdaAudioBloc extends Bloc<AdaAudioEvent, AdaAudioState> {
-  AdaAudioBloc(
-    this._loadAdaAudio,
-    this._loadPurchasedItemIds,
-    this._createAudioPlayback,
-  ) : super(const AdaAudioIdle()) {
+class AdaAudioBloc(
+  final LoadAdaAudioUseCase _loadAdaAudio,
+  final LoadPurchasedItemIdsUseCase _loadPurchasedItemIds,
+  final CreateAudioPlaybackUseCase _createAudioPlayback,
+) extends Bloc<AdaAudioEvent, AdaAudioState> {
+  this : super(const AdaAudioIdle()) {
     on<AdaAudioPlaybackEvent>(
       _onAdaAudioPlaybackEvent,
       transformer: restartable(),
@@ -35,9 +35,6 @@ class AdaAudioBloc extends Bloc<AdaAudioEvent, AdaAudioState> {
   AudioPlayback? _playback;
   AdaAudio? _audio;
   StreamSubscription<Duration>? _positionSub;
-  final LoadAdaAudioUseCase _loadAdaAudio;
-  final LoadPurchasedItemIdsUseCase _loadPurchasedItemIds;
-  final CreateAudioPlaybackUseCase _createAudioPlayback;
 
   Future<void> _onAdaAudioPlaybackEvent(
     AdaAudioPlaybackEvent event,
@@ -80,7 +77,7 @@ class AdaAudioBloc extends Bloc<AdaAudioEvent, AdaAudioState> {
     }
     final playback = _playback = _createAudioPlayback();
     _audio = audio;
-    emit(AdaAudioPlaying(ShopItemId.byId(id), 0));
+    emit(AdaAudioPlaying(.byId(id), 0));
 
     await playback.play('assets/audios/ada/unlock.mp3');
   }

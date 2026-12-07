@@ -1,6 +1,6 @@
 import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
 
-enum ShopItemIdDto {
+enum ShopItemIdDto(final String id) {
   ada('ada'),
   darkMode('dark-mode'),
   germanDrive('german-drive'),
@@ -8,9 +8,7 @@ enum ShopItemIdDto {
   reset('reset'),
   musicTape('music-tape');
 
-  const ShopItemIdDto(this.id);
-
-  factory ShopItemIdDto.byId(String id) => switch (id) {
+  factory byId(String id) => switch (id) {
     'ada' => ada,
     'dark-mode' => darkMode,
     'german-drive' => germanDrive,
@@ -20,14 +18,12 @@ enum ShopItemIdDto {
     String() => throw FormatException('Unknown shop item id.', id),
   };
 
-  final String id;
-
   ShopItemId toDomain() => switch (this) {
-    ShopItemIdDto.ada => ShopItemId.ada,
-    ShopItemIdDto.darkMode => ShopItemId.darkMode,
-    ShopItemIdDto.germanDrive => ShopItemId.germanDrive,
-    ShopItemIdDto.coffeeCup => ShopItemId.coffeeCup,
-    ShopItemIdDto.reset => ShopItemId.reset,
-    ShopItemIdDto.musicTape => ShopItemId.musicTape,
+    .ada => ShopItemId.ada,
+    .darkMode => ShopItemId.darkMode,
+    .germanDrive => ShopItemId.germanDrive,
+    .coffeeCup => ShopItemId.coffeeCup,
+    .reset => ShopItemId.reset,
+    .musicTape => ShopItemId.musicTape,
   };
 }

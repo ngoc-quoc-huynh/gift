@@ -5,9 +5,7 @@ import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/resources/assets.dart';
 import 'package:material_ui/material_ui.dart';
 
-class CustomLicensePage extends StatelessWidget {
-  const CustomLicensePage({super.key});
-
+class const CustomLicensePage({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider<AppVersionCubit>(

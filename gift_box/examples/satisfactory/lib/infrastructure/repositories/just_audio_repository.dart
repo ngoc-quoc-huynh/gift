@@ -5,23 +5,19 @@ import 'package:gift_box_satisfactory/domain/exceptions/audio_exception.dart';
 import 'package:gift_box_satisfactory/domain/repositories/audio_repository.dart';
 import 'package:just_audio/just_audio.dart';
 
-final class JustAudioRepository implements AudioRepository {
-  const JustAudioRepository(this._createPlayer, this._loggerRepository);
-
-  final AudioPlayer Function() _createPlayer;
-  final LoggerRepository _loggerRepository;
-
+final class const JustAudioRepository(
+  final AudioPlayer Function() _createPlayer,
+  final LoggerRepository _loggerRepository,
+) implements AudioRepository {
   @override
   AudioPlayback createPlayback() =>
       JustAudioPlayback(_createPlayer(), _loggerRepository);
 }
 
-final class JustAudioPlayback implements AudioPlayback {
-  const JustAudioPlayback(this._player, this._loggerRepository);
-
-  final AudioPlayer _player;
-  final LoggerRepository _loggerRepository;
-
+final class const JustAudioPlayback(
+  final AudioPlayer _player,
+  final LoggerRepository _loggerRepository,
+) implements AudioPlayback {
   @override
   Stream<Duration> get positions => _player.positionStream;
 
@@ -42,7 +38,7 @@ final class JustAudioPlayback implements AudioPlayback {
   Future<void> playLoop(List<String> paths) async {
     try {
       await Future.wait([
-        _player.setLoopMode(LoopMode.all),
+        _player.setLoopMode(.all),
         _player.setAudioSources(
           paths.map(AudioSource.asset).toList(growable: false),
         ),

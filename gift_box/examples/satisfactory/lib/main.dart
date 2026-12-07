@@ -53,9 +53,7 @@ void _registerErrorHandlers(LoggerRepository loggerRepository) {
 }
 
 /// Shown when startup fails, before any dependency is available.
-class StartupErrorApp extends StatelessWidget {
-  const StartupErrorApp({super.key});
-
+class const StartupErrorApp({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -70,9 +68,7 @@ class StartupErrorApp extends StatelessWidget {
   }
 }
 
-class App extends StatelessWidget {
-  const App({super.key});
-
+class const App({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider<HydratedBoolCubit>(
@@ -85,14 +81,12 @@ class App extends StatelessWidget {
   }
 }
 
-class _Body extends StatefulWidget {
-  const _Body();
-
+class const _Body() extends StatefulWidget {
   @override
   State<_Body> createState() => _BodyState();
 }
 
-class _BodyState extends State<_Body> {
+class _BodyState() extends State<_Body> {
   late final _routerConfig = GoRouterConfig.build(
     hasOpenedGift: context.read<HydratedBoolCubit>().state,
   );
@@ -141,16 +135,14 @@ class _BodyState extends State<_Body> {
 }
 
 /// Applies the language preference and follows device locale changes.
-class _LocaleListener extends StatefulWidget {
-  const _LocaleListener({required this.child});
-
-  final Widget child;
-
+class const _LocaleListener({required final Widget child})
+    extends StatefulWidget {
   @override
   State<_LocaleListener> createState() => _LocaleListenerState();
 }
 
-class _LocaleListenerState extends State<_LocaleListener>
+class _LocaleListenerState()
+    extends State<_LocaleListener>
     with WidgetsBindingObserver {
   @override
   void initState() {
@@ -189,8 +181,8 @@ class _LocaleListenerState extends State<_LocaleListener>
     BuildContext _,
     LanguageOption preference,
   ) => LocaleSettings.setLocaleSync(switch (preference) {
-    LanguageOption.german => AppLocale.de,
-    LanguageOption.english => AppLocale.en,
-    LanguageOption.system => AppLocaleUtils.findDeviceLocale(),
+    .german => AppLocale.de,
+    .english => AppLocale.en,
+    .system => AppLocaleUtils.findDeviceLocale(),
   });
 }

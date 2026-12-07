@@ -1,16 +1,10 @@
 part of 'settings_cubit.dart';
 
-sealed class SettingsState extends Equatable {
-  const SettingsState();
-
+sealed class const SettingsState() extends Equatable {
   @override
   List<Object?> get props => [];
 }
 
-final class SettingsInitial extends SettingsState {
-  const SettingsInitial();
-}
+final class const SettingsInitial() extends SettingsState;
 
-final class SettingsFeedbackOnFailure extends SettingsState {
-  const SettingsFeedbackOnFailure();
-}
+final class const SettingsFeedbackOnFailure() extends SettingsState;

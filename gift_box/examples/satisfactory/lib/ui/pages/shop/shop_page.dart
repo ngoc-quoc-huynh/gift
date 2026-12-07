@@ -3,15 +3,12 @@ import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/resources/assets.dart';
 import 'package:gift_box_satisfactory/ui/resources/colors.dart';
 import 'package:gift_box_satisfactory/ui/resources/sizes.dart';
-import 'package:gift_box_satisfactory/ui/router/app_route.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:gift_box_satisfactory/ui/widgets/max_width_box.dart';
 import 'package:gift_box_satisfactory/ui/widgets/rive_player.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ShopPage extends StatelessWidget {
-  const ShopPage({super.key});
-
+class const ShopPage({super.key}) extends StatelessWidget {
   static const _typerAnimationSpeed = Duration(milliseconds: 100);
 
   @override
@@ -23,7 +20,7 @@ class ShopPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       body: GestureDetector(
-        onTap: () => context.goRoute(AppRoute.shopSpecials),
+        onTap: () => context.goRoute(.shopSpecials),
         child: Stack(
           children: [
             const RivePlayer(
@@ -50,7 +47,7 @@ class ShopPage extends StatelessWidget {
                         ),
                         TyperAnimatedText(
                           context.t.pages.shop.tap,
-                          textAlign: TextAlign.center,
+                          textAlign: .center,
                           textStyle: textStyle,
                           speed: _typerAnimationSpeed,
                         ),

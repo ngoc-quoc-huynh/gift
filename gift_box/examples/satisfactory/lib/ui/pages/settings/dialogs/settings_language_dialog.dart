@@ -6,11 +6,8 @@ import 'package:gift_box_satisfactory/ui/widgets/dialog/radio_dialog.dart';
 import 'package:gift_box_satisfactory/ui/widgets/dialog/radio_dialog_option.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SettingsLanguageDialog extends StatelessWidget {
-  const SettingsLanguageDialog._(this._initialValue);
-
-  final LanguageOption _initialValue;
-
+class const SettingsLanguageDialog._(final LanguageOption _initialValue)
+    extends StatelessWidget {
   static Future<void> show(BuildContext context) async {
     final cubit = context.read<HydratedLanguageOptionCubit>();
     final locale = await showDialog<LanguageOption>(

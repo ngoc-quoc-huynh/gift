@@ -11,12 +11,10 @@ import 'package:gift_box_satisfactory/infrastructure/dtos/shop_item_dto.dart';
 import 'package:gift_box_satisfactory/infrastructure/dtos/shop_item_id_dto.dart';
 import 'package:hive_ce/hive.dart';
 
-final class HiveShopRepository implements ShopRepository {
-  const HiveShopRepository(this._box, this._loggerRepository);
-
-  final Box<bool> _box;
-  final LoggerRepository _loggerRepository;
-
+final class const HiveShopRepository(
+  final Box<bool> _box,
+  final LoggerRepository _loggerRepository,
+) implements ShopRepository {
   @override
   Stream<List<ShopItemMeta>> watchMetas() => _watch(_loadMetas);
 

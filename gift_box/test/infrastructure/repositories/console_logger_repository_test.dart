@@ -12,10 +12,10 @@ void main() {
 
   test('logError logs at error level.', () {
     final error = StateError('bug');
-    repository.logError('message', error: error, stackTrace: StackTrace.empty);
+    repository.logError('message', error: error, stackTrace: .empty);
 
     verify(
-      () => logger.e('message', error: error, stackTrace: StackTrace.empty),
+      () => logger.e('message', error: error, stackTrace: .empty),
     ).called(1);
   });
 

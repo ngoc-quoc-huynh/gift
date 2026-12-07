@@ -15,16 +15,13 @@ import 'package:gift_box_satisfactory/ui/pages/settings/settings_app_version.dar
 import 'package:gift_box_satisfactory/ui/pages/settings/settings_item.dart';
 import 'package:gift_box_satisfactory/ui/pages/settings/settings_section.dart';
 import 'package:gift_box_satisfactory/ui/resources/sizes.dart';
-import 'package:gift_box_satisfactory/ui/router/app_route.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:gift_box_satisfactory/ui/widgets/error_text.dart';
 import 'package:gift_box_satisfactory/ui/widgets/loading_indicator.dart';
 import 'package:gift_box_satisfactory/ui/widgets/max_width_box.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key});
-
+class const SettingsPage({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -55,11 +52,7 @@ class SettingsPage extends StatelessWidget {
   }
 }
 
-class _Body extends StatelessWidget {
-  const _Body(this.ids);
-
-  final Set<ShopItemId> ids;
-
+class const _Body(final Set<ShopItemId> ids) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final translations = context.t.pages.settings;
@@ -84,9 +77,9 @@ class _Body extends StatelessWidget {
                   iconColor: Colors.deepOrange,
                   title: translations.design.label,
                   subtitle: switch (themeMode) {
-                    ThemeMode.dark => translations.design.dark,
-                    ThemeMode.light => translations.design.light,
-                    ThemeMode.system => translations.design.system,
+                    .dark => translations.design.dark,
+                    .light => translations.design.light,
+                    .system => translations.design.system,
                   },
                   onPressed: () => SettingsDesignDialog.show(context),
                   enabled: isDesignModeUnlocked,
@@ -98,9 +91,9 @@ class _Body extends StatelessWidget {
                   iconColor: Colors.blue,
                   title: translations.language.label,
                   subtitle: switch (locale) {
-                    LanguageOption.english => translations.language.english,
-                    LanguageOption.german => translations.language.german,
-                    LanguageOption.system => translations.language.system,
+                    .english => translations.language.english,
+                    .german => translations.language.german,
+                    .system => translations.language.system,
                   },
                   onPressed: () => SettingsLanguageDialog.show(context),
                   enabled: isLanguageUnlocked,
@@ -146,7 +139,7 @@ class _Body extends StatelessWidget {
               icon: Icons.description_outlined,
               iconColor: Colors.grey,
               title: translations.license.label,
-              onPressed: () => context.pushRoute(AppRoute.license),
+              onPressed: () => context.pushRoute(.license),
             ),
           ],
         ),

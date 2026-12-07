@@ -7,12 +7,10 @@ import 'package:gift_box/src/domain/repositories/logger_repository.dart';
 import 'package:gift_box/src/domain/repositories/nfc_repository.dart';
 import 'package:nfc_manager/nfc_manager.dart';
 
-final class NfcManagerNfcRepository implements NfcRepository {
-  const NfcManagerNfcRepository(this._nfcManager, this._loggerRepository);
-
-  final NfcManager _nfcManager;
-  final LoggerRepository _loggerRepository;
-
+final class const NfcManagerNfcRepository(
+  final NfcManager _nfcManager,
+  final LoggerRepository _loggerRepository,
+) implements NfcRepository {
   @override
   Future<bool> isEnabled() async {
     try {
@@ -39,11 +37,11 @@ final class NfcManagerNfcRepository implements NfcRepository {
       )
       .map(
         (status) => switch (status) {
-          HostCardEmulationStatus.invalidCommand ||
-          HostCardEmulationStatus.invalidAid ||
-          HostCardEmulationStatus.wrongPin ||
-          HostCardEmulationStatus.functionNotSupported => NfcStatus.error,
-          HostCardEmulationStatus.pinVerified => NfcStatus.success,
+          .invalidCommand ||
+          .invalidAid ||
+          .wrongPin ||
+          .functionNotSupported => NfcStatus.error,
+          .pinVerified => NfcStatus.success,
           _ => NfcStatus.idle,
         },
       )

@@ -1,27 +1,15 @@
 part of 'ada_audio_bloc.dart';
 
 @immutable
-sealed class AdaAudioEvent {
-  const AdaAudioEvent();
-}
+sealed class const AdaAudioEvent();
 
 /// Unlock and main audio share one handler, so a new event stops the last.
-sealed class AdaAudioPlaybackEvent extends AdaAudioEvent {
-  const AdaAudioPlaybackEvent();
-}
+sealed class const AdaAudioPlaybackEvent() extends AdaAudioEvent;
 
-final class AdaAudioPlayUnlockEvent extends AdaAudioPlaybackEvent {
-  const AdaAudioPlayUnlockEvent(this.id);
+final class const AdaAudioPlayUnlockEvent(final String id)
+    extends AdaAudioPlaybackEvent;
 
-  final String id;
-}
+final class const AdaAudioPlayMainEvent() extends AdaAudioPlaybackEvent;
 
-final class AdaAudioPlayMainEvent extends AdaAudioPlaybackEvent {
-  const AdaAudioPlayMainEvent();
-}
-
-final class AdaAudioUpdateTranscript extends AdaAudioEvent {
-  const AdaAudioUpdateTranscript(this.segment);
-
-  final int segment;
-}
+final class const AdaAudioUpdateTranscript(final int segment)
+    extends AdaAudioEvent;

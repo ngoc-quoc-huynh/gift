@@ -1,29 +1,17 @@
 part of 'gift_box_bloc.dart';
 
 @immutable
-sealed class GiftBoxEvent {
-  const GiftBoxEvent();
-}
+sealed class const GiftBoxEvent();
 
-final class GiftBoxInitializeEvent extends GiftBoxEvent {
-  const GiftBoxInitializeEvent({required this.aid, required this.pin});
+final class const GiftBoxInitializeEvent({
+  required final String aid,
+  required final String pin,
+}) extends GiftBoxEvent;
 
-  final String aid;
-  final String pin;
-}
+final class const GiftBoxOpenCorrectEvent() extends GiftBoxEvent;
 
-final class GiftBoxOpenCorrectEvent extends GiftBoxEvent {
-  const GiftBoxOpenCorrectEvent();
-}
+final class const GiftBoxOpenWrongEvent() extends GiftBoxEvent;
 
-final class GiftBoxOpenWrongEvent extends GiftBoxEvent {
-  const GiftBoxOpenWrongEvent();
-}
+final class const GiftBoxIdleEvent() extends GiftBoxEvent;
 
-final class GiftBoxIdleEvent extends GiftBoxEvent {
-  const GiftBoxIdleEvent();
-}
-
-final class GiftBoxEmulationFailedEvent extends GiftBoxEvent {
-  const GiftBoxEmulationFailedEvent();
-}
+final class const GiftBoxEmulationFailedEvent() extends GiftBoxEvent;

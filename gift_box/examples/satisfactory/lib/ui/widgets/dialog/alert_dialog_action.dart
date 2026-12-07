@@ -2,24 +2,20 @@ import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-sealed class AlertDialogAction extends StatelessWidget {
-  const AlertDialogAction({
-    super.key,
-  });
-
-  const factory AlertDialogAction.cancel({
+sealed class const AlertDialogAction({
+  super.key,
+}) extends StatelessWidget {
+  const factory cancel({
     Key? key,
   }) = _Cancel;
 
-  const factory AlertDialogAction.confirm({
+  const factory confirm({
     required Object result,
     Key? key,
   }) = _Confirm;
 }
 
-final class _Cancel extends AlertDialogAction {
-  const _Cancel({super.key});
-
+final class const _Cancel({super.key}) extends AlertDialogAction {
   @override
   Widget build(BuildContext context) {
     return TextButton(
@@ -29,14 +25,10 @@ final class _Cancel extends AlertDialogAction {
   }
 }
 
-final class _Confirm extends AlertDialogAction {
-  const _Confirm({
-    required this.result,
-    super.key,
-  });
-
-  final Object result;
-
+final class const _Confirm({
+  required final Object result,
+  super.key,
+}) extends AlertDialogAction {
   @override
   Widget build(BuildContext context) {
     return TextButton(

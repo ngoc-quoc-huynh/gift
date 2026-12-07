@@ -46,7 +46,7 @@ void main() {
                 builder: (context, _) => Scaffold(
                   appBar: AppBar(title: const Text('A')),
                   floatingActionButton: FloatingActionButton(
-                    onPressed: () => context.goRoute(AppRoute.shop),
+                    onPressed: () => context.goRoute(.shop),
                   ),
                 ),
               ),

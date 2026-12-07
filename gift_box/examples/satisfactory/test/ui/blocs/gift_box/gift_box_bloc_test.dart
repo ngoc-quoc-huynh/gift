@@ -34,7 +34,7 @@ void main() {
 
   blocTest<GiftBoxBloc, GiftBoxState>(
     'emits GiftBoxOpenOnFailure and vibrates on a wrong key.',
-    setUp: () => stub(NfcStatus.error),
+    setUp: () => stub(.error),
     build: build,
     act: (bloc) => bloc.add(const GiftBoxInitializeEvent(aid: aid, pin: pin)),
     expect: () => const [GiftBoxOpenOnFailure(), GiftBoxIdle()],
@@ -43,7 +43,7 @@ void main() {
 
   blocTest<GiftBoxBloc, GiftBoxState>(
     'emits GiftBoxOpenOnSuccess and vibrates on the right key.',
-    setUp: () => stub(NfcStatus.success),
+    setUp: () => stub(.success),
     build: build,
     act: (bloc) => bloc.add(const GiftBoxInitializeEvent(aid: aid, pin: pin)),
     expect: () => const [GiftBoxOpenOnSuccess(), GiftBoxIdle()],
@@ -52,7 +52,7 @@ void main() {
 
   blocTest<GiftBoxBloc, GiftBoxState>(
     'emits GiftBoxIdle when idle.',
-    setUp: () => stub(NfcStatus.idle),
+    setUp: () => stub(.idle),
     build: build,
     seed: () => const GiftBoxOpenOnFailure(),
     act: (bloc) => bloc.add(const GiftBoxInitializeEvent(aid: aid, pin: pin)),
@@ -98,9 +98,9 @@ void main() {
       (_) => StreamController<NfcStatus>(onCancel: () => cancelled++).stream,
     );
     final bloc = build()..add(const GiftBoxInitializeEvent(aid: aid, pin: pin));
-    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(.zero);
     bloc.add(const GiftBoxInitializeEvent(aid: aid, pin: pin));
-    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(.zero);
 
     expect(cancelled, 1);
     await bloc.close();

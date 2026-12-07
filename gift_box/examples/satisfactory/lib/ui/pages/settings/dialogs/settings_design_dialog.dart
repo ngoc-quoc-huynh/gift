@@ -5,11 +5,8 @@ import 'package:gift_box_satisfactory/ui/widgets/dialog/radio_dialog.dart';
 import 'package:gift_box_satisfactory/ui/widgets/dialog/radio_dialog_option.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SettingsDesignDialog extends StatelessWidget {
-  const SettingsDesignDialog._(this._initialValue);
-
-  final ThemeMode _initialValue;
-
+class const SettingsDesignDialog._(final ThemeMode _initialValue)
+    extends StatelessWidget {
   static Future<void> show(BuildContext context) async {
     final cubit = context.read<HydratedThemeModeCubit>();
     final themeMode = await showDialog<ThemeMode?>(

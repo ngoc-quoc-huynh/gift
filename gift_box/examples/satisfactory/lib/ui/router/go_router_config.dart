@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box_satisfactory/injector.dart';
@@ -22,9 +23,7 @@ import 'package:gift_box_satisfactory/ui/router/app_route.dart';
 import 'package:gift_box_satisfactory/ui/widgets/ada/ada_overlay.dart';
 import 'package:go_router/go_router.dart';
 
-final class GoRouterConfig {
-  const GoRouterConfig._();
-
+final class const GoRouterConfig._() {
   static final _rootNavigatorKey = GlobalKey<NavigatorState>(
     debugLabel: 'root',
   );

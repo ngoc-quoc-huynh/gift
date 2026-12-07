@@ -5,19 +5,15 @@ import 'package:gift_box_satisfactory/ui/resources/config.dart';
 import 'package:gift_box_satisfactory/ui/widgets/max_width_box.dart';
 import 'package:material_ui/material_ui.dart';
 
-class WelcomeOverlay extends StatefulWidget {
-  const WelcomeOverlay({
-    required this.child,
-    super.key,
-  });
-
-  final Widget child;
-
+class const WelcomeOverlay({
+  required final Widget child,
+  super.key,
+}) extends StatefulWidget {
   @override
   State<WelcomeOverlay> createState() => _WelcomeOverlayState();
 }
 
-class _WelcomeOverlayState extends State<WelcomeOverlay> {
+class _WelcomeOverlayState() extends State<WelcomeOverlay> {
   final _controller = OverlayPortalController();
 
   @override
@@ -45,16 +41,13 @@ class _WelcomeOverlayState extends State<WelcomeOverlay> {
   }
 }
 
-class _Overlay extends StatefulWidget {
-  const _Overlay(this.onAnimationEnd);
-
-  final VoidCallback onAnimationEnd;
-
+class const _Overlay(final VoidCallback onAnimationEnd) extends StatefulWidget {
   @override
   State<_Overlay> createState() => _OverlayState();
 }
 
-class _OverlayState extends State<_Overlay>
+class _OverlayState()
+    extends State<_Overlay>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _boxScaleAnimation;

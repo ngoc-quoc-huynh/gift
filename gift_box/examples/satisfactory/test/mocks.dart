@@ -32,86 +32,103 @@ import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
-final class MockAudioPlayer extends Mock implements AudioPlayer {}
+final class MockAudioPlayer() extends Mock implements AudioPlayer;
 
-final class MockLoggerRepository extends Mock implements LoggerRepository {}
+final class MockLoggerRepository() extends Mock implements LoggerRepository;
 
-final class MockAssetRepository extends Mock implements AssetRepository {}
+final class MockAssetRepository() extends Mock implements AssetRepository;
 
-final class MockAudioRepository extends Mock implements AudioRepository {}
+final class MockAudioRepository() extends Mock implements AudioRepository;
 
-final class MockAudioPlayback extends Mock implements AudioPlayback {}
+final class MockAudioPlayback() extends Mock implements AudioPlayback;
 
-final class MockHapticsRepository extends Mock implements HapticsRepository {}
+final class MockHapticsRepository() extends Mock implements HapticsRepository;
 
-final class MockLauncherRepository extends Mock implements LauncherRepository {}
+final class MockLauncherRepository() extends Mock implements LauncherRepository;
 
-final class MockNfcRepository extends Mock implements NfcRepository {}
+final class MockNfcRepository() extends Mock implements NfcRepository;
 
-final class MockStorage extends Mock implements Storage {}
+final class MockStorage() extends Mock implements Storage;
 
 // ignore: avoid_implementing_value_types, for mocking
-final class MockPackageInfo extends Mock implements PackageInfo {}
+final class MockPackageInfo() extends Mock implements PackageInfo;
 
-final class MockShopRepository extends Mock implements ShopRepository {}
+final class MockShopRepository() extends Mock implements ShopRepository;
 
-final class MockBox<T> extends Mock implements Box<T> {}
+final class MockBox<T>() extends Mock implements Box<T>;
 
-final class MockAppInfoRepository extends Mock implements AppInfoRepository {}
+final class MockAppInfoRepository() extends Mock implements AppInfoRepository;
 
-final class MockBuyShopItemUseCase extends Mock implements BuyShopItemUseCase {}
+final class MockBuyShopItemUseCase() extends Mock implements BuyShopItemUseCase;
 
-final class MockCheckNfcEnabledUseCase extends Mock
-    implements CheckNfcEnabledUseCase {}
+final class MockCheckNfcEnabledUseCase()
+    extends Mock
+    implements CheckNfcEnabledUseCase;
 
-final class MockCreateAudioPlaybackUseCase extends Mock
-    implements CreateAudioPlaybackUseCase {}
+final class MockCreateAudioPlaybackUseCase()
+    extends Mock
+    implements CreateAudioPlaybackUseCase;
 
-final class MockLoadAdaAudioUseCase extends Mock
-    implements LoadAdaAudioUseCase {}
+final class MockLoadAdaAudioUseCase()
+    extends Mock
+    implements LoadAdaAudioUseCase;
 
-final class MockLoadAppVersionUseCase extends Mock
-    implements LoadAppVersionUseCase {}
+final class MockLoadAppVersionUseCase()
+    extends Mock
+    implements LoadAppVersionUseCase;
 
-final class MockLoadCarouselImagesUseCase extends Mock
-    implements LoadCarouselImagesUseCase {}
+final class MockLoadCarouselImagesUseCase()
+    extends Mock
+    implements LoadCarouselImagesUseCase;
 
-final class MockLoadMusicTapeUseCase extends Mock
-    implements LoadMusicTapeUseCase {}
+final class MockLoadMusicTapeUseCase()
+    extends Mock
+    implements LoadMusicTapeUseCase;
 
-final class MockLoadPurchasedItemIdsUseCase extends Mock
-    implements LoadPurchasedItemIdsUseCase {}
+final class MockLoadPurchasedItemIdsUseCase()
+    extends Mock
+    implements LoadPurchasedItemIdsUseCase;
 
-final class MockWatchShopItemMetasUseCase extends Mock
-    implements WatchShopItemMetasUseCase {}
+final class MockWatchShopItemMetasUseCase()
+    extends Mock
+    implements WatchShopItemMetasUseCase;
 
-final class MockWatchPurchasedItemIdsUseCase extends Mock
-    implements WatchPurchasedItemIdsUseCase {}
+final class MockWatchPurchasedItemIdsUseCase()
+    extends Mock
+    implements WatchPurchasedItemIdsUseCase;
 
-final class MockLoadShopItemUseCase extends Mock
-    implements LoadShopItemUseCase {}
+final class MockLoadShopItemUseCase()
+    extends Mock
+    implements LoadShopItemUseCase;
 
-final class MockOpenUriUseCase extends Mock implements OpenUriUseCase {}
+final class MockOpenUriUseCase() extends Mock implements OpenUriUseCase;
 
-final class MockStartEmulationUseCase extends Mock
-    implements StartEmulationUseCase {}
+final class MockStartEmulationUseCase()
+    extends Mock
+    implements StartEmulationUseCase;
 
-final class MockVibrateUseCase extends Mock implements VibrateUseCase {}
+final class MockVibrateUseCase() extends Mock implements VibrateUseCase;
 
-final class MockWatchRemainingTimeUseCase extends Mock
-    implements WatchRemainingTimeUseCase {}
+final class MockWatchRemainingTimeUseCase()
+    extends Mock
+    implements WatchRemainingTimeUseCase;
 
-final class MockAdaAudioBloc extends MockBloc<AdaAudioEvent, AdaAudioState>
-    implements AdaAudioBloc {}
+final class MockAdaAudioBloc()
+    extends MockBloc<AdaAudioEvent, AdaAudioState>
+    implements AdaAudioBloc;
 
-final class MockAppVersionCubit extends MockCubit<String>
-    implements AppVersionCubit {}
+final class MockAppVersionCubit()
+    extends MockCubit<String>
+    implements AppVersionCubit;
 
-final class MockPurchasedItemsCubit extends MockCubit<PurchasedItemsState>
-    implements PurchasedItemsCubit {}
+final class MockPurchasedItemsCubit()
+    extends MockCubit<PurchasedItemsState>
+    implements PurchasedItemsCubit;
 
-final class MockSettingsCubit extends MockCubit<SettingsState>
-    implements SettingsCubit {}
+final class MockSettingsCubit()
+    extends MockCubit<SettingsState>
+    implements SettingsCubit;
 
-final class MockShopItemMetasCubit extends MockCubit<ShopItemMetasState>
-    implements ShopItemMetasCubit {}
+final class MockShopItemMetasCubit()
+    extends MockCubit<ShopItemMetasState>
+    implements ShopItemMetasCubit;

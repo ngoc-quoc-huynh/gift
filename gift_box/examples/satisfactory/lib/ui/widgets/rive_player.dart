@@ -1,28 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:rive/rive.dart';
 
-class RivePlayer extends StatelessWidget {
-  const RivePlayer({
-    required this.asset,
-    this.stateMachineName,
-    this.artboardName,
-    this.onLoaded,
-    super.key,
-  });
-
-  final String asset;
-  final String? stateMachineName;
-  final String? artboardName;
-  final void Function(StateMachine stateMachine)? onLoaded;
-
+class const RivePlayer({
+  required final String asset,
+  final String? stateMachineName,
+  final String? artboardName,
+  final void Function(StateMachine stateMachine)? onLoaded,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return RiveWidgetBuilder(
       artboardSelector: _artboardSelector,
       stateMachineSelector: _stateMachineSelector,
-      fileLoader: FileLoader.fromAsset(
+      fileLoader: .fromAsset(
         asset,
-        riveFactory: Factory.rive,
+        riveFactory: .rive,
       ),
       onLoaded: (state) => onLoaded?.call(state.controller.stateMachine),
       builder: (context, state) => switch (state) {

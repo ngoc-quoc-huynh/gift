@@ -1,25 +1,16 @@
 part of 'shop_item_cubit.dart';
 
-sealed class ShopItemState extends Equatable {
-  const ShopItemState();
-
+sealed class const ShopItemState() extends Equatable {
   @override
   List<Object?> get props => [];
 }
 
-final class ShopItemLoadInProgress extends ShopItemState {
-  const ShopItemLoadInProgress();
-}
+final class const ShopItemLoadInProgress() extends ShopItemState;
 
-final class ShopItemLoadOnSuccess extends ShopItemState {
-  const ShopItemLoadOnSuccess(this.item);
-
-  final ShopItem item;
-
+final class const ShopItemLoadOnSuccess(final ShopItem item)
+    extends ShopItemState {
   @override
   List<Object?> get props => [item];
 }
 
-final class ShopItemLoadOnFailure extends ShopItemState {
-  const ShopItemLoadOnFailure();
-}
+final class const ShopItemLoadOnFailure() extends ShopItemState;

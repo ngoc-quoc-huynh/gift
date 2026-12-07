@@ -6,10 +6,9 @@ import 'package:gift_box_satisfactory/domain/use_cases/load_shop_item_use_case.d
 
 part 'shop_item_state.dart';
 
-class ShopItemCubit extends Cubit<ShopItemState> {
-  ShopItemCubit(this._loadShopItem) : super(const ShopItemLoadInProgress());
-
-  final LoadShopItemUseCase _loadShopItem;
+class ShopItemCubit(final LoadShopItemUseCase _loadShopItem)
+    extends Cubit<ShopItemState> {
+  this : super(const ShopItemLoadInProgress());
 
   Future<void> load(String id) async {
     try {

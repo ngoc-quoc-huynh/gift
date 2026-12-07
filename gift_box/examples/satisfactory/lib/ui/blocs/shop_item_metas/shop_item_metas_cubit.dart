@@ -8,11 +8,10 @@ import 'package:gift_box_satisfactory/domain/use_cases/watch_shop_item_metas_use
 
 part 'shop_item_metas_state.dart';
 
-class ShopItemMetasCubit extends Cubit<ShopItemMetasState> {
-  ShopItemMetasCubit(this._watchShopItemMetas)
-    : super(const ShopItemMetasLoadInProgress());
+class ShopItemMetasCubit(final WatchShopItemMetasUseCase _watchShopItemMetas)
+    extends Cubit<ShopItemMetasState> {
+  this : super(const ShopItemMetasLoadInProgress());
 
-  final WatchShopItemMetasUseCase _watchShopItemMetas;
   StreamSubscription<List<ShopItemMeta>>? _subscription;
 
   Future<void> watch() async {

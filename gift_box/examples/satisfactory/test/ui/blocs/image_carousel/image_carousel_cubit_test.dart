@@ -6,14 +6,14 @@ void main() {
   test(
     'initial state is ImageCarouselState(index: 0, isReverse: false).',
     () => expect(
-      ImageCarouselCubit(count: 2, imageDuration: Duration.zero).state,
+      ImageCarouselCubit(count: 2, imageDuration: .zero).state,
       const ImageCarouselState(index: 0, isReverse: false),
     ),
   );
 
   test('cubit creation throws AssertionError if count is less than 1.', () {
     expect(
-      () => ImageCarouselCubit(count: 1, imageDuration: Duration.zero),
+      () => ImageCarouselCubit(count: 1, imageDuration: .zero),
       throwsA(
         isA<AssertionError>().having(
           (e) => e.message,
@@ -23,7 +23,7 @@ void main() {
       ),
     );
     expect(
-      () => ImageCarouselCubit(count: 0, imageDuration: Duration.zero),
+      () => ImageCarouselCubit(count: 0, imageDuration: .zero),
       throwsA(
         isA<AssertionError>().having(
           (e) => e.message,
@@ -33,7 +33,7 @@ void main() {
       ),
     );
     expect(
-      () => ImageCarouselCubit(count: -1, imageDuration: Duration.zero),
+      () => ImageCarouselCubit(count: -1, imageDuration: .zero),
       throwsA(
         isA<AssertionError>().having(
           (e) => e.message,

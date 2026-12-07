@@ -5,16 +5,13 @@ import 'package:dynamic_color/dynamic_color.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
-class GiftConfetti extends StatefulWidget {
-  const GiftConfetti({required this.child, super.key});
-
-  final Widget child;
-
+class const GiftConfetti({required final Widget child, super.key})
+    extends StatefulWidget {
   @override
   State<GiftConfetti> createState() => _GiftConfettiState();
 }
 
-class _GiftConfettiState extends State<GiftConfetti> {
+class _GiftConfettiState() extends State<GiftConfetti> {
   late final ConfettiController _controller;
 
   @override
@@ -40,7 +37,7 @@ class _GiftConfettiState extends State<GiftConfetti> {
 
     return ConfettiWidget(
       confettiController: _controller,
-      blastDirectionality: BlastDirectionality.explosive,
+      blastDirectionality: .explosive,
       emissionFrequency: 0.05,
       numberOfParticles: 20,
       minimumSize: minimumSize,

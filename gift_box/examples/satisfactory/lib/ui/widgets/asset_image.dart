@@ -1,17 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-class CustomAssetImage extends StatelessWidget {
-  const CustomAssetImage({
-    required this.asset,
-    required this.height,
-    this.isDisabled = false,
-    super.key,
-  });
-
-  final String asset;
-  final double height;
-  final bool isDisabled;
-
+class const CustomAssetImage({
+  required final String asset,
+  required final double height,
+  final bool isDisabled = false,
+  super.key,
+}) extends StatelessWidget {
   static const _grayscaleMatrix = <double>[
     // @formatter: off
     0.2126, 0.7152, 0.0722, 0, 0,
@@ -26,7 +20,7 @@ class CustomAssetImage extends StatelessWidget {
     final image = Image.asset(
       asset,
       height: height,
-      fit: BoxFit.contain,
+      fit: .contain,
     );
 
     return switch (isDisabled) {

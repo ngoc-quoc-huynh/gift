@@ -5,11 +5,9 @@ import 'package:gift_box_satisfactory/domain/use_cases/buy_shop_item_use_case.da
 
 part 'shop_item_purchase_state.dart';
 
-class ShopItemPurchaseCubit extends Cubit<ShopItemPurchaseState> {
-  ShopItemPurchaseCubit(this._buyShopItem)
-    : super(const ShopItemPurchaseInitial());
-
-  final BuyShopItemUseCase _buyShopItem;
+class ShopItemPurchaseCubit(final BuyShopItemUseCase _buyShopItem)
+    extends Cubit<ShopItemPurchaseState> {
+  this : super(const ShopItemPurchaseInitial());
 
   Future<void> buy(String id) async {
     _reset();

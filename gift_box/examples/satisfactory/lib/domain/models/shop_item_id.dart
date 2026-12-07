@@ -1,4 +1,4 @@
-enum ShopItemId {
+enum ShopItemId(final String id) {
   ada('ada'),
   darkMode('dark-mode'),
   germanDrive('german-drive'),
@@ -6,9 +6,7 @@ enum ShopItemId {
   reset('reset'),
   musicTape('music-tape');
 
-  const ShopItemId(this.id);
-
-  factory ShopItemId.byId(String id) => switch (id) {
+  factory byId(String id) => switch (id) {
     'ada' => ada,
     'dark-mode' => darkMode,
     'german-drive' => germanDrive,
@@ -21,6 +19,4 @@ enum ShopItemId {
       'No enum value with that id.',
     ),
   };
-
-  final String id;
 }

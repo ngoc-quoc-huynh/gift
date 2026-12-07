@@ -2,20 +2,18 @@ import 'package:gift_box_satisfactory/ui/resources/colors.dart';
 import 'package:gift_box_satisfactory/ui/resources/sizes.dart';
 import 'package:material_ui/material_ui.dart';
 
-final class CustomTheme {
-  const CustomTheme._();
-
+final class const CustomTheme._() {
   static final light = _buildTheme(
-    colorScheme: ColorScheme.fromSeed(
+    colorScheme: .fromSeed(
       seedColor: CustomColors.orange,
     ),
     textTheme: _typography.white,
   );
 
   static final ThemeData dark = _buildTheme(
-    colorScheme: ColorScheme.fromSeed(
+    colorScheme: .fromSeed(
       seedColor: CustomColors.orange,
-      brightness: Brightness.dark,
+      brightness: .dark,
     ),
     textTheme: _typography.white.apply(),
   );
@@ -41,7 +39,7 @@ final class CustomTheme {
         maxWidth: Sizes.maxWidgetWidthConstraint,
       ),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(20)),
+        borderRadius: BorderRadius.all(.circular(20)),
       ),
     ),
     pageTransitionsTheme: PageTransitionsTheme(

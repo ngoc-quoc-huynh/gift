@@ -1,16 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
-class AppLifecycleObserver extends StatefulWidget {
-  const AppLifecycleObserver({required this.child, this.onResume, super.key});
-
-  final VoidCallback? onResume;
-  final Widget child;
-
+class const AppLifecycleObserver({
+  required final Widget child,
+  final VoidCallback? onResume,
+  super.key,
+}) extends StatefulWidget {
   @override
   State<AppLifecycleObserver> createState() => _AppLifecycleObserverState();
 }
 
-class _AppLifecycleObserverState extends State<AppLifecycleObserver> {
+class _AppLifecycleObserverState() extends State<AppLifecycleObserver> {
   late AppLifecycleListener _listener;
 
   @override

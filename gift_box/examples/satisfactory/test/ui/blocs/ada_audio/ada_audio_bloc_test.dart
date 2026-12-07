@@ -57,7 +57,7 @@ void main() {
     ).thenAnswer((_) async => {ShopItemId.ada}),
     build: build,
     act: (bloc) => bloc.add(const AdaAudioPlayUnlockEvent('ada')),
-    expect: () => const [AdaAudioIdle(), AdaAudioPlaying(ShopItemId.ada, 0)],
+    expect: () => const [AdaAudioIdle(), AdaAudioPlaying(.ada, 0)],
     verify: (_) =>
         verify(() => playback.play('assets/audios/ada/unlock.mp3')).called(1),
   );
@@ -70,12 +70,12 @@ void main() {
     build: build,
     act: (bloc) async {
       bloc.add(const AdaAudioPlayUnlockEvent('ada'));
-      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(.zero);
       bloc.add(const AdaAudioPlayMainEvent());
     },
     expect: () => const [
       AdaAudioIdle(),
-      AdaAudioPlaying(ShopItemId.ada, 0),
+      AdaAudioPlaying(.ada, 0),
       AdaAudioIdle(),
     ],
     verify: (_) => verify(() => playback.play('ada.mp3')).called(1),
@@ -103,15 +103,15 @@ void main() {
     ).thenAnswer((_) => mainAudio.future);
 
     final bloc = build()..add(const AdaAudioPlayUnlockEvent('ada'));
-    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(.zero);
     bloc.add(const AdaAudioPlayMainEvent());
-    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(.zero);
     bloc.add(const AdaAudioPlayUnlockEvent('dark-mode'));
     await Future<void>.delayed(const Duration(milliseconds: 100));
     mainAudio.complete();
-    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(.zero);
 
-    expect(bloc.state, const AdaAudioPlaying(ShopItemId.darkMode, 0));
+    expect(bloc.state, const AdaAudioPlaying(.darkMode, 0));
     verifyNever(secondPlayback.dispose);
     await bloc.close();
   });
@@ -129,12 +129,12 @@ void main() {
     build: build,
     act: (bloc) async {
       bloc.add(const AdaAudioPlayUnlockEvent('ada'));
-      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(.zero);
       bloc.add(const AdaAudioPlayMainEvent());
     },
     expect: () => const [
       AdaAudioIdle(),
-      AdaAudioPlaying(ShopItemId.ada, 0),
+      AdaAudioPlaying(.ada, 0),
       AdaAudioIdle(),
     ],
     errors: () => const <Object>[],

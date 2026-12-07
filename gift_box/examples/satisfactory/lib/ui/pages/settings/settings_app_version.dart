@@ -3,9 +3,7 @@ import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/ui/blocs/app_version/app_version_cubit.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SettingsAppVersion extends StatelessWidget {
-  const SettingsAppVersion({super.key});
-
+class const SettingsAppVersion({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider<AppVersionCubit>(

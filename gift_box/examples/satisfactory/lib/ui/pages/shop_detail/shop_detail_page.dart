@@ -27,11 +27,8 @@ import 'package:material_ui/material_ui.dart';
 
 // ignore_for_file: prefer-single-widget-per-file
 
-class ShopDetailPage extends StatelessWidget {
-  const ShopDetailPage({required this.id, super.key});
-
-  final String id;
-
+class const ShopDetailPage({required final String id, super.key})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = context.textTheme;
@@ -100,7 +97,7 @@ class ShopDetailPage extends StatelessWidget {
                           ),
                           const Spacer(),
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            mainAxisAlignment: .spaceBetween,
                             children: [
                               Text(
                                 context.t.pages.shopItem.price,
@@ -110,7 +107,7 @@ class ShopDetailPage extends StatelessWidget {
                             ],
                           ),
                           SizedBox(
-                            width: double.infinity,
+                            width: .infinity,
                             child: FilledButton(
                               onPressed:
                                   context.select(
@@ -182,15 +179,15 @@ class ShopDetailPage extends StatelessWidget {
   void _applyShopItemEffect(BuildContext context, String id) {
     final shopItemId = ShopItemId.byId(id);
     switch (shopItemId) {
-      case ShopItemId.darkMode:
+      case .darkMode:
         context.read<HydratedThemeModeCubit>().update(ThemeMode.dark);
-      case ShopItemId.germanDrive:
+      case .germanDrive:
         context.read<HydratedLanguageOptionCubit>().update(
           LanguageOption.german,
         );
-      case ShopItemId.musicTape:
+      case .musicTape:
         context.read<MusicTapeBloc>().add(const MusicTapePlayEvent());
-      case ShopItemId.reset:
+      case .reset:
         context
           ..read<HydratedThemeModeCubit>().update(ThemeMode.light)
           ..read<HydratedLanguageOptionCubit>().update(
@@ -201,11 +198,11 @@ class ShopDetailPage extends StatelessWidget {
             10 -
                 getPriceIfPurchased(
                   context,
-                  ShopItemId.ada,
+                  .ada,
                 ) -
                 getPriceIfPurchased(
                   context,
-                  ShopItemId.coffeeCup,
+                  .coffeeCup,
                 ),
           );
       default:

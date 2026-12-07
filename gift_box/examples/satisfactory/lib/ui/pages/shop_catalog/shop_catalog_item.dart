@@ -9,16 +9,11 @@ import 'package:gift_box_satisfactory/ui/widgets/asset_image.dart';
 import 'package:gift_box_satisfactory/ui/widgets/coupon_display.dart';
 import 'package:material_ui/material_ui.dart' hide Route;
 
-class ShopCatalogItem extends StatelessWidget {
-  const ShopCatalogItem({
-    required this.meta,
-    required this.detailRoute,
-    super.key,
-  });
-
-  final ShopItemMeta meta;
-  final AppRoute detailRoute;
-
+class const ShopCatalogItem({
+  required final ShopItemMeta meta,
+  required final AppRoute detailRoute,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = context.textTheme;
@@ -39,7 +34,7 @@ class ShopCatalogItem extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(20),
                 child: Stack(
-                  clipBehavior: Clip.none,
+                  clipBehavior: .none,
                   alignment: Alignment.topCenter,
                   children: [
                     Column(
@@ -53,7 +48,7 @@ class ShopCatalogItem extends StatelessWidget {
                           style: textTheme.titleLarge?.copyWith(
                             fontWeight: fontWeight,
                           ),
-                          textAlign: TextAlign.center,
+                          textAlign: .center,
                         ),
                         const Divider(thickness: 2),
                         switch (meta.isPurchased) {

@@ -8,11 +8,11 @@ import 'package:gift_box_satisfactory/domain/use_cases/watch_purchased_item_ids_
 
 part 'purchased_items_state.dart';
 
-class PurchasedItemsCubit extends Cubit<PurchasedItemsState> {
-  PurchasedItemsCubit(this._watchPurchasedItemIds)
-    : super(const PurchasedItemsLoadInProgress());
+class PurchasedItemsCubit(
+  final WatchPurchasedItemIdsUseCase _watchPurchasedItemIds,
+) extends Cubit<PurchasedItemsState> {
+  this : super(const PurchasedItemsLoadInProgress());
 
-  final WatchPurchasedItemIdsUseCase _watchPurchasedItemIds;
   StreamSubscription<Set<ShopItemId>>? _subscription;
 
   Future<void> watch() async {

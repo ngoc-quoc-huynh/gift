@@ -77,7 +77,7 @@ void main() {
 
   test('startEmulation maps the emulation status.', () async {
     stubEmulation(
-      Stream.fromIterable([
+      .fromIterable([
         HostCardEmulationStatus.wrongPin,
         HostCardEmulationStatus.invalidAid,
         HostCardEmulationStatus.pinVerified,

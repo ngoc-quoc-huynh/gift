@@ -1,24 +1,13 @@
 part of 'music_tape_bloc.dart';
 
 @immutable
-sealed class MusicTapeEvent {
-  const MusicTapeEvent();
-}
+sealed class const MusicTapeEvent();
 
-final class MusicTapeInitializeEvent extends MusicTapeEvent {
-  const MusicTapeInitializeEvent();
-}
+final class const MusicTapeInitializeEvent() extends MusicTapeEvent;
 
-final class MusicTapePlayEvent extends MusicTapeEvent {
-  const MusicTapePlayEvent();
-}
+final class const MusicTapePlayEvent() extends MusicTapeEvent;
 
-final class MusicTapeStopEvent extends MusicTapeEvent {
-  const MusicTapeStopEvent();
-}
+final class const MusicTapeStopEvent() extends MusicTapeEvent;
 
-final class MusicTapeDuckVolumeEvent extends MusicTapeEvent {
-  const MusicTapeDuckVolumeEvent({required this.isDucked});
-
-  final bool isDucked;
-}
+final class const MusicTapeDuckVolumeEvent({required final bool isDucked})
+    extends MusicTapeEvent;

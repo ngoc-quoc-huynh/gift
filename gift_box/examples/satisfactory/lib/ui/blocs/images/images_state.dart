@@ -1,21 +1,14 @@
 part of 'images_cubit.dart';
 
-sealed class ImagesState extends Equatable {
-  const ImagesState();
-
+sealed class const ImagesState() extends Equatable {
   @override
   List<Object?> get props => [];
 }
 
-final class ImagesLoadInProgress extends ImagesState {
-  const ImagesLoadInProgress();
-}
+final class const ImagesLoadInProgress() extends ImagesState;
 
-final class ImagesLoadOnSuccess extends ImagesState {
-  const ImagesLoadOnSuccess(this.paths);
-
-  final List<String> paths;
-
+final class const ImagesLoadOnSuccess(final List<String> paths)
+    extends ImagesState {
   @override
   List<Object?> get props => [paths];
 }

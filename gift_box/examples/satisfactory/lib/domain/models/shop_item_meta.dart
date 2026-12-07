@@ -1,16 +1,10 @@
 import 'package:equatable/equatable.dart';
 
-final class ShopItemMeta extends Equatable {
-  const ShopItemMeta({
-    required this.id,
-    required this.price,
-    required this.isPurchased,
-  });
-
-  final String id;
-  final int price;
-  final bool isPurchased;
-
+final class const ShopItemMeta({
+  required final String id,
+  required final int price,
+  required final bool isPurchased,
+}) extends Equatable {
   ShopItemMeta copyWith({
     String? id,
     int? price,

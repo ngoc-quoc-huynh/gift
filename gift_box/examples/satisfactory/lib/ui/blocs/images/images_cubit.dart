@@ -4,10 +4,9 @@ import 'package:gift_box_satisfactory/domain/use_cases/load_carousel_images_use_
 
 part 'images_state.dart';
 
-class ImagesCubit extends Cubit<ImagesState> {
-  ImagesCubit(this._loadCarouselImages) : super(const ImagesLoadInProgress());
-
-  final LoadCarouselImagesUseCase _loadCarouselImages;
+class ImagesCubit(final LoadCarouselImagesUseCase _loadCarouselImages)
+    extends Cubit<ImagesState> {
+  this : super(const ImagesLoadInProgress());
 
   Future<void> load() async {
     final paths = await _loadCarouselImages();

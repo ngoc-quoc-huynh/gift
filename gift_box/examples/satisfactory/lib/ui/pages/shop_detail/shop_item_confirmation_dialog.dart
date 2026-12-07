@@ -2,16 +2,11 @@ import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ShopItemConfirmationDialog extends StatelessWidget {
-  const ShopItemConfirmationDialog({
-    required this.name,
-    required this.price,
-    super.key,
-  });
-
-  final String name;
-  final int price;
-
+class const ShopItemConfirmationDialog({
+  required final String name,
+  required final int price,
+  super.key,
+}) extends StatelessWidget {
   static Future<bool> show({
     required BuildContext context,
     required String name,

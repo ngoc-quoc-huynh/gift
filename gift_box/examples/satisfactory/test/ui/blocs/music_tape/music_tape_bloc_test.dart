@@ -44,7 +44,7 @@ void main() {
     act: (bloc) => bloc
       ..add(const MusicTapeInitializeEvent())
       ..add(const MusicTapePlayEvent()),
-    wait: Duration.zero,
+    wait: .zero,
     expect: () => const [true],
     verify: (_) => verify(() => playback.playLoop(paths)).called(1),
   );
@@ -56,10 +56,10 @@ void main() {
       bloc
         ..add(const MusicTapeInitializeEvent())
         ..add(const MusicTapePlayEvent());
-      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(.zero);
       bloc.add(const MusicTapeStopEvent());
     },
-    wait: Duration.zero,
+    wait: .zero,
     expect: () => const [true, false],
     verify: (_) => verify(playback.dispose).called(1),
   );
@@ -69,7 +69,7 @@ void main() {
     build: build,
     seed: () => true,
     act: (bloc) => bloc.add(const MusicTapeInitializeEvent()),
-    wait: Duration.zero,
+    wait: .zero,
     verify: (_) => verify(() => playback.playLoop(paths)).called(1),
   );
 

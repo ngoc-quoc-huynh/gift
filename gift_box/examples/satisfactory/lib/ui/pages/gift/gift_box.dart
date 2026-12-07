@@ -5,21 +5,18 @@ import 'package:gift_box_satisfactory/ui/blocs/hydrated_value/hydrated_value_cub
 import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/resources/assets.dart';
 import 'package:gift_box_satisfactory/ui/resources/config.dart';
-import 'package:gift_box_satisfactory/ui/router/app_route.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:gift_box_satisfactory/ui/widgets/rive_player.dart';
 import 'package:gift_box_satisfactory/ui/widgets/snack_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rive/rive.dart';
 
-class GiftBox extends StatefulWidget {
-  const GiftBox({super.key});
-
+class const GiftBox({super.key}) extends StatefulWidget {
   @override
   State<GiftBox> createState() => _GiftBoxState();
 }
 
-class _GiftBoxState extends State<GiftBox> {
+class _GiftBoxState() extends State<GiftBox> {
   BooleanInput? _isCorrect;
   BooleanInput? _isWrong;
 
@@ -79,7 +76,7 @@ class _GiftBoxState extends State<GiftBox> {
     'Animation end event' =>
       context
         ..read<HydratedBoolCubit>().update(true)
-        ..goRoute(AppRoute.sink),
+        ..goRoute(.sink),
     _ => null,
   };
 }

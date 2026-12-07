@@ -1,11 +1,7 @@
 import 'package:gift_box/domain.dart';
 
 /// Reading or writing purchases failed.
-final class ShopStorageException extends AppException {
-  const ShopStorageException();
-}
+final class const ShopStorageException() extends AppException;
 
 /// No shop item has this id.
-final class ShopItemNotFoundException extends AppException {
-  const ShopItemNotFoundException();
-}
+final class const ShopItemNotFoundException() extends AppException;

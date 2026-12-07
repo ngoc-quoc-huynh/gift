@@ -9,8 +9,11 @@ import 'package:hydrated_bloc/hydrated_bloc.dart';
 
 part 'music_tape_event.dart';
 
-class MusicTapeBloc extends HydratedBloc<MusicTapeEvent, bool> {
-  MusicTapeBloc(this._loadMusicTape, this._createAudioPlayback) : super(false) {
+class MusicTapeBloc(
+  final LoadMusicTapeUseCase _loadMusicTape,
+  final CreateAudioPlaybackUseCase _createAudioPlayback,
+) extends HydratedBloc<MusicTapeEvent, bool> {
+  this : super(false) {
     on<MusicTapeInitializeEvent>(
       _onMusicTapeInitializeEvent,
       transformer: droppable(),
@@ -29,8 +32,6 @@ class MusicTapeBloc extends HydratedBloc<MusicTapeEvent, bool> {
     );
   }
 
-  final LoadMusicTapeUseCase _loadMusicTape;
-  final CreateAudioPlaybackUseCase _createAudioPlayback;
   static const _storageKey = 'music_tape';
 
   AudioPlayback? _playback;

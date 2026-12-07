@@ -5,10 +5,9 @@ import 'package:gift_box_satisfactory/domain/use_cases/open_uri_use_case.dart';
 
 part 'settings_state.dart';
 
-class SettingsCubit extends Cubit<SettingsState> {
-  SettingsCubit(this._openUri) : super(const SettingsInitial());
-
-  final OpenUriUseCase _openUri;
+class SettingsCubit(final OpenUriUseCase _openUri)
+    extends Cubit<SettingsState> {
+  this : super(const SettingsInitial());
 
   Future<void> openFeedback(Uri uri) async {
     _reset();

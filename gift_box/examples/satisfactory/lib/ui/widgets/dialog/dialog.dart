@@ -2,17 +2,15 @@ import 'package:gift_box_satisfactory/ui/resources/sizes.dart';
 import 'package:gift_box_satisfactory/ui/widgets/dialog/alert_dialog_action.dart';
 import 'package:material_ui/material_ui.dart';
 
-sealed class CustomDialog extends StatelessWidget {
-  const CustomDialog({super.key});
-
-  const factory CustomDialog.alert({
+sealed class const CustomDialog({super.key}) extends StatelessWidget {
+  const factory alert({
     required String title,
     required Widget content,
     required List<AlertDialogAction> actions,
     Key? key,
   }) = _Alert;
 
-  const factory CustomDialog.normal({
+  const factory normal({
     required String title,
     required Widget content,
     required Widget action,
@@ -20,18 +18,12 @@ sealed class CustomDialog extends StatelessWidget {
   }) = _Normal;
 }
 
-class _Alert extends CustomDialog {
-  const _Alert({
-    required this.title,
-    required this.content,
-    required this.actions,
-    super.key,
-  });
-
-  final String title;
-  final Widget content;
-  final List<AlertDialogAction> actions;
-
+class const _Alert({
+  required final String title,
+  required final Widget content,
+  required final List<AlertDialogAction> actions,
+  super.key,
+}) extends CustomDialog {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
@@ -54,23 +46,17 @@ class _Alert extends CustomDialog {
   );
 }
 
-class _Normal extends CustomDialog {
-  const _Normal({
-    required this.title,
-    required this.content,
-    required this.action,
-    super.key,
-  });
-
-  final String title;
-  final Widget content;
-  final Widget action;
-
+class const _Normal({
+  required final String title,
+  required final Widget content,
+  required final Widget action,
+  super.key,
+}) extends CustomDialog {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
       title: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: .start,
         children: [
           Expanded(
             child: Text(title),
@@ -79,7 +65,7 @@ class _Normal extends CustomDialog {
         ],
       ),
       content: content,
-      actionsAlignment: MainAxisAlignment.center,
+      actionsAlignment: .center,
       actions: [action],
     );
   }

@@ -4,17 +4,17 @@ import 'package:gift_box_satisfactory/ui/resources/assets.dart';
 
 extension ShopItemIdExtension on ShopItemId {
   String get image => switch (this) {
-    ShopItemId.ada => Assets.ada,
-    ShopItemId.coffeeCup => Assets.coffeeCup,
-    ShopItemId.darkMode => Assets.darkMode,
-    ShopItemId.germanDrive => Assets.germanDrive,
-    ShopItemId.reset => Assets.reset,
-    ShopItemId.musicTape => Assets.musicTape,
+    .ada => Assets.ada,
+    .coffeeCup => Assets.coffeeCup,
+    .darkMode => Assets.darkMode,
+    .germanDrive => Assets.germanDrive,
+    .reset => Assets.reset,
+    .musicTape => Assets.musicTape,
   };
 
   double get catalogHeight => switch (this) {
-    ShopItemId.ada => 50,
-    ShopItemId.musicTape => 85,
+    .ada => 50,
+    .musicTape => 85,
     ShopItemId.coffeeCup ||
     ShopItemId.darkMode ||
     ShopItemId.germanDrive ||
@@ -22,7 +22,7 @@ extension ShopItemIdExtension on ShopItemId {
   };
 
   double get detailHeight => switch (this) {
-    ShopItemId.ada => 100,
+    .ada => 100,
     ShopItemId.coffeeCup || ShopItemId.germanDrive => 175,
     ShopItemId.darkMode || ShopItemId.reset || ShopItemId.musicTape => 150,
   };
@@ -40,32 +40,32 @@ extension ShopItemIdExtension on ShopItemId {
     final items = t.pages.shopCatalog.items;
 
     return switch (this) {
-      ShopItemId.ada => (
+      .ada => (
         name: items.ada.name,
         description: items.ada.description,
         comment: items.ada.comment,
       ),
-      ShopItemId.coffeeCup => (
+      .coffeeCup => (
         name: items.coffeeCup.name,
         description: items.coffeeCup.description,
         comment: items.coffeeCup.comment,
       ),
-      ShopItemId.darkMode => (
+      .darkMode => (
         name: items.darkMode.name,
         description: items.darkMode.description,
         comment: items.darkMode.comment,
       ),
-      ShopItemId.germanDrive => (
+      .germanDrive => (
         name: items.germanDrive.name,
         description: items.germanDrive.description,
         comment: items.germanDrive.comment,
       ),
-      ShopItemId.reset => (
+      .reset => (
         name: items.reset.name,
         description: items.reset.description,
         comment: items.reset.comment,
       ),
-      ShopItemId.musicTape => (
+      .musicTape => (
         name: items.musicTape.name,
         description: items.musicTape.description,
         comment: items.musicTape.comment,

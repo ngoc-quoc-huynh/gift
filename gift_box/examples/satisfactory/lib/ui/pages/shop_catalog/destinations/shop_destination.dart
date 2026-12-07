@@ -8,16 +8,11 @@ import 'package:gift_box_satisfactory/ui/router/app_route.dart';
 import 'package:gift_box_satisfactory/ui/widgets/error_text.dart';
 import 'package:material_ui/material_ui.dart';
 
-abstract class ShopDestination extends StatelessWidget {
-  const ShopDestination({
-    required this.ids,
-    required this.detailRoute,
-    super.key,
-  });
-
-  final List<ShopItemId> ids;
-  final AppRoute detailRoute;
-
+abstract class const ShopDestination({
+  required final List<ShopItemId> ids,
+  required final AppRoute detailRoute,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocSelector<

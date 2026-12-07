@@ -1,25 +1,15 @@
 part of 'gift_box_bloc.dart';
 
-sealed class GiftBoxState extends Equatable {
-  const GiftBoxState();
-
+sealed class const GiftBoxState() extends Equatable {
   @override
   List<Object?> get props => [];
 }
 
-final class GiftBoxIdle extends GiftBoxState {
-  const GiftBoxIdle();
-}
+final class const GiftBoxIdle() extends GiftBoxState;
 
-final class GiftBoxOpenOnSuccess extends GiftBoxState {
-  const GiftBoxOpenOnSuccess();
-}
+final class const GiftBoxOpenOnSuccess() extends GiftBoxState;
 
-final class GiftBoxOpenOnFailure extends GiftBoxState {
-  const GiftBoxOpenOnFailure();
-}
+final class const GiftBoxOpenOnFailure() extends GiftBoxState;
 
 /// The card emulation stopped, e.g. after too many wrong PINs.
-final class GiftBoxEmulationOnFailure extends GiftBoxState {
-  const GiftBoxEmulationOnFailure();
-}
+final class const GiftBoxEmulationOnFailure() extends GiftBoxState;

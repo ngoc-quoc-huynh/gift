@@ -9,14 +9,12 @@ import 'package:gift_box_satisfactory/ui/resources/config.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
-class TimerImageCarousel extends StatefulWidget {
-  const TimerImageCarousel({super.key});
-
+class const TimerImageCarousel({super.key}) extends StatefulWidget {
   @override
   State<TimerImageCarousel> createState() => _TimerImageCarouselState();
 }
 
-class _TimerImageCarouselState extends State<TimerImageCarousel> {
+class _TimerImageCarouselState() extends State<TimerImageCarousel> {
   final _controller = CarouselController();
 
   @override
@@ -54,7 +52,7 @@ class _TimerImageCarouselState extends State<TimerImageCarousel> {
                       child: CarouselView(
                         controller: _controller,
                         itemExtent: constraints.maxWidth,
-                        padding: EdgeInsets.zero,
+                        padding: .zero,
                         shape: const RoundedRectangleBorder(),
                         enableSplash: false,
                         itemSnapping: true,
@@ -79,11 +77,7 @@ class _TimerImageCarouselState extends State<TimerImageCarousel> {
   );
 }
 
-class _Item extends StatelessWidget {
-  const _Item(this.path);
-
-  final String path;
-
+class const _Item(final String path) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
@@ -92,17 +86,17 @@ class _Item extends StatelessWidget {
       decoration: BoxDecoration(
         image: DecorationImage(
           image: AssetImage(path),
-          fit: BoxFit.cover,
-          colorFilter: ColorFilter.mode(
+          fit: .cover,
+          colorFilter: .mode(
             Colors.black
                 .harmonizeWith(theme.colorScheme.primary)
                 .withValues(
                   alpha: switch (theme.brightness) {
-                    Brightness.light => 0,
-                    Brightness.dark => 0.2,
+                    .light => 0,
+                    .dark => 0.2,
                   },
                 ),
-            BlendMode.darken,
+            .darken,
           ),
         ),
       ),

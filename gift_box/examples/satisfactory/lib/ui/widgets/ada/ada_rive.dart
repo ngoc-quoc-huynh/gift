@@ -4,18 +4,12 @@ import 'package:gift_box_satisfactory/ui/widgets/rive_player.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rive/rive.dart';
 
-class AdaRive extends StatelessWidget {
-  const AdaRive({
-    required this.commentHeight,
-    required this.isAnimationComplete,
-    required this.onAnimationEnd,
-    super.key,
-  });
-
-  final double commentHeight;
-  final bool isAnimationComplete;
-  final VoidCallback onAnimationEnd;
-
+class const AdaRive({
+  required final double commentHeight,
+  required final bool isAnimationComplete,
+  required final VoidCallback onAnimationEnd,
+  super.key,
+}) extends StatelessWidget {
   static const _height = 100.0;
   static const _startScale = 1.0;
   static const _endScale = 0.3;
@@ -40,11 +34,7 @@ class AdaRive extends StatelessWidget {
   }
 }
 
-class _Body extends StatelessWidget {
-  const _Body(this.onAnimationEnd);
-
-  final VoidCallback onAnimationEnd;
-
+class const _Body(final VoidCallback onAnimationEnd) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(

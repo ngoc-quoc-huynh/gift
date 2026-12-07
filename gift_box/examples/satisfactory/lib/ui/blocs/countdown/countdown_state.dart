@@ -1,25 +1,16 @@
 part of 'countdown_cubit.dart';
 
-sealed class CountdownState extends Equatable {
-  const CountdownState();
-
+sealed class const CountdownState() extends Equatable {
   @override
   List<Object?> get props => [];
 }
 
-final class CountdownLoadInProgress extends CountdownState {
-  const CountdownLoadInProgress();
-}
+final class const CountdownLoadInProgress() extends CountdownState;
 
-final class CountdownRunning extends CountdownState {
-  const CountdownRunning(this.remainingTime);
-
-  final Duration remainingTime;
-
+final class const CountdownRunning(final Duration remainingTime)
+    extends CountdownState {
   @override
   List<Object?> get props => [remainingTime];
 }
 
-final class CountdownFinished extends CountdownState {
-  const CountdownFinished();
-}
+final class const CountdownFinished() extends CountdownState;

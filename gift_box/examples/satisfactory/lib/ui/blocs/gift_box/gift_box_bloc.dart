@@ -11,9 +11,11 @@ import 'package:gift_box_satisfactory/domain/use_cases/vibrate_use_case.dart';
 part 'gift_box_event.dart';
 part 'gift_box_state.dart';
 
-class GiftBoxBloc extends Bloc<GiftBoxEvent, GiftBoxState> {
-  GiftBoxBloc(this._startEmulation, this._vibrate)
-    : super(const GiftBoxIdle()) {
+class GiftBoxBloc(
+  final StartEmulationUseCase _startEmulation,
+  final VibrateUseCase _vibrate,
+) extends Bloc<GiftBoxEvent, GiftBoxState> {
+  this : super(const GiftBoxIdle()) {
     on<GiftBoxInitializeEvent>(
       _onGiftBoxInitializeEvent,
       transformer: droppable(),
@@ -30,8 +32,6 @@ class GiftBoxBloc extends Bloc<GiftBoxEvent, GiftBoxState> {
     on<GiftBoxEmulationFailedEvent>(_onGiftBoxEmulationFailedEvent);
   }
 
-  final StartEmulationUseCase _startEmulation;
-  final VibrateUseCase _vibrate;
   StreamSubscription<NfcStatus>? _sub;
 
   Future<void> _onGiftBoxInitializeEvent(
@@ -42,9 +42,9 @@ class GiftBoxBloc extends Bloc<GiftBoxEvent, GiftBoxState> {
     await _stopEmulation();
     _sub = _startEmulation(aid: event.aid, pin: event.pin).listen(
       (status) => switch (status) {
-        NfcStatus.error => add(const GiftBoxOpenWrongEvent()),
-        NfcStatus.idle => add(const GiftBoxIdleEvent()),
-        NfcStatus.success => add(const GiftBoxOpenCorrectEvent()),
+        .error => add(const GiftBoxOpenWrongEvent()),
+        .idle => add(const GiftBoxIdleEvent()),
+        .success => add(const GiftBoxOpenCorrectEvent()),
       },
       onError: (Object error, StackTrace stackTrace) {
         add(const GiftBoxEmulationFailedEvent());

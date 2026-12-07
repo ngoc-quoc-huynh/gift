@@ -6,9 +6,7 @@ import 'package:gift_box_satisfactory/ui/widgets/dialog/dialog.dart';
 import 'package:gift_box_satisfactory/ui/widgets/snack_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SettingsFeedbackDialog extends StatelessWidget {
-  const SettingsFeedbackDialog._();
-
+class const SettingsFeedbackDialog._() extends StatelessWidget {
   static Future<void> show(BuildContext context) => showDialog<void>(
     context: context,
     useRootNavigator: false,

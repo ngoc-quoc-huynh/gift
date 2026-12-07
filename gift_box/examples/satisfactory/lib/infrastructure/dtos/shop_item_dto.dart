@@ -3,17 +3,11 @@ import 'package:gift_box_satisfactory/domain/models/ada_audio.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_meta.dart';
 
-final class ShopItemDto extends Equatable {
-  const ShopItemDto({
-    required this.id,
-    required this.price,
-    required this.audio,
-  });
-
-  final String id;
-  final int price;
-  final AdaAudio audio;
-
+final class const ShopItemDto({
+  required final String id,
+  required final int price,
+  required final AdaAudio audio,
+}) extends Equatable {
   ShopItemMeta toMeta({required bool isPurchased}) => ShopItemMeta(
     id: id,
     price: price,

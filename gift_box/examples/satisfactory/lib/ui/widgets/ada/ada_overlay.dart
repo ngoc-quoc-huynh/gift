@@ -7,16 +7,13 @@ import 'package:gift_box_satisfactory/ui/widgets/ada/ada_rive.dart';
 import 'package:gift_box_satisfactory/ui/widgets/max_width_box.dart';
 import 'package:material_ui/material_ui.dart';
 
-class AdaOverlay extends StatefulWidget {
-  const AdaOverlay({required this.child, super.key});
-
-  final Widget child;
-
+class const AdaOverlay({required final Widget child, super.key})
+    extends StatefulWidget {
   @override
   State<AdaOverlay> createState() => _AdaOverlayState();
 }
 
-class _AdaOverlayState extends State<AdaOverlay> {
+class _AdaOverlayState() extends State<AdaOverlay> {
   final _controller = OverlayPortalController();
   double _commentHeight = 0;
   bool _isAnimationComplete = false;
@@ -66,19 +63,12 @@ class _AdaOverlayState extends State<AdaOverlay> {
   }
 }
 
-class _Overlay extends StatelessWidget {
-  const _Overlay({
-    required this.commentHeight,
-    required this.isAnimationComplete,
-    required this.onCommentHeightChanged,
-    required this.onAnimationEnd,
-  });
-
-  final double commentHeight;
-  final bool isAnimationComplete;
-  final ValueChanged<double> onCommentHeightChanged;
-  final VoidCallback onAnimationEnd;
-
+class const _Overlay({
+  required final double commentHeight,
+  required final bool isAnimationComplete,
+  required final ValueChanged<double> onCommentHeightChanged,
+  required final VoidCallback onAnimationEnd,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaxWidthBox(
@@ -87,7 +77,7 @@ class _Overlay extends StatelessWidget {
           horizontal: Sizes.horizontalPadding,
         ),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.end,
+          mainAxisAlignment: .end,
           children: [
             AdaComment(
               isAnimationComplete: isAnimationComplete,

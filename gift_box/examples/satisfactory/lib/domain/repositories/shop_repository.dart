@@ -4,8 +4,6 @@ import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_meta.dart';
 
 abstract interface class ShopRepository {
-  const ShopRepository();
-
   /// Emits the catalog now and after every purchase or reset.
   Stream<List<ShopItemMeta>> watchMetas();
 

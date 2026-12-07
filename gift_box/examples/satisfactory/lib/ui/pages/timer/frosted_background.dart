@@ -1,22 +1,16 @@
-import 'dart:ui';
-
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
-class FrostedBackground extends StatelessWidget {
-  const FrostedBackground({
-    required this.child,
-    super.key,
-  });
-
-  final Widget child;
-
+class const FrostedBackground({
+  required final Widget child,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: const BorderRadius.all(Radius.circular(16)),
+      borderRadius: const BorderRadius.all(.circular(16)),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+        filter: .blur(sigmaX: 8, sigmaY: 8),
         child: ColoredBox(
           color: context.colorScheme.surface.withValues(alpha: 0.2),
           child: Padding(

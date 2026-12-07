@@ -3,22 +3,16 @@ import 'package:gift_box_satisfactory/ui/blocs/hydrated_value/hydrated_value_cub
 import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/pages/shop_catalog/welcome_overlay.dart';
 import 'package:gift_box_satisfactory/ui/resources/sizes.dart';
-import 'package:gift_box_satisfactory/ui/router/app_route.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:gift_box_satisfactory/ui/widgets/coupon_display.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ShopCatalogPage extends StatelessWidget {
-  const ShopCatalogPage({
-    required this.navigationShell,
-    required this.children,
-    super.key,
-  });
-
-  final StatefulNavigationShell navigationShell;
-  final List<Widget> children;
-
+class const ShopCatalogPage({
+  required final StatefulNavigationShell navigationShell,
+  required final List<Widget> children,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final translations = context.t.pages.shopCatalog;
@@ -33,7 +27,7 @@ class ShopCatalogPage extends StatelessWidget {
             IconButton(
               icon: const Icon(Icons.settings),
               tooltip: translations.settingsTooltip,
-              onPressed: () => context.pushRoute(AppRoute.settings),
+              onPressed: () => context.pushRoute(.settings),
             ),
           ],
         ),

@@ -7,16 +7,11 @@ import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:gift_box_satisfactory/ui/utils/shop_item_id_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
-class AdaComment extends StatelessWidget {
-  const AdaComment({
-    required this.isAnimationComplete,
-    required this.onHeightChanged,
-    super.key,
-  });
-
-  final bool isAnimationComplete;
-  final ValueChanged<double> onHeightChanged;
-
+class const AdaComment({
+  required final bool isAnimationComplete,
+  required final ValueChanged<double> onHeightChanged,
+  super.key,
+}) extends StatelessWidget {
   static const _startOpacity = 0.0;
   static const _endOpacity = 1.0;
 
@@ -42,17 +37,13 @@ class AdaComment extends StatelessWidget {
   }
 }
 
-class _Body extends StatefulWidget {
-  const _Body(this.text, this.onHeightChanged);
-
-  final String text;
-  final ValueChanged<double> onHeightChanged;
-
+class const _Body(final String text, final ValueChanged<double> onHeightChanged)
+    extends StatefulWidget {
   @override
   State<_Body> createState() => _BodyState();
 }
 
-class _BodyState extends State<_Body> {
+class _BodyState() extends State<_Body> {
   final _key = GlobalKey();
 
   @override
@@ -87,8 +78,8 @@ class _BodyState extends State<_Body> {
               widget.text,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: switch (theme.brightness) {
-                  Brightness.dark => colorScheme.inverseSurface,
-                  Brightness.light => colorScheme.surface,
+                  .dark => colorScheme.inverseSurface,
+                  .light => colorScheme.surface,
                 }.harmonizeWith(colorScheme.primary),
               ),
             ),

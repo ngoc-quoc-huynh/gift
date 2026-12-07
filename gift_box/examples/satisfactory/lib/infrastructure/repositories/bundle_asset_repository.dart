@@ -1,11 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:gift_box_satisfactory/domain/repositories/asset_repository.dart';
 
-final class BundleAssetRepository implements AssetRepository {
-  const BundleAssetRepository(this._assetBundle);
-
-  final AssetBundle _assetBundle;
-
+final class const BundleAssetRepository(final AssetBundle _assetBundle)
+    implements AssetRepository {
   static const _imagePath = 'assets/images/carousel';
   static const _imageType = '.webp';
   static const _musicTapePath = 'assets/audios/music_tape';

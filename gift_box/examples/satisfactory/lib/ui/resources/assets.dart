@@ -1,6 +1,4 @@
-final class Assets {
-  const Assets._();
-
+final class const Assets._() {
   // Awesome shop items
   static const ada = 'assets/images/shop/ada.webp';
   static const coupon = 'assets/images/shop/coupon.webp';
