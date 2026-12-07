@@ -4,7 +4,7 @@ import 'package:gift_box/gift_box.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:nfc_manager/nfc_manager.dart';
 
-import '../mocks.dart';
+import '../../mocks.dart';
 
 void main() {
   final nfcManager = MockNfcManager();

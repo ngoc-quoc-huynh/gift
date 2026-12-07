@@ -7,7 +7,7 @@ check-files:
 	dart run dart_code_linter:metrics check-unused-files lib
 
 style:
-	dart format lib
+	dart format lib test
 	flutter analyze
 	dart run dart_code_linter:metrics analyze . --set-exit-on-violation-level=warning
 

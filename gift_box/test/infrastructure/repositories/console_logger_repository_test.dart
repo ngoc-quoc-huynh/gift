@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box/gift_box.dart';
 import 'package:mocktail/mocktail.dart';
 
-import '../mocks.dart';
+import '../../mocks.dart';
 
 void main() {
   final logger = MockLogger();

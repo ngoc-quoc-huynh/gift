@@ -29,14 +29,10 @@ import 'package:gift_box_satisfactory/ui/blocs/shop_item_metas/shop_item_metas_c
 import 'package:hive_ce/hive.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:logger/logger.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:nfc_manager/nfc_manager.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 final class MockAudioPlayer extends Mock implements AudioPlayer {}
-
-final class MockLogger extends Mock implements Logger {}
 
 final class MockLoggerRepository extends Mock implements LoggerRepository {}
 
@@ -58,8 +54,6 @@ final class MockStorage extends Mock implements Storage {}
 final class MockPackageInfo extends Mock implements PackageInfo {}
 
 final class MockShopRepository extends Mock implements ShopRepository {}
-
-final class MockNfcManager extends Mock implements NfcManager {}
 
 final class MockBox<T> extends Mock implements Box<T> {}
 

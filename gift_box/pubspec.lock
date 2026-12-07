@@ -372,7 +372,7 @@ packages:
     source: hosted
     version: "2.4.8"
   flutter_test:
-    dependency: transitive
+    dependency: "direct dev"
     description: flutter
     source: sdk
     version: "0.0.0"
@@ -654,7 +654,7 @@ packages:
     source: hosted
     version: "2.1.0"
   mocktail:
-    dependency: transitive
+    dependency: "direct dev"
     description:
       name: mocktail
       sha256: "5e1bf53cc7baa8062a33b84424deb61513858ea05c601b8509e683815b5914aa"
