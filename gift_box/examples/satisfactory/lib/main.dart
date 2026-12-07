@@ -5,7 +5,6 @@ import 'package:gift_box/domain.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/static/resources/theme.dart';
-import 'package:gift_box_satisfactory/ui/blocs/app_bloc_observer.dart';
 import 'package:gift_box_satisfactory/ui/blocs/hydrated_value_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/language_option.dart';
 import 'package:gift_box_satisfactory/ui/blocs/music_tape_bloc.dart';
@@ -39,7 +38,6 @@ void _registerErrorHandlers(LoggerRepository loggerRepository) {
 
     return true;
   };
-  Bloc.observer = AppBlocObserver(loggerRepository);
 }
 
 class App extends StatelessWidget {

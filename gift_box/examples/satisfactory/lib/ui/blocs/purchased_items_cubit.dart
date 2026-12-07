@@ -21,10 +21,10 @@ class PurchasedItemsCubit extends Cubit<PurchasedItemsState> {
     _subscription = _watchPurchasedItemIds().listen(
       (ids) => emit(PurchasedItemsLoadOnSuccess(ids)),
       onError: (Object error, StackTrace stackTrace) {
-        if (error is! AppException) {
-          addError(error, stackTrace);
-        }
         emit(const PurchasedItemsLoadOnFailure());
+        if (error is! AppException) {
+          Error.throwWithStackTrace(error, stackTrace);
+        }
       },
     );
   }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box_satisfactory/domain/exceptions/shop_exception.dart';
@@ -43,5 +45,23 @@ void main() {
     build: build,
     act: (cubit) => cubit.watch(),
     expect: () => const [ShopItemMetasLoadOnFailure()],
+  );
+
+  test(
+    'watch emits ShopItemMetasLoadOnFailure and rethrows unexpected errors.',
+    () async {
+      when(
+        watchShopItemMetas.call,
+      ).thenAnswer((_) => Stream.error(StateError('bug')));
+      final cubit = build();
+      addTearDown(cubit.close);
+      final errors = <Object>[];
+
+      await runZonedGuarded(cubit.watch, (error, _) => errors.add(error));
+      await pumpEventQueue();
+
+      expect(cubit.state, const ShopItemMetasLoadOnFailure());
+      expect(errors, [isA<StateError>()]);
+    },
   );
 }

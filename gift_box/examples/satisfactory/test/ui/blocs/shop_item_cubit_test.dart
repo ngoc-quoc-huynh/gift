@@ -31,6 +31,18 @@ void main() {
     expect: () => const [ShopItemLoadOnFailure()],
   );
 
+  test(
+    'load emits ShopItemLoadOnFailure and rethrows an unexpected error.',
+    () async {
+      when(() => loadShopItem('ada')).thenThrow(StateError('broken'));
+      final cubit = ShopItemCubit(loadShopItem);
+      addTearDown(cubit.close);
+
+      await expectLater(cubit.load('ada'), throwsStateError);
+      expect(cubit.state, const ShopItemLoadOnFailure());
+    },
+  );
+
   test('load emits nothing when the item arrives after close.', () async {
     final loaded = Completer<ShopItem>();
     when(() => loadShopItem('ada')).thenAnswer((_) => loaded.future);

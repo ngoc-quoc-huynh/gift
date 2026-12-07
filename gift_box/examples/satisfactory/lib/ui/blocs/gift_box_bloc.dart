@@ -47,10 +47,10 @@ class GiftBoxBloc extends Bloc<GiftBoxEvent, GiftBoxState> {
         NfcStatus.success => add(const GiftBoxOpenCorrectEvent()),
       },
       onError: (Object error, StackTrace stackTrace) {
-        if (error is! AppException) {
-          addError(error, stackTrace);
-        }
         add(const GiftBoxEmulationFailedEvent());
+        if (error is! AppException) {
+          Error.throwWithStackTrace(error, stackTrace);
+        }
       },
     );
   }

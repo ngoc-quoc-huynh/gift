@@ -18,9 +18,12 @@ class ShopItemCubit extends Cubit<ShopItemState> {
       if (!isClosed) {
         emit(ShopItemLoadOnSuccess(item));
       }
-    } on AppException {
+    } catch (error) {
       if (!isClosed) {
         emit(const ShopItemLoadOnFailure());
+      }
+      if (error is! AppException) {
+        rethrow;
       }
     }
   }

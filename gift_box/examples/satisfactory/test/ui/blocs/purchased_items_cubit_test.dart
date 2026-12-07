@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box_satisfactory/domain/exceptions/shop_exception.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
 import 'package:gift_box_satisfactory/ui/blocs/purchased_items_cubit.dart';
@@ -33,5 +36,23 @@ void main() {
     build: () => PurchasedItemsCubit(watchPurchasedItemIds),
     act: (cubit) => cubit.watch(),
     expect: () => const [PurchasedItemsLoadOnFailure()],
+  );
+
+  test(
+    'watch emits PurchasedItemsLoadOnFailure and rethrows unexpected errors.',
+    () async {
+      when(
+        watchPurchasedItemIds.call,
+      ).thenAnswer((_) => Stream.error(StateError('bug')));
+      final cubit = PurchasedItemsCubit(watchPurchasedItemIds);
+      addTearDown(cubit.close);
+      final errors = <Object>[];
+
+      await runZonedGuarded(cubit.watch, (error, _) => errors.add(error));
+      await pumpEventQueue();
+
+      expect(cubit.state, const PurchasedItemsLoadOnFailure());
+      expect(errors, [isA<StateError>()]);
+    },
   );
 }

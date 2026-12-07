@@ -69,6 +69,29 @@ void main() {
     expect: () => const [GiftBoxEmulationOnFailure()],
   );
 
+  test(
+    'emits GiftBoxEmulationOnFailure and rethrows unexpected errors.',
+    () async {
+      when(
+        () => startEmulation(aid: aid, pin: pin),
+      ).thenAnswer((_) => Stream.error(StateError('bug')));
+      final errors = <Object>[];
+      late GiftBoxBloc bloc;
+
+      await runZonedGuarded(
+        () async {
+          bloc = build()..add(const GiftBoxInitializeEvent(aid: aid, pin: pin));
+          addTearDown(bloc.close);
+          await pumpEventQueue();
+        },
+        (error, _) => errors.add(error),
+      );
+
+      expect(bloc.state, const GiftBoxEmulationOnFailure());
+      expect(errors, [isA<StateError>()]);
+    },
+  );
+
   test('initialize cancels the previous emulation.', () async {
     var cancelled = 0;
     when(() => startEmulation(aid: aid, pin: pin)).thenAnswer(
