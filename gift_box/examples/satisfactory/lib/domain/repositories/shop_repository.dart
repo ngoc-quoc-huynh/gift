@@ -7,11 +7,11 @@ abstract interface class ShopRepository {
   /// Emits the catalog now and after every purchase or reset.
   Stream<List<ShopItemMeta>> watchMetas();
 
-  Future<ShopItem> loadItem(String id);
+  Future<ShopItem> loadItem(ShopItemId id);
 
-  Future<void> buyItem(String id);
+  Future<void> buyItem(ShopItemId id);
 
-  Future<AdaAudio> loadAdaAudio(String id);
+  Future<AdaAudio> loadAdaAudio(ShopItemId id);
 
   Future<Set<ShopItemId>> loadPurchasedItemIds();
 

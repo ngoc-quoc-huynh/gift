@@ -29,33 +29,18 @@ void main() {
   });
 
   test('loadItem returns the item.', () async {
-    final item = await repository.loadItem(ShopItemId.ada.id);
+    final item = await repository.loadItem(ShopItemId.ada);
 
-    expect(item, const ShopItem(id: 'ada', price: 2));
+    expect(item, const ShopItem(id: ShopItemId.ada, price: 2));
   });
-
-  test(
-    'loadItem throws ShopItemNotFoundException for an unknown id.',
-    () => expect(
-      repository.loadItem('unknown'),
-      throwsA(isA<ShopItemNotFoundException>()),
-    ),
-  );
-
-  test(
-    'loadAdaAudio throws ShopItemNotFoundException for an unknown id.',
-    () => expect(
-      repository.loadAdaAudio('unknown'),
-      throwsA(isA<ShopItemNotFoundException>()),
-    ),
-  );
 
   test('buyItem stores the purchase.', () async {
     when(() => box.put('ada', true)).thenAnswer((_) => Future<void>.value());
 
-    await repository.buyItem('ada');
+    await repository.buyItem(ShopItemId.ada);
 
     verify(() => box.put('ada', true)).called(1);
+    verify(() => logger.logInfo('Bought shop item: ada')).called(1);
   });
 
   test('buyItem throws ShopStorageException and logs.', () async {
@@ -64,7 +49,7 @@ void main() {
     ).thenThrow(const FileSystemException('disk full'));
 
     await expectLater(
-      repository.buyItem('ada'),
+      repository.buyItem(ShopItemId.ada),
       throwsA(isA<ShopStorageException>()),
     );
     verify(
@@ -111,7 +96,7 @@ void main() {
     addTearDown(changes.close);
     var purchased = false;
     when(box.watch).thenAnswer((_) => changes.stream);
-    when(() => box.containsKey(any<Object?>())).thenAnswer(
+    when(() => box.get(any<Object?>())).thenAnswer(
       (invocation) =>
           purchased && invocation.positionalArguments.first == 'ada',
     );
@@ -141,7 +126,7 @@ void main() {
     expect(
       {for (final meta in metas) meta.id: meta.isPurchased},
       {
-        for (final id in ShopItemId.values) id.id: id == ShopItemId.ada,
+        for (final id in ShopItemId.values) id: id == ShopItemId.ada,
       },
     );
   });
@@ -153,7 +138,7 @@ void main() {
     )).listAssets();
 
     for (final id in ShopItemId.values) {
-      final audio = await repository.loadAdaAudio(id.id);
+      final audio = await repository.loadAdaAudio(id);
       expect(assets, contains(audio.path));
     }
   });

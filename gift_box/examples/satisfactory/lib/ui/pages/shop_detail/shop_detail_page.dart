@@ -26,7 +26,7 @@ import 'package:material_ui/material_ui.dart';
 
 // ignore_for_file: prefer-single-widget-per-file
 
-class const ShopDetailPage({required final String id, super.key})
+class const ShopDetailPage({required final ShopItemId id, super.key})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -68,7 +68,7 @@ class const ShopDetailPage({required final String id, super.key})
               ),
               child: Scaffold(
                 appBar: AppBar(
-                  title: Text(ShopItemId.byId(id).name(context.t)),
+                  title: Text(id.name(context.t)),
                 ),
                 body: SafeArea(
                   child: Padding(
@@ -82,15 +82,15 @@ class const ShopDetailPage({required final String id, super.key})
                         children: [
                           ConstrainedBox(
                             constraints: BoxConstraints(
-                              maxHeight: ShopItemId.byId(id).detailHeight,
+                              maxHeight: id.detailHeight,
                             ),
                             child: CustomAssetImage(
-                              asset: ShopItemId.byId(id).image,
-                              height: ShopItemId.byId(id).detailHeight,
+                              asset: id.image,
+                              height: id.detailHeight,
                             ),
                           ),
                           Text(
-                            ShopItemId.byId(id).description(context.t),
+                            id.description(context.t),
                             style: textTheme.bodyLarge,
                           ),
                           const Spacer(),
@@ -122,7 +122,7 @@ class const ShopDetailPage({required final String id, super.key})
                                   ? () => _onPressed(
                                       context: context,
                                       id: id,
-                                      name: ShopItemId.byId(id).name(context.t),
+                                      name: id.name(context.t),
                                       price: price,
                                     )
                                   : null,
@@ -143,7 +143,7 @@ class const ShopDetailPage({required final String id, super.key})
 
   Future<void> _onPressed({
     required BuildContext context,
-    required String id,
+    required ShopItemId id,
     required String name,
     required int price,
   }) async {
@@ -163,7 +163,7 @@ class const ShopDetailPage({required final String id, super.key})
   void _onPurchaseStateChanged({
     required BuildContext context,
     required ShopItemPurchaseState state,
-    required String id,
+    required ShopItemId id,
   }) {
     switch (state) {
       case ShopItemPurchaseInitial():
@@ -178,9 +178,8 @@ class const ShopDetailPage({required final String id, super.key})
     }
   }
 
-  void _applyShopItemEffect(BuildContext context, String id) {
-    final shopItemId = ShopItemId.byId(id);
-    switch (shopItemId) {
+  void _applyShopItemEffect(BuildContext context, ShopItemId id) {
+    switch (id) {
       case .darkMode:
         context.read<HydratedThemeModeCubit>().update(ThemeMode.dark);
       case .germanDrive:

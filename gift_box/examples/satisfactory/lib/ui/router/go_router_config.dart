@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/ui/blocs/ada_audio/ada_audio_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/coupon_balance/coupon_balance_cubit.dart';
@@ -117,9 +118,7 @@ final class const GoRouterConfig._() {
                             parentNavigatorKey: _shopKey,
                             name: AppRoute.shopSpecialsDetail(),
                             path: ':id',
-                            builder: (_, state) => ShopDetailPage(
-                              id: state.pathParameters['id']!,
-                            ),
+                            builder: _buildShopDetailPage,
                           ),
                         ],
                       ),
@@ -136,9 +135,7 @@ final class const GoRouterConfig._() {
                             parentNavigatorKey: _shopKey,
                             name: AppRoute.shopCustomizerDetail(),
                             path: ':id',
-                            builder: (_, state) => ShopDetailPage(
-                              id: state.pathParameters['id']!,
-                            ),
+                            builder: _buildShopDetailPage,
                           ),
                         ],
                       ),
@@ -155,9 +152,7 @@ final class const GoRouterConfig._() {
                             parentNavigatorKey: _shopKey,
                             name: AppRoute.shopEquipmentDetail(),
                             path: ':id',
-                            builder: (_, state) => ShopDetailPage(
-                              id: state.pathParameters['id']!,
-                            ),
+                            builder: _buildShopDetailPage,
                           ),
                         ],
                       ),
@@ -184,4 +179,10 @@ final class const GoRouterConfig._() {
       ),
     ],
   );
+
+  static Widget _buildShopDetailPage(BuildContext _, GoRouterState state) =>
+      switch (ShopItemId.tryById(state.pathParameters['id']!)) {
+        final ShopItemId id => ShopDetailPage(id: id),
+        null => ErrorPage(url: state.matchedLocation),
+      };
 }

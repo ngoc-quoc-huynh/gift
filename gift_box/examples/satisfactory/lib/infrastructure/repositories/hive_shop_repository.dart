@@ -7,8 +7,6 @@ import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_meta.dart';
 import 'package:gift_box_satisfactory/domain/repositories/shop_repository.dart';
-import 'package:gift_box_satisfactory/infrastructure/dtos/shop_item_dto.dart';
-import 'package:gift_box_satisfactory/infrastructure/dtos/shop_item_id_dto.dart';
 import 'package:hive_ce/hive.dart';
 
 final class const HiveShopRepository(
@@ -23,20 +21,21 @@ final class const HiveShopRepository(
       _watch(_loadPurchasedItemIds);
 
   @override
-  Future<ShopItem> loadItem(String id) async => _loadDto(id).toItem();
+  Future<ShopItem> loadItem(ShopItemId id) async =>
+      ShopItem(id: id, price: _items[id]!.price);
 
   @override
-  Future<void> buyItem(String id) async {
+  Future<void> buyItem(ShopItemId id) async {
     try {
-      await _box.put(id, true);
-      _loggerRepository.logInfo('Bought shop item: $id');
+      await _box.put(id.id, true);
+      _loggerRepository.logInfo('Bought shop item: ${id.id}');
     } on FileSystemException catch (e, stackTrace) {
-      _fail('Failed to buy shop item: $id', e, stackTrace);
+      _fail('Failed to buy shop item: ${id.id}', e, stackTrace);
     }
   }
 
   @override
-  Future<AdaAudio> loadAdaAudio(String id) async => _loadDto(id).audio;
+  Future<AdaAudio> loadAdaAudio(ShopItemId id) async => _items[id]!.audio;
 
   @override
   Future<Set<ShopItemId>> loadPurchasedItemIds() async =>
@@ -46,10 +45,10 @@ final class const HiveShopRepository(
   Future<void> resetPurchasedItems() async {
     try {
       await _box.deleteAll([
-        ShopItemIdDto.darkMode.id,
-        ShopItemIdDto.germanDrive.id,
-        ShopItemIdDto.reset.id,
-        ShopItemIdDto.musicTape.id,
+        ShopItemId.darkMode.id,
+        ShopItemId.germanDrive.id,
+        ShopItemId.reset.id,
+        ShopItemId.musicTape.id,
       ]);
       _loggerRepository.logInfo('Reset purchased shop items.');
     } on FileSystemException catch (e, stackTrace) {
@@ -68,29 +67,21 @@ final class const HiveShopRepository(
       ..onCancel = subscription.cancel;
   });
 
-  List<ShopItemMeta> _loadMetas() => ShopItemIdDto.values
-      .map(
-        (id) => _rawItems[id]!.toMeta(isPurchased: _loadIsItemPurchased(id)),
-      )
-      .toList(growable: false);
+  List<ShopItemMeta> _loadMetas() => [
+    for (final MapEntry(key: id, value: item) in _items.entries)
+      ShopItemMeta(
+        id: id,
+        price: item.price,
+        isPurchased: _isPurchased(id),
+      ),
+  ];
 
   Set<ShopItemId> _loadPurchasedItemIds() => {
-    for (final item in _rawItems.values)
-      if (_box.containsKey(item.id)) ShopItemIdDto.byId(item.id).toDomain(),
+    for (final id in ShopItemId.values)
+      if (_isPurchased(id)) id,
   };
 
-  ShopItemDto _loadDto(String id) {
-    try {
-      return _rawItems[ShopItemIdDto.byId(id)]!;
-    } on FormatException catch (e, stackTrace) {
-      _loggerRepository.logError(
-        'Unknown shop item: $id',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      Error.throwWithStackTrace(const ShopItemNotFoundException(), stackTrace);
-    }
-  }
+  bool _isPurchased(ShopItemId id) => _box.get(id.id) ?? false;
 
   Never _fail(String message, Exception e, StackTrace stackTrace) {
     _loggerRepository.logError(
@@ -103,11 +94,10 @@ final class const HiveShopRepository(
 
   static const _adaAudioPath = 'assets/audios/ada';
 
-  static final _rawItems = <ShopItemIdDto, ShopItemDto>{
-    ShopItemIdDto.ada: ShopItemDto(
-      id: ShopItemIdDto.ada.id,
+  static const _items = <ShopItemId, ({int price, AdaAudio audio})>{
+    ShopItemId.ada: (
       price: 2,
-      audio: const AdaAudio(
+      audio: AdaAudio(
         '$_adaAudioPath/ada.mp3',
         [
           TranscriptSegment(),
@@ -115,10 +105,29 @@ final class const HiveShopRepository(
         ],
       ),
     ),
-    ShopItemIdDto.coffeeCup: ShopItemDto(
-      id: ShopItemIdDto.coffeeCup.id,
+    ShopItemId.darkMode: (
       price: 1,
-      audio: const AdaAudio(
+      audio: AdaAudio(
+        '$_adaAudioPath/dark_mode.mp3',
+        [
+          TranscriptSegment(),
+          TranscriptSegment(Duration(milliseconds: 7000)),
+        ],
+      ),
+    ),
+    ShopItemId.germanDrive: (
+      price: 1,
+      audio: AdaAudio(
+        '$_adaAudioPath/german_drive.mp3',
+        [
+          TranscriptSegment(),
+          TranscriptSegment(Duration(milliseconds: 7600)),
+        ],
+      ),
+    ),
+    ShopItemId.coffeeCup: (
+      price: 1,
+      audio: AdaAudio(
         '$_adaAudioPath/coffee_cup.mp3',
         [
           TranscriptSegment(),
@@ -127,33 +136,9 @@ final class const HiveShopRepository(
         ],
       ),
     ),
-    ShopItemIdDto.darkMode: ShopItemDto(
-      id: ShopItemIdDto.darkMode.id,
-      price: 1,
-      audio: const AdaAudio(
-        '$_adaAudioPath/dark_mode.mp3',
-        [
-          TranscriptSegment(),
-          TranscriptSegment(Duration(milliseconds: 7000)),
-        ],
-      ),
-    ),
-    ShopItemIdDto.germanDrive: ShopItemDto(
-      id: ShopItemIdDto.germanDrive.id,
-      price: 1,
-      audio: const AdaAudio(
-        '$_adaAudioPath/german_drive.mp3',
-        [
-          TranscriptSegment(),
-          TranscriptSegment(Duration(milliseconds: 7600)),
-        ],
-      ),
-    ),
-
-    ShopItemIdDto.reset: ShopItemDto(
-      id: ShopItemIdDto.reset.id,
+    ShopItemId.reset: (
       price: 3,
-      audio: const AdaAudio(
+      audio: AdaAudio(
         '$_adaAudioPath/reset.mp3',
         [
           TranscriptSegment(),
@@ -161,10 +146,9 @@ final class const HiveShopRepository(
         ],
       ),
     ),
-    ShopItemIdDto.musicTape: ShopItemDto(
-      id: ShopItemIdDto.musicTape.id,
+    ShopItemId.musicTape: (
       price: 2,
-      audio: const AdaAudio(
+      audio: AdaAudio(
         '$_adaAudioPath/music_tape.mp3',
         [
           TranscriptSegment(),
@@ -173,6 +157,4 @@ final class const HiveShopRepository(
       ),
     ),
   };
-
-  bool _loadIsItemPurchased(ShopItemIdDto key) => _box.get(key.id) ?? false;
 }

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box_satisfactory/domain/models/coupon_balance.dart';
+import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_meta.dart';
 
 void main() {
@@ -13,9 +14,9 @@ void main() {
 
   test('fromPurchases subtracts the price of every purchased item.', () {
     final balance = CouponBalance.fromPurchases(const [
-      ShopItemMeta(id: 'ada', price: 2, isPurchased: true),
-      ShopItemMeta(id: 'coffee-cup', price: 1, isPurchased: true),
-      ShopItemMeta(id: 'dark-mode', price: 4, isPurchased: false),
+      ShopItemMeta(id: ShopItemId.ada, price: 2, isPurchased: true),
+      ShopItemMeta(id: ShopItemId.coffeeCup, price: 1, isPurchased: true),
+      ShopItemMeta(id: ShopItemId.darkMode, price: 4, isPurchased: false),
     ]);
 
     expect(balance, const CouponBalance(7));
@@ -24,7 +25,7 @@ void main() {
   test('fromPurchases is the initial balance without purchases.', () {
     expect(
       CouponBalance.fromPurchases(const [
-        ShopItemMeta(id: 'ada', price: 2, isPurchased: false),
+        ShopItemMeta(id: ShopItemId.ada, price: 2, isPurchased: false),
       ]),
       const CouponBalance(10),
     );

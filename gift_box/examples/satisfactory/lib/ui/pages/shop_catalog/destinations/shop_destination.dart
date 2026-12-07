@@ -22,9 +22,7 @@ abstract class const ShopDestination({
     >(
       selector: (state) => switch (state) {
         ShopItemMetasLoadOnSuccess(:final metas) => ShopItemMetasLoadOnSuccess(
-          metas
-              .where((meta) => ids.contains(ShopItemId.byId(meta.id)))
-              .toList(growable: false),
+          metas.where((meta) => ids.contains(meta.id)).toList(growable: false),
         ),
         _ => state,
       },

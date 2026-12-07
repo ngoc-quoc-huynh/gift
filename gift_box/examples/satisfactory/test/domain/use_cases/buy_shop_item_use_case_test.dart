@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box_satisfactory/domain/exceptions/coupon_exception.dart';
 import 'package:gift_box_satisfactory/domain/exceptions/shop_exception.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
+import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_meta.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/buy_shop_item_use_case.dart';
 import 'package:mocktail/mocktail.dart';
@@ -12,7 +13,7 @@ void main() {
   final shopRepository = MockShopRepository();
   final buyShopItem = BuyShopItemUseCase(shopRepository);
 
-  void stubItem(String id, int price) => when(
+  void stubItem(ShopItemId id, int price) => when(
     () => shopRepository.loadItem(id),
   ).thenAnswer((_) async => ShopItem(id: id, price: price));
 
@@ -23,12 +24,14 @@ void main() {
       ).thenAnswer(
         (_) => Stream.value([
           ShopItemMeta(
-            id: 'coffee-cup',
+            id: ShopItemId.coffeeCup,
             price: amount,
             isPurchased: true,
           ),
         ]),
       );
+
+  setUpAll(() => registerFallbackValue(ShopItemId.ada));
 
   setUp(() {
     when(
@@ -42,12 +45,12 @@ void main() {
   tearDown(() => reset(shopRepository));
 
   test('buys a normal item that costs the whole balance.', () async {
-    stubItem('ada', 2);
+    stubItem(ShopItemId.ada, 2);
     stubSpentCoupons(8);
 
-    await buyShopItem('ada');
+    await buyShopItem(ShopItemId.ada);
 
-    verify(() => shopRepository.buyItem('ada')).called(1);
+    verify(() => shopRepository.buyItem(ShopItemId.ada)).called(1);
     verifyNever(shopRepository.resetPurchasedItems);
   });
 
@@ -55,11 +58,11 @@ void main() {
     'throws InsufficientCouponsException without buying when the balance '
     'is too low.',
     () async {
-      stubItem('ada', 2);
+      stubItem(ShopItemId.ada, 2);
       stubSpentCoupons(9);
 
       await expectLater(
-        buyShopItem('ada'),
+        buyShopItem(ShopItemId.ada),
         throwsA(isA<InsufficientCouponsException>()),
       );
 
@@ -68,24 +71,24 @@ void main() {
   );
 
   test('resets the purchases without saving the reset item.', () async {
-    stubItem('reset', 3);
+    stubItem(ShopItemId.reset, 3);
     stubSpentCoupons(6);
 
-    await buyShopItem('reset');
+    await buyShopItem(ShopItemId.reset);
 
     verify(shopRepository.resetPurchasedItems).called(1);
     verifyNever(() => shopRepository.buyItem(any()));
   });
 
   test('keeps the reset item buyable when the reset fails.', () async {
-    stubItem('reset', 3);
+    stubItem(ShopItemId.reset, 3);
     stubSpentCoupons(6);
     when(
       shopRepository.resetPurchasedItems,
     ).thenThrow(const ShopStorageException());
 
     await expectLater(
-      buyShopItem('reset'),
+      buyShopItem(ShopItemId.reset),
       throwsA(isA<ShopStorageException>()),
     );
 

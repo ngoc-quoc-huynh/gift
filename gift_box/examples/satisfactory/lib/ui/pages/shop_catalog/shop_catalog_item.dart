@@ -1,4 +1,3 @@
-import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_meta.dart';
 import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/pages/shop_catalog/shop_catalog_purchased.dart';
@@ -18,7 +17,7 @@ class const ShopCatalogItem({
   Widget build(BuildContext context) {
     final textTheme = context.textTheme;
     const fontWeight = FontWeight.w600;
-    final id = ShopItemId.byId(meta.id);
+    final ShopItemMeta(:id) = meta;
 
     return Center(
       child: ConstrainedBox(
@@ -29,7 +28,7 @@ class const ShopCatalogItem({
             child: InkWell(
               onTap: () => context.goRoute(
                 detailRoute,
-                pathParameters: {'id': meta.id},
+                pathParameters: {'id': id.id},
               ),
               child: Padding(
                 padding: const EdgeInsets.all(20),

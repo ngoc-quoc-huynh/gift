@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box_satisfactory/domain/exceptions/shop_exception.dart';
 import 'package:gift_box_satisfactory/domain/models/coupon_balance.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
+import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/ui/blocs/ada_audio/ada_audio_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/coupon_balance/coupon_balance_cubit.dart';
@@ -23,11 +24,11 @@ void main() {
   final buyShopItem = MockBuyShopItemUseCase();
   final couponBalance = MockCouponBalanceCubit();
   const item = ShopItem(
-    id: 'coffee-cup',
+    id: ShopItemId.coffeeCup,
     price: 5,
   );
 
-  When<Future<ShopItem>> whenLoadShopItem(String id) =>
+  When<Future<ShopItem>> whenLoadShopItem(ShopItemId id) =>
       when(() => loadShopItem(id));
 
   void stubState(CouponBalanceState state) => whenListen(
@@ -51,15 +52,15 @@ void main() {
       TranslationProvider(
         child: MaterialApp.router(
           routerConfig: GoRouter(
-            initialLocation: '/shop/${item.id}',
+            initialLocation: '/shop/detail',
             routes: [
               GoRoute(
                 path: '/shop',
                 builder: (_, _) => const SizedBox.shrink(),
                 routes: [
                   GoRoute(
-                    path: ':id',
-                    builder: (_, state) => MultiBlocProvider(
+                    path: 'detail',
+                    builder: (_, _) => MultiBlocProvider(
                       providers: [
                         BlocProvider<AdaAudioBloc>.value(
                           value: adaAudio ?? MockAdaAudioBloc(),
@@ -68,7 +69,7 @@ void main() {
                           value: couponBalance,
                         ),
                       ],
-                      child: ShopDetailPage(id: state.pathParameters['id']!),
+                      child: const ShopDetailPage(id: ShopItemId.coffeeCup),
                     ),
                   ),
                 ],
@@ -129,29 +130,13 @@ void main() {
     expect(findCheckOut(tester).onPressed, isNull);
   });
 
-  testWidgets('shows the error page for an unknown item.', (tester) async {
+  testWidgets('shows the error page when the item fails to load.', (
+    tester,
+  ) async {
     stubBalance(10);
-    whenLoadShopItem('unknown').thenThrow(const ShopItemNotFoundException());
+    whenLoadShopItem(item.id).thenThrow(const ShopStorageException());
 
-    await tester.pumpWidget(
-      TranslationProvider(
-        child: MaterialApp.router(
-          routerConfig: GoRouter(
-            initialLocation: '/shop/unknown',
-            routes: [
-              GoRoute(
-                path: '/shop/:id',
-                builder: (_, state) => BlocProvider<CouponBalanceCubit>.value(
-                  value: couponBalance,
-                  child: ShopDetailPage(id: state.pathParameters['id']!),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-    await tester.pump();
+    await pumpPage(tester);
 
     expect(find.byType(ErrorPage), findsOneWidget);
   });

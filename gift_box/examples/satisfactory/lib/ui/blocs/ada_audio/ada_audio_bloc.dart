@@ -56,7 +56,7 @@ class AdaAudioBloc(
 
   // A restarted handler keeps running after its awaits, so it checks
   // emit.isDone before touching the playback of the next one.
-  Future<void> _playUnlock(String id, Emitter<AdaAudioState> emit) async {
+  Future<void> _playUnlock(ShopItemId id, Emitter<AdaAudioState> emit) async {
     final state = this.state;
     emit(const AdaAudioIdle());
 
@@ -77,7 +77,7 @@ class AdaAudioBloc(
     }
     final playback = _playback = _createAudioPlayback();
     _audio = audio;
-    emit(AdaAudioPlaying(.byId(id), 0));
+    emit(AdaAudioPlaying(id, 0));
 
     await playback.play('assets/audios/ada/unlock.mp3');
   }

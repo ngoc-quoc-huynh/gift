@@ -8,7 +8,7 @@ class const BuyShopItemUseCase(final ShopRepository _shopRepository) {
   /// Buys the item. The coupon balance is computed from the purchases, so this
   /// also charges the price. Buying the reset item instead resets all purchases
   /// except Ada and the coffee cup, which refunds their coupons.
-  Future<void> call(String id) async {
+  Future<void> call(ShopItemId id) async {
     final ShopItem(:price) = await _shopRepository.loadItem(id);
     final metas = await _shopRepository.watchMetas().first;
     if (!CouponBalance.fromPurchases(metas).canAfford(price)) {
@@ -17,7 +17,7 @@ class const BuyShopItemUseCase(final ShopRepository _shopRepository) {
 
     // The reset item is never saved: if the reset failed after saving it, the
     // item would stay purchased and could not be bought again.
-    if (ShopItemId.byId(id) == .reset) {
+    if (id == .reset) {
       await _shopRepository.resetPurchasedItems();
     } else {
       await _shopRepository.buyItem(id);

@@ -24,7 +24,7 @@ void main() {
       when(loadPurchasedItemIds.call);
 
   setUp(() {
-    when(() => loadAdaAudio('ada')).thenAnswer((_) async => audio);
+    when(() => loadAdaAudio(ShopItemId.ada)).thenAnswer((_) async => audio);
     when(createAudioPlayback.call).thenReturn(playback);
     when(() => playback.play(any())).thenAnswer((_) => Future.value());
     when(() => playback.positions).thenAnswer((_) => const Stream.empty());
@@ -47,7 +47,7 @@ void main() {
     'PlayUnlock stays idle while Ada is locked.',
     setUp: () => whenLoadPurchasedItemIds().thenAnswer((_) async => const {}),
     build: build,
-    act: (bloc) => bloc.add(const AdaAudioPlayUnlockEvent('ada')),
+    act: (bloc) => bloc.add(const AdaAudioPlayUnlockEvent(ShopItemId.ada)),
     expect: () => const [AdaAudioIdle()],
     verify: (_) => verifyNever(createAudioPlayback.call),
   );
@@ -57,7 +57,7 @@ void main() {
     setUp: () =>
         whenLoadPurchasedItemIds().thenAnswer((_) async => {ShopItemId.ada}),
     build: build,
-    act: (bloc) => bloc.add(const AdaAudioPlayUnlockEvent('ada')),
+    act: (bloc) => bloc.add(const AdaAudioPlayUnlockEvent(ShopItemId.ada)),
     expect: () => const [AdaAudioIdle(), AdaAudioPlaying(.ada, 0)],
     verify: (_) =>
         verify(() => playback.play('assets/audios/ada/unlock.mp3')).called(1),
@@ -69,7 +69,7 @@ void main() {
         whenLoadPurchasedItemIds().thenAnswer((_) async => {ShopItemId.ada}),
     build: build,
     act: (bloc) async {
-      bloc.add(const AdaAudioPlayUnlockEvent('ada'));
+      bloc.add(const AdaAudioPlayUnlockEvent(ShopItemId.ada));
       await Future<void>.delayed(.zero);
       bloc.add(const AdaAudioPlayMainEvent());
     },
@@ -87,7 +87,8 @@ void main() {
     final mainAudio = Completer<void>();
     var created = 0;
     whenLoadPurchasedItemIds().thenAnswer((_) async => {ShopItemId.ada});
-    when(() => loadAdaAudio('dark-mode')).thenAnswer((_) async => audio);
+    when(() => loadAdaAudio(ShopItemId.darkMode))
+        .thenAnswer((_) async => audio);
     when(createAudioPlayback.call).thenAnswer(
       (_) => created++ == 0 ? firstPlayback : secondPlayback,
     );
@@ -100,11 +101,11 @@ void main() {
       () => firstPlayback.play('ada.mp3'),
     ).thenAnswer((_) => mainAudio.future);
 
-    final bloc = build()..add(const AdaAudioPlayUnlockEvent('ada'));
+    final bloc = build()..add(const AdaAudioPlayUnlockEvent(ShopItemId.ada));
     await Future<void>.delayed(.zero);
     bloc.add(const AdaAudioPlayMainEvent());
     await Future<void>.delayed(.zero);
-    bloc.add(const AdaAudioPlayUnlockEvent('dark-mode'));
+    bloc.add(const AdaAudioPlayUnlockEvent(ShopItemId.darkMode));
     await Future<void>.delayed(const Duration(milliseconds: 100));
     mainAudio.complete();
     await Future<void>.delayed(.zero);
@@ -124,7 +125,7 @@ void main() {
     },
     build: build,
     act: (bloc) async {
-      bloc.add(const AdaAudioPlayUnlockEvent('ada'));
+      bloc.add(const AdaAudioPlayUnlockEvent(ShopItemId.ada));
       await Future<void>.delayed(.zero);
       bloc.add(const AdaAudioPlayMainEvent());
     },
