@@ -28,7 +28,7 @@ class const KeyPage({
   Widget build(BuildContext context) {
     final giftKey = keyWithImage.giftKey;
 
-    return BlocProvider<KeyEditorCubit>(
+    return BlocProvider(
       create: (_) => Injector.instance<KeyEditorCubit>(),
       child: MultiBlocListener(
         listeners: [

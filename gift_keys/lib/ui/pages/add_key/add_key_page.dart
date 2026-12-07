@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 class const AddKeyPage({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<KeyEditorCubit>(
+    return BlocProvider(
       create: (_) => Injector.instance<KeyEditorCubit>(),
       child: BlocListener<KeyEditorCubit, KeyEditorState>(
         listener: _onKeyFormStateChanged,

@@ -8,7 +8,7 @@ class const RadioDialogOption<T>({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return RadioListTile<T>(
+    return RadioListTile(
       contentPadding: const .symmetric(
         horizontal: Sizes.horizontalPadding,
       ),

@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 class const KeyNfcStatus({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<NfcStatusCubit>(
+    return BlocProvider(
       create: (_) {
         final cubit = Injector.instance<NfcStatusCubit>();
         unawaited(cubit.check());

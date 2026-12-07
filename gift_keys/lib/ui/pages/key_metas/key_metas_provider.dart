@@ -9,7 +9,7 @@ class const KeyMetasProvider({required final Widget child, super.key})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<KeyMetasCubit>(
+    return BlocProvider(
       create: (_) {
         final cubit = Injector.instance<KeyMetasCubit>();
         unawaited(cubit.watch());

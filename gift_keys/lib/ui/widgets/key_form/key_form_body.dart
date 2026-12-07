@@ -37,7 +37,7 @@ class _KeyFormBodyState() extends State<KeyFormBody> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<ImageCubit>(
+    return BlocProvider(
       create: (_) => Injector.instance<ImageCubit>(),
       child: BlocSelector<KeyEditorCubit, KeyEditorState, bool>(
         selector: (state) => state is KeyEditorLoadInProgress,

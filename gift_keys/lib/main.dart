@@ -82,10 +82,10 @@ class const App({super.key}) extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider<LanguageOptionHydratedValueCubit>(
+        BlocProvider(
           create: (_) => LanguageOptionHydratedValueCubit(),
         ),
-        BlocProvider<ThemeModeHydratedValueCubit>(
+        BlocProvider(
           create: (_) => ThemeModeHydratedValueCubit(),
         ),
       ],

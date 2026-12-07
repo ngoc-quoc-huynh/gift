@@ -19,7 +19,7 @@ class const KeyPageProvider({
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider<KeyCubit>(
+        BlocProvider(
           create: (_) {
             final cubit = Injector.instance<KeyCubit>();
             unawaited(cubit.load(id));
@@ -27,7 +27,7 @@ class const KeyPageProvider({
             return cubit;
           },
         ),
-        BlocProvider<NfcDiscoveryBloc>(
+        BlocProvider(
           create: (_) => Injector.instance<NfcDiscoveryBloc>(),
         ),
       ],

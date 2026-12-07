@@ -18,7 +18,7 @@ class const EditKeyPage({
   Widget build(BuildContext context) {
     return PopScope(
       onPopInvokedWithResult: (didPop, _) => _onPopInvoked(context, didPop),
-      child: BlocProvider<KeyEditorCubit>(
+      child: BlocProvider(
         create: (_) => Injector.instance<KeyEditorCubit>(),
         child: BlocListener<KeyEditorCubit, KeyEditorState>(
           listener: _onKeyFormStateChanged,

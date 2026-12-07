@@ -223,7 +223,7 @@ void main() {
       );
       when(nfcStatusCubit.check).thenAnswer((_) => Future<void>.value());
       Injector.instance
-        ..registerFactory<KeyCubit>(() => KeyCubit(loadKey))
+        ..registerFactory(() => KeyCubit(loadKey))
         ..registerFactory<NfcDiscoveryBloc>(() => nfcDiscoveryBloc)
         ..registerFactory<NfcStatusCubit>(() => nfcStatusCubit);
     });

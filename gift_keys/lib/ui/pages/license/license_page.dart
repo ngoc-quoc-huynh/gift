@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 class const CustomLicensePage({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<AppVersionCubit>(
+    return BlocProvider(
       create: (_) => Injector.instance<AppVersionCubit>(),
       child: Builder(
         builder: (context) => LicensePage(

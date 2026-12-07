@@ -23,7 +23,7 @@ import 'package:material_ui/material_ui.dart';
 class const SettingsPage({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<SettingsCubit>(
+    return BlocProvider(
       create: (_) => Injector.instance<SettingsCubit>(),
       child: MultiBlocListener(
         listeners: [

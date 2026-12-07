@@ -25,7 +25,7 @@ sealed class const CustomDialog({super.key}) extends StatelessWidget {
     required T initialValue,
     required List<RadioDialogOption<T>> options,
     Key? key,
-  }) => _Radio<T>(
+  }) => _Radio(
     title: title,
     initialValue: initialValue,
     options: options,
@@ -104,7 +104,7 @@ final class const _Radio<T extends Object>({
   super.key,
 }) extends StatefulWidget {
   @override
-  State<_Radio<T>> createState() => _RadioState<T>();
+  State<_Radio<T>> createState() => _RadioState();
 }
 
 class _RadioState<T extends Object>() extends State<_Radio<T>> {
@@ -117,7 +117,7 @@ class _RadioState<T extends Object>() extends State<_Radio<T>> {
       titlePadding: CustomDialog.titlePadding,
       title: Text(widget.title),
       content: ResponsiveBox(
-        child: RadioGroup<T>(
+        child: RadioGroup(
           onChanged: (value) => setState(() => _selected = value!),
           groupValue: _selected,
           child: Column(
