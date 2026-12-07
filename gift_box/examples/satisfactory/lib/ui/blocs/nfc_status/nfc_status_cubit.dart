@@ -1,5 +1,4 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box/domain.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/check_nfc_enabled_use_case.dart';

@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:gift_box/src/domain/exceptions/nfc_exception.dart';
 import 'package:gift_box/src/domain/models/nfc_status.dart';
@@ -8,7 +7,6 @@ import 'package:gift_box/src/domain/repositories/logger_repository.dart';
 import 'package:gift_box/src/domain/repositories/nfc_repository.dart';
 import 'package:nfc_manager/nfc_manager.dart';
 
-@immutable
 final class NfcManagerNfcRepository implements NfcRepository {
   const NfcManagerNfcRepository(this._nfcManager, this._loggerRepository);
 

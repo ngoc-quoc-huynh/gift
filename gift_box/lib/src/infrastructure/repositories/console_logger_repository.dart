@@ -1,8 +1,6 @@
-import 'package:flutter/foundation.dart';
 import 'package:gift_box/src/domain/repositories/logger_repository.dart';
 import 'package:logger/logger.dart';
 
-@immutable
 final class ConsoleLoggerRepository implements LoggerRepository {
   const ConsoleLoggerRepository(this._logger);
 

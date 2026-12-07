@@ -1,6 +1,5 @@
 part of 'settings_cubit.dart';
 
-@immutable
 sealed class SettingsState extends Equatable {
   const SettingsState();
 

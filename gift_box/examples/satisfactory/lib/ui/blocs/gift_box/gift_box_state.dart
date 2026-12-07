@@ -1,6 +1,5 @@
 part of 'gift_box_bloc.dart';
 
-@immutable
 sealed class GiftBoxState extends Equatable {
   const GiftBoxState();
 

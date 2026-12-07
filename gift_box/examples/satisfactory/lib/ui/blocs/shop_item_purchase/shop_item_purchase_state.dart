@@ -1,6 +1,5 @@
 part of 'shop_item_purchase_cubit.dart';
 
-@immutable
 sealed class ShopItemPurchaseState extends Equatable {
   const ShopItemPurchaseState();
 

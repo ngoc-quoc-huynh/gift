@@ -1,6 +1,5 @@
 part of 'images_cubit.dart';
 
-@immutable
 sealed class ImagesState extends Equatable {
   const ImagesState();
 

@@ -1,6 +1,5 @@
 part of 'shop_item_metas_cubit.dart';
 
-@immutable
 sealed class ShopItemMetasState extends Equatable {
   const ShopItemMetasState();
 

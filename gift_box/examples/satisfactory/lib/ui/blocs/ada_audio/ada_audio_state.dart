@@ -1,6 +1,5 @@
 part of 'ada_audio_bloc.dart';
 
-@immutable
 sealed class AdaAudioState extends Equatable {
   const AdaAudioState();
 
