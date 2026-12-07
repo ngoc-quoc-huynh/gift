@@ -27,16 +27,25 @@ final class const JustAudioPlayback(
       await _player.setAsset(path);
     } on PlayerException catch (e, stackTrace) {
       _fail('Failed to load audio: $path', e, stackTrace);
+    } on PlayerInterruptedException catch (_, stackTrace) {
+      // Disposing the player interrupts loading on purpose, so skip the log.
+      Error.throwWithStackTrace(const AudioPlaybackException(), stackTrace);
     }
   }
 
   @override
   Future<void> play() async {
     try {
-      await _player.play();
-      await _player.processingStateStream.any(
-        (state) => state == ProcessingState.completed,
-      );
+      // Errors during playback only reach errorStream, while play() and
+      // processingStateStream never complete.
+      await Future.any([
+        _playToEnd(),
+        _player.errorStream.first.then<void>(
+          (error) => throw error,
+          // A disposed player closes the stream without an error.
+          onError: (Object _) {},
+        ),
+      ]);
     } on PlayerException catch (e, stackTrace) {
       _fail('Failed to play audio.', e, stackTrace);
     }
@@ -62,6 +71,13 @@ final class const JustAudioPlayback(
 
   @override
   Future<void> dispose() => _player.dispose();
+
+  Future<void> _playToEnd() async {
+    await _player.play();
+    await _player.processingStateStream.any(
+      (state) => state == ProcessingState.completed,
+    );
+  }
 
   Never _fail(String message, Exception e, StackTrace stackTrace) {
     _loggerRepository.logError(

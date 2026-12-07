@@ -9,7 +9,8 @@ abstract interface class AudioPlayback {
   /// Loads the asset at [path], so [positions] restart from zero.
   Future<void> load(String path);
 
-  /// Plays the loaded asset and completes when it has finished.
+  /// Plays the loaded asset and completes when it has finished or the playback
+  /// is disposed.
   Future<void> play();
 
   /// Starts playing [paths] in a loop without waiting.

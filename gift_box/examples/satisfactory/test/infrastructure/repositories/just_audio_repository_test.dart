@@ -19,9 +19,17 @@ void main() {
     registerFallbackValue(StackTrace.empty);
   });
 
-  tearDown(() {
+  late StreamController<PlayerException> errors;
+
+  setUp(() {
+    errors = StreamController<PlayerException>.broadcast();
+    when(() => player.errorStream).thenAnswer((_) => errors.stream);
+  });
+
+  tearDown(() async {
     reset(player);
     reset(logger);
+    await errors.close();
   });
 
   test('createPlayback wraps a new player.', () {
@@ -78,6 +86,69 @@ void main() {
         stackTrace: any(named: 'stackTrace'),
       ),
     ).called(1);
+  });
+
+  test('load throws AudioPlaybackException without logging when '
+      'interrupted.', () async {
+    when(
+      () => player.setAsset(any()),
+    ).thenThrow(PlayerInterruptedException('Loading interrupted'));
+
+    await expectLater(
+      playback.load('assets/a.mp3'),
+      throwsA(isA<AudioPlaybackException>()),
+    );
+    verifyNever(
+      () => logger.logError(
+        any(),
+        error: any(named: 'error'),
+        stackTrace: any(named: 'stackTrace'),
+      ),
+    );
+  });
+
+  test('play throws AudioPlaybackException when playback fails.', () async {
+    final states = StreamController<ProcessingState>.broadcast();
+    addTearDown(states.close);
+    when(player.play).thenAnswer((_) => Completer<void>().future);
+    when(
+      () => player.processingStateStream,
+    ).thenAnswer((_) => states.stream);
+
+    final playing = playback.play();
+    await pumpEventQueue();
+    errors.add(PlayerException(0, 'broken', 0));
+
+    await expectLater(playing, throwsA(isA<AudioPlaybackException>()));
+    verify(
+      () => logger.logError(
+        any(),
+        error: any(named: 'error'),
+        stackTrace: any(named: 'stackTrace'),
+      ),
+    ).called(1);
+  });
+
+  test('play completes without logging when the player is disposed.', () async {
+    final states = StreamController<ProcessingState>.broadcast();
+    addTearDown(states.close);
+    when(player.play).thenAnswer((_) => Completer<void>().future);
+    when(
+      () => player.processingStateStream,
+    ).thenAnswer((_) => states.stream);
+
+    final playing = playback.play();
+    await pumpEventQueue();
+    await errors.close();
+
+    await expectLater(playing, completes);
+    verifyNever(
+      () => logger.logError(
+        any(),
+        error: any(named: 'error'),
+        stackTrace: any(named: 'stackTrace'),
+      ),
+    );
   });
 
   test('play throws AudioPlaybackException when playing fails.', () async {
