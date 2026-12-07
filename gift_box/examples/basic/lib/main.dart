@@ -1,16 +1,16 @@
+import 'package:gift_box_basic/injector.dart';
+import 'package:gift_box_basic/ui/pages/gift/gift_page.dart';
 import 'package:material_ui/material_ui.dart';
 
-void main() => runApp(const App());
+void main() {
+  Injector.setup();
+  runApp(const App());
+}
 
 class const App({super.key}) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Gift Box',
-      home: Scaffold(
-        appBar: AppBar(title: const Text('Gift Box')),
-        body: const Center(child: Text('Your gift is on its way.')),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const MaterialApp(
+    title: 'Gift Box',
+    home: GiftPage(),
+  );
 }
