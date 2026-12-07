@@ -62,7 +62,7 @@ apk:
 		--target-platform android-arm64
 
 jks:
-	keytool -genkey -v -keystore android/app/gift_box.jks -keyalg RSA -keysize 2048 -validity 10000 -alias gift_box
+	keytool -genkey -v -keystore android/.signing/keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias gift_box
 
 encode-jks:
-	base64 -i android/app/gift_keys.jks -w 0
+	base64 -i android/.signing/keystore.jks -w 0

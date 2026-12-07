@@ -43,14 +43,14 @@ to the JDK home.
 2. Use own images in assets
    - If needed replace the images in [assets](assets/images) with your own images and update the
      corresponding paths in the [Assets](lib/ui/resources/assets.dart) class.
-2. Configure the AID
+3. Configure the AID
     - Update the AID in [apduservice.xml](android/app/src/main/res/xml/apduservice.xml) to a custom
       one if needed
     - Set the AID in [config](lib/ui/resources/config.dart) to the one in the apduservice.xml
    ```dart
    static const aid = 'F0010203040506';
    ```
-3. Set a PIN
+4. Set a PIN
     - Set a PIN in [config](lib/ui/resources/config.dart)
    ```dart
    static const pin = '1234';
@@ -96,13 +96,13 @@ lefthook install
 
 To generate a release APK for your application, follow the steps below:
 
-1. Create a `key.properties` file in the android root directory. Use the
-   [`key.example.properties`](android/key.example.properties) file as a template:
+1. Create a `key.properties` file in `android/.signing/`. Use the
+   [`key.example.properties`](android/.signing/key.example.properties) file as a template:
 
    ```sh
-   cp android/key.example.properties android/key.properties
+   cp android/.signing/key.example.properties android/.signing/key.properties
    ```
-2. Create a `keystore` file:
+2. Create a `keystore` file at `android/.signing/keystore.jks`:
    - **Option 1**: Using Android Studio
 
      You can generate a keystore directly from Android Studio by following
@@ -113,6 +113,7 @@ To generate a release APK for your application, follow the steps below:
       ```sh
      make jks
       ```
+     It asks for one password, so use it for both `storePassword` and `keyPassword`.
 3. Create an environment on  [GitHub](https://github.com) with `gift_box` as name (optional, for
    GitHub Actions):
 4. Set up secrets in GitHub (optional, for GitHub Actions):
@@ -120,13 +121,13 @@ To generate a release APK for your application, follow the steps below:
    Next, you need to set up the following secrets in your GitHub repository:
 
    - **KEY_PASSWORD**: The password for the key.
-   - **STORE_PASSWORD**: The password for the keystore.
+   - **KEYSTORE_PASSWORD**: The password for the keystore.
    - **KEY_ALIAS**: The alias of the key, by default it is `gift_box`.
    - **KEYSTORE**: The base64-encoded version of your keystore file.
 
 ### Encoding the keystore file
 
-1. Run the following command to encode your [`gift_box.jks`](android/app/gift_box.jks) file:
+1. Run the following command to encode your `android/.signing/keystore.jks` file:
 
    ```sh
    make encode-jks
