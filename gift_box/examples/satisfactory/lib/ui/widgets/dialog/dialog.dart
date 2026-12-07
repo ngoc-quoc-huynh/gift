@@ -1,5 +1,5 @@
 import 'package:gift_box_satisfactory/ui/resources/sizes.dart';
-import 'package:gift_box_satisfactory/ui/widgets/dialog/action.dart';
+import 'package:gift_box_satisfactory/ui/widgets/dialog/alert_dialog_action.dart';
 import 'package:material_ui/material_ui.dart';
 
 sealed class CustomDialog extends StatelessWidget {
