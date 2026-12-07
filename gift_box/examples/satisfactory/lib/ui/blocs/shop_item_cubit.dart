@@ -14,9 +14,14 @@ class ShopItemCubit extends Cubit<ShopItemState> {
 
   Future<void> load(String id) async {
     try {
-      emit(ShopItemLoadOnSuccess(await _loadShopItem(id)));
+      final item = await _loadShopItem(id);
+      if (!isClosed) {
+        emit(ShopItemLoadOnSuccess(item));
+      }
     } on AppException {
-      emit(const ShopItemLoadOnFailure());
+      if (!isClosed) {
+        emit(const ShopItemLoadOnFailure());
+      }
     }
   }
 }

@@ -41,8 +41,11 @@ class SettingsFeedbackDialog extends StatelessWidget {
   }
 
   void _onSettingsStateChanged(BuildContext context, SettingsState state) {
-    if (state is SettingsFeedbackOnFailure) {
-      CustomSnackBar.showInfo(context, context.t.general.error);
+    switch (state) {
+      case SettingsInitial():
+        break;
+      case SettingsFeedbackOnFailure():
+        CustomSnackBar.showInfo(context, context.t.general.error);
     }
   }
 }

@@ -10,6 +10,10 @@ class ImagesCubit extends Cubit<ImagesState> {
 
   final LoadCarouselImagesUseCase _loadCarouselImages;
 
-  Future<void> load() async =>
-      emit(ImagesLoadOnSuccess(await _loadCarouselImages()));
+  Future<void> load() async {
+    final paths = await _loadCarouselImages();
+    if (!isClosed) {
+      emit(ImagesLoadOnSuccess(paths));
+    }
+  }
 }

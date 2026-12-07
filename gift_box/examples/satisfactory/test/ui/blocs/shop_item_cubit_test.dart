@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box_satisfactory/domain/exceptions/shop_exception.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_cubit.dart';
@@ -27,4 +30,28 @@ void main() {
     act: (cubit) => cubit.load('unknown'),
     expect: () => const [ShopItemLoadOnFailure()],
   );
+
+  test('load emits nothing when the item arrives after close.', () async {
+    final loaded = Completer<ShopItem>();
+    when(() => loadShopItem('ada')).thenAnswer((_) => loaded.future);
+    final cubit = ShopItemCubit(loadShopItem);
+
+    final load = cubit.load('ada');
+    await cubit.close();
+    loaded.complete(item);
+
+    await expectLater(load, completes);
+  });
+
+  test('load emits nothing when the failure arrives after close.', () async {
+    final loaded = Completer<ShopItem>();
+    when(() => loadShopItem('ada')).thenAnswer((_) => loaded.future);
+    final cubit = ShopItemCubit(loadShopItem);
+
+    final load = cubit.load('ada');
+    await cubit.close();
+    loaded.completeError(const ShopItemNotFoundException());
+
+    await expectLater(load, completes);
+  });
 }
