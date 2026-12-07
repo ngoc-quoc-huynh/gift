@@ -18,7 +18,10 @@ void main() {
     registerFallbackValue(StackTrace.empty);
   });
 
-  tearDown(() => reset(nfcManager));
+  tearDown(() {
+    reset(nfcManager);
+    reset(logger);
+  });
 
   void stubEmulation(Stream<HostCardEmulationStatus> stream) => when(
     () => nfcManager.startEmulation(
@@ -80,9 +83,9 @@ void main() {
         emitsError(isA<NfcEmulationException>()),
       );
       verify(
-        () => logger.logException(
+        () => logger.logError(
           any(),
-          exception: error,
+          error: error,
           stackTrace: any(named: 'stackTrace'),
         ),
       ).called(1);
@@ -97,9 +100,9 @@ void main() {
       emitsError(isA<StateError>()),
     );
     verifyNever(
-      () => logger.logException(
+      () => logger.logError(
         any(),
-        exception: any(named: 'exception'),
+        error: any(named: 'error'),
         stackTrace: any(named: 'stackTrace'),
       ),
     );

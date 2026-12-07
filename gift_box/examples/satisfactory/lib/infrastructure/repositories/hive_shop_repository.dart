@@ -85,9 +85,9 @@ final class HiveShopRepository implements ShopRepository {
     try {
       return _rawItems[ShopItemIdDto.byId(id)]!;
     } on FormatException catch (e, stackTrace) {
-      _loggerRepository.logException(
+      _loggerRepository.logError(
         'Unknown shop item: $id',
-        exception: e,
+        error: e,
         stackTrace: stackTrace,
       );
       Error.throwWithStackTrace(const ShopItemNotFoundException(), stackTrace);
@@ -95,9 +95,9 @@ final class HiveShopRepository implements ShopRepository {
   }
 
   Never _fail(String message, Exception e, StackTrace stackTrace) {
-    _loggerRepository.logException(
+    _loggerRepository.logError(
       message,
-      exception: e,
+      error: e,
       stackTrace: stackTrace,
     );
     Error.throwWithStackTrace(const ShopStorageException(), stackTrace);

@@ -21,9 +21,9 @@ final class UrlLauncherRepository implements LauncherRepository {
       }
       _loggerRepository.logInfo('Opened URL: $uri');
     } on PlatformException catch (e, stackTrace) {
-      _loggerRepository.logException(
+      _loggerRepository.logError(
         'Failed to open URL: $uri',
-        exception: e,
+        error: e,
         stackTrace: stackTrace,
       );
       Error.throwWithStackTrace(const LauncherException(), stackTrace);

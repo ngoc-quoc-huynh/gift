@@ -39,9 +39,9 @@ final class NfcManagerNfcRepository implements NfcRepository {
       )
       .handleError(
         (Object e, StackTrace stackTrace) {
-          _loggerRepository.logException(
+          _loggerRepository.logError(
             'Card emulation stopped.',
-            exception: e as NfcException,
+            error: e,
             stackTrace: stackTrace,
           );
           Error.throwWithStackTrace(const NfcEmulationException(), stackTrace);

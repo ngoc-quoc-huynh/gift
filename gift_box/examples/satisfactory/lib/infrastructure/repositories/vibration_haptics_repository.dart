@@ -14,9 +14,9 @@ final class VibrationHapticsRepository implements HapticsRepository {
     try {
       await Vibration.vibrate(duration: 50);
     } on PlatformException catch (e, stackTrace) {
-      _loggerRepository.logException(
+      _loggerRepository.logError(
         'Failed to vibrate.',
-        exception: e,
+        error: e,
         stackTrace: stackTrace,
       );
       Error.throwWithStackTrace(const HapticsException(), stackTrace);

@@ -9,13 +9,6 @@ final class ConsoleLoggerRepository implements LoggerRepository {
   final Logger _logger;
 
   @override
-  void logException(
-    String message, {
-    required Exception exception,
-    StackTrace? stackTrace,
-  }) => _logger.e(message, error: exception, stackTrace: stackTrace);
-
-  @override
   void logError(
     String message, {
     required Object error,

@@ -1,13 +1,9 @@
+/// The app's log.
+///
+/// Messages and errors must not contain AIDs, PINs, APDU payloads, or other
+/// user data.
 abstract interface class LoggerRepository {
-  const LoggerRepository();
-
-  void logException(
-    String message, {
-    required Exception exception,
-    StackTrace? stackTrace,
-  });
-
-  /// Logs an unexpected error, e.g. a bug.
+  /// Logs a caught exception or an unexpected error, e.g. a bug.
   void logError(
     String message, {
     required Object error,

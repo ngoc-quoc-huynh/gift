@@ -60,9 +60,9 @@ final class JustAudioPlayback implements AudioPlayback {
   Future<void> dispose() => _player.dispose();
 
   Never _fail(String message, Exception e, StackTrace stackTrace) {
-    _loggerRepository.logException(
+    _loggerRepository.logError(
       message,
-      exception: e,
+      error: e,
       stackTrace: stackTrace,
     );
     Error.throwWithStackTrace(const AudioPlaybackException(), stackTrace);

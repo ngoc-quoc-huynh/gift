@@ -54,9 +54,9 @@ void main() {
       throwsA(isA<AudioPlaybackException>()),
     );
     verify(
-      () => logger.logException(
+      () => logger.logError(
         any(),
-        exception: any(named: 'exception'),
+        error: any(named: 'error'),
         stackTrace: any(named: 'stackTrace'),
       ),
     ).called(1);
