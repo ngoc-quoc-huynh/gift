@@ -2,12 +2,12 @@ import 'dart:ui';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box/gift_box.dart';
-import 'package:gift_box_satisfactory/domain/models/locale.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/static/resources/theme.dart';
 import 'package:gift_box_satisfactory/ui/blocs/app_bloc_observer.dart';
 import 'package:gift_box_satisfactory/ui/blocs/hydrated_value_cubit.dart';
+import 'package:gift_box_satisfactory/ui/blocs/language_option.dart';
 import 'package:gift_box_satisfactory/ui/blocs/music_tape_bloc.dart';
 import 'package:gift_box_satisfactory/ui/router/config.dart';
 import 'package:material_ui/material_ui.dart';
@@ -73,11 +73,11 @@ class _BodyState extends State<_Body> {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider<HydratedTranslationLocalePreferenceCubit>(
-          create: (_) => HydratedTranslationLocalePreferenceCubit(
-            initialState: TranslationLocalePreference.english,
+        BlocProvider<HydratedLanguageOptionCubit>(
+          create: (_) => HydratedLanguageOptionCubit(
+            initialState: LanguageOption.english,
             storageKey: 'locale',
-            values: TranslationLocalePreference.values,
+            values: LanguageOption.values,
           ),
         ),
         BlocProvider<HydratedThemeModeCubit>(
@@ -130,7 +130,7 @@ class _LocaleListenerState extends State<_LocaleListener>
     WidgetsBinding.instance.addObserver(this);
     _applyPreference(
       context,
-      context.read<HydratedTranslationLocalePreferenceCubit>().state,
+      context.read<HydratedLanguageOptionCubit>().state,
     );
   }
 
@@ -139,7 +139,7 @@ class _LocaleListenerState extends State<_LocaleListener>
     super.didChangeLocales(locales);
     _applyPreference(
       context,
-      context.read<HydratedTranslationLocalePreferenceCubit>().state,
+      context.read<HydratedLanguageOptionCubit>().state,
     );
   }
 
@@ -151,18 +151,18 @@ class _LocaleListenerState extends State<_LocaleListener>
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<
-      HydratedTranslationLocalePreferenceCubit,
-      TranslationLocalePreference
-    >(listener: _applyPreference, child: widget.child);
+    return BlocListener<HydratedLanguageOptionCubit, LanguageOption>(
+      listener: _applyPreference,
+      child: widget.child,
+    );
   }
 
   void _applyPreference(
     BuildContext _,
-    TranslationLocalePreference preference,
+    LanguageOption preference,
   ) => LocaleSettings.setLocaleSync(switch (preference) {
-    TranslationLocalePreference.german => AppLocale.de,
-    TranslationLocalePreference.english => AppLocale.en,
-    TranslationLocalePreference.system => AppLocaleUtils.findDeviceLocale(),
+    LanguageOption.german => AppLocale.de,
+    LanguageOption.english => AppLocale.en,
+    LanguageOption.system => AppLocaleUtils.findDeviceLocale(),
   });
 }

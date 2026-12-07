@@ -1,4 +1,4 @@
-import 'package:gift_box_satisfactory/domain/models/locale.dart';
+import 'package:gift_box_satisfactory/ui/blocs/language_option.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -49,5 +49,4 @@ final class HydratedEnumCubit<T extends Enum> extends HydratedValueCubit<T> {
 }
 
 typedef HydratedThemeModeCubit = HydratedEnumCubit<ThemeMode>;
-typedef HydratedTranslationLocalePreferenceCubit =
-    HydratedEnumCubit<TranslationLocalePreference>;
+typedef HydratedLanguageOptionCubit = HydratedEnumCubit<LanguageOption>;

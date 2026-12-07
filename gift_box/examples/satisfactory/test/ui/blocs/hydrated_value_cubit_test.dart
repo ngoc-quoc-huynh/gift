@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box_satisfactory/ui/blocs/hydrated_value_cubit.dart';
+import 'package:gift_box_satisfactory/ui/blocs/language_option.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -115,6 +116,18 @@ void main() {
         expect(result, {storageKey: ThemeMode.system.name});
       });
     });
+  });
+
+  test('HydratedLanguageOptionCubit keeps the stored language names.', () {
+    final cubit = HydratedLanguageOptionCubit(
+      initialState: LanguageOption.english,
+      storageKey: 'locale',
+      values: LanguageOption.values,
+    );
+
+    expect(cubit.fromJson({'locale': 'german'}), LanguageOption.german);
+    expect(cubit.fromJson({'locale': 'system'}), LanguageOption.system);
+    expect(cubit.toJson(LanguageOption.english), {'locale': 'english'});
   });
 
   test('storageToken uses the storage key, not the runtime type.', () {

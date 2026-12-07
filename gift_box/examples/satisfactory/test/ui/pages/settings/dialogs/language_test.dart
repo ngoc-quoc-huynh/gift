@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_box_satisfactory/domain/models/locale.dart';
 import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/blocs/hydrated_value_cubit.dart';
+import 'package:gift_box_satisfactory/ui/blocs/language_option.dart';
 import 'package:gift_box_satisfactory/ui/pages/settings/dialogs/language.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
@@ -24,18 +24,18 @@ void main() {
 
   tearDownAll(() => HydratedBloc.storage = null);
 
-  Future<HydratedTranslationLocalePreferenceCubit> showDialog(
+  Future<HydratedLanguageOptionCubit> showDialog(
     WidgetTester tester,
   ) async {
-    final cubit = HydratedTranslationLocalePreferenceCubit(
-      initialState: TranslationLocalePreference.english,
+    final cubit = HydratedLanguageOptionCubit(
+      initialState: LanguageOption.english,
       storageKey: 'locale',
-      values: TranslationLocalePreference.values,
+      values: LanguageOption.values,
     );
     addTearDown(cubit.close);
     await tester.pumpWidget(
       TranslationProvider(
-        child: BlocProvider<HydratedTranslationLocalePreferenceCubit>.value(
+        child: BlocProvider<HydratedLanguageOptionCubit>.value(
           value: cubit,
           child: MaterialApp.router(
             routerConfig: GoRouter(
@@ -71,7 +71,7 @@ void main() {
     await tester.tap(find.text(t.general.confirm));
     await tester.pumpAndSettle();
 
-    expect(cubit.state, TranslationLocalePreference.german);
+    expect(cubit.state, LanguageOption.german);
   });
 
   testWidgets('show keeps the language on cancel.', (tester) async {
@@ -82,6 +82,6 @@ void main() {
     await tester.tap(find.text(t.general.cancel));
     await tester.pumpAndSettle();
 
-    expect(cubit.state, TranslationLocalePreference.english);
+    expect(cubit.state, LanguageOption.english);
   });
 }

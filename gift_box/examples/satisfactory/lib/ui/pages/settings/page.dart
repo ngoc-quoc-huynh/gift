@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_box_satisfactory/domain/models/locale.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/static/resources/sizes.dart';
 import 'package:gift_box_satisfactory/ui/blocs/hydrated_value_cubit.dart';
+import 'package:gift_box_satisfactory/ui/blocs/language_option.dart';
 import 'package:gift_box_satisfactory/ui/blocs/music_tape_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/purchased_items_cubit.dart';
 import 'package:gift_box_satisfactory/ui/pages/settings/app_version.dart';
@@ -92,21 +92,15 @@ class _Body extends StatelessWidget {
                   enabled: isDesignModeUnlocked,
                 ),
               ),
-              BlocBuilder<
-                HydratedTranslationLocalePreferenceCubit,
-                TranslationLocalePreference
-              >(
+              BlocBuilder<HydratedLanguageOptionCubit, LanguageOption>(
                 builder: (context, locale) => SettingsItem(
                   icon: Icons.language_outlined,
                   iconColor: Colors.blue,
                   title: translations.language.label,
                   subtitle: switch (locale) {
-                    TranslationLocalePreference.english =>
-                      translations.language.english,
-                    TranslationLocalePreference.german =>
-                      translations.language.german,
-                    TranslationLocalePreference.system =>
-                      translations.language.system,
+                    LanguageOption.english => translations.language.english,
+                    LanguageOption.german => translations.language.german,
+                    LanguageOption.system => translations.language.system,
                   },
                   onPressed: () => SettingsLanguageDialog.show(context),
                   enabled: isLanguageUnlocked,

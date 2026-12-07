@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_box_satisfactory/domain/models/locale.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
 import 'package:gift_box_satisfactory/injector.dart';
@@ -10,6 +9,7 @@ import 'package:gift_box_satisfactory/static/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/static/resources/sizes.dart';
 import 'package:gift_box_satisfactory/ui/blocs/ada_audio_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/hydrated_value_cubit.dart';
+import 'package:gift_box_satisfactory/ui/blocs/language_option.dart';
 import 'package:gift_box_satisfactory/ui/blocs/music_tape_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_metas_cubit.dart';
@@ -185,16 +185,16 @@ class ShopDetailPage extends StatelessWidget {
       case ShopItemId.darkMode:
         context.read<HydratedThemeModeCubit>().update(ThemeMode.dark);
       case ShopItemId.germanDrive:
-        context.read<HydratedTranslationLocalePreferenceCubit>().update(
-          TranslationLocalePreference.german,
+        context.read<HydratedLanguageOptionCubit>().update(
+          LanguageOption.german,
         );
       case ShopItemId.musicTape:
         context.read<MusicTapeBloc>().add(const MusicTapePlayEvent());
       case ShopItemId.reset:
         context
           ..read<HydratedThemeModeCubit>().update(ThemeMode.light)
-          ..read<HydratedTranslationLocalePreferenceCubit>().update(
-            TranslationLocalePreference.english,
+          ..read<HydratedLanguageOptionCubit>().update(
+            LanguageOption.english,
           )
           ..read<MusicTapeBloc>().add(const MusicTapeStopEvent())
           ..read<HydratedIntCubit>().update(
