@@ -2,9 +2,10 @@ import 'package:gift_box_satisfactory/ui/blocs/language_option.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-base class HydratedValueCubit<T>({
+final class HydratedEnumCubit<T extends Enum>({
   required T initialState,
   required final String storageKey,
+  required final List<T> values,
 }) extends HydratedCubit<T> {
   this : super(initialState);
 
@@ -16,23 +17,8 @@ base class HydratedValueCubit<T>({
   @override
   String get id => storageKey;
 
-  @mustCallSuper
   void update(T newState) => emit(newState);
 
-  @override
-  T fromJson(Map<String, dynamic> json) => json[storageKey] as T;
-
-  @override
-  Map<String, dynamic>? toJson(T state) => {storageKey: state};
-}
-
-typedef HydratedBoolCubit = HydratedValueCubit<bool>;
-
-final class HydratedEnumCubit<T extends Enum>({
-  required super.initialState,
-  required super.storageKey,
-  required final List<T> values,
-}) extends HydratedValueCubit<T> {
   @override
   T fromJson(Map<String, dynamic> json) =>
       values.byName(json[storageKey] as String);

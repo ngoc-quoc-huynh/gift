@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box/domain.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/check_gift_opened_use_case.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/ui/blocs/hydrated_value/hydrated_value_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/language_option.dart';
@@ -17,11 +18,13 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   Injector.setupLogger();
   _registerErrorHandlers(Injector.instance<LoggerRepository>());
+  final bool isGiftOpened;
   try {
     await Future.wait([
       Injector.setupDependencies(),
       RiveNative.init(),
     ]);
+    isGiftOpened = await Injector.instance<CheckGiftOpenedUseCase>()();
   } on Object catch (error, stackTrace) {
     Injector.instance<LoggerRepository>().logError(
       'Failed to start.',
@@ -32,7 +35,7 @@ Future<void> main() async {
     runApp(TranslationProvider(child: const StartupErrorApp()));
     return;
   }
-  runApp(TranslationProvider(child: const App()));
+  runApp(TranslationProvider(child: App(isGiftOpened: isGiftOpened)));
 }
 
 void _registerErrorHandlers(LoggerRepository loggerRepository) {
@@ -68,27 +71,15 @@ class const StartupErrorApp({super.key}) extends StatelessWidget {
   }
 }
 
-class const App({super.key}) extends StatelessWidget {
+class const App({required final bool isGiftOpened, super.key})
+    extends StatefulWidget {
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider<HydratedBoolCubit>(
-      create: (_) => HydratedBoolCubit(
-        initialState: false,
-        storageKey: 'has_opened_gift',
-      ),
-      child: const _Body(),
-    );
-  }
+  State<App> createState() => _AppState();
 }
 
-class const _Body() extends StatefulWidget {
-  @override
-  State<_Body> createState() => _BodyState();
-}
-
-class _BodyState() extends State<_Body> {
+class _AppState() extends State<App> {
   late final _routerConfig = GoRouterConfig.build(
-    hasOpenedGift: context.read<HydratedBoolCubit>().state,
+    isGiftOpened: widget.isGiftOpened,
   );
 
   @override

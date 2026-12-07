@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box/domain.dart';
+import 'package:gift_box_satisfactory/domain/exceptions/gift_exception.dart';
 import 'package:gift_box_satisfactory/ui/blocs/gift_box/gift_box_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -11,16 +12,21 @@ import '../../../mocks.dart';
 void main() {
   final startEmulation = MockStartEmulationUseCase();
   final vibrate = MockVibrateUseCase();
+  final markGiftOpened = MockMarkGiftOpenedUseCase();
   const aid = 'F000000001';
   const pin = '1234';
 
-  GiftBoxBloc build() => GiftBoxBloc(startEmulation, vibrate);
+  GiftBoxBloc build() => GiftBoxBloc(startEmulation, vibrate, markGiftOpened);
 
-  setUp(() => when(vibrate.call).thenAnswer((_) => Future.value()));
+  setUp(() {
+    when(vibrate.call).thenAnswer((_) => Future.value());
+    when(markGiftOpened.call).thenAnswer((_) => Future.value());
+  });
 
   tearDown(() {
     reset(startEmulation);
     reset(vibrate);
+    reset(markGiftOpened);
   });
 
   When<Stream<NfcStatus>> whenStartEmulation() =>
@@ -40,16 +46,34 @@ void main() {
     build: build,
     act: (bloc) => bloc.add(const GiftBoxInitializeEvent(aid: aid, pin: pin)),
     expect: () => const [GiftBoxOpenOnFailure(), GiftBoxIdle()],
-    verify: (_) => verify(vibrate.call).called(1),
+    verify: (_) {
+      verify(vibrate.call).called(1);
+      verifyNever(markGiftOpened.call);
+    },
   );
 
   blocTest<GiftBoxBloc, GiftBoxState>(
-    'emits GiftBoxOpenOnSuccess and vibrates on the right key.',
+    'emits GiftBoxOpenOnSuccess, vibrates and marks the gift opened on the '
+    'right key.',
     setUp: () => stub(.success),
     build: build,
     act: (bloc) => bloc.add(const GiftBoxInitializeEvent(aid: aid, pin: pin)),
     expect: () => const [GiftBoxOpenOnSuccess(), GiftBoxIdle()],
-    verify: (_) => verify(vibrate.call).called(1),
+    verify: (_) {
+      verify(vibrate.call).called(1);
+      verify(markGiftOpened.call).called(1);
+    },
+  );
+
+  blocTest<GiftBoxBloc, GiftBoxState>(
+    'emits GiftBoxOpenOnSuccess when marking the gift opened fails.',
+    setUp: () {
+      stub(.success);
+      when(markGiftOpened.call).thenThrow(const GiftStorageException());
+    },
+    build: build,
+    act: (bloc) => bloc.add(const GiftBoxInitializeEvent(aid: aid, pin: pin)),
+    expect: () => const [GiftBoxOpenOnSuccess(), GiftBoxIdle()],
   );
 
   blocTest<GiftBoxBloc, GiftBoxState>(

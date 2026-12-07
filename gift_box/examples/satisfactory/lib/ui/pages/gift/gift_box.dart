@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/ui/blocs/gift_box/gift_box_bloc.dart';
-import 'package:gift_box_satisfactory/ui/blocs/hydrated_value/hydrated_value_cubit.dart';
 import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/resources/assets.dart';
 import 'package:gift_box_satisfactory/ui/resources/config.dart';
@@ -73,10 +72,7 @@ class _GiftBoxState() extends State<GiftBox> {
   }
 
   void _onRiveEvent(Event event) => switch (event.name) {
-    'Animation end event' =>
-      context
-        ..read<HydratedBoolCubit>().update(true)
-        ..goRoute(.sink),
+    'Animation end event' => context.goRoute(.sink),
     _ => null,
   };
 }

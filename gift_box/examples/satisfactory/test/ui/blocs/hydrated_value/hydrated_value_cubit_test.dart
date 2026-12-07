@@ -21,50 +21,6 @@ void main() {
 
   tearDownAll(() => HydratedBloc.storage = null);
 
-  group('HydratedValueCubit', () {
-    const storageKey = 'bool';
-
-    test(
-      'initial state is provided state.',
-      () => expect(
-        HydratedBoolCubit(initialState: false, storageKey: storageKey).state,
-        isFalse,
-      ),
-    );
-
-    group('update', () {
-      blocTest<HydratedBoolCubit, bool>(
-        'emits new state correctly.',
-        build: () =>
-            HydratedBoolCubit(initialState: false, storageKey: storageKey),
-        act: (cubit) => cubit.update(true),
-        expect: () => [true],
-      );
-    });
-
-    group('fromJson', () {
-      test('returns correctly.', () {
-        final result = HydratedBoolCubit(
-          initialState: false,
-          storageKey: storageKey,
-        ).fromJson({storageKey: false});
-
-        expect(result, isFalse);
-      });
-    });
-
-    group('toJson', () {
-      test('returns correctly.', () {
-        final result = HydratedBoolCubit(
-          initialState: false,
-          storageKey: storageKey,
-        ).toJson(false);
-
-        expect(result, {storageKey: false});
-      });
-    });
-  });
-
   group('HydratedEnumCubit', () {
     const storageKey = 'theme_mode';
 
@@ -132,11 +88,12 @@ void main() {
 
   test('storageToken uses the storage key, not the runtime type.', () {
     expect(
-      HydratedBoolCubit(
-        initialState: false,
-        storageKey: 'has_opened_gift',
+      HydratedThemeModeCubit(
+        initialState: ThemeMode.light,
+        storageKey: 'theme_mode',
+        values: ThemeMode.values,
       ).storageToken,
-      'hydrated_value.has_opened_gift',
+      'hydrated_value.theme_mode',
     );
   });
 }

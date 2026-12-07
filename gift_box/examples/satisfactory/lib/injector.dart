@@ -7,10 +7,12 @@ import 'package:gift_box/gift_box.dart';
 import 'package:gift_box_satisfactory/domain/repositories/app_info_repository.dart';
 import 'package:gift_box_satisfactory/domain/repositories/asset_repository.dart';
 import 'package:gift_box_satisfactory/domain/repositories/audio_repository.dart';
+import 'package:gift_box_satisfactory/domain/repositories/gift_repository.dart';
 import 'package:gift_box_satisfactory/domain/repositories/haptics_repository.dart';
 import 'package:gift_box_satisfactory/domain/repositories/launcher_repository.dart';
 import 'package:gift_box_satisfactory/domain/repositories/shop_repository.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/buy_shop_item_use_case.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/check_gift_opened_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/check_nfc_enabled_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/create_audio_playback_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_ada_audio_use_case.dart';
@@ -19,6 +21,7 @@ import 'package:gift_box_satisfactory/domain/use_cases/load_carousel_images_use_
 import 'package:gift_box_satisfactory/domain/use_cases/load_music_tape_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_purchased_item_ids_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_shop_item_use_case.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/mark_gift_opened_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/open_uri_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/start_emulation_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/vibrate_use_case.dart';
@@ -28,6 +31,7 @@ import 'package:gift_box_satisfactory/domain/use_cases/watch_remaining_time_use_
 import 'package:gift_box_satisfactory/domain/use_cases/watch_shop_item_metas_use_case.dart';
 import 'package:gift_box_satisfactory/infrastructure/repositories/bundle_asset_repository.dart';
 import 'package:gift_box_satisfactory/infrastructure/repositories/hive_shop_repository.dart';
+import 'package:gift_box_satisfactory/infrastructure/repositories/hydrated_storage_gift_repository.dart';
 import 'package:gift_box_satisfactory/infrastructure/repositories/just_audio_repository.dart';
 import 'package:gift_box_satisfactory/infrastructure/repositories/package_info_app_info_repository.dart';
 import 'package:gift_box_satisfactory/infrastructure/repositories/url_launcher_repository.dart';
@@ -87,6 +91,12 @@ final class const Injector._() {
           instance<LoggerRepository>(),
         ),
       )
+      ..registerLazySingleton<GiftRepository>(
+        () => HydratedStorageGiftRepository(
+          HydratedBloc.storage,
+          instance<LoggerRepository>(),
+        ),
+      )
       ..registerLazySingleton<HapticsRepository>(
         () => VibrationHapticsRepository(instance<LoggerRepository>()),
       )
@@ -111,6 +121,9 @@ final class const Injector._() {
   static void _registerUseCases() => instance
     ..registerFactory<BuyShopItemUseCase>(
       () => BuyShopItemUseCase(instance<ShopRepository>()),
+    )
+    ..registerFactory<CheckGiftOpenedUseCase>(
+      () => CheckGiftOpenedUseCase(instance<GiftRepository>()),
     )
     ..registerFactory<CheckNfcEnabledUseCase>(
       () => CheckNfcEnabledUseCase(instance<NfcRepository>()),
@@ -149,6 +162,9 @@ final class const Injector._() {
     ..registerFactory<LoadShopItemUseCase>(
       () => LoadShopItemUseCase(instance<ShopRepository>()),
     )
+    ..registerFactory<MarkGiftOpenedUseCase>(
+      () => MarkGiftOpenedUseCase(instance<GiftRepository>()),
+    )
     ..registerFactory<OpenUriUseCase>(
       () => OpenUriUseCase(instance<LauncherRepository>()),
     )
@@ -183,6 +199,7 @@ final class const Injector._() {
       () => GiftBoxBloc(
         instance<StartEmulationUseCase>(),
         instance<VibrateUseCase>(),
+        instance<MarkGiftOpenedUseCase>(),
       ),
     )
     ..registerFactory<ImagesCubit>(

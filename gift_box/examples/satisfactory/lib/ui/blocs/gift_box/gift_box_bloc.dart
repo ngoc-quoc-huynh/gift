@@ -5,6 +5,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box/domain.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/mark_gift_opened_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/start_emulation_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/vibrate_use_case.dart';
 
@@ -14,6 +15,7 @@ part 'gift_box_state.dart';
 class GiftBoxBloc(
   final StartEmulationUseCase _startEmulation,
   final VibrateUseCase _vibrate,
+  final MarkGiftOpenedUseCase _markGiftOpened,
 ) extends Bloc<GiftBoxEvent, GiftBoxState> {
   this : super(const GiftBoxIdle()) {
     on<GiftBoxInitializeEvent>(
@@ -69,6 +71,7 @@ class GiftBoxBloc(
   ) async {
     await _stopEmulation();
     unawaited(_tryVibrate());
+    await _tryMarkGiftOpened();
     emit(const GiftBoxOpenOnSuccess());
     emit(const GiftBoxIdle());
   }
@@ -91,6 +94,15 @@ class GiftBoxBloc(
   Future<void> _tryVibrate() async {
     try {
       await _vibrate();
+    } on AppException {
+      return;
+    }
+  }
+
+  /// The gift opens anyway; it only shows again on the next start.
+  Future<void> _tryMarkGiftOpened() async {
+    try {
+      await _markGiftOpened();
     } on AppException {
       return;
     }

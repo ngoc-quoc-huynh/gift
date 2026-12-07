@@ -3,6 +3,7 @@ import 'package:gift_box/gift_box.dart';
 import 'package:gift_box_satisfactory/domain/repositories/app_info_repository.dart';
 import 'package:gift_box_satisfactory/domain/repositories/asset_repository.dart';
 import 'package:gift_box_satisfactory/domain/repositories/audio_repository.dart';
+import 'package:gift_box_satisfactory/domain/repositories/gift_repository.dart';
 import 'package:gift_box_satisfactory/domain/repositories/haptics_repository.dart';
 import 'package:gift_box_satisfactory/domain/repositories/launcher_repository.dart';
 import 'package:gift_box_satisfactory/domain/repositories/shop_repository.dart';
@@ -15,6 +16,7 @@ import 'package:gift_box_satisfactory/domain/use_cases/load_carousel_images_use_
 import 'package:gift_box_satisfactory/domain/use_cases/load_music_tape_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_purchased_item_ids_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_shop_item_use_case.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/mark_gift_opened_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/open_uri_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/start_emulation_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/vibrate_use_case.dart';
@@ -70,6 +72,8 @@ final class MockPackageInfo() extends Mock implements PackageInfo;
 
 final class MockShopRepository() extends Mock implements ShopRepository;
 
+final class MockGiftRepository() extends Mock implements GiftRepository;
+
 final class MockBox<T>() extends Mock implements Box<T>;
 
 final class MockAppInfoRepository() extends Mock implements AppInfoRepository;
@@ -119,6 +123,10 @@ final class MockWatchPurchasedItemIdsUseCase()
 final class MockLoadShopItemUseCase()
     extends Mock
     implements LoadShopItemUseCase;
+
+final class MockMarkGiftOpenedUseCase()
+    extends Mock
+    implements MarkGiftOpenedUseCase;
 
 final class MockOpenUriUseCase() extends Mock implements OpenUriUseCase;
 

@@ -30,9 +30,9 @@ final class const GoRouterConfig._() {
 
   static final _shopKey = GlobalKey<NavigatorState>(debugLabel: 'shop');
 
-  static GoRouter build({required bool hasOpenedGift}) => GoRouter(
+  static GoRouter build({required bool isGiftOpened}) => GoRouter(
     navigatorKey: _rootNavigatorKey,
-    initialLocation: switch (hasOpenedGift) {
+    initialLocation: switch (isGiftOpened) {
       false => '/timer',
       true => '/shop',
     },
