@@ -3,6 +3,7 @@ import 'package:gift_box/src/domain/models/nfc_status.dart';
 
 /// The NFC hardware that emulates the gift box card through HCE.
 abstract interface class NfcRepository {
+  /// Throws [NfcUnavailableException] when the check fails.
   Future<bool> isEnabled();
 
   /// Emulates the gift box card for the given hex [aid] and [pin].

@@ -14,9 +14,14 @@ class NfcStatusCubit extends Cubit<NfcStatusState> {
 
   Future<void> check() async {
     try {
-      emit(NfcStatusLoadOnSuccess(isEnabled: await _checkNfcEnabled()));
+      final isEnabled = await _checkNfcEnabled();
+      if (!isClosed) {
+        emit(NfcStatusLoadOnSuccess(isEnabled: isEnabled));
+      }
     } on AppException {
-      emit(const NfcStatusLoadOnFailure());
+      if (!isClosed) {
+        emit(const NfcStatusLoadOnFailure());
+      }
     }
   }
 }

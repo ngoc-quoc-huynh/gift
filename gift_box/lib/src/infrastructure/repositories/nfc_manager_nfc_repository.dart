@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:gift_box/src/domain/exceptions/nfc_exception.dart';
 import 'package:gift_box/src/domain/models/nfc_status.dart';
 import 'package:gift_box/src/domain/repositories/logger_repository.dart';
@@ -15,7 +16,18 @@ final class NfcManagerNfcRepository implements NfcRepository {
   final LoggerRepository _loggerRepository;
 
   @override
-  Future<bool> isEnabled() => _nfcManager.isNfcEnabled();
+  Future<bool> isEnabled() async {
+    try {
+      return await _nfcManager.isNfcEnabled();
+    } on PlatformException catch (e, stackTrace) {
+      _loggerRepository.logError(
+        'Checking if NFC is enabled failed.',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      Error.throwWithStackTrace(const NfcUnavailableException(), stackTrace);
+    }
+  }
 
   @override
   Stream<NfcStatus> startEmulation({

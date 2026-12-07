@@ -31,7 +31,7 @@ void main() {
   blocTest<NfcStatusCubit, NfcStatusState>(
     'check emits NfcStatusLoadOnFailure when NFC cannot be read.',
     setUp: () =>
-        when(checkNfcEnabled.call).thenThrow(const NfcEmulationException()),
+        when(checkNfcEnabled.call).thenThrow(const NfcUnavailableException()),
     build: () => NfcStatusCubit(checkNfcEnabled),
     act: (cubit) => cubit.check(),
     expect: () => const [NfcStatusLoadOnFailure()],

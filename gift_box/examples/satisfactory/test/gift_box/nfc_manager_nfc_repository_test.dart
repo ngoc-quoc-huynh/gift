@@ -1,5 +1,4 @@
-import 'dart:typed_data';
-
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box/gift_box.dart';
 import 'package:mocktail/mocktail.dart';
@@ -35,6 +34,26 @@ void main() {
 
     expect(await repository.isEnabled(), isTrue);
   });
+
+  test(
+    'isEnabled turns a platform failure into NfcUnavailableException.',
+    () async {
+      final error = PlatformException(code: 'NFC');
+      when(nfcManager.isNfcEnabled).thenAnswer((_) async => throw error);
+
+      await expectLater(
+        repository.isEnabled(),
+        throwsA(isA<NfcUnavailableException>()),
+      );
+      verify(
+        () => logger.logError(
+          any(),
+          error: error,
+          stackTrace: any(named: 'stackTrace'),
+        ),
+      ).called(1);
+    },
+  );
 
   test('startEmulation encodes aid and pin like gift_keys.', () async {
     stubEmulation(const Stream.empty());
