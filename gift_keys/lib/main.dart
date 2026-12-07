@@ -45,7 +45,7 @@ Future<void> main() async {
 void _registerErrorHandlers() {
   final loggerRepository = Injector.instance<LoggerRepository>();
   FlutterError.onError = (details) => loggerRepository.logError(
-    details.exceptionAsString(),
+    'Uncaught Flutter error.',
     error: details.exception,
     stackTrace: details.stack,
   );
