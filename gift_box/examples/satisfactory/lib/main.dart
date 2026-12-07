@@ -9,6 +9,7 @@ import 'package:gift_box_satisfactory/ui/blocs/hydrated_value_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/language_option.dart';
 import 'package:gift_box_satisfactory/ui/blocs/music_tape_bloc.dart';
 import 'package:gift_box_satisfactory/ui/router/config.dart';
+import 'package:gift_box_satisfactory/ui/widgets/error_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rive/rive.dart';
 
@@ -16,10 +17,21 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   Injector.setupLogger();
   _registerErrorHandlers(Injector.instance<LoggerRepository>());
-  await Future.wait([
-    Injector.setupDependencies(),
-    RiveNative.init(),
-  ]);
+  try {
+    await Future.wait([
+      Injector.setupDependencies(),
+      RiveNative.init(),
+    ]);
+  } on Object catch (error, stackTrace) {
+    Injector.instance<LoggerRepository>().logError(
+      'Failed to start.',
+      error: error,
+      stackTrace: stackTrace,
+    );
+    LocaleSettings.useDeviceLocaleSync();
+    runApp(TranslationProvider(child: const StartupErrorApp()));
+    return;
+  }
   runApp(TranslationProvider(child: const App()));
 }
 
@@ -38,6 +50,24 @@ void _registerErrorHandlers(LoggerRepository loggerRepository) {
 
     return true;
   };
+}
+
+/// Shown when startup fails, before any dependency is available.
+class StartupErrorApp extends StatelessWidget {
+  const StartupErrorApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: context.t.appName,
+      theme: CustomTheme.light,
+      darkTheme: CustomTheme.dark,
+      locale: TranslationProvider.of(context).flutterLocale,
+      supportedLocales: AppLocaleUtils.supportedLocales,
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      home: Scaffold(body: ErrorText(text: context.t.general.error)),
+    );
+  }
 }
 
 class App extends StatelessWidget {

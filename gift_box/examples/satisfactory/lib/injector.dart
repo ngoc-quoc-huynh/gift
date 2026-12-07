@@ -98,6 +98,7 @@ final class Injector {
       ..registerLazySingleton<Random>(Random.new);
     _registerUseCases();
     _registerBlocs();
+    await instance.allReady();
   }
 
   static void _registerUseCases() => instance
