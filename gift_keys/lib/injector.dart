@@ -48,7 +48,14 @@ final class const Injector._() {
   /// Registers the logger first, so startup errors can be logged.
   static void setupLogger() => instance.registerLazySingleton<LoggerRepository>(
     () => ConsoleLoggerRepository(
-      Logger(printer: PrettyPrinter(stackTraceBeginIndex: 1, methodCount: 4)),
+      Logger(
+        printer: PrettyPrinter(
+          methodCount: 4,
+          excludePaths: [
+            'package:gift_keys/infrastructure/repositories/console_logger_repository.dart',
+          ],
+        ),
+      ),
     ),
   );
 
