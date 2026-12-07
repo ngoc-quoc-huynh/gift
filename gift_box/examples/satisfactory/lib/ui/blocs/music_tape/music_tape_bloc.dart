@@ -51,7 +51,7 @@ class MusicTapeBloc(
     MusicTapePlayEvent event,
     Emitter<bool> emit,
   ) async {
-    await _disposeAudioPlayer();
+    await _disposePlayback();
     final playback = _playback = _createAudioPlayback();
     await playback.playLoop(_assets);
     emit(true);
@@ -61,7 +61,7 @@ class MusicTapeBloc(
     MusicTapeStopEvent event,
     Emitter<bool> emit,
   ) async {
-    await _disposeAudioPlayer();
+    await _disposePlayback();
     emit(false);
   }
 
@@ -76,7 +76,7 @@ class MusicTapeBloc(
     unawaited(_playback?.setVolume(volume));
   }
 
-  Future<void> _disposeAudioPlayer() async {
+  Future<void> _disposePlayback() async {
     await _playback?.dispose();
     _playback = null;
   }
@@ -96,7 +96,7 @@ class MusicTapeBloc(
 
   @override
   Future<void> close() async {
-    await _disposeAudioPlayer();
+    await _disposePlayback();
     await super.close();
   }
 }

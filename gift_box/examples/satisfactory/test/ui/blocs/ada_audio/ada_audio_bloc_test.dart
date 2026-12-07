@@ -26,7 +26,8 @@ void main() {
   setUp(() {
     when(() => loadAdaAudio(ShopItemId.ada)).thenAnswer((_) async => audio);
     when(createAudioPlayback.call).thenReturn(playback);
-    when(() => playback.play(any())).thenAnswer((_) => Future.value());
+    when(() => playback.load(any())).thenAnswer((_) => Future.value());
+    when(playback.play).thenAnswer((_) => Future.value());
     when(() => playback.positions).thenAnswer((_) => const Stream.empty());
     when(playback.dispose).thenAnswer((_) => Future.value());
   });
@@ -59,8 +60,27 @@ void main() {
     build: build,
     act: (bloc) => bloc.add(const AdaAudioPlayUnlockEvent(ShopItemId.ada)),
     expect: () => const [AdaAudioIdle(), AdaAudioPlaying(.ada, 0)],
-    verify: (_) =>
-        verify(() => playback.play('assets/audios/ada/unlock.mp3')).called(1),
+    verify: (_) => verifyInOrder([
+      () => playback.load('assets/audios/ada/unlock.mp3'),
+      playback.play,
+    ]),
+  );
+
+  blocTest<AdaAudioBloc, AdaAudioState>(
+    'PlayMain follows the transcript only after the comment is loaded.',
+    setUp: () =>
+        whenLoadPurchasedItemIds().thenAnswer((_) async => {ShopItemId.ada}),
+    build: build,
+    act: (bloc) async {
+      bloc.add(const AdaAudioPlayUnlockEvent(ShopItemId.ada));
+      await Future<void>.delayed(.zero);
+      bloc.add(const AdaAudioPlayMainEvent());
+    },
+    verify: (_) => verifyInOrder([
+      () => playback.load('ada.mp3'),
+      () => playback.positions,
+      playback.play,
+    ]),
   );
 
   blocTest<AdaAudioBloc, AdaAudioState>(
@@ -72,16 +92,44 @@ void main() {
       bloc.add(const AdaAudioPlayUnlockEvent(ShopItemId.ada));
       await Future<void>.delayed(.zero);
       bloc.add(const AdaAudioPlayMainEvent());
+      await Future<void>.delayed(.zero);
+      // Closing the bloc also disposes the playback, so check before that.
+      verify(playback.dispose).called(1);
     },
     expect: () => const [
       AdaAudioIdle(),
       AdaAudioPlaying(.ada, 0),
       AdaAudioIdle(),
     ],
-    verify: (_) => verify(() => playback.play('ada.mp3')).called(1),
+    verify: (_) => verify(() => playback.load('ada.mp3')).called(1),
   );
 
-  test('a new unlock is not stopped by the previous comment.', () async {
+  test('PlayUnlock is not stopped by a restarted unlock.', () async {
+    final secondPlayback = MockAudioPlayback();
+    var created = 0;
+    whenLoadPurchasedItemIds().thenAnswer((_) async => {ShopItemId.ada});
+    when(() => loadAdaAudio(ShopItemId.darkMode))
+        .thenAnswer((_) async => audio);
+    when(createAudioPlayback.call).thenAnswer(
+      (_) => created++ == 0 ? playback : secondPlayback,
+    );
+    when(() => secondPlayback.load(any())).thenAnswer((_) => Future.value());
+    when(secondPlayback.play).thenAnswer((_) => Future.value());
+    when(secondPlayback.dispose).thenAnswer((_) => Future.value());
+
+    final bloc = build()..add(const AdaAudioPlayUnlockEvent(ShopItemId.ada));
+    await Future<void>.delayed(.zero);
+    bloc
+      ..add(const AdaAudioPlayUnlockEvent(ShopItemId.darkMode))
+      ..add(const AdaAudioPlayUnlockEvent(ShopItemId.darkMode));
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+
+    expect(bloc.state, const AdaAudioPlaying(.darkMode, 0));
+    verifyNever(secondPlayback.dispose);
+    await bloc.close();
+  });
+
+  test('PlayUnlock is not stopped by the previous comment.', () async {
     final firstPlayback = MockAudioPlayback();
     final secondPlayback = MockAudioPlayback();
     final mainAudio = Completer<void>();
@@ -93,13 +141,15 @@ void main() {
       (_) => created++ == 0 ? firstPlayback : secondPlayback,
     );
     for (final playback in [firstPlayback, secondPlayback]) {
-      when(() => playback.play(any())).thenAnswer((_) => Future.value());
+      when(() => playback.load(any())).thenAnswer((_) => Future.value());
+      when(playback.play).thenAnswer((_) => Future.value());
       when(() => playback.positions).thenAnswer((_) => const Stream.empty());
       when(playback.dispose).thenAnswer((_) => Future.value());
     }
-    when(
-      () => firstPlayback.play('ada.mp3'),
-    ).thenAnswer((_) => mainAudio.future);
+    var firstPlays = 0;
+    when(firstPlayback.play).thenAnswer(
+      (_) => firstPlays++ == 0 ? Future.value() : mainAudio.future,
+    );
 
     final bloc = build()..add(const AdaAudioPlayUnlockEvent(ShopItemId.ada));
     await Future<void>.delayed(.zero);
@@ -120,7 +170,7 @@ void main() {
     setUp: () {
       whenLoadPurchasedItemIds().thenAnswer((_) async => {ShopItemId.ada});
       when(
-        () => playback.play('ada.mp3'),
+        () => playback.load('ada.mp3'),
       ).thenThrow(const AudioPlaybackException());
     },
     build: build,
@@ -128,6 +178,9 @@ void main() {
       bloc.add(const AdaAudioPlayUnlockEvent(ShopItemId.ada));
       await Future<void>.delayed(.zero);
       bloc.add(const AdaAudioPlayMainEvent());
+      await Future<void>.delayed(.zero);
+      // Closing the bloc also disposes the playback, so check before that.
+      verify(playback.dispose).called(1);
     },
     expect: () => const [
       AdaAudioIdle(),
@@ -135,6 +188,28 @@ void main() {
       AdaAudioIdle(),
     ],
     errors: () => const <Object>[],
-    verify: (_) => verify(playback.dispose).called(1),
+  );
+
+  blocTest<AdaAudioBloc, AdaAudioState>(
+    'returns to idle when the unlock sound cannot be played.',
+    setUp: () {
+      whenLoadPurchasedItemIds().thenAnswer((_) async => {ShopItemId.ada});
+      when(
+        () => playback.load('assets/audios/ada/unlock.mp3'),
+      ).thenThrow(const AudioPlaybackException());
+    },
+    build: build,
+    act: (bloc) async {
+      bloc.add(const AdaAudioPlayUnlockEvent(ShopItemId.ada));
+      await Future<void>.delayed(.zero);
+      // Closing the bloc also disposes the playback, so check before that.
+      verify(playback.dispose).called(1);
+    },
+    expect: () => const [
+      AdaAudioIdle(),
+      AdaAudioPlaying(.ada, 0),
+      AdaAudioIdle(),
+    ],
+    errors: () => const <Object>[],
   );
 }

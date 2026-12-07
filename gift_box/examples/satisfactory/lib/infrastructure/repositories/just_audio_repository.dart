@@ -22,15 +22,23 @@ final class const JustAudioPlayback(
   Stream<Duration> get positions => _player.positionStream;
 
   @override
-  Future<void> play(String path) async {
+  Future<void> load(String path) async {
     try {
       await _player.setAsset(path);
+    } on PlayerException catch (e, stackTrace) {
+      _fail('Failed to load audio: $path', e, stackTrace);
+    }
+  }
+
+  @override
+  Future<void> play() async {
+    try {
       await _player.play();
       await _player.processingStateStream.any(
         (state) => state == ProcessingState.completed,
       );
     } on PlayerException catch (e, stackTrace) {
-      _fail('Failed to play audio: $path', e, stackTrace);
+      _fail('Failed to play audio.', e, stackTrace);
     }
   }
 

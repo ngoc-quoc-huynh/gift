@@ -64,6 +64,9 @@ class AdaAudioBloc(
     // the Rive animation will freeze.
     if (state is AdaAudioPlaying) {
       await Future<void>.delayed(const Duration(milliseconds: 50));
+      if (emit.isDone) {
+        return;
+      }
     }
 
     await _cleanUp();
@@ -79,7 +82,11 @@ class AdaAudioBloc(
     _audio = audio;
     emit(AdaAudioPlaying(id, 0));
 
-    await playback.play('assets/audios/ada/unlock.mp3');
+    await playback.load('assets/audios/ada/unlock.mp3');
+    if (emit.isDone) {
+      return;
+    }
+    await playback.play();
   }
 
   Future<void> _playMain(Emitter<AdaAudioState> emit) async {
@@ -89,8 +96,12 @@ class AdaAudioBloc(
       return;
     }
 
+    await playback.load(audio.path);
+    if (emit.isDone) {
+      return;
+    }
     _setTranscriptUpdates(playback, audio);
-    await playback.play(audio.path);
+    await playback.play();
     if (emit.isDone) {
       return;
     }

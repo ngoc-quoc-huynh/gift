@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box_satisfactory/domain/exceptions/audio_exception.dart';
 import 'package:gift_box_satisfactory/infrastructure/repositories/just_audio_repository.dart';
@@ -32,28 +34,41 @@ void main() {
     expect(created, 1);
   });
 
-  test('play completes when the audio has finished.', () async {
+  test('load sets the asset.', () async {
     when(() => player.setAsset(any())).thenAnswer((_) => Future.value());
-    when(player.play).thenAnswer((_) => Future<void>.value());
-    when(() => player.processingStateStream).thenAnswer(
-      (_) => Stream.fromIterable([
-        ProcessingState.ready,
-        ProcessingState.completed,
-      ]),
-    );
 
-    await playback.play('assets/a.mp3');
+    await playback.load('assets/a.mp3');
 
-    verifyInOrder([() => player.setAsset('assets/a.mp3'), player.play]);
+    verify(() => player.setAsset('assets/a.mp3')).called(1);
   });
 
-  test('play throws AudioPlaybackException when loading fails.', () async {
+  test('play completes only when the audio has finished.', () async {
+    final states = StreamController<ProcessingState>.broadcast();
+    addTearDown(states.close);
+    when(player.play).thenAnswer((_) => Future<void>.value());
+    when(
+      () => player.processingStateStream,
+    ).thenAnswer((_) => states.stream);
+
+    var finished = false;
+    final playing = playback.play().then((_) => finished = true);
+    await pumpEventQueue();
+    states.add(ProcessingState.ready);
+    await pumpEventQueue();
+    expect(finished, isFalse);
+
+    states.add(ProcessingState.completed);
+    await playing;
+    expect(finished, isTrue);
+  });
+
+  test('load throws AudioPlaybackException when loading fails.', () async {
     when(
       () => player.setAsset(any()),
     ).thenThrow(PlayerException(0, 'broken', 0));
 
     await expectLater(
-      playback.play('assets/a.mp3'),
+      playback.load('assets/a.mp3'),
       throwsA(isA<AudioPlaybackException>()),
     );
     verify(
@@ -63,6 +78,15 @@ void main() {
         stackTrace: any(named: 'stackTrace'),
       ),
     ).called(1);
+  });
+
+  test('play throws AudioPlaybackException when playing fails.', () async {
+    when(player.play).thenThrow(PlayerException(0, 'broken', 0));
+
+    await expectLater(
+      playback.play(),
+      throwsA(isA<AudioPlaybackException>()),
+    );
   });
 
   test('playLoop loops all tracks.', () async {
@@ -79,7 +103,10 @@ void main() {
     final sources =
         verify(() => player.setAudioSources(captureAny())).captured.single
             as List<AudioSource>;
-    expect(sources, hasLength(2));
+    expect(
+      sources.map((source) => (source as UriAudioSource).uri.path),
+      ['/assets/a.mp3', '/assets/b.mp3'],
+    );
     verify(() => player.setLoopMode(.all)).called(1);
     verify(player.play).called(1);
   });

@@ -1,7 +1,6 @@
 import 'package:equatable/equatable.dart';
 
 final class const AdaAudio(
-  /// The asset path of the audio file.
   final String path,
   final List<TranscriptSegment> transcript,
 ) extends Equatable {
