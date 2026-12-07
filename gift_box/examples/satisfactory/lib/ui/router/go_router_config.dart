@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/ui/blocs/ada_audio/ada_audio_bloc.dart';
-import 'package:gift_box_satisfactory/ui/blocs/hydrated_value/hydrated_value_cubit.dart';
+import 'package:gift_box_satisfactory/ui/blocs/coupon_balance/coupon_balance_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_metas/shop_item_metas_cubit.dart';
 import 'package:gift_box_satisfactory/ui/pages/error/error_page.dart';
 import 'package:gift_box_satisfactory/ui/pages/gift/gift_page.dart';
@@ -78,11 +78,13 @@ final class const GoRouterConfig._() {
             navigatorKey: _shopKey,
             builder: (_, _, child) => MultiBlocProvider(
               providers: [
-                BlocProvider<HydratedIntCubit>(
-                  create: (_) => HydratedIntCubit(
-                    initialState: 10,
-                    storageKey: 'coupon_amount',
-                  ),
+                BlocProvider<CouponBalanceCubit>(
+                  create: (_) {
+                    final cubit = Injector.instance<CouponBalanceCubit>();
+                    unawaited(cubit.watch());
+
+                    return cubit;
+                  },
                 ),
                 BlocProvider<ShopItemMetasCubit>(
                   create: (_) {

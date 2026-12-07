@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_box_satisfactory/ui/blocs/hydrated_value/hydrated_value_cubit.dart';
+import 'package:gift_box_satisfactory/ui/blocs/coupon_balance/coupon_balance_cubit.dart';
 import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/pages/shop_catalog/welcome_overlay.dart';
 import 'package:gift_box_satisfactory/ui/resources/sizes.dart';
@@ -66,9 +66,12 @@ class const ShopCatalogPage({
               ),
               child: Align(
                 alignment: Alignment.topRight,
-                child: BlocBuilder<HydratedIntCubit, int>(
-                  builder: (context, amount) =>
-                      CouponDisplay.animated(amount: amount),
+                child: BlocBuilder<CouponBalanceCubit, CouponBalanceState>(
+                  builder: (context, state) => switch (state) {
+                    CouponBalanceLoadOnSuccess(:final balance) =>
+                      CouponDisplay.animated(amount: balance.amount),
+                    CouponBalanceLoadInProgress() => const SizedBox.shrink(),
+                  },
                 ),
               ),
             ),

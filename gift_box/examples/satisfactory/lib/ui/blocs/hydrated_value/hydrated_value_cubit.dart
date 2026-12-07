@@ -27,7 +27,6 @@ base class HydratedValueCubit<T>({
 }
 
 typedef HydratedBoolCubit = HydratedValueCubit<bool>;
-typedef HydratedIntCubit = HydratedValueCubit<int>;
 
 final class HydratedEnumCubit<T extends Enum>({
   required super.initialState,

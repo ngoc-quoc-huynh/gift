@@ -1,16 +1,15 @@
 import 'dart:async';
 
-import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/ui/blocs/ada_audio/ada_audio_bloc.dart';
+import 'package:gift_box_satisfactory/ui/blocs/coupon_balance/coupon_balance_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/hydrated_value/hydrated_value_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/language_option.dart';
 import 'package:gift_box_satisfactory/ui/blocs/music_tape/music_tape_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item/shop_item_cubit.dart';
-import 'package:gift_box_satisfactory/ui/blocs/shop_item_metas/shop_item_metas_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_purchase/shop_item_purchase_cubit.dart';
 import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/pages/error/error_page.dart';
@@ -66,7 +65,6 @@ class const ShopDetailPage({required final String id, super.key})
                 context: context,
                 state: state,
                 id: id,
-                price: price,
               ),
               child: Scaffold(
                 appBar: AppBar(
@@ -111,16 +109,23 @@ class const ShopDetailPage({required final String id, super.key})
                             child: FilledButton(
                               onPressed:
                                   context.select(
-                                        (HydratedIntCubit cubit) => cubit.state,
-                                      ) <
-                                      price
-                                  ? null
-                                  : () => _onPressed(
+                                    (CouponBalanceCubit cubit) =>
+                                        switch (cubit.state) {
+                                          CouponBalanceLoadOnSuccess(
+                                            :final balance,
+                                          ) =>
+                                            balance.canAfford(price),
+                                          CouponBalanceLoadInProgress() =>
+                                            false,
+                                        },
+                                  )
+                                  ? () => _onPressed(
                                       context: context,
                                       id: id,
                                       name: ShopItemId.byId(id).name(context.t),
                                       price: price,
-                                    ),
+                                    )
+                                  : null,
                               child: Text(context.t.pages.shopItem.checkOut),
                             ),
                           ),
@@ -159,14 +164,11 @@ class const ShopDetailPage({required final String id, super.key})
     required BuildContext context,
     required ShopItemPurchaseState state,
     required String id,
-    required int price,
   }) {
     switch (state) {
       case ShopItemPurchaseInitial():
         break;
       case ShopItemPurchaseOnSuccess():
-        final cubit = context.read<HydratedIntCubit>();
-        cubit.update(cubit.state - price);
         _applyShopItemEffect(context, id);
         context
           ..read<AdaAudioBloc>().add(AdaAudioPlayUnlockEvent(id))
@@ -193,34 +195,9 @@ class const ShopDetailPage({required final String id, super.key})
           ..read<HydratedLanguageOptionCubit>().update(
             LanguageOption.english,
           )
-          ..read<MusicTapeBloc>().add(const MusicTapeStopEvent())
-          ..read<HydratedIntCubit>().update(
-            10 -
-                getPriceIfPurchased(
-                  context,
-                  .ada,
-                ) -
-                getPriceIfPurchased(
-                  context,
-                  .coffeeCup,
-                ),
-          );
+          ..read<MusicTapeBloc>().add(const MusicTapeStopEvent());
       default:
         break;
     }
   }
-
-  int getPriceIfPurchased(
-    BuildContext context,
-    ShopItemId id,
-  ) => switch (context.read<ShopItemMetasCubit>().state) {
-    ShopItemMetasLoadOnSuccess(:final metas) =>
-      metas
-              .firstWhereOrNull(
-                (meta) => ShopItemId.byId(meta.id) == id && meta.isPurchased,
-              )
-              ?.price ??
-          0,
-    ShopItemMetasLoadInProgress() || ShopItemMetasLoadOnFailure() => 0,
-  };
 }

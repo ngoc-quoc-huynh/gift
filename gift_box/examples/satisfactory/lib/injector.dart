@@ -22,6 +22,7 @@ import 'package:gift_box_satisfactory/domain/use_cases/load_shop_item_use_case.d
 import 'package:gift_box_satisfactory/domain/use_cases/open_uri_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/start_emulation_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/vibrate_use_case.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/watch_coupon_balance_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/watch_purchased_item_ids_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/watch_remaining_time_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/watch_shop_item_metas_use_case.dart';
@@ -34,6 +35,7 @@ import 'package:gift_box_satisfactory/infrastructure/repositories/vibration_hapt
 import 'package:gift_box_satisfactory/ui/blocs/ada_audio/ada_audio_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/app_version/app_version_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/countdown/countdown_cubit.dart';
+import 'package:gift_box_satisfactory/ui/blocs/coupon_balance/coupon_balance_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/gift_box/gift_box_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/images/images_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/music_tape/music_tape_bloc.dart';
@@ -135,6 +137,9 @@ final class const Injector._() {
     ..registerFactory<LoadPurchasedItemIdsUseCase>(
       () => LoadPurchasedItemIdsUseCase(instance<ShopRepository>()),
     )
+    ..registerFactory<WatchCouponBalanceUseCase>(
+      () => WatchCouponBalanceUseCase(instance<ShopRepository>()),
+    )
     ..registerFactory<WatchPurchasedItemIdsUseCase>(
       () => WatchPurchasedItemIdsUseCase(instance<ShopRepository>()),
     )
@@ -170,6 +175,9 @@ final class const Injector._() {
     )
     ..registerFactory<CountdownCubit>(
       () => CountdownCubit(instance<WatchRemainingTimeUseCase>()),
+    )
+    ..registerFactory<CouponBalanceCubit>(
+      () => CouponBalanceCubit(instance<WatchCouponBalanceUseCase>()),
     )
     ..registerFactory<GiftBoxBloc>(
       () => GiftBoxBloc(

@@ -18,11 +18,13 @@ import 'package:gift_box_satisfactory/domain/use_cases/load_shop_item_use_case.d
 import 'package:gift_box_satisfactory/domain/use_cases/open_uri_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/start_emulation_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/vibrate_use_case.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/watch_coupon_balance_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/watch_purchased_item_ids_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/watch_remaining_time_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/watch_shop_item_metas_use_case.dart';
 import 'package:gift_box_satisfactory/ui/blocs/ada_audio/ada_audio_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/app_version/app_version_cubit.dart';
+import 'package:gift_box_satisfactory/ui/blocs/coupon_balance/coupon_balance_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/purchased_items/purchased_items_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/settings/settings_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_metas/shop_item_metas_cubit.dart';
@@ -106,6 +108,10 @@ final class MockWatchShopItemMetasUseCase()
     extends Mock
     implements WatchShopItemMetasUseCase;
 
+final class MockWatchCouponBalanceUseCase()
+    extends Mock
+    implements WatchCouponBalanceUseCase;
+
 final class MockWatchPurchasedItemIdsUseCase()
     extends Mock
     implements WatchPurchasedItemIdsUseCase;
@@ -133,6 +139,10 @@ final class MockAdaAudioBloc()
 final class MockAppVersionCubit()
     extends MockCubit<String>
     implements AppVersionCubit;
+
+final class MockCouponBalanceCubit()
+    extends MockCubit<CouponBalanceState>
+    implements CouponBalanceCubit;
 
 final class MockPurchasedItemsCubit()
     extends MockCubit<PurchasedItemsState>
