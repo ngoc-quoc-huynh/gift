@@ -13,9 +13,14 @@ void main() {
   final loadShopItem = MockLoadShopItemUseCase();
   const item = ShopItem(id: 'ada', price: 2);
 
+  When<Future<ShopItem>> whenLoadShopItem(String id) =>
+      when(() => loadShopItem(id));
+
+  tearDown(() => reset(loadShopItem));
+
   blocTest<ShopItemCubit, ShopItemState>(
     'load emits the item.',
-    setUp: () => when(() => loadShopItem('ada')).thenAnswer((_) async => item),
+    setUp: () => whenLoadShopItem('ada').thenAnswer((_) async => item),
     build: () => ShopItemCubit(loadShopItem),
     act: (cubit) => cubit.load('ada'),
     expect: () => const [ShopItemLoadOnSuccess(item)],
@@ -23,8 +28,8 @@ void main() {
 
   blocTest<ShopItemCubit, ShopItemState>(
     'load emits ShopItemLoadOnFailure for an unknown item.',
-    setUp: () => when(
-      () => loadShopItem('unknown'),
+    setUp: () => whenLoadShopItem(
+      'unknown',
     ).thenThrow(const ShopItemNotFoundException()),
     build: () => ShopItemCubit(loadShopItem),
     act: (cubit) => cubit.load('unknown'),
@@ -34,7 +39,7 @@ void main() {
   test(
     'load emits ShopItemLoadOnFailure and rethrows an unexpected error.',
     () async {
-      when(() => loadShopItem('ada')).thenThrow(StateError('broken'));
+      whenLoadShopItem('ada').thenThrow(StateError('broken'));
       final cubit = ShopItemCubit(loadShopItem);
       addTearDown(cubit.close);
 
@@ -45,7 +50,7 @@ void main() {
 
   test('load emits nothing when the item arrives after close.', () async {
     final loaded = Completer<ShopItem>();
-    when(() => loadShopItem('ada')).thenAnswer((_) => loaded.future);
+    whenLoadShopItem('ada').thenAnswer((_) => loaded.future);
     final cubit = ShopItemCubit(loadShopItem);
 
     final load = cubit.load('ada');
@@ -57,7 +62,7 @@ void main() {
 
   test('load emits nothing when the failure arrives after close.', () async {
     final loaded = Completer<ShopItem>();
-    when(() => loadShopItem('ada')).thenAnswer((_) => loaded.future);
+    whenLoadShopItem('ada').thenAnswer((_) => loaded.future);
     final cubit = ShopItemCubit(loadShopItem);
 
     final load = cubit.load('ada');

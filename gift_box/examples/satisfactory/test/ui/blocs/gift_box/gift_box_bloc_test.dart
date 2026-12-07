@@ -23,9 +23,11 @@ void main() {
     reset(vibrate);
   });
 
-  void stub(NfcStatus status) => when(
-    () => startEmulation(aid: aid, pin: pin),
-  ).thenAnswer((_) => Stream.value(status));
+  When<Stream<NfcStatus>> whenStartEmulation() =>
+      when(() => startEmulation(aid: aid, pin: pin));
+
+  void stub(NfcStatus status) =>
+      whenStartEmulation().thenAnswer((_) => Stream.value(status));
 
   test(
     'initial state is GiftBoxIdle.',
@@ -57,24 +59,24 @@ void main() {
     seed: () => const GiftBoxOpenOnFailure(),
     act: (bloc) => bloc.add(const GiftBoxInitializeEvent(aid: aid, pin: pin)),
     expect: () => const [GiftBoxIdle()],
+    verify: (_) => verifyNever(vibrate.call),
   );
 
   blocTest<GiftBoxBloc, GiftBoxState>(
     'emits GiftBoxEmulationOnFailure when the emulation stops.',
-    setUp: () => when(
-      () => startEmulation(aid: aid, pin: pin),
-    ).thenAnswer((_) => Stream.error(const NfcEmulationException())),
+    setUp: () => whenStartEmulation().thenAnswer(
+      (_) => Stream.error(const NfcEmulationException()),
+    ),
     build: build,
     act: (bloc) => bloc.add(const GiftBoxInitializeEvent(aid: aid, pin: pin)),
     expect: () => const [GiftBoxEmulationOnFailure()],
+    verify: (_) => verifyNever(vibrate.call),
   );
 
   test(
     'emits GiftBoxEmulationOnFailure and rethrows unexpected errors.',
     () async {
-      when(
-        () => startEmulation(aid: aid, pin: pin),
-      ).thenAnswer((_) => Stream.error(StateError('bug')));
+      whenStartEmulation().thenAnswer((_) => Stream.error(StateError('bug')));
       final errors = <Object>[];
       late GiftBoxBloc bloc;
 
@@ -94,7 +96,7 @@ void main() {
 
   test('initialize cancels the previous emulation.', () async {
     var cancelled = 0;
-    when(() => startEmulation(aid: aid, pin: pin)).thenAnswer(
+    whenStartEmulation().thenAnswer(
       (_) => StreamController<NfcStatus>(onCancel: () => cancelled++).stream,
     );
     final bloc = build()..add(const GiftBoxInitializeEvent(aid: aid, pin: pin));
@@ -112,13 +114,11 @@ void main() {
       onCancel: () => cancelled++,
     );
     addTearDown(controller.close);
-    when(
-      () => startEmulation(aid: aid, pin: pin),
-    ).thenAnswer((_) => controller.stream);
+    whenStartEmulation().thenAnswer((_) => controller.stream);
     final bloc = build()..add(const GiftBoxInitializeEvent(aid: aid, pin: pin));
-    await Future<void>.delayed(Duration.zero);
+    await pumpEventQueue();
     controller.addError(const NfcEmulationException());
-    await Future<void>.delayed(Duration.zero);
+    await pumpEventQueue();
 
     expect(cancelled, 1);
     await bloc.close();

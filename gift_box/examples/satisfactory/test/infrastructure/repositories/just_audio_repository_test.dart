@@ -17,7 +17,10 @@ void main() {
     registerFallbackValue(StackTrace.empty);
   });
 
-  tearDown(() => reset(player));
+  tearDown(() {
+    reset(player);
+    reset(logger);
+  });
 
   test('createPlayback wraps a new player.', () {
     var created = 0;
@@ -81,14 +84,42 @@ void main() {
     verify(player.play).called(1);
   });
 
-  test('setVolume and dispose forward to the player.', () async {
+  test('playLoop throws AudioPlaybackException and does not play when '
+      'loading fails.', () async {
+    when(
+      () => player.setLoopMode(.all),
+    ).thenAnswer((_) => Future<void>.value());
+    when(
+      () => player.setAudioSources(any()),
+    ).thenAnswer((_) async => throw PlayerException(0, 'broken', 0));
+
+    await expectLater(
+      playback.playLoop(['assets/a.mp3']),
+      throwsA(isA<AudioPlaybackException>()),
+    );
+    verifyNever(player.play);
+    verify(
+      () => logger.logError(
+        any(),
+        error: any(named: 'error'),
+        stackTrace: any(named: 'stackTrace'),
+      ),
+    ).called(1);
+  });
+
+  test('setVolume forwards to the player.', () async {
     when(() => player.setVolume(any())).thenAnswer((_) => Future<void>.value());
-    when(player.dispose).thenAnswer((_) => Future<void>.value());
 
     await playback.setVolume(0.5);
-    await playback.dispose();
 
     verify(() => player.setVolume(0.5)).called(1);
+  });
+
+  test('dispose forwards to the player.', () async {
+    when(player.dispose).thenAnswer((_) => Future<void>.value());
+
+    await playback.dispose();
+
     verify(player.dispose).called(1);
   });
 }

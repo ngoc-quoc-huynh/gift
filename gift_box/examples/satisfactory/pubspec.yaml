@@ -76,6 +76,7 @@ dev_dependencies:
   plugin_platform_interface: ^2.1.8
   test_cov_console: ^0.2.2
   url_launcher_platform_interface: ^2.3.2
+  vibration_platform_interface: ^0.1.2
 
 flutter:
   uses-material-design: true

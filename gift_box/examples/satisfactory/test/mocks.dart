@@ -33,6 +33,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
+import 'package:vibration_platform_interface/vibration_platform_interface.dart';
 
 final class MockAudioPlayer() extends Mock implements AudioPlayer;
 
@@ -52,6 +53,11 @@ final class MockUrlLauncherPlatform()
     extends Mock
     with MockPlatformInterfaceMixin
     implements UrlLauncherPlatform;
+
+final class MockVibrationPlatform()
+    extends Mock
+    with MockPlatformInterfaceMixin
+    implements VibrationPlatform;
 
 final class MockNfcRepository() extends Mock implements NfcRepository;
 

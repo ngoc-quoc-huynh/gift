@@ -22,17 +22,19 @@ void main() {
     reset(logger);
   });
 
-  void stubEmulation(Stream<HostCardEmulationStatus> stream) => when(
+  When<Stream<HostCardEmulationStatus>> whenStartEmulation() => when(
     () => nfcManager.startEmulation(
       aid: any(named: 'aid'),
       pin: any(named: 'pin'),
     ),
-  ).thenAnswer((_) => stream);
+  );
 
   test('isEnabled returns the NFC state.', () async {
     when(nfcManager.isNfcEnabled).thenAnswer((_) async => true);
-
     expect(await repository.isEnabled(), isTrue);
+
+    when(nfcManager.isNfcEnabled).thenAnswer((_) async => false);
+    expect(await repository.isEnabled(), isFalse);
   });
 
   test(
@@ -56,7 +58,7 @@ void main() {
   );
 
   test('startEmulation encodes aid and pin like gift_keys.', () async {
-    stubEmulation(const Stream.empty());
+    whenStartEmulation().thenAnswer((_) => const Stream.empty());
 
     await repository
         .startEmulation(aid: 'F000000001', pin: '1234')
@@ -76,8 +78,8 @@ void main() {
   });
 
   test('startEmulation maps the emulation status.', () async {
-    stubEmulation(
-      .fromIterable([
+    whenStartEmulation().thenAnswer(
+      (_) => Stream.fromIterable([
         HostCardEmulationStatus.wrongPin,
         HostCardEmulationStatus.invalidAid,
         HostCardEmulationStatus.pinVerified,
@@ -95,7 +97,7 @@ void main() {
     'startEmulation logs NFC errors and turns them into NfcEmulationException.',
     () async {
       const error = NfcUnknownException(code: 'PIN_BLOCKED');
-      stubEmulation(Stream.error(error));
+      whenStartEmulation().thenAnswer((_) => Stream.error(error));
 
       await expectLater(
         repository.startEmulation(aid: 'F000000001', pin: '1234'),
@@ -112,7 +114,7 @@ void main() {
   );
 
   test('startEmulation passes other errors through unlogged.', () async {
-    stubEmulation(Stream.error(StateError('bug')));
+    whenStartEmulation().thenAnswer((_) => Stream.error(StateError('bug')));
 
     await expectLater(
       repository.startEmulation(aid: 'F000000001', pin: '1234'),

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box_satisfactory/domain/exceptions/shop_exception.dart';
+import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
 import 'package:gift_box_satisfactory/infrastructure/repositories/hive_shop_repository.dart';
 import 'package:hive_ce/hive.dart';
@@ -30,7 +31,7 @@ void main() {
   test('loadItem returns the item.', () async {
     final item = await repository.loadItem(ShopItemId.ada.id);
 
-    expect(item.id, ShopItemId.ada.id);
+    expect(item, const ShopItem(id: 'ada', price: 2));
   });
 
   test(
@@ -48,6 +49,14 @@ void main() {
       throwsA(isA<ShopItemNotFoundException>()),
     ),
   );
+
+  test('buyItem stores the purchase.', () async {
+    when(() => box.put('ada', true)).thenAnswer((_) => Future<void>.value());
+
+    await repository.buyItem('ada');
+
+    verify(() => box.put('ada', true)).called(1);
+  });
 
   test('buyItem throws ShopStorageException and logs.', () async {
     when(
@@ -67,7 +76,19 @@ void main() {
     ).called(1);
   });
 
-  test('resetPurchasedItems throws ShopStorageException.', () async {
+  test('resetPurchasedItems deletes only the resettable purchases.', () async {
+    when(
+      () => box.deleteAll(any()),
+    ).thenAnswer((_) => Future<void>.value());
+
+    await repository.resetPurchasedItems();
+
+    verify(
+      () => box.deleteAll(['dark-mode', 'german-drive', 'reset', 'music-tape']),
+    ).called(1);
+  });
+
+  test('resetPurchasedItems throws ShopStorageException and logs.', () async {
     when(
       () => box.deleteAll(any()),
     ).thenThrow(const FileSystemException('disk full'));
@@ -76,6 +97,13 @@ void main() {
       repository.resetPurchasedItems(),
       throwsA(isA<ShopStorageException>()),
     );
+    verify(
+      () => logger.logError(
+        any(),
+        error: any(named: 'error'),
+        stackTrace: any(named: 'stackTrace'),
+      ),
+    ).called(1);
   });
 
   test('watchPurchasedItemIds emits now and after every change.', () async {
@@ -111,8 +139,10 @@ void main() {
     final metas = await repository.watchMetas().first;
 
     expect(
-      metas.singleWhere((meta) => meta.id == ShopItemId.ada.id).isPurchased,
-      isTrue,
+      {for (final meta in metas) meta.id: meta.isPurchased},
+      {
+        for (final id in ShopItemId.values) id.id: id == ShopItemId.ada,
+      },
     );
   });
 

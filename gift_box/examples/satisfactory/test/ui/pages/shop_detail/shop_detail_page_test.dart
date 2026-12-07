@@ -26,7 +26,11 @@ void main() {
     price: 5,
   );
 
+  When<Future<ShopItem>> whenLoadShopItem(String id) =>
+      when(() => loadShopItem(id));
+
   setUpAll(() {
+    registerFallbackValue(const AdaAudioPlayMainEvent());
     when(
       // ignore: avoid-dynamic, since it is the method signature.
       () => storage.write(any(), any<dynamic>()),
@@ -39,7 +43,10 @@ void main() {
       );
   });
 
-  tearDown(() => reset(buyShopItem));
+  tearDown(() {
+    reset(loadShopItem);
+    reset(buyShopItem);
+  });
 
   tearDownAll(() async {
     HydratedBloc.storage = null;
@@ -49,7 +56,7 @@ void main() {
   testWidgets('disables checkout without enough coupons.', (tester) async {
     await tester.binding.setSurfaceSize(const Size(400, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    when(() => loadShopItem(item.id)).thenAnswer((_) async => item);
+    whenLoadShopItem(item.id).thenAnswer((_) async => item);
 
     await tester.pumpWidget(
       TranslationProvider(
@@ -69,9 +76,7 @@ void main() {
   });
 
   testWidgets('shows the error page for an unknown item.', (tester) async {
-    when(
-      () => loadShopItem('unknown'),
-    ).thenThrow(const ShopItemNotFoundException());
+    whenLoadShopItem('unknown').thenThrow(const ShopItemNotFoundException());
 
     await tester.pumpWidget(
       TranslationProvider(
@@ -102,7 +107,7 @@ void main() {
   testWidgets('keeps the coupons when the purchase fails.', (tester) async {
     await tester.binding.setSurfaceSize(const Size(400, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    when(() => loadShopItem(item.id)).thenAnswer((_) async => item);
+    whenLoadShopItem(item.id).thenAnswer((_) async => item);
     when(() => buyShopItem(item.id)).thenThrow(const ShopStorageException());
     final coupons = HydratedIntCubit(
       initialState: 10,
@@ -143,8 +148,9 @@ void main() {
   ) async {
     await tester.binding.setSurfaceSize(const Size(400, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    when(() => loadShopItem(item.id)).thenAnswer((_) async => item);
+    whenLoadShopItem(item.id).thenAnswer((_) async => item);
     when(() => buyShopItem(item.id)).thenAnswer((_) => Future<void>.value());
+    final adaAudio = MockAdaAudioBloc();
     final coupons = HydratedIntCubit(
       initialState: 10,
       storageKey: 'coupon_amount',
@@ -165,9 +171,7 @@ void main() {
                     path: ':id',
                     builder: (_, state) => MultiBlocProvider(
                       providers: [
-                        BlocProvider<AdaAudioBloc>(
-                          create: (_) => MockAdaAudioBloc(),
-                        ),
+                        BlocProvider<AdaAudioBloc>.value(value: adaAudio),
                         BlocProvider<HydratedIntCubit>.value(value: coupons),
                       ],
                       child: ShopDetailPage(id: state.pathParameters['id']!),
@@ -188,5 +192,16 @@ void main() {
 
     expect(coupons.state, 5);
     expect(find.byType(ShopDetailPage), findsNothing);
+    verify(
+      () => adaAudio.add(
+        any(
+          that: isA<AdaAudioPlayUnlockEvent>().having(
+            (event) => event.id,
+            'id',
+            item.id,
+          ),
+        ),
+      ),
+    ).called(1);
   });
 }

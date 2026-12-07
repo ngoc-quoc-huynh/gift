@@ -10,6 +10,8 @@ import '../../../mocks.dart';
 void main() {
   final loadCarouselImages = MockLoadCarouselImagesUseCase();
 
+  tearDown(() => reset(loadCarouselImages));
+
   blocTest<ImagesCubit, ImagesState>(
     'load emits the image paths.',
     setUp: () =>

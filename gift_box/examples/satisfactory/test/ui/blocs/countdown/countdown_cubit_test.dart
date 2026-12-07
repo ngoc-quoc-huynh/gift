@@ -13,6 +13,8 @@ void main() {
 
   setUpAll(() => registerFallbackValue(DateTime(0)));
 
+  tearDown(() => reset(watchRemainingTime));
+
   test(
     'initial state is CountdownLoadInProgress.',
     () => expect(

@@ -12,6 +12,8 @@ import '../../../mocks.dart';
 void main() {
   final watchPurchasedItemIds = MockWatchPurchasedItemIdsUseCase();
 
+  tearDown(() => reset(watchPurchasedItemIds));
+
   blocTest<PurchasedItemsCubit, PurchasedItemsState>(
     'watch emits every purchase change.',
     setUp: () => when(watchPurchasedItemIds.call).thenAnswer(

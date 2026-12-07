@@ -20,6 +20,9 @@ void main() {
   AdaAudioBloc build() =>
       AdaAudioBloc(loadAdaAudio, loadPurchasedItemIds, createAudioPlayback);
 
+  When<Future<Set<ShopItemId>>> whenLoadPurchasedItemIds() =>
+      when(loadPurchasedItemIds.call);
+
   setUp(() {
     when(() => loadAdaAudio('ada')).thenAnswer((_) async => audio);
     when(createAudioPlayback.call).thenReturn(playback);
@@ -42,8 +45,7 @@ void main() {
 
   blocTest<AdaAudioBloc, AdaAudioState>(
     'PlayUnlock stays idle while Ada is locked.',
-    setUp: () =>
-        when(loadPurchasedItemIds.call).thenAnswer((_) async => const {}),
+    setUp: () => whenLoadPurchasedItemIds().thenAnswer((_) async => const {}),
     build: build,
     act: (bloc) => bloc.add(const AdaAudioPlayUnlockEvent('ada')),
     expect: () => const [AdaAudioIdle()],
@@ -52,9 +54,8 @@ void main() {
 
   blocTest<AdaAudioBloc, AdaAudioState>(
     'PlayUnlock plays the unlock sound once Ada is bought.',
-    setUp: () => when(
-      loadPurchasedItemIds.call,
-    ).thenAnswer((_) async => {ShopItemId.ada}),
+    setUp: () =>
+        whenLoadPurchasedItemIds().thenAnswer((_) async => {ShopItemId.ada}),
     build: build,
     act: (bloc) => bloc.add(const AdaAudioPlayUnlockEvent('ada')),
     expect: () => const [AdaAudioIdle(), AdaAudioPlaying(.ada, 0)],
@@ -64,9 +65,8 @@ void main() {
 
   blocTest<AdaAudioBloc, AdaAudioState>(
     'PlayMain plays the comment and returns to idle.',
-    setUp: () => when(
-      loadPurchasedItemIds.call,
-    ).thenAnswer((_) async => {ShopItemId.ada}),
+    setUp: () =>
+        whenLoadPurchasedItemIds().thenAnswer((_) async => {ShopItemId.ada}),
     build: build,
     act: (bloc) async {
       bloc.add(const AdaAudioPlayUnlockEvent('ada'));
@@ -86,9 +86,7 @@ void main() {
     final secondPlayback = MockAudioPlayback();
     final mainAudio = Completer<void>();
     var created = 0;
-    when(
-      loadPurchasedItemIds.call,
-    ).thenAnswer((_) async => {ShopItemId.ada});
+    whenLoadPurchasedItemIds().thenAnswer((_) async => {ShopItemId.ada});
     when(() => loadAdaAudio('dark-mode')).thenAnswer((_) async => audio);
     when(createAudioPlayback.call).thenAnswer(
       (_) => created++ == 0 ? firstPlayback : secondPlayback,
@@ -119,9 +117,7 @@ void main() {
   blocTest<AdaAudioBloc, AdaAudioState>(
     'returns to idle when the comment cannot be played.',
     setUp: () {
-      when(
-        loadPurchasedItemIds.call,
-      ).thenAnswer((_) async => {ShopItemId.ada});
+      whenLoadPurchasedItemIds().thenAnswer((_) async => {ShopItemId.ada});
       when(
         () => playback.play('ada.mp3'),
       ).thenThrow(const AudioPlaybackException());

@@ -11,38 +11,20 @@ void main() {
     ),
   );
 
-  test('cubit creation throws AssertionError if count is less than 1.', () {
-    expect(
-      () => ImageCarouselCubit(count: 1, imageDuration: .zero),
-      throwsA(
-        isA<AssertionError>().having(
-          (e) => e.message,
-          'message',
-          'count must be at least two.',
+  for (final count in [1, 0, -1]) {
+    test('cubit creation throws AssertionError if count is $count.', () {
+      expect(
+        () => ImageCarouselCubit(count: count, imageDuration: .zero),
+        throwsA(
+          isA<AssertionError>().having(
+            (e) => e.message,
+            'message',
+            'count must be at least two.',
+          ),
         ),
-      ),
-    );
-    expect(
-      () => ImageCarouselCubit(count: 0, imageDuration: .zero),
-      throwsA(
-        isA<AssertionError>().having(
-          (e) => e.message,
-          'message',
-          'count must be at least two.',
-        ),
-      ),
-    );
-    expect(
-      () => ImageCarouselCubit(count: -1, imageDuration: .zero),
-      throwsA(
-        isA<AssertionError>().having(
-          (e) => e.message,
-          'message',
-          'count must be at least two.',
-        ),
-      ),
-    );
-  });
+      );
+    });
+  }
 
   group('init', () {
     blocTest<ImageCarouselCubit, ImageCarouselState>(
