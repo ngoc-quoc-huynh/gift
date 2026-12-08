@@ -9,18 +9,17 @@ final class const UrlLauncherRepository(
 ) implements LauncherRepository {
   @override
   Future<void> openUri(Uri uri) async {
+    // Path and query may hold user data, so only scheme and host are logged.
+    final target = '${uri.scheme}://${uri.host}';
     try {
-      final hasOpened = await launchUrl(
-        uri,
-        mode: .externalApplication,
-      );
-      if (!hasOpened) {
-        throw PlatformException(code: 'NOT_OPENED', message: 'No app found.');
+      if (!await launchUrl(uri, mode: .externalApplication)) {
+        _loggerRepository.logWarning('No app could open $target');
+        throw const LauncherException();
       }
-      _loggerRepository.logInfo('Opened URL: $uri');
+      _loggerRepository.logInfo('Opened $target');
     } on PlatformException catch (e, stackTrace) {
       _loggerRepository.logError(
-        'Failed to open URL: $uri',
+        'Could not open $target',
         error: e,
         stackTrace: stackTrace,
       );

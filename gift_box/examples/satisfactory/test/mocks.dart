@@ -31,6 +31,8 @@ import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:plugin_platform_interface/plugin_platform_interface.dart';
+import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 final class MockAudioPlayer() extends Mock implements AudioPlayer;
 
@@ -45,6 +47,11 @@ final class MockAudioPlayback() extends Mock implements AudioPlayback;
 final class MockHapticsRepository() extends Mock implements HapticsRepository;
 
 final class MockLauncherRepository() extends Mock implements LauncherRepository;
+
+final class MockUrlLauncherPlatform()
+    extends Mock
+    with MockPlatformInterfaceMixin
+    implements UrlLauncherPlatform;
 
 final class MockNfcRepository() extends Mock implements NfcRepository;
 
