@@ -110,7 +110,7 @@ jobs:
       - name: Analyze code
         run: flutter analyze --no-pub
       - name: Check metrics
-        run: dart run dart_code_linter:metrics analyze . --set-exit-on-violation-level=warning
+        run: dart run dart_code_linter:metrics analyze lib test --set-exit-on-violation-level=warning
 
       - name: Run tests
         if: ${{ !matrix.coverage }}

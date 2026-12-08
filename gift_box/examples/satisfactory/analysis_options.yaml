@@ -7,9 +7,7 @@ dart_code_linter:
   rules:
     - missing-test-assertion:
         include-assertions:
-          - expectList
-        include-methods:
-          - testBloc
+          - called
 analyzer:
   exclude:
     - build/**

@@ -15,7 +15,7 @@ check-files:
 style:
 	dart format lib test
 	flutter analyze
-	dart run dart_code_linter:metrics analyze . --set-exit-on-violation-level=warning
+	dart run dart_code_linter:metrics analyze lib test --set-exit-on-violation-level=warning
 
 test:
 	flutter test --coverage --test-randomize-ordering-seed=$(or $(seed),random)

@@ -131,7 +131,7 @@ void main() {
     final cubit = build();
     await cubit.close();
 
-    await cubit.start(aid: aid, pin: pin);
+    await expectLater(cubit.start(aid: aid, pin: pin), completes);
 
     verifyNever(() => startEmulation(aid: aid, pin: pin));
   });
