@@ -8,5 +8,5 @@ class const LoadCarouselImagesUseCase(
   final Random _random,
 ) {
   Future<List<String>> call() async =>
-      (await _assetRepository.loadImagePaths())..shuffle(_random);
+      (await _assetRepository.loadCarouselImagePaths())..shuffle(_random);
 }

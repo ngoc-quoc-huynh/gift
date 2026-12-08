@@ -10,7 +10,8 @@ void main() {
   test('returns the paths shuffled with the given random.', () async {
     final assetRepository = MockAssetRepository();
     const paths = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
-    when(assetRepository.loadImagePaths).thenAnswer((_) async => [...paths]);
+    when(assetRepository.loadCarouselImagePaths)
+        .thenAnswer((_) async => [...paths]);
 
     final result = await LoadCarouselImagesUseCase(
       assetRepository,

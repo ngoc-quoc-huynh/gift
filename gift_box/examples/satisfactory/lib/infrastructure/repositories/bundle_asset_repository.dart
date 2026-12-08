@@ -3,18 +3,22 @@ import 'package:gift_box_satisfactory/domain/repositories/asset_repository.dart'
 
 final class const BundleAssetRepository(final AssetBundle _assetBundle)
     implements AssetRepository {
-  static const _imagePath = 'assets/images/carousel';
-  static const _imageType = '.webp';
-  static const _musicTapePath = 'assets/audios/music_tape';
+  static const _carouselImagePath = 'assets/images/carousel/';
+  static const _carouselImageType = '.webp';
+  static const _musicTapePath = 'assets/audios/music_tape/';
   static const _musicType = '.mp3';
 
   @override
-  Future<List<String>> loadImagePaths() =>
-      _loadAssetPaths(prefix: _imagePath, suffix: _imageType);
+  Future<List<String>> loadCarouselImagePaths() => _loadAssetPaths(
+    prefix: _carouselImagePath,
+    suffix: _carouselImageType,
+  );
 
   @override
-  Future<List<String>> loadMusicTapePaths() =>
-      _loadAssetPaths(prefix: _musicTapePath, suffix: _musicType);
+  Future<List<String>> loadMusicTapePaths() => _loadAssetPaths(
+    prefix: _musicTapePath,
+    suffix: _musicType,
+  );
 
   Future<List<String>> _loadAssetPaths({
     required String prefix,
