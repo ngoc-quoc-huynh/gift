@@ -7,5 +7,5 @@ lockfile_platforms = ["macos-arm64", "linux-x64"]
 locked = true
 
 [tools]
-flutter = "3.50.1"
+flutter = "3.50.3"
 java = "temurin-21"
