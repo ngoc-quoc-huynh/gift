@@ -3,7 +3,6 @@ import 'package:rive/rive.dart';
 
 class const RivePlayer({
   required final String asset,
-  final String? stateMachineName,
   final String? artboardName,
   final void Function(StateMachine stateMachine)? onLoaded,
   super.key,
@@ -12,7 +11,6 @@ class const RivePlayer({
   Widget build(BuildContext context) {
     return RiveWidgetBuilder(
       artboardSelector: _artboardSelector,
-      stateMachineSelector: _stateMachineSelector,
       fileLoader: .fromAsset(
         asset,
         riveFactory: .rive,
@@ -30,10 +28,5 @@ class const RivePlayer({
   ArtboardSelector get _artboardSelector => switch (artboardName) {
     null => const ArtboardDefault(),
     final artboardName => ArtboardSelector.byName(artboardName),
-  };
-
-  StateMachineSelector get _stateMachineSelector => switch (stateMachineName) {
-    null => const StateMachineDefault(),
-    final stateMachineName => StateMachineSelector.byName(stateMachineName),
   };
 }

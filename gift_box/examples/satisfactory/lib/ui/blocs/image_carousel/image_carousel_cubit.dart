@@ -28,7 +28,7 @@ class ImageCarouselCubit({
 
   ImageCarouselState _computeState() => switch (state) {
     ImageCarouselState(:final index, :final isReverse)
-        when index == 0 || (index < count + -1 && !isReverse) =>
+        when index == 0 || (index < count - 1 && !isReverse) =>
       ImageCarouselState(index: index + 1, isReverse: false),
     ImageCarouselState(:final index) => ImageCarouselState(
       index: index - 1,

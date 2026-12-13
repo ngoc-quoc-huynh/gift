@@ -43,7 +43,6 @@ splash-screen:
 
 skin:
 	@$(MAKE) check-color
-	cp assets/skins/launcher_icon/app/$(color).webp assets/launcher_icon.webp
 	@$(MAKE) launcher-icon
 	@$(MAKE) splash-screen
 

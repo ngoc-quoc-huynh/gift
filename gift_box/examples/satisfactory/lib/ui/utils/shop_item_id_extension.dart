@@ -15,16 +15,13 @@ extension ShopItemIdExtension on ShopItemId {
   double get catalogHeight => switch (this) {
     .ada => 50,
     .musicTape => 85,
-    ShopItemId.coffeeCup ||
-    ShopItemId.darkMode ||
-    ShopItemId.germanDrive ||
-    ShopItemId.reset => 100,
+    .coffeeCup || .darkMode || .germanDrive || .reset => 100,
   };
 
   double get detailHeight => switch (this) {
     .ada => 100,
-    ShopItemId.coffeeCup || ShopItemId.germanDrive => 175,
-    ShopItemId.darkMode || ShopItemId.reset || ShopItemId.musicTape => 150,
+    .coffeeCup || .germanDrive => 175,
+    .darkMode || .reset || .musicTape => 150,
   };
 
   String name(Translations t) => _texts(t).name;

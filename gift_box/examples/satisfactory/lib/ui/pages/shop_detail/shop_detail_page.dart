@@ -7,7 +7,6 @@ import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/ui/blocs/ada_audio/ada_audio_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/coupon_balance/coupon_balance_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/hydrated_value/hydrated_value_cubit.dart';
-import 'package:gift_box_satisfactory/ui/blocs/language_option.dart';
 import 'package:gift_box_satisfactory/ui/blocs/music_tape/music_tape_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item/shop_item_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_purchase/shop_item_purchase_cubit.dart';
@@ -175,18 +174,18 @@ class const _Body(final ShopItem item) extends StatelessWidget {
   void _applyShopItemEffect(BuildContext context, ShopItemId id) {
     switch (id) {
       case .darkMode:
-        context.read<HydratedThemeModeCubit>().update(ThemeMode.dark);
+        context.read<HydratedThemeModeCubit>().update(.dark);
       case .germanDrive:
         context.read<HydratedLanguageOptionCubit>().update(
-          LanguageOption.german,
+          .german,
         );
       case .musicTape:
         context.read<MusicTapeBloc>().add(const MusicTapePlayEvent());
       case .reset:
         context
-          ..read<HydratedThemeModeCubit>().update(ThemeMode.light)
+          ..read<HydratedThemeModeCubit>().update(.light)
           ..read<HydratedLanguageOptionCubit>().update(
-            LanguageOption.english,
+            .english,
           )
           ..read<MusicTapeBloc>().add(const MusicTapeStopEvent());
       default:
