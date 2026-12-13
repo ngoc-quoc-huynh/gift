@@ -27,6 +27,7 @@ import 'package:gift_box_satisfactory/domain/use_cases/watch_shop_item_metas_use
 import 'package:gift_box_satisfactory/ui/blocs/ada_audio/ada_audio_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/app_version/app_version_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/coupon_balance/coupon_balance_cubit.dart';
+import 'package:gift_box_satisfactory/ui/blocs/music_tape/music_tape_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/purchased_items/purchased_items_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/settings/settings_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_metas/shop_item_metas_cubit.dart';
@@ -151,6 +152,10 @@ final class MockAppVersionCubit()
 final class MockCouponBalanceCubit()
     extends MockCubit<CouponBalanceState>
     implements CouponBalanceCubit;
+
+final class MockMusicTapeBloc()
+    extends MockBloc<MusicTapeEvent, bool>
+    implements MusicTapeBloc;
 
 final class MockPurchasedItemsCubit()
     extends MockCubit<PurchasedItemsState>
