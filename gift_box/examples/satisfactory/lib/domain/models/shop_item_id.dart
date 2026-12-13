@@ -7,6 +7,12 @@ enum ShopItemId(final String id) {
   reset('reset'),
   musicTape('music-tape');
 
+  /// Whether buying the reset item removes this purchase.
+  bool get isResettable => switch (this) {
+    .ada || .coffeeCup => false,
+    .darkMode || .germanDrive || .reset || .musicTape => true,
+  };
+
   static ShopItemId? tryById(String id) =>
       values.where((item) => item.id == id).firstOrNull;
 }

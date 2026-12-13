@@ -38,7 +38,7 @@ void main() {
       () => shopRepository.buyItem(any()),
     ).thenAnswer((_) => Future<void>.value());
     when(
-      shopRepository.resetPurchasedItems,
+      () => shopRepository.removePurchases(any()),
     ).thenAnswer((_) => Future<void>.value());
   });
 
@@ -51,7 +51,7 @@ void main() {
     await buyShopItem(ShopItemId.ada);
 
     verify(() => shopRepository.buyItem(ShopItemId.ada)).called(1);
-    verifyNever(shopRepository.resetPurchasedItems);
+    verifyNever(() => shopRepository.removePurchases(any()));
   });
 
   test(
@@ -76,7 +76,14 @@ void main() {
 
     await buyShopItem(ShopItemId.reset);
 
-    verify(shopRepository.resetPurchasedItems).called(1);
+    verify(
+      () => shopRepository.removePurchases([
+        ShopItemId.darkMode,
+        ShopItemId.germanDrive,
+        ShopItemId.reset,
+        ShopItemId.musicTape,
+      ]),
+    ).called(1);
     verifyNever(() => shopRepository.buyItem(any()));
   });
 
@@ -84,7 +91,7 @@ void main() {
     stubItem(ShopItemId.reset, 3);
     stubSpentCoupons(6);
     when(
-      shopRepository.resetPurchasedItems,
+      () => shopRepository.removePurchases(any()),
     ).thenThrow(const ShopStorageException());
 
     await expectLater(

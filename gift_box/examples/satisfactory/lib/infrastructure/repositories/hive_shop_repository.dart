@@ -42,17 +42,12 @@ final class const HiveShopRepository(
       _loadPurchasedItemIds();
 
   @override
-  Future<void> resetPurchasedItems() async {
+  Future<void> removePurchases(Iterable<ShopItemId> ids) async {
     try {
-      await _box.deleteAll([
-        ShopItemId.darkMode.id,
-        ShopItemId.germanDrive.id,
-        ShopItemId.reset.id,
-        ShopItemId.musicTape.id,
-      ]);
-      _loggerRepository.logInfo('Reset purchased shop items.');
+      await _box.deleteAll(ids.map((id) => id.id));
+      _loggerRepository.logInfo('Removed purchased shop items.');
     } on FileSystemException catch (e, stackTrace) {
-      _fail('Failed to reset purchased shop items.', e, stackTrace);
+      _fail('Failed to remove purchased shop items.', e, stackTrace);
     }
   }
 

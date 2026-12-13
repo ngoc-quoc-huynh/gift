@@ -61,25 +61,25 @@ void main() {
     ).called(1);
   });
 
-  test('resetPurchasedItems deletes only the resettable purchases.', () async {
+  test('removePurchases deletes the given purchases.', () async {
     when(
       () => box.deleteAll(any()),
     ).thenAnswer((_) => Future<void>.value());
 
-    await repository.resetPurchasedItems();
+    await repository.removePurchases([ShopItemId.darkMode, ShopItemId.reset]);
 
     verify(
-      () => box.deleteAll(['dark-mode', 'german-drive', 'reset', 'music-tape']),
+      () => box.deleteAll(['dark-mode', 'reset']),
     ).called(1);
   });
 
-  test('resetPurchasedItems throws ShopStorageException and logs.', () async {
+  test('removePurchases throws ShopStorageException and logs.', () async {
     when(
       () => box.deleteAll(any()),
     ).thenThrow(const FileSystemException('disk full'));
 
     await expectLater(
-      repository.resetPurchasedItems(),
+      repository.removePurchases([ShopItemId.darkMode, ShopItemId.reset]),
       throwsA(isA<ShopStorageException>()),
     );
     verify(

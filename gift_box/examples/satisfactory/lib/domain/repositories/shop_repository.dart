@@ -18,5 +18,5 @@ abstract interface class ShopRepository {
   /// Emits the purchased ids now and after every purchase or reset.
   Stream<Set<ShopItemId>> watchPurchasedItemIds();
 
-  Future<void> resetPurchasedItems();
+  Future<void> removePurchases(Iterable<ShopItemId> ids);
 }
