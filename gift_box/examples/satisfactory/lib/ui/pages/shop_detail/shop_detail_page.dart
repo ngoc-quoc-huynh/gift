@@ -23,14 +23,10 @@ import 'package:gift_box_satisfactory/ui/widgets/snack_bar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-// ignore_for_file: prefer-single-widget-per-file
-
 class const ShopDetailPage({required final ShopItemId id, super.key})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final textTheme = context.textTheme;
-
     return MultiBlocProvider(
       providers: [
         BlocProvider<ShopItemCubit>(
@@ -50,89 +46,91 @@ class const ShopDetailPage({required final ShopItemId id, super.key})
           ShopItemLoadInProgress() => Scaffold(
             appBar: AppBar(),
           ),
-          ShopItemLoadOnSuccess(
-            item: ShopItem(
-              :final id,
-              :final price,
+          ShopItemLoadOnSuccess(:final item) => _Body(item),
+        },
+      ),
+    );
+  }
+}
+
+class const _Body(final ShopItem item) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = context.textTheme;
+    final ShopItem(:id, :price) = item;
+
+    return BlocListener<ShopItemPurchaseCubit, ShopItemPurchaseState>(
+      listener: (context, state) => _onPurchaseStateChanged(
+        context: context,
+        state: state,
+        id: id,
+      ),
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(id.name(context.t)),
+        ),
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: Sizes.horizontalPadding,
+              vertical: Sizes.verticalPadding,
             ),
-          ) =>
-            BlocListener<ShopItemPurchaseCubit, ShopItemPurchaseState>(
-              listener: (context, state) => _onPurchaseStateChanged(
-                context: context,
-                state: state,
-                id: id,
-              ),
-              child: Scaffold(
-                appBar: AppBar(
-                  title: Text(id.name(context.t)),
-                ),
-                body: SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: Sizes.horizontalPadding,
-                      vertical: Sizes.verticalPadding,
+            child: MaxWidthBox(
+              child: Column(
+                spacing: 20,
+                children: [
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: id.detailHeight,
                     ),
-                    child: MaxWidthBox(
-                      child: Column(
-                        spacing: 20,
-                        children: [
-                          ConstrainedBox(
-                            constraints: BoxConstraints(
-                              maxHeight: id.detailHeight,
-                            ),
-                            child: CustomAssetImage(
-                              asset: id.image,
-                              height: id.detailHeight,
-                            ),
-                          ),
-                          Text(
-                            id.description(context.t),
-                            style: textTheme.bodyLarge,
-                          ),
-                          const Spacer(),
-                          Row(
-                            mainAxisAlignment: .spaceBetween,
-                            children: [
-                              Text(
-                                context.t.pages.shopItem.price,
-                                style: textTheme.headlineMedium,
-                              ),
-                              CouponDisplay.large(amount: price),
-                            ],
-                          ),
-                          SizedBox(
-                            width: .infinity,
-                            child: FilledButton(
-                              onPressed:
-                                  context.select(
-                                    (CouponBalanceCubit cubit) =>
-                                        switch (cubit.state) {
-                                          CouponBalanceLoadOnSuccess(
-                                            :final balance,
-                                          ) =>
-                                            balance.canAfford(price),
-                                          CouponBalanceLoadInProgress() =>
-                                            false,
-                                        },
-                                  )
-                                  ? () => _onPressed(
-                                      context: context,
-                                      id: id,
-                                      name: id.name(context.t),
-                                      price: price,
-                                    )
-                                  : null,
-                              child: Text(context.t.pages.shopItem.checkOut),
-                            ),
-                          ),
-                        ],
-                      ),
+                    child: CustomAssetImage(
+                      asset: id.image,
+                      height: id.detailHeight,
                     ),
                   ),
-                ),
+                  Text(
+                    id.description(context.t),
+                    style: textTheme.bodyLarge,
+                  ),
+                  const Spacer(),
+                  Row(
+                    mainAxisAlignment: .spaceBetween,
+                    children: [
+                      Text(
+                        context.t.pages.shopItem.price,
+                        style: textTheme.headlineMedium,
+                      ),
+                      CouponDisplay.large(amount: price),
+                    ],
+                  ),
+                  SizedBox(
+                    width: .infinity,
+                    child: FilledButton(
+                      onPressed:
+                          context.select(
+                            (CouponBalanceCubit cubit) => switch (cubit.state) {
+                              CouponBalanceLoadOnSuccess(
+                                :final balance,
+                              ) =>
+                                balance.canAfford(price),
+                              CouponBalanceLoadInProgress() => false,
+                            },
+                          )
+                          ? () => _onPressed(
+                              context: context,
+                              id: id,
+                              name: id.name(context.t),
+                              price: price,
+                            )
+                          : null,
+                      child: Text(context.t.pages.shopItem.checkOut),
+                    ),
+                  ),
+                ],
               ),
             ),
-        },
+          ),
+        ),
       ),
     );
   }
