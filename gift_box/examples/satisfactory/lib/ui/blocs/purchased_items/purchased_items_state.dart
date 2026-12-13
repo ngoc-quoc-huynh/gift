@@ -12,5 +12,3 @@ final class const PurchasedItemsLoadOnSuccess(final Set<ShopItemId> ids)
   @override
   List<Object?> get props => [ids];
 }
-
-final class const PurchasedItemsLoadOnFailure() extends PurchasedItemsState;

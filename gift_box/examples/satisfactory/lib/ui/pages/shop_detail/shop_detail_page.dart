@@ -12,7 +12,6 @@ import 'package:gift_box_satisfactory/ui/blocs/music_tape/music_tape_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item/shop_item_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_purchase/shop_item_purchase_cubit.dart';
 import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
-import 'package:gift_box_satisfactory/ui/pages/error/error_page.dart';
 import 'package:gift_box_satisfactory/ui/pages/shop_detail/shop_item_confirmation_dialog.dart';
 import 'package:gift_box_satisfactory/ui/resources/sizes.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
@@ -50,9 +49,6 @@ class const ShopDetailPage({required final ShopItemId id, super.key})
         builder: (context, state) => switch (state) {
           ShopItemLoadInProgress() => Scaffold(
             appBar: AppBar(),
-          ),
-          ShopItemLoadOnFailure() => ErrorPage(
-            url: GoRouterState.of(context).matchedLocation,
           ),
           ShopItemLoadOnSuccess(
             item: ShopItem(

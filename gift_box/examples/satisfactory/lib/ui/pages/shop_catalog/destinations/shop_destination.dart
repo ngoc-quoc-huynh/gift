@@ -1,11 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_metas/shop_item_metas_cubit.dart';
-import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/pages/shop_catalog/shop_catalog_item.dart';
 import 'package:gift_box_satisfactory/ui/resources/sizes.dart';
 import 'package:gift_box_satisfactory/ui/router/app_route.dart';
-import 'package:gift_box_satisfactory/ui/widgets/error_text.dart';
 import 'package:material_ui/material_ui.dart';
 
 abstract class const ShopDestination({
@@ -28,9 +26,6 @@ abstract class const ShopDestination({
       },
       builder: (context, state) => switch (state) {
         ShopItemMetasLoadInProgress() => const SizedBox.shrink(),
-        ShopItemMetasLoadOnFailure() => ErrorText(
-          text: context.t.general.error,
-        ),
         ShopItemMetasLoadOnSuccess(:final metas) => ListView.builder(
           padding: const EdgeInsets.only(
             left: Sizes.horizontalPadding,

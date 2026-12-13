@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_box/domain.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item_meta.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/watch_shop_item_metas_use_case.dart';
 
@@ -18,12 +17,6 @@ class ShopItemMetasCubit(final WatchShopItemMetasUseCase _watchShopItemMetas)
     await _subscription?.cancel();
     _subscription = _watchShopItemMetas().listen(
       (metas) => emit(ShopItemMetasLoadOnSuccess(metas)),
-      onError: (Object error, StackTrace stackTrace) {
-        emit(const ShopItemMetasLoadOnFailure());
-        if (error is! AppException) {
-          Error.throwWithStackTrace(error, stackTrace);
-        }
-      },
     );
   }
 

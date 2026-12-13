@@ -16,7 +16,6 @@ import 'package:gift_box_satisfactory/ui/pages/settings/settings_item.dart';
 import 'package:gift_box_satisfactory/ui/pages/settings/settings_section.dart';
 import 'package:gift_box_satisfactory/ui/resources/sizes.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
-import 'package:gift_box_satisfactory/ui/widgets/error_text.dart';
 import 'package:gift_box_satisfactory/ui/widgets/loading_indicator.dart';
 import 'package:gift_box_satisfactory/ui/widgets/max_width_box.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,9 +40,6 @@ class const SettingsPage({super.key}) extends StatelessWidget {
             builder: (context, state) => switch (state) {
               PurchasedItemsLoadInProgress() => const LoadingIndicator(),
               PurchasedItemsLoadOnSuccess(:final ids) => _Body(ids),
-              PurchasedItemsLoadOnFailure() => ErrorText(
-                text: context.t.general.error,
-              ),
             },
           ),
         ),

@@ -14,7 +14,6 @@ import 'package:gift_box_satisfactory/ui/blocs/music_tape/music_tape_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item/shop_item_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_purchase/shop_item_purchase_cubit.dart';
 import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
-import 'package:gift_box_satisfactory/ui/pages/error/error_page.dart';
 import 'package:gift_box_satisfactory/ui/pages/shop_detail/shop_detail_page.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
@@ -191,17 +190,6 @@ void main() {
     await pumpPage(tester);
 
     expect(findCheckOut(tester).onPressed, isNull);
-  });
-
-  testWidgets('shows the error page when the item fails to load.', (
-    tester,
-  ) async {
-    stubBalance(10);
-    whenLoadShopItem(item.id).thenThrow(const ShopStorageException());
-
-    await pumpPage(tester);
-
-    expect(find.byType(ErrorPage), findsOneWidget);
   });
 
   testWidgets('shows a snack bar when the purchase fails.', (tester) async {
