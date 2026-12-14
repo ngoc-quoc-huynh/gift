@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box_satisfactory/domain/exceptions/shop_exception.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
-import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
 import 'package:gift_box_satisfactory/infrastructure/repositories/hive_shop_repository.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:mocktail/mocktail.dart';
@@ -28,16 +27,10 @@ void main() {
     reset(logger);
   });
 
-  test('loadItem returns the item.', () async {
-    final item = await repository.loadItem(ShopItemId.ada);
-
-    expect(item, const ShopItem(id: ShopItemId.ada, price: 2));
-  });
-
   test('buyItem stores the purchase.', () async {
     when(() => box.put('ada', true)).thenAnswer((_) => Future<void>.value());
 
-    await repository.buyItem(ShopItemId.ada);
+    await repository.buyItem(ShopItem.ada);
 
     verify(() => box.put('ada', true)).called(1);
     verify(() => logger.logInfo('Bought shop item: ada')).called(1);
@@ -49,7 +42,7 @@ void main() {
     ).thenThrow(const FileSystemException('disk full'));
 
     await expectLater(
-      repository.buyItem(ShopItemId.ada),
+      repository.buyItem(ShopItem.ada),
       throwsA(isA<ShopStorageException>()),
     );
     verify(
@@ -66,7 +59,7 @@ void main() {
       () => box.deleteAll(any()),
     ).thenAnswer((_) => Future<void>.value());
 
-    await repository.removePurchases([ShopItemId.darkMode, ShopItemId.reset]);
+    await repository.removePurchases([ShopItem.darkMode, ShopItem.reset]);
 
     verify(
       () => box.deleteAll(['dark-mode', 'reset']),
@@ -79,7 +72,7 @@ void main() {
     ).thenThrow(const FileSystemException('disk full'));
 
     await expectLater(
-      repository.removePurchases([ShopItemId.darkMode, ShopItemId.reset]),
+      repository.removePurchases([ShopItem.darkMode, ShopItem.reset]),
       throwsA(isA<ShopStorageException>()),
     );
     verify(
@@ -91,7 +84,7 @@ void main() {
     ).called(1);
   });
 
-  test('watchPurchasedItemIds emits now and after every change.', () async {
+  test('watchPurchasedItems emits now and after every change.', () async {
     final changes = StreamController<BoxEvent>();
     addTearDown(changes.close);
     var purchased = false;
@@ -101,12 +94,12 @@ void main() {
           purchased && invocation.positionalArguments.first == 'ada',
     );
 
-    final ids = repository.watchPurchasedItemIds();
+    final items = repository.watchPurchasedItems();
     final expectation = expectLater(
-      ids,
+      items,
       emitsInOrder([
-        <ShopItemId>{},
-        {ShopItemId.ada},
+        <ShopItem>{},
+        {ShopItem.ada},
       ]),
     );
     await Future<void>.delayed(.zero);
@@ -116,29 +109,14 @@ void main() {
     await expectation;
   });
 
-  test('watchMetas marks bought items as purchased.', () async {
-    when(box.watch).thenAnswer((_) => const Stream.empty());
-    when(() => box.get(any<Object?>())).thenReturn(null);
-    when(() => box.get('ada')).thenReturn(true);
-
-    final metas = await repository.watchMetas().first;
-
-    expect(
-      {for (final meta in metas) meta.id: meta.isPurchased},
-      {
-        for (final id in ShopItemId.values) id: id == ShopItemId.ada,
-      },
-    );
-  });
-
   test('every Ada audio is a bundled asset.', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
     final assets = (await AssetManifest.loadFromAssetBundle(
       rootBundle,
     )).listAssets();
 
-    for (final id in ShopItemId.values) {
-      final audio = await repository.loadAdaAudio(id);
+    for (final item in ShopItem.values) {
+      final audio = await repository.loadAdaAudio(item);
       expect(assets, contains(audio.path));
     }
   });

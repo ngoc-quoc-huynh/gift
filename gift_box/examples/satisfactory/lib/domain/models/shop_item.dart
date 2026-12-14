@@ -1,13 +1,18 @@
-import 'package:equatable/equatable.dart';
-import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
+/// The [id] is also the key of saved purchases, so it must not change.
+enum ShopItem(final String id, {required final int price}) {
+  ada('ada', price: 2),
+  darkMode('dark-mode', price: 1),
+  germanDrive('german-drive', price: 1),
+  coffeeCup('coffee-cup', price: 1),
+  reset('reset', price: 3),
+  musicTape('music-tape', price: 2);
 
-final class const ShopItem({
-  required final ShopItemId id,
-  required final int price,
-}) extends Equatable {
-  @override
-  List<Object?> get props => [
-    id,
-    price,
-  ];
+  /// Whether buying the reset item removes this purchase.
+  bool get isResettable => switch (this) {
+    .ada || .coffeeCup => false,
+    .darkMode || .germanDrive || .reset || .musicTape => true,
+  };
+
+  static ShopItem? tryById(String id) =>
+      values.where((item) => item.id == id).firstOrNull;
 }

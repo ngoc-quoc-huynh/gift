@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
+import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/ui/blocs/ada_audio/ada_audio_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/coupon_balance/coupon_balance_cubit.dart';
-import 'package:gift_box_satisfactory/ui/blocs/shop_item_metas/shop_item_metas_cubit.dart';
+import 'package:gift_box_satisfactory/ui/blocs/purchased_items/purchased_items_cubit.dart';
 import 'package:gift_box_satisfactory/ui/pages/error/error_page.dart';
 import 'package:gift_box_satisfactory/ui/pages/gift/gift_page.dart';
 import 'package:gift_box_satisfactory/ui/pages/license/license_page.dart';
@@ -87,9 +87,9 @@ final class const GoRouterConfig._() {
                     return cubit;
                   },
                 ),
-                BlocProvider<ShopItemMetasCubit>(
+                BlocProvider<PurchasedItemsCubit>(
                   create: (_) {
-                    final cubit = Injector.instance<ShopItemMetasCubit>();
+                    final cubit = Injector.instance<PurchasedItemsCubit>();
                     unawaited(cubit.watch());
 
                     return cubit;
@@ -181,8 +181,8 @@ final class const GoRouterConfig._() {
   );
 
   static Widget _buildShopDetailPage(BuildContext _, GoRouterState state) =>
-      switch (ShopItemId.tryById(state.pathParameters['id']!)) {
-        final ShopItemId id => ShopDetailPage(id: id),
+      switch (ShopItem.tryById(state.pathParameters['id']!)) {
+        final ShopItem item => ShopDetailPage(item: item),
         null => ErrorPage(url: state.matchedLocation),
       };
 }

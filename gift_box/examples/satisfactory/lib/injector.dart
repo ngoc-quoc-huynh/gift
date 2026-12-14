@@ -19,16 +19,14 @@ import 'package:gift_box_satisfactory/domain/use_cases/load_ada_audio_use_case.d
 import 'package:gift_box_satisfactory/domain/use_cases/load_app_version_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_carousel_images_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_music_tape_use_case.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/load_purchased_item_ids_use_case.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/load_shop_item_use_case.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/load_purchased_items_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/mark_gift_opened_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/open_uri_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/start_emulation_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/vibrate_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/watch_coupon_balance_use_case.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/watch_purchased_item_ids_use_case.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/watch_purchased_items_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/watch_remaining_time_use_case.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/watch_shop_item_metas_use_case.dart';
 import 'package:gift_box_satisfactory/infrastructure/repositories/bundle_asset_repository.dart';
 import 'package:gift_box_satisfactory/infrastructure/repositories/hive_shop_repository.dart';
 import 'package:gift_box_satisfactory/infrastructure/repositories/hydrated_storage_gift_repository.dart';
@@ -46,8 +44,6 @@ import 'package:gift_box_satisfactory/ui/blocs/music_tape/music_tape_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/nfc_status/nfc_status_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/purchased_items/purchased_items_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/settings/settings_cubit.dart';
-import 'package:gift_box_satisfactory/ui/blocs/shop_item/shop_item_cubit.dart';
-import 'package:gift_box_satisfactory/ui/blocs/shop_item_metas/shop_item_metas_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_purchase/shop_item_purchase_cubit.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
@@ -147,20 +143,14 @@ final class const Injector._() {
       () =>
           LoadMusicTapeUseCase(instance<AssetRepository>(), instance<Random>()),
     )
-    ..registerFactory<LoadPurchasedItemIdsUseCase>(
-      () => LoadPurchasedItemIdsUseCase(instance<ShopRepository>()),
+    ..registerFactory<LoadPurchasedItemsUseCase>(
+      () => LoadPurchasedItemsUseCase(instance<ShopRepository>()),
     )
     ..registerFactory<WatchCouponBalanceUseCase>(
       () => WatchCouponBalanceUseCase(instance<ShopRepository>()),
     )
-    ..registerFactory<WatchPurchasedItemIdsUseCase>(
-      () => WatchPurchasedItemIdsUseCase(instance<ShopRepository>()),
-    )
-    ..registerFactory<WatchShopItemMetasUseCase>(
-      () => WatchShopItemMetasUseCase(instance<ShopRepository>()),
-    )
-    ..registerFactory<LoadShopItemUseCase>(
-      () => LoadShopItemUseCase(instance<ShopRepository>()),
+    ..registerFactory<WatchPurchasedItemsUseCase>(
+      () => WatchPurchasedItemsUseCase(instance<ShopRepository>()),
     )
     ..registerFactory<MarkGiftOpenedUseCase>(
       () => MarkGiftOpenedUseCase(instance<GiftRepository>()),
@@ -182,7 +172,7 @@ final class const Injector._() {
     ..registerFactory<AdaAudioBloc>(
       () => AdaAudioBloc(
         instance<LoadAdaAudioUseCase>(),
-        instance<LoadPurchasedItemIdsUseCase>(),
+        instance<LoadPurchasedItemsUseCase>(),
         instance<CreateAudioPlaybackUseCase>(),
       ),
     )
@@ -215,16 +205,10 @@ final class const Injector._() {
       () => NfcStatusCubit(instance<CheckNfcEnabledUseCase>()),
     )
     ..registerFactory<PurchasedItemsCubit>(
-      () => PurchasedItemsCubit(instance<WatchPurchasedItemIdsUseCase>()),
+      () => PurchasedItemsCubit(instance<WatchPurchasedItemsUseCase>()),
     )
     ..registerFactory<SettingsCubit>(
       () => SettingsCubit(instance<OpenUriUseCase>()),
-    )
-    ..registerFactory<ShopItemCubit>(
-      () => ShopItemCubit(instance<LoadShopItemUseCase>()),
-    )
-    ..registerFactory<ShopItemMetasCubit>(
-      () => ShopItemMetasCubit(instance<WatchShopItemMetasUseCase>()),
     )
     ..registerFactory<ShopItemPurchaseCubit>(
       () => ShopItemPurchaseCubit(instance<BuyShopItemUseCase>()),

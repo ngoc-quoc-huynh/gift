@@ -1,8 +1,8 @@
-import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
+import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/resources/assets.dart';
 
-extension ShopItemIdExtension on ShopItemId {
+extension ShopItemExtension on ShopItem {
   String get image => switch (this) {
     .ada => Assets.ada,
     .coffeeCup => Assets.coffeeCup,

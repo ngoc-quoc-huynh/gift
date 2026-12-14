@@ -3,5 +3,5 @@ import 'package:gift_box_satisfactory/domain/repositories/shop_repository.dart';
 
 class const WatchCouponBalanceUseCase(final ShopRepository _shopRepository) {
   Stream<CouponBalance> call() =>
-      _shopRepository.watchMetas().map(CouponBalance.fromPurchases);
+      _shopRepository.watchPurchasedItems().map(CouponBalance.fromPurchases);
 }

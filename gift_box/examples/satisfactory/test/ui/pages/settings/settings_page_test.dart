@@ -1,7 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
+import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/ui/blocs/app_version/app_version_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/hydrated_value/hydrated_value_cubit.dart';
@@ -52,11 +52,11 @@ void main() {
     await Injector.instance.reset();
   });
 
-  Future<void> pumpPage(WidgetTester tester, Set<ShopItemId> ids) async {
+  Future<void> pumpPage(WidgetTester tester, Set<ShopItem> items) async {
     whenListen(
       purchasedItems,
       const Stream<PurchasedItemsState>.empty(),
-      initialState: PurchasedItemsLoadOnSuccess(ids),
+      initialState: PurchasedItemsLoadOnSuccess(items),
     );
     await tester.pumpWidget(
       TranslationProvider(
@@ -95,13 +95,13 @@ void main() {
           .enabled,
   ];
 
-  for (final (name, id, expected) in [
-    ('design', ShopItemId.darkMode, [true, false, false]),
-    ('language', ShopItemId.germanDrive, [false, true, false]),
-    ('music', ShopItemId.musicTape, [false, false, true]),
+  for (final (name, item, expected) in [
+    ('design', ShopItem.darkMode, [true, false, false]),
+    ('language', ShopItem.germanDrive, [false, true, false]),
+    ('music', ShopItem.musicTape, [false, false, true]),
   ]) {
     testWidgets('unlocks only the $name setting.', (tester) async {
-      await pumpPage(tester, {id});
+      await pumpPage(tester, {item});
 
       expect(findUnlocked(tester), expected);
     });

@@ -1,22 +1,15 @@
 import 'package:gift_box_satisfactory/domain/models/ada_audio.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
-import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
-import 'package:gift_box_satisfactory/domain/models/shop_item_meta.dart';
 
 abstract interface class ShopRepository {
-  /// Emits the catalog now and after every purchase or reset.
-  Stream<List<ShopItemMeta>> watchMetas();
+  Future<void> buyItem(ShopItem item);
 
-  Future<ShopItem> loadItem(ShopItemId id);
+  Future<AdaAudio> loadAdaAudio(ShopItem item);
 
-  Future<void> buyItem(ShopItemId id);
+  Future<Set<ShopItem>> loadPurchasedItems();
 
-  Future<AdaAudio> loadAdaAudio(ShopItemId id);
+  /// Emits the purchased items now and after every purchase or reset.
+  Stream<Set<ShopItem>> watchPurchasedItems();
 
-  Future<Set<ShopItemId>> loadPurchasedItemIds();
-
-  /// Emits the purchased ids now and after every purchase or reset.
-  Stream<Set<ShopItemId>> watchPurchasedItemIds();
-
-  Future<void> removePurchases(Iterable<ShopItemId> ids);
+  Future<void> removePurchases(Iterable<ShopItem> items);
 }

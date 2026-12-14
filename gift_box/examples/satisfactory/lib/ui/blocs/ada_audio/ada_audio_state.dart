@@ -8,11 +8,11 @@ sealed class const AdaAudioState() extends Equatable {
 final class const AdaAudioIdle() extends AdaAudioState;
 
 final class const AdaAudioPlaying(
-  final ShopItemId id,
+  final ShopItem item,
 
   /// The index of the current transcript segment.
   final int segment,
 ) extends AdaAudioState {
   @override
-  List<Object?> get props => [id, segment];
+  List<Object?> get props => [item, segment];
 }

@@ -6,11 +6,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box/domain.dart';
 import 'package:gift_box_satisfactory/domain/models/ada_audio.dart';
-import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
+import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/domain/repositories/audio_repository.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/create_audio_playback_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_ada_audio_use_case.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/load_purchased_item_ids_use_case.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/load_purchased_items_use_case.dart';
 import 'package:stream_transform/stream_transform.dart';
 
 part 'ada_audio_event.dart';
@@ -18,7 +18,7 @@ part 'ada_audio_state.dart';
 
 class AdaAudioBloc(
   final LoadAdaAudioUseCase _loadAdaAudio,
-  final LoadPurchasedItemIdsUseCase _loadPurchasedItemIds,
+  final LoadPurchasedItemsUseCase _loadPurchasedItems,
   final CreateAudioPlaybackUseCase _createAudioPlayback,
 ) extends Bloc<AdaAudioEvent, AdaAudioState> {
   this : super(const AdaAudioIdle()) {
@@ -42,7 +42,7 @@ class AdaAudioBloc(
   ) async {
     try {
       await switch (event) {
-        AdaAudioPlayUnlockEvent(:final id) => _playUnlock(id, emit),
+        AdaAudioPlayUnlockEvent(:final item) => _playUnlock(item, emit),
         AdaAudioPlayMainEvent() => _playMain(emit),
       };
     } on AppException {
@@ -56,7 +56,7 @@ class AdaAudioBloc(
 
   // A restarted handler keeps running after its awaits, so it checks
   // emit.isDone before touching the playback of the next one.
-  Future<void> _playUnlock(ShopItemId id, Emitter<AdaAudioState> emit) async {
+  Future<void> _playUnlock(ShopItem item, Emitter<AdaAudioState> emit) async {
     final state = this.state;
     emit(const AdaAudioIdle());
 
@@ -74,13 +74,13 @@ class AdaAudioBloc(
       return;
     }
 
-    final audio = await _loadAdaAudio(id);
+    final audio = await _loadAdaAudio(item);
     if (emit.isDone) {
       return;
     }
     final playback = _playback = _createAudioPlayback();
     _audio = audio;
-    emit(AdaAudioPlaying(id, 0));
+    emit(AdaAudioPlaying(item, 0));
 
     await playback.load('assets/audios/ada/unlock.mp3');
     if (emit.isDone) {
@@ -114,14 +114,14 @@ class AdaAudioBloc(
     AdaAudioUpdateTranscript event,
     Emitter<AdaAudioState> emit,
   ) {
-    if (state case AdaAudioPlaying(:final id)) {
-      emit(AdaAudioPlaying(id, event.segment));
+    if (state case AdaAudioPlaying(:final item)) {
+      emit(AdaAudioPlaying(item, event.segment));
     }
   }
 
   Future<bool> _isUnlocked() async {
-    final purchasedItems = await _loadPurchasedItemIds();
-    return purchasedItems.contains(ShopItemId.ada);
+    final purchasedItems = await _loadPurchasedItems();
+    return purchasedItems.contains(ShopItem.ada);
   }
 
   void _setTranscriptUpdates(AudioPlayback playback, AdaAudio audio) =>

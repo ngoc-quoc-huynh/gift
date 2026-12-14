@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
+import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/ui/blocs/hydrated_value/hydrated_value_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/language_option.dart';
@@ -39,7 +39,7 @@ class const SettingsPage({super.key}) extends StatelessWidget {
           child: BlocBuilder<PurchasedItemsCubit, PurchasedItemsState>(
             builder: (context, state) => switch (state) {
               PurchasedItemsLoadInProgress() => const LoadingIndicator(),
-              PurchasedItemsLoadOnSuccess(:final ids) => _Body(ids),
+              PurchasedItemsLoadOnSuccess(:final items) => _Body(items),
             },
           ),
         ),
@@ -48,13 +48,13 @@ class const SettingsPage({super.key}) extends StatelessWidget {
   }
 }
 
-class const _Body(final Set<ShopItemId> ids) extends StatelessWidget {
+class const _Body(final Set<ShopItem> items) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final translations = context.t.pages.settings;
-    final isDesignModeUnlocked = ids.contains(ShopItemId.darkMode);
-    final isLanguageUnlocked = ids.contains(ShopItemId.germanDrive);
-    final isMusicModeUnlocked = ids.contains(ShopItemId.musicTape);
+    final isDesignModeUnlocked = items.contains(ShopItem.darkMode);
+    final isLanguageUnlocked = items.contains(ShopItem.germanDrive);
+    final isMusicModeUnlocked = items.contains(ShopItem.musicTape);
 
     return ListView(
       padding: const EdgeInsets.symmetric(

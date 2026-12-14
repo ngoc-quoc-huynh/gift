@@ -4,14 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box_satisfactory/domain/exceptions/shop_exception.dart';
 import 'package:gift_box_satisfactory/domain/models/coupon_balance.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
-import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/ui/blocs/ada_audio/ada_audio_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/coupon_balance/coupon_balance_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/hydrated_value/hydrated_value_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/language_option.dart';
 import 'package:gift_box_satisfactory/ui/blocs/music_tape/music_tape_bloc.dart';
-import 'package:gift_box_satisfactory/ui/blocs/shop_item/shop_item_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_purchase/shop_item_purchase_cubit.dart';
 import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/pages/shop_detail/shop_detail_page.dart';
@@ -23,17 +21,9 @@ import 'package:mocktail/mocktail.dart';
 import '../../../mocks.dart';
 
 void main() {
-  final loadShopItem = MockLoadShopItemUseCase();
   final buyShopItem = MockBuyShopItemUseCase();
   final couponBalance = MockCouponBalanceCubit();
   final storage = MockStorage();
-  const item = ShopItem(
-    id: ShopItemId.coffeeCup,
-    price: 5,
-  );
-
-  When<Future<ShopItem>> whenLoadShopItem(ShopItemId id) =>
-      when(() => loadShopItem(id));
 
   void stubState(CouponBalanceState state) => whenListen(
     couponBalance,
@@ -48,7 +38,7 @@ void main() {
 
   Future<void> pumpPage(
     WidgetTester tester, {
-    ShopItemId id = ShopItemId.coffeeCup,
+    ShopItem item = ShopItem.coffeeCup,
     AdaAudioBloc? adaAudio,
     HydratedThemeModeCubit? themeMode,
     HydratedLanguageOptionCubit? language,
@@ -87,7 +77,7 @@ void main() {
                         if (musicTape != null)
                           BlocProvider<MusicTapeBloc>.value(value: musicTape),
                       ],
-                      child: ShopDetailPage(id: id),
+                      child: ShopDetailPage(item: item),
                     ),
                   ),
                 ],
@@ -107,10 +97,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  void stubPurchase(ShopItemId id) {
+  void stubPurchase(ShopItem item) {
     stubBalance(10);
-    whenLoadShopItem(id).thenAnswer((_) async => ShopItem(id: id, price: 1));
-    when(() => buyShopItem(id)).thenAnswer((_) => Future<void>.value());
+    when(() => buyShopItem(item)).thenAnswer((_) => Future<void>.value());
   }
 
   HydratedThemeModeCubit createThemeMode(ThemeMode initialState) {
@@ -146,17 +135,12 @@ void main() {
       () => storage.write(any(), any<dynamic>()),
     ).thenAnswer((_) => Future.value());
     HydratedBloc.storage = storage;
-    Injector.instance
-      ..registerFactory<ShopItemCubit>(() => ShopItemCubit(loadShopItem))
-      ..registerFactory<ShopItemPurchaseCubit>(
-        () => ShopItemPurchaseCubit(buyShopItem),
-      );
+    Injector.instance.registerFactory<ShopItemPurchaseCubit>(
+      () => ShopItemPurchaseCubit(buyShopItem),
+    );
   });
 
-  setUp(() => whenLoadShopItem(item.id).thenAnswer((_) async => item));
-
   tearDown(() {
-    reset(loadShopItem);
     reset(buyShopItem);
     reset(couponBalance);
   });
@@ -167,7 +151,7 @@ void main() {
   });
 
   testWidgets('disables checkout without enough coupons.', (tester) async {
-    stubBalance(4);
+    stubBalance(0);
 
     await pumpPage(tester);
 
@@ -177,7 +161,7 @@ void main() {
   testWidgets('enables checkout when the coupons cover the price.', (
     tester,
   ) async {
-    stubBalance(5);
+    stubBalance(1);
 
     await pumpPage(tester);
 
@@ -194,7 +178,8 @@ void main() {
 
   testWidgets('shows a snack bar when the purchase fails.', (tester) async {
     stubBalance(10);
-    when(() => buyShopItem(item.id)).thenThrow(const ShopStorageException());
+    when(() => buyShopItem(ShopItem.coffeeCup))
+        .thenThrow(const ShopStorageException());
 
     await pumpPage(tester);
     await buyFromPage(tester);
@@ -207,7 +192,8 @@ void main() {
     tester,
   ) async {
     stubBalance(10);
-    when(() => buyShopItem(item.id)).thenAnswer((_) => Future<void>.value());
+    when(() => buyShopItem(ShopItem.coffeeCup))
+        .thenAnswer((_) => Future<void>.value());
     final adaAudio = MockAdaAudioBloc();
 
     await pumpPage(tester, adaAudio: adaAudio);
@@ -218,9 +204,9 @@ void main() {
       () => adaAudio.add(
         any(
           that: isA<AdaAudioPlayUnlockEvent>().having(
-            (event) => event.id,
-            'id',
-            item.id,
+            (event) => event.item,
+            'item',
+            ShopItem.coffeeCup,
           ),
         ),
       ),
@@ -228,10 +214,10 @@ void main() {
   });
 
   testWidgets('enables the dark theme after buying dark mode.', (tester) async {
-    stubPurchase(ShopItemId.darkMode);
+    stubPurchase(ShopItem.darkMode);
     final themeMode = createThemeMode(ThemeMode.light);
 
-    await pumpPage(tester, id: ShopItemId.darkMode, themeMode: themeMode);
+    await pumpPage(tester, item: ShopItem.darkMode, themeMode: themeMode);
     await buyFromPage(tester);
 
     expect(themeMode.state, ThemeMode.dark);
@@ -240,20 +226,20 @@ void main() {
   testWidgets('switches to German after buying the german drive.', (
     tester,
   ) async {
-    stubPurchase(ShopItemId.germanDrive);
+    stubPurchase(ShopItem.germanDrive);
     final language = createLanguage(LanguageOption.english);
 
-    await pumpPage(tester, id: ShopItemId.germanDrive, language: language);
+    await pumpPage(tester, item: ShopItem.germanDrive, language: language);
     await buyFromPage(tester);
 
     expect(language.state, LanguageOption.german);
   });
 
   testWidgets('plays the music tape after buying it.', (tester) async {
-    stubPurchase(ShopItemId.musicTape);
+    stubPurchase(ShopItem.musicTape);
     final musicTape = MockMusicTapeBloc();
 
-    await pumpPage(tester, id: ShopItemId.musicTape, musicTape: musicTape);
+    await pumpPage(tester, item: ShopItem.musicTape, musicTape: musicTape);
     await buyFromPage(tester);
 
     verify(
@@ -262,14 +248,14 @@ void main() {
   });
 
   testWidgets('reverts every effect after buying the reset.', (tester) async {
-    stubPurchase(ShopItemId.reset);
+    stubPurchase(ShopItem.reset);
     final themeMode = createThemeMode(ThemeMode.dark);
     final language = createLanguage(LanguageOption.german);
     final musicTape = MockMusicTapeBloc();
 
     await pumpPage(
       tester,
-      id: ShopItemId.reset,
+      item: ShopItem.reset,
       themeMode: themeMode,
       language: language,
       musicTape: musicTape,

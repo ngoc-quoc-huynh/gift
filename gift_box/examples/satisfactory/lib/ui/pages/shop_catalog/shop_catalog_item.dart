@@ -1,15 +1,16 @@
-import 'package:gift_box_satisfactory/domain/models/shop_item_meta.dart';
+import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/pages/shop_catalog/shop_catalog_purchased.dart';
 import 'package:gift_box_satisfactory/ui/router/app_route.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
-import 'package:gift_box_satisfactory/ui/utils/shop_item_id_extension.dart';
+import 'package:gift_box_satisfactory/ui/utils/shop_item_extension.dart';
 import 'package:gift_box_satisfactory/ui/widgets/asset_image.dart';
 import 'package:gift_box_satisfactory/ui/widgets/coupon_display.dart';
 import 'package:material_ui/material_ui.dart' hide Route;
 
 class const ShopCatalogItem({
-  required final ShopItemMeta meta,
+  required final ShopItem item,
+  required final bool isPurchased,
   required final AppRoute detailRoute,
   super.key,
 }) extends StatelessWidget {
@@ -17,18 +18,17 @@ class const ShopCatalogItem({
   Widget build(BuildContext context) {
     final textTheme = context.textTheme;
     const fontWeight = FontWeight.w600;
-    final ShopItemMeta(:id) = meta;
 
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 250),
         child: Card(
           child: IgnorePointer(
-            ignoring: meta.isPurchased,
+            ignoring: isPurchased,
             child: InkWell(
               onTap: () => context.goRoute(
                 detailRoute,
-                pathParameters: {'id': id.id},
+                pathParameters: {'id': item.id},
               ),
               child: Padding(
                 padding: const EdgeInsets.all(20),
@@ -40,28 +40,28 @@ class const ShopCatalogItem({
                       spacing: 20,
                       children: [
                         SizedBox(
-                          height: id.catalogHeight / 2,
+                          height: item.catalogHeight / 2,
                         ),
                         Text(
-                          id.name(context.t),
+                          item.name(context.t),
                           style: textTheme.titleLarge?.copyWith(
                             fontWeight: fontWeight,
                           ),
                           textAlign: .center,
                         ),
                         const Divider(thickness: 2),
-                        switch (meta.isPurchased) {
-                          false => CouponDisplay.small(amount: meta.price),
+                        switch (isPurchased) {
+                          false => CouponDisplay.small(amount: item.price),
                           true => const ShopCatalogPurchased(),
                         },
                       ],
                     ),
                     Positioned(
-                      top: -id.catalogHeight / 2,
+                      top: -item.catalogHeight / 2,
                       child: CustomAssetImage(
-                        asset: id.image,
-                        height: id.catalogHeight,
-                        isDisabled: meta.isPurchased,
+                        asset: item.image,
+                        height: item.catalogHeight,
+                        isDisabled: isPurchased,
                       ),
                     ),
                   ],

@@ -1,20 +1,16 @@
-import 'dart:async';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
-import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/ui/blocs/ada_audio/ada_audio_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/coupon_balance/coupon_balance_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/hydrated_value/hydrated_value_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/music_tape/music_tape_bloc.dart';
-import 'package:gift_box_satisfactory/ui/blocs/shop_item/shop_item_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_purchase/shop_item_purchase_cubit.dart';
 import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/pages/shop_detail/shop_item_confirmation_dialog.dart';
 import 'package:gift_box_satisfactory/ui/resources/sizes.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
-import 'package:gift_box_satisfactory/ui/utils/shop_item_id_extension.dart';
+import 'package:gift_box_satisfactory/ui/utils/shop_item_extension.dart';
 import 'package:gift_box_satisfactory/ui/widgets/asset_image.dart';
 import 'package:gift_box_satisfactory/ui/widgets/coupon_display.dart';
 import 'package:gift_box_satisfactory/ui/widgets/max_width_box.dart';
@@ -22,32 +18,13 @@ import 'package:gift_box_satisfactory/ui/widgets/snack_bar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class const ShopDetailPage({required final ShopItemId id, super.key})
+class const ShopDetailPage({required final ShopItem item, super.key})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider<ShopItemCubit>(
-          create: (_) {
-            final cubit = Injector.instance<ShopItemCubit>();
-            unawaited(cubit.load(id));
-
-            return cubit;
-          },
-        ),
-        BlocProvider<ShopItemPurchaseCubit>(
-          create: (_) => Injector.instance<ShopItemPurchaseCubit>(),
-        ),
-      ],
-      child: BlocBuilder<ShopItemCubit, ShopItemState>(
-        builder: (context, state) => switch (state) {
-          ShopItemLoadInProgress() => Scaffold(
-            appBar: AppBar(),
-          ),
-          ShopItemLoadOnSuccess(:final item) => _Body(item),
-        },
-      ),
+    return BlocProvider<ShopItemPurchaseCubit>(
+      create: (_) => Injector.instance<ShopItemPurchaseCubit>(),
+      child: _Body(item),
     );
   }
 }
@@ -56,17 +33,17 @@ class const _Body(final ShopItem item) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = context.textTheme;
-    final ShopItem(:id, :price) = item;
+    final ShopItem(:price) = item;
 
     return BlocListener<ShopItemPurchaseCubit, ShopItemPurchaseState>(
       listener: (context, state) => _onPurchaseStateChanged(
         context: context,
         state: state,
-        id: id,
+        item: item,
       ),
       child: Scaffold(
         appBar: AppBar(
-          title: Text(id.name(context.t)),
+          title: Text(item.name(context.t)),
         ),
         body: SafeArea(
           child: Padding(
@@ -80,15 +57,15 @@ class const _Body(final ShopItem item) extends StatelessWidget {
                 children: [
                   ConstrainedBox(
                     constraints: BoxConstraints(
-                      maxHeight: id.detailHeight,
+                      maxHeight: item.detailHeight,
                     ),
                     child: CustomAssetImage(
-                      asset: id.image,
-                      height: id.detailHeight,
+                      asset: item.image,
+                      height: item.detailHeight,
                     ),
                   ),
                   Text(
-                    id.description(context.t),
+                    item.description(context.t),
                     style: textTheme.bodyLarge,
                   ),
                   const Spacer(),
@@ -117,8 +94,8 @@ class const _Body(final ShopItem item) extends StatelessWidget {
                           )
                           ? () => _onPressed(
                               context: context,
-                              id: id,
-                              name: id.name(context.t),
+                              item: item,
+                              name: item.name(context.t),
                               price: price,
                             )
                           : null,
@@ -136,7 +113,7 @@ class const _Body(final ShopItem item) extends StatelessWidget {
 
   Future<void> _onPressed({
     required BuildContext context,
-    required ShopItemId id,
+    required ShopItem item,
     required String name,
     required int price,
   }) async {
@@ -150,29 +127,29 @@ class const _Body(final ShopItem item) extends StatelessWidget {
       return;
     }
 
-    await context.read<ShopItemPurchaseCubit>().buy(id);
+    await context.read<ShopItemPurchaseCubit>().buy(item);
   }
 
   void _onPurchaseStateChanged({
     required BuildContext context,
     required ShopItemPurchaseState state,
-    required ShopItemId id,
+    required ShopItem item,
   }) {
     switch (state) {
       case ShopItemPurchaseInitial():
         break;
       case ShopItemPurchaseOnSuccess():
-        _applyShopItemEffect(context, id);
+        _applyShopItemEffect(context, item);
         context
-          ..read<AdaAudioBloc>().add(AdaAudioPlayUnlockEvent(id))
+          ..read<AdaAudioBloc>().add(AdaAudioPlayUnlockEvent(item))
           ..pop();
       case ShopItemPurchaseOnFailure():
         CustomSnackBar.showInfo(context, context.t.general.error);
     }
   }
 
-  void _applyShopItemEffect(BuildContext context, ShopItemId id) {
-    switch (id) {
+  void _applyShopItemEffect(BuildContext context, ShopItem item) {
+    switch (item) {
       case .darkMode:
         context.read<HydratedThemeModeCubit>().update(.dark);
       case .germanDrive:

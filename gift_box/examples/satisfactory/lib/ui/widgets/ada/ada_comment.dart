@@ -4,7 +4,7 @@ import 'package:gift_box_satisfactory/ui/blocs/ada_audio/ada_audio_bloc.dart';
 import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/resources/sizes.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
-import 'package:gift_box_satisfactory/ui/utils/shop_item_id_extension.dart';
+import 'package:gift_box_satisfactory/ui/utils/shop_item_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
 class const AdaComment({
@@ -26,8 +26,8 @@ class const AdaComment({
       duration: Sizes.adaAnimationDuration,
       child: BlocBuilder<AdaAudioBloc, AdaAudioState>(
         builder: (context, state) => switch (state) {
-          AdaAudioPlaying(:final id, :final segment) => _Body(
-            id.comment(context.t, segment),
+          AdaAudioPlaying(:final item, :final segment) => _Body(
+            item.comment(context.t, segment),
             onHeightChanged,
           ),
           _ => const SizedBox.shrink(),

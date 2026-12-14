@@ -14,23 +14,20 @@ import 'package:gift_box_satisfactory/domain/use_cases/load_ada_audio_use_case.d
 import 'package:gift_box_satisfactory/domain/use_cases/load_app_version_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_carousel_images_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_music_tape_use_case.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/load_purchased_item_ids_use_case.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/load_shop_item_use_case.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/load_purchased_items_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/mark_gift_opened_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/open_uri_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/start_emulation_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/vibrate_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/watch_coupon_balance_use_case.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/watch_purchased_item_ids_use_case.dart';
+import 'package:gift_box_satisfactory/domain/use_cases/watch_purchased_items_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/watch_remaining_time_use_case.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/watch_shop_item_metas_use_case.dart';
 import 'package:gift_box_satisfactory/ui/blocs/ada_audio/ada_audio_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/app_version/app_version_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/coupon_balance/coupon_balance_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/music_tape/music_tape_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/purchased_items/purchased_items_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/settings/settings_cubit.dart';
-import 'package:gift_box_satisfactory/ui/blocs/shop_item_metas/shop_item_metas_cubit.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:just_audio/just_audio.dart';
@@ -105,25 +102,17 @@ final class MockLoadMusicTapeUseCase()
     extends Mock
     implements LoadMusicTapeUseCase;
 
-final class MockLoadPurchasedItemIdsUseCase()
+final class MockLoadPurchasedItemsUseCase()
     extends Mock
-    implements LoadPurchasedItemIdsUseCase;
-
-final class MockWatchShopItemMetasUseCase()
-    extends Mock
-    implements WatchShopItemMetasUseCase;
+    implements LoadPurchasedItemsUseCase;
 
 final class MockWatchCouponBalanceUseCase()
     extends Mock
     implements WatchCouponBalanceUseCase;
 
-final class MockWatchPurchasedItemIdsUseCase()
+final class MockWatchPurchasedItemsUseCase()
     extends Mock
-    implements WatchPurchasedItemIdsUseCase;
-
-final class MockLoadShopItemUseCase()
-    extends Mock
-    implements LoadShopItemUseCase;
+    implements WatchPurchasedItemsUseCase;
 
 final class MockMarkGiftOpenedUseCase()
     extends Mock
@@ -164,7 +153,3 @@ final class MockPurchasedItemsCubit()
 final class MockSettingsCubit()
     extends MockCubit<SettingsState>
     implements SettingsCubit;
-
-final class MockShopItemMetasCubit()
-    extends MockCubit<ShopItemMetasState>
-    implements ShopItemMetasCubit;

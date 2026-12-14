@@ -7,8 +7,8 @@ sealed class const PurchasedItemsState() extends Equatable {
 
 final class const PurchasedItemsLoadInProgress() extends PurchasedItemsState;
 
-final class const PurchasedItemsLoadOnSuccess(final Set<ShopItemId> ids)
+final class const PurchasedItemsLoadOnSuccess(final Set<ShopItem> items)
     extends PurchasedItemsState {
   @override
-  List<Object?> get props => [ids];
+  List<Object?> get props => [items];
 }

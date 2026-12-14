@@ -4,7 +4,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box_satisfactory/domain/exceptions/audio_exception.dart';
 import 'package:gift_box_satisfactory/domain/models/ada_audio.dart';
-import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
+import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/ui/blocs/ada_audio/ada_audio_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -12,19 +12,19 @@ import '../../../mocks.dart';
 
 void main() {
   final loadAdaAudio = MockLoadAdaAudioUseCase();
-  final loadPurchasedItemIds = MockLoadPurchasedItemIdsUseCase();
+  final loadPurchasedItems = MockLoadPurchasedItemsUseCase();
   final createAudioPlayback = MockCreateAudioPlaybackUseCase();
   final playback = MockAudioPlayback();
   const audio = AdaAudio('ada.mp3', [.zero]);
 
   AdaAudioBloc build() =>
-      AdaAudioBloc(loadAdaAudio, loadPurchasedItemIds, createAudioPlayback);
+      AdaAudioBloc(loadAdaAudio, loadPurchasedItems, createAudioPlayback);
 
-  When<Future<Set<ShopItemId>>> whenLoadPurchasedItemIds() =>
-      when(loadPurchasedItemIds.call);
+  When<Future<Set<ShopItem>>> whenLoadPurchasedItems() =>
+      when(loadPurchasedItems.call);
 
   setUp(() {
-    when(() => loadAdaAudio(ShopItemId.ada)).thenAnswer((_) async => audio);
+    when(() => loadAdaAudio(ShopItem.ada)).thenAnswer((_) async => audio);
     when(createAudioPlayback.call).thenReturn(playback);
     when(() => playback.load(any())).thenAnswer((_) => Future.value());
     when(playback.play).thenAnswer((_) => Future.value());
@@ -34,7 +34,7 @@ void main() {
 
   tearDown(() {
     reset(loadAdaAudio);
-    reset(loadPurchasedItemIds);
+    reset(loadPurchasedItems);
     reset(createAudioPlayback);
     reset(playback);
   });
@@ -46,9 +46,9 @@ void main() {
 
   blocTest<AdaAudioBloc, AdaAudioState>(
     'PlayUnlock stays idle while Ada is locked.',
-    setUp: () => whenLoadPurchasedItemIds().thenAnswer((_) async => const {}),
+    setUp: () => whenLoadPurchasedItems().thenAnswer((_) async => const {}),
     build: build,
-    act: (bloc) => bloc.add(const AdaAudioPlayUnlockEvent(ShopItemId.ada)),
+    act: (bloc) => bloc.add(const AdaAudioPlayUnlockEvent(ShopItem.ada)),
     expect: () => const [AdaAudioIdle()],
     verify: (_) => verifyNever(createAudioPlayback.call),
   );
@@ -56,9 +56,9 @@ void main() {
   blocTest<AdaAudioBloc, AdaAudioState>(
     'PlayUnlock plays the unlock sound once Ada is bought.',
     setUp: () =>
-        whenLoadPurchasedItemIds().thenAnswer((_) async => {ShopItemId.ada}),
+        whenLoadPurchasedItems().thenAnswer((_) async => {ShopItem.ada}),
     build: build,
-    act: (bloc) => bloc.add(const AdaAudioPlayUnlockEvent(ShopItemId.ada)),
+    act: (bloc) => bloc.add(const AdaAudioPlayUnlockEvent(ShopItem.ada)),
     expect: () => const [AdaAudioIdle(), AdaAudioPlaying(.ada, 0)],
     verify: (_) => verifyInOrder([
       () => playback.load('assets/audios/ada/unlock.mp3'),
@@ -69,10 +69,10 @@ void main() {
   blocTest<AdaAudioBloc, AdaAudioState>(
     'PlayMain follows the transcript only after the comment is loaded.',
     setUp: () =>
-        whenLoadPurchasedItemIds().thenAnswer((_) async => {ShopItemId.ada}),
+        whenLoadPurchasedItems().thenAnswer((_) async => {ShopItem.ada}),
     build: build,
     act: (bloc) async {
-      bloc.add(const AdaAudioPlayUnlockEvent(ShopItemId.ada));
+      bloc.add(const AdaAudioPlayUnlockEvent(ShopItem.ada));
       await Future<void>.delayed(.zero);
       bloc.add(const AdaAudioPlayMainEvent());
     },
@@ -86,10 +86,10 @@ void main() {
   blocTest<AdaAudioBloc, AdaAudioState>(
     'PlayMain plays the comment and returns to idle.',
     setUp: () =>
-        whenLoadPurchasedItemIds().thenAnswer((_) async => {ShopItemId.ada}),
+        whenLoadPurchasedItems().thenAnswer((_) async => {ShopItem.ada}),
     build: build,
     act: (bloc) async {
-      bloc.add(const AdaAudioPlayUnlockEvent(ShopItemId.ada));
+      bloc.add(const AdaAudioPlayUnlockEvent(ShopItem.ada));
       await Future<void>.delayed(.zero);
       bloc.add(const AdaAudioPlayMainEvent());
       await Future<void>.delayed(.zero);
@@ -107,9 +107,8 @@ void main() {
   test('PlayUnlock is not stopped by a restarted unlock.', () async {
     final secondPlayback = MockAudioPlayback();
     var created = 0;
-    whenLoadPurchasedItemIds().thenAnswer((_) async => {ShopItemId.ada});
-    when(() => loadAdaAudio(ShopItemId.darkMode))
-        .thenAnswer((_) async => audio);
+    whenLoadPurchasedItems().thenAnswer((_) async => {ShopItem.ada});
+    when(() => loadAdaAudio(ShopItem.darkMode)).thenAnswer((_) async => audio);
     when(createAudioPlayback.call).thenAnswer(
       (_) => created++ == 0 ? playback : secondPlayback,
     );
@@ -117,11 +116,11 @@ void main() {
     when(secondPlayback.play).thenAnswer((_) => Future.value());
     when(secondPlayback.dispose).thenAnswer((_) => Future.value());
 
-    final bloc = build()..add(const AdaAudioPlayUnlockEvent(ShopItemId.ada));
+    final bloc = build()..add(const AdaAudioPlayUnlockEvent(ShopItem.ada));
     await Future<void>.delayed(.zero);
     bloc
-      ..add(const AdaAudioPlayUnlockEvent(ShopItemId.darkMode))
-      ..add(const AdaAudioPlayUnlockEvent(ShopItemId.darkMode));
+      ..add(const AdaAudioPlayUnlockEvent(ShopItem.darkMode))
+      ..add(const AdaAudioPlayUnlockEvent(ShopItem.darkMode));
     await Future<void>.delayed(const Duration(milliseconds: 100));
 
     expect(bloc.state, const AdaAudioPlaying(.darkMode, 0));
@@ -134,9 +133,8 @@ void main() {
     final secondPlayback = MockAudioPlayback();
     final mainAudio = Completer<void>();
     var created = 0;
-    whenLoadPurchasedItemIds().thenAnswer((_) async => {ShopItemId.ada});
-    when(() => loadAdaAudio(ShopItemId.darkMode))
-        .thenAnswer((_) async => audio);
+    whenLoadPurchasedItems().thenAnswer((_) async => {ShopItem.ada});
+    when(() => loadAdaAudio(ShopItem.darkMode)).thenAnswer((_) async => audio);
     when(createAudioPlayback.call).thenAnswer(
       (_) => created++ == 0 ? firstPlayback : secondPlayback,
     );
@@ -151,11 +149,11 @@ void main() {
       (_) => firstPlays++ == 0 ? Future.value() : mainAudio.future,
     );
 
-    final bloc = build()..add(const AdaAudioPlayUnlockEvent(ShopItemId.ada));
+    final bloc = build()..add(const AdaAudioPlayUnlockEvent(ShopItem.ada));
     await Future<void>.delayed(.zero);
     bloc.add(const AdaAudioPlayMainEvent());
     await Future<void>.delayed(.zero);
-    bloc.add(const AdaAudioPlayUnlockEvent(ShopItemId.darkMode));
+    bloc.add(const AdaAudioPlayUnlockEvent(ShopItem.darkMode));
     await Future<void>.delayed(const Duration(milliseconds: 100));
     mainAudio.complete();
     await Future<void>.delayed(.zero);
@@ -168,14 +166,14 @@ void main() {
   blocTest<AdaAudioBloc, AdaAudioState>(
     'returns to idle when the comment cannot be played.',
     setUp: () {
-      whenLoadPurchasedItemIds().thenAnswer((_) async => {ShopItemId.ada});
+      whenLoadPurchasedItems().thenAnswer((_) async => {ShopItem.ada});
       when(
         () => playback.load('ada.mp3'),
       ).thenThrow(const AudioPlaybackException());
     },
     build: build,
     act: (bloc) async {
-      bloc.add(const AdaAudioPlayUnlockEvent(ShopItemId.ada));
+      bloc.add(const AdaAudioPlayUnlockEvent(ShopItem.ada));
       await Future<void>.delayed(.zero);
       bloc.add(const AdaAudioPlayMainEvent());
       await Future<void>.delayed(.zero);
@@ -193,14 +191,14 @@ void main() {
   blocTest<AdaAudioBloc, AdaAudioState>(
     'returns to idle when the unlock sound cannot be played.',
     setUp: () {
-      whenLoadPurchasedItemIds().thenAnswer((_) async => {ShopItemId.ada});
+      whenLoadPurchasedItems().thenAnswer((_) async => {ShopItem.ada});
       when(
         () => playback.load('assets/audios/ada/unlock.mp3'),
       ).thenThrow(const AudioPlaybackException());
     },
     build: build,
     act: (bloc) async {
-      bloc.add(const AdaAudioPlayUnlockEvent(ShopItemId.ada));
+      bloc.add(const AdaAudioPlayUnlockEvent(ShopItem.ada));
       await Future<void>.delayed(.zero);
       // Closing the bloc also disposes the playback, so check before that.
       verify(playback.dispose).called(1);

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box_satisfactory/domain/models/ada_audio.dart';
-import 'package:gift_box_satisfactory/domain/models/shop_item_id.dart';
+import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_ada_audio_use_case.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -11,9 +11,9 @@ void main() {
     final shopRepository = MockShopRepository();
     const audio = AdaAudio('a.mp3', [.zero]);
     when(
-      () => shopRepository.loadAdaAudio(ShopItemId.ada),
+      () => shopRepository.loadAdaAudio(ShopItem.ada),
     ).thenAnswer((_) async => audio);
 
-    expect(await LoadAdaAudioUseCase(shopRepository)(ShopItemId.ada), audio);
+    expect(await LoadAdaAudioUseCase(shopRepository)(ShopItem.ada), audio);
   });
 }
