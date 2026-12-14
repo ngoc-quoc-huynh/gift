@@ -15,7 +15,6 @@ import 'package:gift_box_satisfactory/domain/use_cases/buy_shop_item_use_case.da
 import 'package:gift_box_satisfactory/domain/use_cases/check_gift_opened_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/check_nfc_enabled_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/create_audio_playback_use_case.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/load_ada_audio_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_app_version_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_carousel_images_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_music_tape_use_case.dart';
@@ -127,9 +126,6 @@ final class const Injector._() {
     ..registerFactory<CreateAudioPlaybackUseCase>(
       () => CreateAudioPlaybackUseCase(instance<AudioRepository>()),
     )
-    ..registerFactory<LoadAdaAudioUseCase>(
-      () => LoadAdaAudioUseCase(instance<ShopRepository>()),
-    )
     ..registerFactory<LoadAppVersionUseCase>(
       () => LoadAppVersionUseCase(instance<AppInfoRepository>()),
     )
@@ -171,7 +167,6 @@ final class const Injector._() {
   static void _registerBlocs() => instance
     ..registerFactory<AdaAudioBloc>(
       () => AdaAudioBloc(
-        instance<LoadAdaAudioUseCase>(),
         instance<LoadPurchasedItemsUseCase>(),
         instance<CreateAudioPlaybackUseCase>(),
       ),

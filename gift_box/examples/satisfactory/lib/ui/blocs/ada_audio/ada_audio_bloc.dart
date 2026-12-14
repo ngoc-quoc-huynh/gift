@@ -5,19 +5,18 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box/domain.dart';
-import 'package:gift_box_satisfactory/domain/models/ada_audio.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/domain/repositories/audio_repository.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/create_audio_playback_use_case.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/load_ada_audio_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_purchased_items_use_case.dart';
+import 'package:gift_box_satisfactory/ui/resources/ada_audio.dart';
+import 'package:gift_box_satisfactory/ui/utils/shop_item_extension.dart';
 import 'package:stream_transform/stream_transform.dart';
 
 part 'ada_audio_event.dart';
 part 'ada_audio_state.dart';
 
 class AdaAudioBloc(
-  final LoadAdaAudioUseCase _loadAdaAudio,
   final LoadPurchasedItemsUseCase _loadPurchasedItems,
   final CreateAudioPlaybackUseCase _createAudioPlayback,
 ) extends Bloc<AdaAudioEvent, AdaAudioState> {
@@ -33,7 +32,6 @@ class AdaAudioBloc(
   }
 
   AudioPlayback? _playback;
-  AdaAudio? _audio;
   StreamSubscription<Duration>? _positionSub;
 
   Future<void> _onAdaAudioPlaybackEvent(
@@ -74,12 +72,7 @@ class AdaAudioBloc(
       return;
     }
 
-    final audio = await _loadAdaAudio(item);
-    if (emit.isDone) {
-      return;
-    }
     final playback = _playback = _createAudioPlayback();
-    _audio = audio;
     emit(AdaAudioPlaying(item, 0));
 
     await playback.load('assets/audios/ada/unlock.mp3');
@@ -90,12 +83,13 @@ class AdaAudioBloc(
   }
 
   Future<void> _playMain(Emitter<AdaAudioState> emit) async {
+    final state = this.state;
     final playback = _playback;
-    final audio = _audio;
-    if (state is! AdaAudioPlaying || playback == null || audio == null) {
+    if (state is! AdaAudioPlaying || playback == null) {
       return;
     }
 
+    final audio = state.item.adaAudio;
     await playback.load(audio.path);
     if (emit.isDone) {
       return;
@@ -143,7 +137,6 @@ class AdaAudioBloc(
       ?_positionSub?.cancel(),
     ]);
     _playback = null;
-    _audio = null;
     _positionSub = null;
   }
 

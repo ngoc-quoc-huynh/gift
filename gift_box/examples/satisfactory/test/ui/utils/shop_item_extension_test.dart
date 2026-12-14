@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
@@ -27,5 +28,29 @@ void main() {
     expect(ShopItem.ada.detailHeight, 100);
     expect(ShopItem.musicTape.catalogHeight, 85);
     expect(ShopItem.coffeeCup.detailHeight, 175);
+  });
+
+  test('every Ada audio is a bundled asset.', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final assets = (await AssetManifest.loadFromAssetBundle(
+      rootBundle,
+    )).listAssets();
+
+    for (final item in ShopItem.values) {
+      expect(assets, contains(item.adaAudio.path));
+    }
+  });
+
+  test('every Ada audio has one start time per text.', () {
+    for (final locale in AppLocale.values) {
+      final t = locale.buildSync();
+
+      for (final item in ShopItem.values) {
+        final count = item.adaAudio.segmentOffsets.length;
+
+        expect(() => item.comment(t, count - 1), returnsNormally);
+        expect(() => item.comment(t, count), throwsRangeError);
+      }
+    }
   });
 }

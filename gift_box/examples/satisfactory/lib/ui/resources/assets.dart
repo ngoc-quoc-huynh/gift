@@ -8,6 +8,14 @@ final class const Assets._() {
   static const musicTape = 'assets/images/shop/music_tape.webp';
   static const reset = 'assets/images/shop/reset.webp';
 
+  // Ada audios
+  static const adaAudio = 'assets/audios/ada/ada.mp3';
+  static const coffeeCupAudio = 'assets/audios/ada/coffee_cup.mp3';
+  static const darkModeAudio = 'assets/audios/ada/dark_mode.mp3';
+  static const germanDriveAudio = 'assets/audios/ada/german_drive.mp3';
+  static const musicTapeAudio = 'assets/audios/ada/music_tape.mp3';
+  static const resetAudio = 'assets/audios/ada/reset.mp3';
+
   // Rive files
   static const gift = 'assets/rive/gift.riv';
   static const satisfactory = 'assets/rive/satisfactory.riv';

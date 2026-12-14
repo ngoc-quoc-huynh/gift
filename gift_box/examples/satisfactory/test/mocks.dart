@@ -10,7 +10,6 @@ import 'package:gift_box_satisfactory/domain/repositories/shop_repository.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/buy_shop_item_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/check_nfc_enabled_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/create_audio_playback_use_case.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/load_ada_audio_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_app_version_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_carousel_images_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_music_tape_use_case.dart';
@@ -85,10 +84,6 @@ final class MockCheckNfcEnabledUseCase()
 final class MockCreateAudioPlaybackUseCase()
     extends Mock
     implements CreateAudioPlaybackUseCase;
-
-final class MockLoadAdaAudioUseCase()
-    extends Mock
-    implements LoadAdaAudioUseCase;
 
 final class MockLoadAppVersionUseCase()
     extends Mock

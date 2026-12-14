@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box_satisfactory/domain/exceptions/shop_exception.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
@@ -107,17 +106,5 @@ void main() {
     changes.add(const BoxEvent('ada', true, false));
 
     await expectation;
-  });
-
-  test('every Ada audio is a bundled asset.', () async {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    final assets = (await AssetManifest.loadFromAssetBundle(
-      rootBundle,
-    )).listAssets();
-
-    for (final item in ShopItem.values) {
-      final audio = await repository.loadAdaAudio(item);
-      expect(assets, contains(audio.path));
-    }
   });
 }

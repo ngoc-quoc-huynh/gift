@@ -1,10 +1,7 @@
-import 'package:gift_box_satisfactory/domain/models/ada_audio.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 
 abstract interface class ShopRepository {
   Future<void> buyItem(ShopItem item);
-
-  Future<AdaAudio> loadAdaAudio(ShopItem item);
 
   Future<Set<ShopItem>> loadPurchasedItems();
 

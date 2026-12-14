@@ -3,28 +3,24 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box_satisfactory/domain/exceptions/audio_exception.dart';
-import 'package:gift_box_satisfactory/domain/models/ada_audio.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/ui/blocs/ada_audio/ada_audio_bloc.dart';
+import 'package:gift_box_satisfactory/ui/resources/assets.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../mocks.dart';
 
 void main() {
-  final loadAdaAudio = MockLoadAdaAudioUseCase();
   final loadPurchasedItems = MockLoadPurchasedItemsUseCase();
   final createAudioPlayback = MockCreateAudioPlaybackUseCase();
   final playback = MockAudioPlayback();
-  const audio = AdaAudio('ada.mp3', [.zero]);
 
-  AdaAudioBloc build() =>
-      AdaAudioBloc(loadAdaAudio, loadPurchasedItems, createAudioPlayback);
+  AdaAudioBloc build() => AdaAudioBloc(loadPurchasedItems, createAudioPlayback);
 
   When<Future<Set<ShopItem>>> whenLoadPurchasedItems() =>
       when(loadPurchasedItems.call);
 
   setUp(() {
-    when(() => loadAdaAudio(ShopItem.ada)).thenAnswer((_) async => audio);
     when(createAudioPlayback.call).thenReturn(playback);
     when(() => playback.load(any())).thenAnswer((_) => Future.value());
     when(playback.play).thenAnswer((_) => Future.value());
@@ -33,7 +29,6 @@ void main() {
   });
 
   tearDown(() {
-    reset(loadAdaAudio);
     reset(loadPurchasedItems);
     reset(createAudioPlayback);
     reset(playback);
@@ -77,7 +72,7 @@ void main() {
       bloc.add(const AdaAudioPlayMainEvent());
     },
     verify: (_) => verifyInOrder([
-      () => playback.load('ada.mp3'),
+      () => playback.load(Assets.adaAudio),
       () => playback.positions,
       playback.play,
     ]),
@@ -101,14 +96,13 @@ void main() {
       AdaAudioPlaying(.ada, 0),
       AdaAudioIdle(),
     ],
-    verify: (_) => verify(() => playback.load('ada.mp3')).called(1),
+    verify: (_) => verify(() => playback.load(Assets.adaAudio)).called(1),
   );
 
   test('PlayUnlock is not stopped by a restarted unlock.', () async {
     final secondPlayback = MockAudioPlayback();
     var created = 0;
     whenLoadPurchasedItems().thenAnswer((_) async => {ShopItem.ada});
-    when(() => loadAdaAudio(ShopItem.darkMode)).thenAnswer((_) async => audio);
     when(createAudioPlayback.call).thenAnswer(
       (_) => created++ == 0 ? playback : secondPlayback,
     );
@@ -134,7 +128,6 @@ void main() {
     final mainAudio = Completer<void>();
     var created = 0;
     whenLoadPurchasedItems().thenAnswer((_) async => {ShopItem.ada});
-    when(() => loadAdaAudio(ShopItem.darkMode)).thenAnswer((_) async => audio);
     when(createAudioPlayback.call).thenAnswer(
       (_) => created++ == 0 ? firstPlayback : secondPlayback,
     );
@@ -168,7 +161,7 @@ void main() {
     setUp: () {
       whenLoadPurchasedItems().thenAnswer((_) async => {ShopItem.ada});
       when(
-        () => playback.load('ada.mp3'),
+        () => playback.load(Assets.adaAudio),
       ).thenThrow(const AudioPlaybackException());
     },
     build: build,
