@@ -128,8 +128,8 @@ class AdaAudioBloc(
       _positionSub = playback.positions
           .throttle(const Duration(milliseconds: 500))
           .listen((position) {
-            final segment = audio.transcript.lastIndexWhere(
-              (transcript) => position >= transcript.offset,
+            final segment = audio.segmentOffsets.lastIndexWhere(
+              (offset) => position >= offset,
             );
 
             if (segment >= 0) {

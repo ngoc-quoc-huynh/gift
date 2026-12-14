@@ -9,7 +9,7 @@ import '../../mocks.dart';
 void main() {
   test('returns the audio of the item.', () async {
     final shopRepository = MockShopRepository();
-    const audio = AdaAudio('a.mp3', [TranscriptSegment()]);
+    const audio = AdaAudio('a.mp3', [.zero]);
     when(
       () => shopRepository.loadAdaAudio(ShopItemId.ada),
     ).thenAnswer((_) async => audio);

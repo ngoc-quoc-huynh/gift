@@ -95,8 +95,8 @@ final class const HiveShopRepository(
       audio: AdaAudio(
         '$_adaAudioPath/ada.mp3',
         [
-          TranscriptSegment(),
-          TranscriptSegment(Duration(milliseconds: 6000)),
+          .zero,
+          Duration(milliseconds: 6000),
         ],
       ),
     ),
@@ -105,8 +105,8 @@ final class const HiveShopRepository(
       audio: AdaAudio(
         '$_adaAudioPath/dark_mode.mp3',
         [
-          TranscriptSegment(),
-          TranscriptSegment(Duration(milliseconds: 7000)),
+          .zero,
+          Duration(milliseconds: 7000),
         ],
       ),
     ),
@@ -115,8 +115,8 @@ final class const HiveShopRepository(
       audio: AdaAudio(
         '$_adaAudioPath/german_drive.mp3',
         [
-          TranscriptSegment(),
-          TranscriptSegment(Duration(milliseconds: 7600)),
+          .zero,
+          Duration(milliseconds: 7600),
         ],
       ),
     ),
@@ -125,9 +125,9 @@ final class const HiveShopRepository(
       audio: AdaAudio(
         '$_adaAudioPath/coffee_cup.mp3',
         [
-          TranscriptSegment(),
-          TranscriptSegment(Duration(milliseconds: 5500)),
-          TranscriptSegment(Duration(milliseconds: 11000)),
+          .zero,
+          Duration(milliseconds: 5500),
+          Duration(milliseconds: 11000),
         ],
       ),
     ),
@@ -136,8 +136,8 @@ final class const HiveShopRepository(
       audio: AdaAudio(
         '$_adaAudioPath/reset.mp3',
         [
-          TranscriptSegment(),
-          TranscriptSegment(Duration(milliseconds: 6500)),
+          .zero,
+          Duration(milliseconds: 6500),
         ],
       ),
     ),
@@ -146,8 +146,8 @@ final class const HiveShopRepository(
       audio: AdaAudio(
         '$_adaAudioPath/music_tape.mp3',
         [
-          TranscriptSegment(),
-          TranscriptSegment(Duration(milliseconds: 6500)),
+          .zero,
+          Duration(milliseconds: 6500),
         ],
       ),
     ),

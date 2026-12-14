@@ -15,7 +15,7 @@ void main() {
   final loadPurchasedItemIds = MockLoadPurchasedItemIdsUseCase();
   final createAudioPlayback = MockCreateAudioPlaybackUseCase();
   final playback = MockAudioPlayback();
-  const audio = AdaAudio('ada.mp3', [TranscriptSegment()]);
+  const audio = AdaAudio('ada.mp3', [.zero]);
 
   AdaAudioBloc build() =>
       AdaAudioBloc(loadAdaAudio, loadPurchasedItemIds, createAudioPlayback);
