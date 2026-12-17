@@ -14,12 +14,12 @@ class CountdownCubit(final WatchRemainingTimeUseCase _watchRemainingTime)
 
   Future<void> watch(DateTime target) async {
     await _subscription?.cancel();
-    _subscription = _watchRemainingTime(target).listen((remaining) async {
+    _subscription = _watchRemainingTime(target).listen((remaining) {
       if (remaining > .zero) {
         emit(CountdownRunning(remaining));
       } else {
-        await _subscription?.cancel();
         emit(const CountdownFinished());
+        unawaited(_subscription?.cancel());
       }
     });
   }
