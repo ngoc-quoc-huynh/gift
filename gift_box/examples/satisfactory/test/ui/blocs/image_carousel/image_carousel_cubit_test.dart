@@ -4,73 +4,37 @@ import 'package:gift_box_satisfactory/ui/blocs/image_carousel/image_carousel_cub
 
 void main() {
   test(
-    'initial state is ImageCarouselState(index: 0, isReverse: false).',
-    () => expect(
-      ImageCarouselCubit(count: 2, imageDuration: .zero).state,
-      const ImageCarouselState(index: 0, isReverse: false),
-    ),
+    'initial state is 0.',
+    () => expect(ImageCarouselCubit(imageDuration: .zero).state, 0),
   );
 
-  for (final count in [1, 0, -1]) {
-    test('cubit creation throws AssertionError if count is $count.', () {
-      expect(
-        () => ImageCarouselCubit(count: count, imageDuration: .zero),
-        throwsA(
-          isA<AssertionError>().having(
-            (e) => e.message,
-            'message',
-            'count must be at least two.',
-          ),
-        ),
-      );
-    });
-  }
-
   group('init', () {
-    blocTest<ImageCarouselCubit, ImageCarouselState>(
-      'emits nothing if timer is not triggered.',
-      build: () => ImageCarouselCubit(
-        count: 2,
-        imageDuration: const Duration(seconds: 1),
-      ),
+    blocTest<ImageCarouselCubit, int>(
+      'emits nothing before the image duration has passed.',
+      build: () =>
+          ImageCarouselCubit(imageDuration: const Duration(seconds: 1)),
       act: (cubit) => cubit.init(),
-      expect: () => const <ImageCarouselState>[],
+      expect: () => const <int>[],
     );
 
-    blocTest<ImageCarouselCubit, ImageCarouselState>(
-      'emits correctly if when index is not the last and timer is triggered.',
+    blocTest<ImageCarouselCubit, int>(
+      'counts forward after each image duration.',
       build: () => ImageCarouselCubit(
-        count: 2,
-        imageDuration: const Duration(seconds: 1),
+        imageDuration: const Duration(milliseconds: 200),
       ),
       act: (cubit) => cubit.init(),
-      wait: const Duration(seconds: 1),
-      expect: () => [const ImageCarouselState(index: 1, isReverse: false)],
+      wait: const Duration(milliseconds: 700),
+      expect: () => const [1, 2, 3],
     );
 
-    blocTest<ImageCarouselCubit, ImageCarouselState>(
-      'emits correctly when index is the last and timer is triggered.',
-      build: () => ImageCarouselCubit(
-        count: 2,
-        imageDuration: const Duration(seconds: 1),
-      ),
-      seed: () => const ImageCarouselState(index: 1, isReverse: false),
+    blocTest<ImageCarouselCubit, int>(
+      'counts on from the current index.',
+      build: () =>
+          ImageCarouselCubit(imageDuration: const Duration(seconds: 1)),
+      seed: () => 5,
       act: (cubit) => cubit.init(),
       wait: const Duration(seconds: 1),
-      expect: () => const [ImageCarouselState(index: 0, isReverse: true)],
-    );
-
-    blocTest<ImageCarouselCubit, ImageCarouselState>(
-      'emits correctly when index is the first, isReverse is set and timer is '
-      'triggered.',
-      build: () => ImageCarouselCubit(
-        count: 2,
-        imageDuration: const Duration(seconds: 1),
-      ),
-      seed: () => const ImageCarouselState(index: 0, isReverse: true),
-      act: (cubit) => cubit.init(),
-      wait: const Duration(seconds: 1),
-      expect: () => const [ImageCarouselState(index: 1, isReverse: false)],
+      expect: () => const [6],
     );
   });
 }

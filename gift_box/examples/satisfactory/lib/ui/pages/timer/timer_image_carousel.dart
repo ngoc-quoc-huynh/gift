@@ -31,18 +31,13 @@ class _TimerImageCarouselState() extends State<TimerImageCarousel> {
           ImagesLoadInProgress() => const SizedBox.shrink(),
           ImagesLoadOnSuccess(:final paths) => BlocProvider<ImageCarouselCubit>(
             create: (_) => ImageCarouselCubit(
-              count: paths.length,
               imageDuration: Config.carouselImageDuration,
             )..init(),
             child: LayoutBuilder(
-              builder:
-                  (
-                    context,
-                    constraints,
-                  ) => BlocListener<ImageCarouselCubit, ImageCarouselState>(
+              builder: (context, constraints) =>
+                  BlocListener<ImageCarouselCubit, int>(
                     listener: _onImageCarouselStateChange,
                     child: IgnorePointer(
-                      // TODO: Change logic if https://github.com/flutter/flutter/issues/161369 is resolved.
                       child: CarouselView(
                         controller: _controller,
                         itemExtent: constraints.maxWidth,
@@ -50,6 +45,7 @@ class _TimerImageCarouselState() extends State<TimerImageCarousel> {
                         shape: const RoundedRectangleBorder(),
                         enableSplash: false,
                         itemSnapping: true,
+                        infinite: true,
                         children: paths.map(_Item.new).toList(),
                       ),
                     ),
@@ -61,14 +57,12 @@ class _TimerImageCarouselState() extends State<TimerImageCarousel> {
     );
   }
 
-  void _onImageCarouselStateChange(
-    BuildContext _,
-    ImageCarouselState state,
-  ) => _controller.animateToItem(
-    state.index,
-    duration: Config.carouselAnimationDuration,
-    curve: Curves.easeInOut,
-  );
+  void _onImageCarouselStateChange(BuildContext _, int index) =>
+      _controller.animateToItem(
+        index,
+        duration: Config.carouselAnimationDuration,
+        curve: Curves.easeInOut,
+      );
 }
 
 class const _Item(final String path) extends StatelessWidget {
