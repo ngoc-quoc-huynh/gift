@@ -59,9 +59,10 @@ feature logic belongs in its building block.
 ## Building blocks
 
 **Repository:** Interface named after the domain concept (`<Concept>Repository`), implementation prefixed with its
-technology (`<Technology><Concept>Repository`). Converts DTOs to models, logs failures, and translates every technical
-exception to an `AppException`. Streams emit the current value on listen. Repositories depend only on
-`LoggerRepository`; use cases combine them.
+technology (`<Technology><Concept>Repository`). If the technology name already ends with the concept, don't repeat it
+(`JustAudioRepository`). Converts DTOs to models, logs failures, and translates every technical exception to an
+`AppException`. Streams emit the current value on listen. Repositories depend only on `LoggerRepository`; use cases
+combine them.
 
 **DTO:** Suffix `Dto`, `Equatable`. Fields plus `fromJson` and `toDomain`; `toJson` and `fromDomain` only when a write
 goes through the DTO. `fromJson` validates with pattern matching and throws `FormatException`.
