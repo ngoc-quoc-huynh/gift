@@ -15,6 +15,7 @@ final class const Assets._() {
   static const germanDriveAudio = 'assets/audios/ada/german_drive.mp3';
   static const musicTapeAudio = 'assets/audios/ada/music_tape.mp3';
   static const resetAudio = 'assets/audios/ada/reset.mp3';
+  static const unlockAudio = 'assets/audios/ada/unlock.mp3';
 
   // Rive files
   static const gift = 'assets/rive/gift.riv';

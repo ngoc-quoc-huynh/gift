@@ -39,6 +39,7 @@ void main() {
     for (final item in ShopItem.values) {
       expect(assets, contains(item.adaAudio.path));
     }
+    expect(assets, contains(Assets.unlockAudio));
   });
 
   test('every Ada audio has one start time per text.', () {

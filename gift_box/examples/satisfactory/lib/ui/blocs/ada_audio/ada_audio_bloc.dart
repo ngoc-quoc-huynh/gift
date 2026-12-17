@@ -10,6 +10,7 @@ import 'package:gift_box_satisfactory/domain/repositories/audio_repository.dart'
 import 'package:gift_box_satisfactory/domain/use_cases/create_audio_playback_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_purchased_items_use_case.dart';
 import 'package:gift_box_satisfactory/ui/resources/ada_audio.dart';
+import 'package:gift_box_satisfactory/ui/resources/assets.dart';
 import 'package:gift_box_satisfactory/ui/utils/shop_item_extension.dart';
 import 'package:stream_transform/stream_transform.dart';
 
@@ -76,7 +77,7 @@ class AdaAudioBloc(
     final playback = _playback = _createAudioPlayback();
     emit(AdaAudioPlaying(item, 0));
 
-    await playback.load('assets/audios/ada/unlock.mp3');
+    await playback.load(Assets.unlockAudio);
     if (emit.isDone) {
       return;
     }
