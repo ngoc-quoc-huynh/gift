@@ -68,7 +68,8 @@ class AdaAudioBloc(
     }
 
     await _cleanUp();
-    if (emit.isDone || !await _isUnlocked() || emit.isDone) {
+    final isUnlocked = await _isUnlocked();
+    if (!isUnlocked || emit.isDone) {
       return;
     }
 
@@ -132,12 +133,13 @@ class AdaAudioBloc(
           });
 
   Future<void> _cleanUp() async {
-    await Future.wait([
+    final done = Future.wait([
       ?_playback?.dispose(),
       ?_positionSub?.cancel(),
     ]);
     _playback = null;
     _positionSub = null;
+    await done;
   }
 
   @override
