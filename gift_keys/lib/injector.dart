@@ -79,22 +79,22 @@ final class const Injector._() {
           fileSystem: fileSystem,
           appDir: appDir,
           tmpDir: tmpDir,
-          loggerRepository: instance<LoggerRepository>(),
+          loggerRepository: instance(),
         ),
       )
       ..registerSingletonAsync<KeyRepository>(
         () => SqliteKeyRepository(
           SqliteDatabase(path: join(appDir.path, 'app.db')),
-          instance<LoggerRepository>(),
+          instance(),
         ).initialize(),
       )
       ..registerLazySingleton<LauncherRepository>(
-        () => UrlLauncherRepository(instance<LoggerRepository>()),
+        () => UrlLauncherRepository(instance()),
       )
       ..registerLazySingleton<NfcRepository>(
         () => NfcManagerNfcRepository(
           const NfcManager(),
-          instance<LoggerRepository>(),
+          instance(),
         ),
       );
     _registerUseCases();

@@ -73,29 +73,29 @@ final class const Injector._() {
       ..registerLazySingleton<AudioRepository>(
         () => JustAudioRepository(
           AudioPlayer.new,
-          instance<LoggerRepository>(),
+          instance(),
         ),
       )
       ..registerLazySingleton<GiftRepository>(
         () => HydratedStorageGiftRepository(
           HydratedBloc.storage,
-          instance<LoggerRepository>(),
+          instance(),
         ),
       )
       ..registerLazySingleton<HapticsRepository>(
-        () => VibrationHapticsRepository(instance<LoggerRepository>()),
+        () => VibrationHapticsRepository(instance()),
       )
       ..registerLazySingleton<LauncherRepository>(
-        () => UrlLauncherRepository(instance<LoggerRepository>()),
+        () => UrlLauncherRepository(instance()),
       )
       ..registerLazySingleton<NfcRepository>(
         () => NfcManagerNfcRepository(
           const NfcManager(),
-          instance<LoggerRepository>(),
+          instance(),
         ),
       )
       ..registerLazySingleton<ShopRepository>(
-        () => HiveShopRepository(hiveBox, instance<LoggerRepository>()),
+        () => HiveShopRepository(hiveBox, instance()),
       )
       ..registerLazySingleton<Random>(Random.new);
     _registerUseCases();
@@ -105,50 +105,49 @@ final class const Injector._() {
 
   static void _registerUseCases() => instance
     ..registerFactory<BuyShopItemUseCase>(
-      () => BuyShopItemUseCase(instance<ShopRepository>()),
+      () => BuyShopItemUseCase(instance()),
     )
     ..registerFactory<CheckGiftOpenedUseCase>(
-      () => CheckGiftOpenedUseCase(instance<GiftRepository>()),
+      () => CheckGiftOpenedUseCase(instance()),
     )
     ..registerFactory<CheckNfcEnabledUseCase>(
-      () => CheckNfcEnabledUseCase(instance<NfcRepository>()),
+      () => CheckNfcEnabledUseCase(instance()),
     )
     ..registerFactory<CreateAudioPlaybackUseCase>(
-      () => CreateAudioPlaybackUseCase(instance<AudioRepository>()),
+      () => CreateAudioPlaybackUseCase(instance()),
     )
     ..registerFactory<LoadAppVersionUseCase>(
-      () => LoadAppVersionUseCase(instance<AppInfoRepository>()),
+      () => LoadAppVersionUseCase(instance()),
     )
     ..registerFactory<LoadCarouselImagesUseCase>(
       () => LoadCarouselImagesUseCase(
-        instance<AssetRepository>(),
-        instance<Random>(),
+        instance(),
+        instance(),
       ),
     )
     ..registerFactory<LoadMusicTapeUseCase>(
-      () =>
-          LoadMusicTapeUseCase(instance<AssetRepository>(), instance<Random>()),
+      () => LoadMusicTapeUseCase(instance(), instance()),
     )
     ..registerFactory<LoadPurchasedItemsUseCase>(
-      () => LoadPurchasedItemsUseCase(instance<ShopRepository>()),
+      () => LoadPurchasedItemsUseCase(instance()),
     )
     ..registerFactory<WatchCouponBalanceUseCase>(
-      () => WatchCouponBalanceUseCase(instance<ShopRepository>()),
+      () => WatchCouponBalanceUseCase(instance()),
     )
     ..registerFactory<WatchPurchasedItemsUseCase>(
-      () => WatchPurchasedItemsUseCase(instance<ShopRepository>()),
+      () => WatchPurchasedItemsUseCase(instance()),
     )
     ..registerFactory<MarkGiftOpenedUseCase>(
-      () => MarkGiftOpenedUseCase(instance<GiftRepository>()),
+      () => MarkGiftOpenedUseCase(instance()),
     )
     ..registerFactory<OpenUriUseCase>(
-      () => OpenUriUseCase(instance<LauncherRepository>()),
+      () => OpenUriUseCase(instance()),
     )
     ..registerFactory<StartEmulationUseCase>(
-      () => StartEmulationUseCase(instance<NfcRepository>()),
+      () => StartEmulationUseCase(instance()),
     )
     ..registerFactory<VibrateUseCase>(
-      () => VibrateUseCase(instance<HapticsRepository>()),
+      () => VibrateUseCase(instance()),
     )
     ..registerFactory<WatchRemainingTimeUseCase>(
       () => WatchRemainingTimeUseCase(clock),
@@ -157,46 +156,46 @@ final class const Injector._() {
   static void _registerBlocs() => instance
     ..registerFactory<AdaAudioBloc>(
       () => AdaAudioBloc(
-        instance<LoadPurchasedItemsUseCase>(),
-        instance<CreateAudioPlaybackUseCase>(),
+        instance(),
+        instance(),
       ),
     )
     ..registerFactory<AppVersionCubit>(
-      () => AppVersionCubit(instance<LoadAppVersionUseCase>()),
+      () => AppVersionCubit(instance()),
     )
     ..registerFactory<CountdownCubit>(
-      () => CountdownCubit(instance<WatchRemainingTimeUseCase>()),
+      () => CountdownCubit(instance()),
     )
     ..registerFactory<CouponBalanceCubit>(
-      () => CouponBalanceCubit(instance<WatchCouponBalanceUseCase>()),
+      () => CouponBalanceCubit(instance()),
     )
     ..registerFactory<GiftBoxBloc>(
       () => GiftBoxBloc(
-        instance<StartEmulationUseCase>(),
-        instance<VibrateUseCase>(),
-        instance<MarkGiftOpenedUseCase>(),
+        instance(),
+        instance(),
+        instance(),
       ),
     )
     ..registerFactory<ImagesCubit>(
-      () => ImagesCubit(instance<LoadCarouselImagesUseCase>()),
+      () => ImagesCubit(instance()),
     )
     ..registerFactory<MusicTapeBloc>(
       () => MusicTapeBloc(
-        instance<LoadMusicTapeUseCase>(),
-        instance<CreateAudioPlaybackUseCase>(),
+        instance(),
+        instance(),
       ),
     )
     ..registerFactory<NfcStatusCubit>(
-      () => NfcStatusCubit(instance<CheckNfcEnabledUseCase>()),
+      () => NfcStatusCubit(instance()),
     )
     ..registerFactory<PurchasedItemsCubit>(
-      () => PurchasedItemsCubit(instance<WatchPurchasedItemsUseCase>()),
+      () => PurchasedItemsCubit(instance()),
     )
     ..registerFactory<SettingsCubit>(
-      () => SettingsCubit(instance<OpenUriUseCase>()),
+      () => SettingsCubit(instance()),
     )
     ..registerFactory<ShopItemPurchaseCubit>(
-      () => ShopItemPurchaseCubit(instance<BuyShopItemUseCase>()),
+      () => ShopItemPurchaseCubit(instance()),
     );
 
   static Future<Box<bool>> _initHive() async {
