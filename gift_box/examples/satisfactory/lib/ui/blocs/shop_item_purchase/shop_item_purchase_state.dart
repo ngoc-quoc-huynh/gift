@@ -7,6 +7,8 @@ sealed class const ShopItemPurchaseState() extends Equatable {
 
 final class const ShopItemPurchaseInitial() extends ShopItemPurchaseState;
 
+final class const ShopItemPurchaseInProgress() extends ShopItemPurchaseState;
+
 final class const ShopItemPurchaseOnSuccess() extends ShopItemPurchaseState;
 
 final class const ShopItemPurchaseOnFailure() extends ShopItemPurchaseState;

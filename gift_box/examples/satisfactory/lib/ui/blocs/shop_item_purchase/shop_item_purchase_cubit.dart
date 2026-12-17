@@ -11,7 +11,7 @@ class ShopItemPurchaseCubit(final BuyShopItemUseCase _buyShopItem)
   this : super(const ShopItemPurchaseInitial());
 
   Future<void> buy(ShopItem item) async {
-    _reset();
+    emit(const ShopItemPurchaseInProgress());
     try {
       await _buyShopItem(item);
       if (!isClosed) {
@@ -21,13 +21,6 @@ class ShopItemPurchaseCubit(final BuyShopItemUseCase _buyShopItem)
       if (!isClosed) {
         emit(const ShopItemPurchaseOnFailure());
       }
-    }
-  }
-
-  /// Equal states are dropped, so a repeated result needs a state in between.
-  void _reset() {
-    if (state is! ShopItemPurchaseInitial) {
-      emit(const ShopItemPurchaseInitial());
     }
   }
 }

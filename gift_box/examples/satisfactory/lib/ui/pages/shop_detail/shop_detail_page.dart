@@ -136,7 +136,7 @@ class const _Body(final ShopItem item) extends StatelessWidget {
     required ShopItem item,
   }) {
     switch (state) {
-      case ShopItemPurchaseInitial():
+      case ShopItemPurchaseInitial() || ShopItemPurchaseInProgress():
         break;
       case ShopItemPurchaseOnSuccess():
         _applyShopItemEffect(context, item);

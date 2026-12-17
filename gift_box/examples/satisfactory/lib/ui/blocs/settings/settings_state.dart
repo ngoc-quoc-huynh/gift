@@ -7,4 +7,6 @@ sealed class const SettingsState() extends Equatable {
 
 final class const SettingsInitial() extends SettingsState;
 
+final class const SettingsFeedbackInProgress() extends SettingsState;
+
 final class const SettingsFeedbackOnFailure() extends SettingsState;

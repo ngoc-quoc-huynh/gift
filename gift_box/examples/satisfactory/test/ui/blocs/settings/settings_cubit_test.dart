@@ -24,7 +24,7 @@ void main() {
     setUp: () => when(() => openUri(uri)).thenAnswer((_) => Future.value()),
     build: () => SettingsCubit(openUri),
     act: (cubit) => cubit.openFeedback(uri),
-    expect: () => const <SettingsState>[],
+    expect: () => const [SettingsFeedbackInProgress(), SettingsInitial()],
     verify: (_) => verify(() => openUri(uri)).called(1),
   );
 
@@ -34,7 +34,10 @@ void main() {
     setUp: () => when(() => openUri(uri)).thenThrow(const LauncherException()),
     build: () => SettingsCubit(openUri),
     act: (cubit) => cubit.openFeedback(uri),
-    expect: () => const [SettingsFeedbackOnFailure()],
+    expect: () => const [
+      SettingsFeedbackInProgress(),
+      SettingsFeedbackOnFailure(),
+    ],
   );
 
   blocTest<SettingsCubit, SettingsState>(
@@ -43,7 +46,10 @@ void main() {
     build: () => SettingsCubit(openUri),
     seed: () => const SettingsFeedbackOnFailure(),
     act: (cubit) => cubit.openFeedback(uri),
-    expect: () => const [SettingsInitial(), SettingsFeedbackOnFailure()],
+    expect: () => const [
+      SettingsFeedbackInProgress(),
+      SettingsFeedbackOnFailure(),
+    ],
   );
 
   test('openFeedback does not emit after the cubit is closed.', () async {

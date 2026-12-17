@@ -28,7 +28,10 @@ void main() {
             .thenAnswer((_) => Future<void>.value()),
     build: build,
     act: (cubit) => cubit.buy(ShopItem.ada),
-    expect: () => const [ShopItemPurchaseOnSuccess()],
+    expect: () => const [
+      ShopItemPurchaseInProgress(),
+      ShopItemPurchaseOnSuccess(),
+    ],
     verify: (_) => verify(() => buyShopItem(ShopItem.ada)).called(1),
   );
 
@@ -39,7 +42,10 @@ void main() {
             .thenThrow(const ShopStorageException()),
     build: build,
     act: (cubit) => cubit.buy(ShopItem.ada),
-    expect: () => const [ShopItemPurchaseOnFailure()],
+    expect: () => const [
+      ShopItemPurchaseInProgress(),
+      ShopItemPurchaseOnFailure(),
+    ],
   );
 
   blocTest<ShopItemPurchaseCubit, ShopItemPurchaseState>(
@@ -51,7 +57,7 @@ void main() {
     seed: () => const ShopItemPurchaseOnFailure(),
     act: (cubit) => cubit.buy(ShopItem.ada),
     expect: () => const [
-      ShopItemPurchaseInitial(),
+      ShopItemPurchaseInProgress(),
       ShopItemPurchaseOnFailure(),
     ],
   );
