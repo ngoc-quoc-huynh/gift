@@ -3,12 +3,10 @@ import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/ui/blocs/purchased_items/purchased_items_cubit.dart';
 import 'package:gift_box_satisfactory/ui/pages/shop_catalog/shop_catalog_item.dart';
 import 'package:gift_box_satisfactory/ui/resources/sizes.dart';
-import 'package:gift_box_satisfactory/ui/router/app_route.dart';
 import 'package:material_ui/material_ui.dart';
 
 abstract class const ShopDestination({
   required final List<ShopItem> items,
-  required final AppRoute detailRoute,
   super.key,
 }) extends StatelessWidget {
   @override
@@ -34,7 +32,6 @@ abstract class const ShopDestination({
               child: ShopCatalogItem(
                 item: items[index],
                 isPurchased: purchasedItems.contains(items[index]),
-                detailRoute: detailRoute,
               ),
             ),
             itemCount: items.length,

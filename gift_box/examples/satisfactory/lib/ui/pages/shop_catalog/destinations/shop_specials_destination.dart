@@ -9,6 +9,5 @@ class const ShopSpecialsDestination({super.key}) extends ShopDestination {
           ShopItem.reset,
           ShopItem.musicTape,
         ],
-        detailRoute: .shopSpecialsDetail,
       );
 }

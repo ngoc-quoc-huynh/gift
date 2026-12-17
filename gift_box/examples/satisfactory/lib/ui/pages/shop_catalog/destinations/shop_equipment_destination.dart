@@ -5,6 +5,5 @@ class const ShopEquipmentDestination({super.key}) extends ShopDestination {
   this
     : super(
         items: const [ShopItem.coffeeCup],
-        detailRoute: .shopEquipmentDetail,
       );
 }

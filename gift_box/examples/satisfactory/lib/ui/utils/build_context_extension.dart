@@ -16,5 +16,8 @@ extension BuildContextExtension on BuildContext {
     Map<String, String> pathParameters = const {},
   }) => goNamed(route(), pathParameters: pathParameters);
 
-  void pushRoute(AppRoute route) => pushNamed(route());
+  void pushRoute(
+    AppRoute route, {
+    Map<String, String> pathParameters = const {},
+  }) => pushNamed(route(), pathParameters: pathParameters);
 }

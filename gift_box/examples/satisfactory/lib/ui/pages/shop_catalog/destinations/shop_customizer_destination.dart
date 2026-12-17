@@ -5,6 +5,5 @@ class const ShopCustomizerDestination({super.key}) extends ShopDestination {
   this
     : super(
         items: const [ShopItem.darkMode, ShopItem.germanDrive],
-        detailRoute: .shopCustomizerDetail,
       );
 }

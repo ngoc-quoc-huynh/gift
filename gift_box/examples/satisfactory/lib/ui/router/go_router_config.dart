@@ -24,14 +24,9 @@ import 'package:gift_box_satisfactory/ui/widgets/ada/ada_overlay.dart';
 import 'package:go_router/go_router.dart';
 
 final class const GoRouterConfig._() {
-  static final _rootNavigatorKey = GlobalKey<NavigatorState>(
-    debugLabel: 'root',
-  );
-
   static final _shopKey = GlobalKey<NavigatorState>(debugLabel: 'shop');
 
   static GoRouter build({required bool isGiftOpened}) => GoRouter(
-    navigatorKey: _rootNavigatorKey,
     initialLocation: switch (isGiftOpened) {
       false => '/timer',
       true => '/shop',
@@ -106,14 +101,6 @@ final class const GoRouterConfig._() {
                         name: AppRoute.shopSpecials(),
                         path: 'specials',
                         builder: (_, _) => const ShopSpecialsDestination(),
-                        routes: [
-                          GoRoute(
-                            parentNavigatorKey: _shopKey,
-                            name: AppRoute.shopSpecialsDetail(),
-                            path: ':id',
-                            builder: _buildShopDetailPage,
-                          ),
-                        ],
                       ),
                     ],
                   ),
@@ -123,14 +110,6 @@ final class const GoRouterConfig._() {
                         name: AppRoute.shopCustomizer(),
                         path: 'customizer',
                         builder: (_, _) => const ShopCustomizerDestination(),
-                        routes: [
-                          GoRoute(
-                            parentNavigatorKey: _shopKey,
-                            name: AppRoute.shopCustomizerDetail(),
-                            path: ':id',
-                            builder: _buildShopDetailPage,
-                          ),
-                        ],
                       ),
                     ],
                   ),
@@ -140,18 +119,15 @@ final class const GoRouterConfig._() {
                         name: AppRoute.shopEquipment(),
                         path: 'equipment',
                         builder: (_, _) => const ShopEquipmentDestination(),
-                        routes: [
-                          GoRoute(
-                            parentNavigatorKey: _shopKey,
-                            name: AppRoute.shopEquipmentDetail(),
-                            path: ':id',
-                            builder: _buildShopDetailPage,
-                          ),
-                        ],
                       ),
                     ],
                   ),
                 ],
+              ),
+              GoRoute(
+                name: AppRoute.shopItem(),
+                path: 'item/:id',
+                builder: buildShopDetailPage,
               ),
             ],
           ),
@@ -173,7 +149,8 @@ final class const GoRouterConfig._() {
     ],
   );
 
-  static Widget _buildShopDetailPage(BuildContext _, GoRouterState state) =>
+  @visibleForTesting
+  static Widget buildShopDetailPage(BuildContext _, GoRouterState state) =>
       switch (ShopItem.tryById(state.pathParameters['id']!)) {
         final ShopItem item => ShopDetailPage(item: item),
         null => ErrorPage(url: state.matchedLocation),

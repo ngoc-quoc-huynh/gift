@@ -1,7 +1,6 @@
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/pages/shop_catalog/shop_catalog_purchased.dart';
-import 'package:gift_box_satisfactory/ui/router/app_route.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:gift_box_satisfactory/ui/utils/shop_item_extension.dart';
 import 'package:gift_box_satisfactory/ui/widgets/asset_image.dart';
@@ -11,7 +10,6 @@ import 'package:material_ui/material_ui.dart' hide Route;
 class const ShopCatalogItem({
   required final ShopItem item,
   required final bool isPurchased,
-  required final AppRoute detailRoute,
   super.key,
 }) extends StatelessWidget {
   @override
@@ -26,8 +24,8 @@ class const ShopCatalogItem({
           child: IgnorePointer(
             ignoring: isPurchased,
             child: InkWell(
-              onTap: () => context.goRoute(
-                detailRoute,
+              onTap: () => context.pushRoute(
+                .shopItem,
                 pathParameters: {'id': item.id},
               ),
               child: Padding(
