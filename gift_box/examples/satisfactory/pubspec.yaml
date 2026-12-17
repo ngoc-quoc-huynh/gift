@@ -41,7 +41,6 @@ dependencies:
     path: ../../
   hive_ce: ^2.15.1
   just_audio: ^0.10.5
-  logger: ^2.6.2
   nfc_manager:
     git:
       url: https://github.com/ngoc-quoc-huynh/nfc_manager.git

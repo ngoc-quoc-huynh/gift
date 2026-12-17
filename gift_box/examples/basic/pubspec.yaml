@@ -23,7 +23,6 @@ dependencies:
   get_it: ^9.3.0
   gift_box:
     path: ../../
-  logger: ^2.6.2
   nfc_manager:
     git:
       url: https://github.com/ngoc-quoc-huynh/nfc_manager.git

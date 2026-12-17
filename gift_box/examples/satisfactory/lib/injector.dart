@@ -47,7 +47,6 @@ import 'package:gift_box_satisfactory/ui/blocs/shop_item_purchase/shop_item_purc
 import 'package:hive_ce/hive.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:logger/logger.dart';
 import 'package:nfc_manager/nfc_manager.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
@@ -57,16 +56,7 @@ final class const Injector._() {
 
   /// Registers the logger first, so startup errors can be logged.
   static void setupLogger() => instance.registerLazySingleton<LoggerRepository>(
-    () => ConsoleLoggerRepository(
-      Logger(
-        printer: PrettyPrinter(
-          methodCount: 4,
-          excludePaths: [
-            'package:gift_box/src/infrastructure/repositories/console_logger_repository.dart',
-          ],
-        ),
-      ),
-    ),
+    ConsoleLoggerRepository.pretty,
   );
 
   static Future<void> setupDependencies() async {
