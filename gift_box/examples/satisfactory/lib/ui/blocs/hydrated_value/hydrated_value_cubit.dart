@@ -2,7 +2,7 @@ import 'package:gift_box_satisfactory/ui/blocs/language_option.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-final class HydratedEnumCubit<T extends Enum>({
+final class HydratedValueCubit<T extends Enum>({
   required T initialState,
   required final String storageKey,
   required final List<T> values,
@@ -27,5 +27,5 @@ final class HydratedEnumCubit<T extends Enum>({
   Map<String, dynamic>? toJson(T state) => {storageKey: state.name};
 }
 
-typedef HydratedThemeModeCubit = HydratedEnumCubit<ThemeMode>;
-typedef HydratedLanguageOptionCubit = HydratedEnumCubit<LanguageOption>;
+typedef HydratedThemeModeCubit = HydratedValueCubit<ThemeMode>;
+typedef HydratedLanguageOptionCubit = HydratedValueCubit<LanguageOption>;

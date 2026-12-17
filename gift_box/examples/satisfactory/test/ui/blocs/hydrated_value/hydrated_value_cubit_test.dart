@@ -21,7 +21,7 @@ void main() {
 
   tearDownAll(() => HydratedBloc.storage = null);
 
-  group('HydratedEnumCubit', () {
+  group('HydratedValueCubit', () {
     const storageKey = 'theme_mode';
 
     test(
