@@ -15,7 +15,7 @@ void main() {
 
     final subscription = WatchRemainingTimeUseCase(
       Clock(() => now),
-    )(start.add(const Duration(seconds: 10))).listen(remaining.add);
+    ).call(start.add(const Duration(seconds: 10))).listen(remaining.add);
     now = now.add(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
     unawaited(subscription.cancel());

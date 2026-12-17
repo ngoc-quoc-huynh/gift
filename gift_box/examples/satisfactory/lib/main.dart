@@ -24,7 +24,7 @@ Future<void> main() async {
       Injector.setupDependencies(),
       RiveNative.init(),
     ]);
-    isGiftOpened = await Injector.instance<CheckGiftOpenedUseCase>()();
+    isGiftOpened = await Injector.instance<CheckGiftOpenedUseCase>().call();
   } on Object catch (error, stackTrace) {
     Injector.instance<LoggerRepository>().logError(
       'Failed to start.',
@@ -32,10 +32,18 @@ Future<void> main() async {
       stackTrace: stackTrace,
     );
     LocaleSettings.useDeviceLocaleSync();
-    runApp(TranslationProvider(child: const StartupErrorApp()));
+    runApp(
+      TranslationProvider(
+        child: const StartupErrorApp(),
+      ),
+    );
     return;
   }
-  runApp(TranslationProvider(child: App(isGiftOpened: isGiftOpened)));
+  runApp(
+    TranslationProvider(
+      child: App(isGiftOpened: isGiftOpened),
+    ),
+  );
 }
 
 void _registerErrorHandlers(LoggerRepository loggerRepository) {

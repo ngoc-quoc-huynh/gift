@@ -9,6 +9,6 @@ void main() {
     final nfcRepository = MockNfcRepository();
     when(nfcRepository.isEnabled).thenAnswer((_) async => true);
 
-    expect(await CheckNfcEnabledUseCase(nfcRepository)(), isTrue);
+    expect(await CheckNfcEnabledUseCase(nfcRepository).call(), isTrue);
   });
 }

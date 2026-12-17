@@ -14,7 +14,10 @@ void main() {
       assetRepository.loadMusicTapePaths,
     ).thenAnswer((_) async => [...paths]);
 
-    final result = await LoadMusicTapeUseCase(assetRepository, Random(1))();
+    final result = await LoadMusicTapeUseCase(
+      assetRepository,
+      Random(1),
+    ).call();
 
     expect(result, [...paths]..shuffle(Random(1)));
     expect(result, isNot(paths));

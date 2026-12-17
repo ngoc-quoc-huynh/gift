@@ -16,7 +16,7 @@ void main() {
     final result = await LoadCarouselImagesUseCase(
       assetRepository,
       Random(1),
-    )();
+    ).call();
 
     expect(result, [...paths]..shuffle(Random(1)));
     expect(result, isNot(paths));

@@ -9,7 +9,7 @@ void main() {
     final hapticsRepository = MockHapticsRepository();
     when(hapticsRepository.vibrate).thenAnswer((_) => Future<void>.value());
 
-    await VibrateUseCase(hapticsRepository)();
+    await VibrateUseCase(hapticsRepository).call();
 
     verify(hapticsRepository.vibrate).called(1);
   });

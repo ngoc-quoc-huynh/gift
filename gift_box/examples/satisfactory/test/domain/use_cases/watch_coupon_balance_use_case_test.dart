@@ -17,7 +17,7 @@ void main() {
     );
 
     expect(
-      WatchCouponBalanceUseCase(shopRepository)(),
+      WatchCouponBalanceUseCase(shopRepository).call(),
       emitsInOrder([const CouponBalance(10), const CouponBalance(8)]),
     );
   });

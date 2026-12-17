@@ -12,7 +12,7 @@ void main() {
       () => launcherRepository.openUri(uri),
     ).thenAnswer((_) => Future<void>.value());
 
-    await OpenUriUseCase(launcherRepository)(uri);
+    await OpenUriUseCase(launcherRepository).call(uri);
 
     verify(() => launcherRepository.openUri(uri)).called(1);
   });

@@ -1,7 +1,6 @@
-import 'dart:async';
-
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gift_box/domain.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/ui/blocs/nfc_status/nfc_status_cubit.dart';
 import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
@@ -16,12 +15,7 @@ class const GiftNfcStatus({super.key}) extends StatelessWidget {
     final primaryColor = context.colorScheme.primary;
 
     return BlocProvider<NfcStatusCubit>(
-      create: (_) {
-        final cubit = Injector.instance<NfcStatusCubit>();
-        unawaited(cubit.check());
-
-        return cubit;
-      },
+      create: (_) => Injector.instance<NfcStatusCubit>()..check().unawaited(),
       child: Builder(
         builder: (context) => AppLifecycleObserver(
           onResume: () => context.read<NfcStatusCubit>().check(),

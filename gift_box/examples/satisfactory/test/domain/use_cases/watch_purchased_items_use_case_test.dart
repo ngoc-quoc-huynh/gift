@@ -13,7 +13,7 @@ void main() {
     ).thenAnswer((_) => Stream.value({ShopItem.ada}));
 
     expect(
-      WatchPurchasedItemsUseCase(shopRepository)(),
+      WatchPurchasedItemsUseCase(shopRepository).call(),
       emits({ShopItem.ada}),
     );
   });

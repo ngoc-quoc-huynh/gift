@@ -9,6 +9,6 @@ void main() {
     final appInfoRepository = MockAppInfoRepository();
     when(() => appInfoRepository.version).thenReturn('1.0.0');
 
-    expect(LoadAppVersionUseCase(appInfoRepository)(), '1.0.0');
+    expect(LoadAppVersionUseCase(appInfoRepository).call(), '1.0.0');
   });
 }

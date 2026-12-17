@@ -1,7 +1,6 @@
-import 'dart:async';
-
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gift_box/domain.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/ui/blocs/image_carousel/image_carousel_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/images/images_cubit.dart';
@@ -26,12 +25,7 @@ class _TimerImageCarouselState() extends State<TimerImageCarousel> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider<ImagesCubit>(
-      create: (_) {
-        final cubit = Injector.instance<ImagesCubit>();
-        unawaited(cubit.load());
-
-        return cubit;
-      },
+      create: (_) => Injector.instance<ImagesCubit>()..load().unawaited(),
       child: BlocBuilder<ImagesCubit, ImagesState>(
         builder: (context, state) => switch (state) {
           ImagesLoadInProgress() => const SizedBox.shrink(),

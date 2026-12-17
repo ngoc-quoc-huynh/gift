@@ -10,6 +10,6 @@ void main() {
     final playback = MockAudioPlayback();
     when(audioRepository.createPlayback).thenReturn(playback);
 
-    expect(CreateAudioPlaybackUseCase(audioRepository)(), playback);
+    expect(CreateAudioPlaybackUseCase(audioRepository).call(), playback);
   });
 }

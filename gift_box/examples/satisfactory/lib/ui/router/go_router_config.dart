@@ -1,7 +1,6 @@
-import 'dart:async';
-
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gift_box/domain.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/ui/blocs/ada_audio/ada_audio_bloc.dart';
@@ -80,20 +79,14 @@ final class const GoRouterConfig._() {
             builder: (_, _, child) => MultiBlocProvider(
               providers: [
                 BlocProvider<CouponBalanceCubit>(
-                  create: (_) {
-                    final cubit = Injector.instance<CouponBalanceCubit>();
-                    unawaited(cubit.watch());
-
-                    return cubit;
-                  },
+                  create: (_) =>
+                      Injector.instance<CouponBalanceCubit>()
+                        ..watch().unawaited(),
                 ),
                 BlocProvider<PurchasedItemsCubit>(
-                  create: (_) {
-                    final cubit = Injector.instance<PurchasedItemsCubit>();
-                    unawaited(cubit.watch());
-
-                    return cubit;
-                  },
+                  create: (_) =>
+                      Injector.instance<PurchasedItemsCubit>()
+                        ..watch().unawaited(),
                 ),
               ],
               child: child,

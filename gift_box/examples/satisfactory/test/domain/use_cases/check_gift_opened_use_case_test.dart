@@ -9,6 +9,6 @@ void main() {
     final giftRepository = MockGiftRepository();
     when(giftRepository.isOpened).thenAnswer((_) async => true);
 
-    expect(CheckGiftOpenedUseCase(giftRepository)(), completion(isTrue));
+    expect(CheckGiftOpenedUseCase(giftRepository).call(), completion(isTrue));
   });
 }

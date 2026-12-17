@@ -12,7 +12,7 @@ void main() {
       shopRepository.loadPurchasedItems,
     ).thenAnswer((_) async => {ShopItem.ada});
 
-    expect(await LoadPurchasedItemsUseCase(shopRepository)(), {
+    expect(await LoadPurchasedItemsUseCase(shopRepository).call(), {
       ShopItem.ada,
     });
   });

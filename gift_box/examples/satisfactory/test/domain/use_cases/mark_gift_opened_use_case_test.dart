@@ -9,7 +9,7 @@ void main() {
     final giftRepository = MockGiftRepository();
     when(giftRepository.markOpened).thenAnswer((_) => Future<void>.value());
 
-    await MarkGiftOpenedUseCase(giftRepository)();
+    await MarkGiftOpenedUseCase(giftRepository).call();
 
     verify(giftRepository.markOpened).called(1);
   });

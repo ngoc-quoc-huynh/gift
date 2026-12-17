@@ -13,7 +13,7 @@ void main() {
     ).thenAnswer((_) => Stream.value(NfcStatus.success));
 
     expect(
-      StartEmulationUseCase(nfcRepository)(aid: 'aid', pin: 'pin'),
+      StartEmulationUseCase(nfcRepository).call(aid: 'aid', pin: 'pin'),
       emits(NfcStatus.success),
     );
   });

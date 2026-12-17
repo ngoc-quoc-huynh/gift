@@ -1,6 +1,5 @@
-import 'dart:async';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gift_box/domain.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/ui/blocs/hydrated_value/hydrated_value_cubit.dart';
@@ -30,12 +29,8 @@ class const SettingsPage({super.key}) extends StatelessWidget {
       bottomNavigationBar: const SettingsAppVersion(),
       body: MaxWidthBox(
         child: BlocProvider<PurchasedItemsCubit>(
-          create: (_) {
-            final cubit = Injector.instance<PurchasedItemsCubit>();
-            unawaited(cubit.watch());
-
-            return cubit;
-          },
+          create: (_) =>
+              Injector.instance<PurchasedItemsCubit>()..watch().unawaited(),
           child: BlocBuilder<PurchasedItemsCubit, PurchasedItemsState>(
             builder: (context, state) => switch (state) {
               PurchasedItemsLoadInProgress() => const LoadingIndicator(),
