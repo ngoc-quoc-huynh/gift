@@ -11,7 +11,10 @@ import '../../mocks.dart';
 void main() {
   final player = MockAudioPlayer();
   final logger = MockLoggerRepository();
-  final playback = JustAudioPlayback(player, logger);
+  final playback = JustAudioRepository(
+    () => player,
+    logger,
+  ).createPlayback();
 
   setUpAll(() {
     registerFallbackValue(<AudioSource>[]);

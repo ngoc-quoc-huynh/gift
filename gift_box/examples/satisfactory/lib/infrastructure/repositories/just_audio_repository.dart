@@ -11,10 +11,10 @@ final class const JustAudioRepository(
 ) implements AudioRepository {
   @override
   AudioPlayback createPlayback() =>
-      JustAudioPlayback(_createPlayer(), _loggerRepository);
+      _JustAudioPlayback(_createPlayer(), _loggerRepository);
 }
 
-final class const JustAudioPlayback(
+final class const _JustAudioPlayback(
   final AudioPlayer _player,
   final LoggerRepository _loggerRepository,
 ) implements AudioPlayback {
