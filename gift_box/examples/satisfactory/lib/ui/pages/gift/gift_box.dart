@@ -18,11 +18,13 @@ class const GiftBox({super.key}) extends StatefulWidget {
 class _GiftBoxState() extends State<GiftBox> {
   BooleanInput? _isCorrect;
   BooleanInput? _isWrong;
+  NumberInput? _skin;
 
   @override
   void dispose() {
     _isCorrect?.dispose();
     _isWrong?.dispose();
+    _skin?.dispose();
     super.dispose();
   }
 
@@ -51,7 +53,8 @@ class _GiftBoxState() extends State<GiftBox> {
     // ignore: deprecated_member_use, until gift.riv supports Data Binding.
     _isWrong = stateMachine.boolean('Is key wrong');
     // ignore: deprecated_member_use, until gift.riv supports Data Binding.
-    stateMachine.number('Skin number')!.value = Config.skin.index.toDouble();
+    _skin = stateMachine.number('Skin number')
+      ?..value = Config.skin.index.toDouble();
     stateMachine.addEventListener(_onRiveEvent);
   }
 
