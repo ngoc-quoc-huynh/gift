@@ -134,7 +134,7 @@ class const _Body(final ShopItem item) extends StatelessWidget {
           ..read<AdaAudioBloc>().add(AdaAudioPlayUnlockEvent(item))
           ..pop();
       case ShopItemPurchaseOnFailure():
-        CustomSnackBar.showInfo(context, context.t.general.error);
+        CustomSnackBar.show(context, context.t.general.error);
     }
   }
 

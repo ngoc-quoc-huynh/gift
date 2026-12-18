@@ -43,7 +43,7 @@ class const SettingsFeedbackDialog._() extends StatelessWidget {
       case SettingsInitial() || SettingsFeedbackInProgress():
         break;
       case SettingsFeedbackOnFailure():
-        CustomSnackBar.showInfo(context, context.t.general.error);
+        CustomSnackBar.show(context, context.t.general.error);
     }
   }
 }

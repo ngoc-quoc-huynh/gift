@@ -67,7 +67,7 @@ class _GiftBoxState() extends State<GiftBox> {
       case GiftBoxOpenOnFailure():
         _isWrong?.value = true;
       case GiftBoxEmulationOnFailure():
-        CustomSnackBar.showInfo(
+        CustomSnackBar.show(
           context,
           context.t.pages.gift.emulationStopped,
         );

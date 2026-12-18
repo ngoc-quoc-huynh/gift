@@ -10,27 +10,18 @@ final class const CustomSnackBar({
 }) extends SnackBar {
   this : super(behavior: .floating);
 
-  static void showInfo(BuildContext context, String text) => _show(
-    context: context,
-    text: text,
-    color: context.colorScheme.primary,
-  );
-
-  static void _show({
-    required BuildContext context,
-    required Color color,
-    required String text,
-  }) => ScaffoldMessenger.of(context)
-    ..removeCurrentSnackBar()
-    ..showSnackBar(
-      CustomSnackBar(
-        content: Text(text),
-        backgroundColor: color,
-        width: switch (context.screenSize.width >=
-            Sizes.maxWidgetWidthConstraint) {
-          false => null,
-          true => Sizes.maxWidgetWidthConstraint,
-        },
-      ),
-    );
+  static void show(BuildContext context, String text) =>
+      ScaffoldMessenger.of(context)
+        ..removeCurrentSnackBar()
+        ..showSnackBar(
+          CustomSnackBar(
+            content: Text(text),
+            backgroundColor: context.colorScheme.primary,
+            width: switch (context.screenSize.width >=
+                Sizes.maxWidgetWidthConstraint) {
+              false => null,
+              true => Sizes.maxWidgetWidthConstraint,
+            },
+          ),
+        );
 }

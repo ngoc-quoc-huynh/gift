@@ -46,6 +46,6 @@ class const GiftNfcStatus({super.key}) extends StatelessWidget {
       true => context.t.pages.gift.nfcHintEnabled,
     };
 
-    CustomSnackBar.showInfo(context, message);
+    CustomSnackBar.show(context, message);
   }
 }
