@@ -92,12 +92,7 @@ class const _Body(final ShopItem item) extends StatelessWidget {
                               CouponBalanceLoadInProgress() => false,
                             },
                           )
-                          ? () => _onPressed(
-                              context: context,
-                              item: item,
-                              name: item.name(context.t),
-                              price: price,
-                            )
+                          ? () => _onPressed(context, item)
                           : null,
                       child: Text(context.t.pages.shopItem.checkOut),
                     ),
@@ -111,16 +106,11 @@ class const _Body(final ShopItem item) extends StatelessWidget {
     );
   }
 
-  Future<void> _onPressed({
-    required BuildContext context,
-    required ShopItem item,
-    required String name,
-    required int price,
-  }) async {
+  Future<void> _onPressed(BuildContext context, ShopItem item) async {
     final hasBought = await ShopItemConfirmationDialog.show(
       context: context,
-      name: name,
-      price: price,
+      name: item.name(context.t),
+      price: item.price,
     );
 
     if (!context.mounted || !hasBought) {
@@ -165,7 +155,7 @@ class const _Body(final ShopItem item) extends StatelessWidget {
             .english,
           )
           ..read<MusicTapeBloc>().add(const MusicTapeStopEvent());
-      default:
+      case .ada || .coffeeCup:
         break;
     }
   }
