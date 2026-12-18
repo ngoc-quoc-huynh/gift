@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box_satisfactory/injector.dart';
-import 'package:gift_box_satisfactory/ui/blocs/settings/settings_cubit.dart';
+import 'package:gift_box_satisfactory/ui/blocs/feedback/feedback_cubit.dart';
 import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/pages/settings/dialogs/settings_feedback_dialog.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,11 +12,11 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../mocks.dart';
 
 void main() {
-  final settings = MockSettingsCubit();
+  final settings = MockFeedbackCubit();
 
   setUpAll(() {
     registerFallbackValue(Uri());
-    Injector.instance.registerFactory<SettingsCubit>(() => settings);
+    Injector.instance.registerFactory<FeedbackCubit>(() => settings);
   });
 
   tearDownAll(Injector.instance.reset);
@@ -24,15 +24,15 @@ void main() {
   testWidgets('shows an error when the feedback link cannot open.', (
     tester,
   ) async {
-    final states = StreamController<SettingsState>();
+    final states = StreamController<FeedbackState>();
     addTearDown(states.close);
     whenListen(
       settings,
       states.stream,
-      initialState: const SettingsInitial(),
+      initialState: const FeedbackInitial(),
     );
     when(() => settings.openFeedback(any())).thenAnswer(
-      (_) async => states.add(const SettingsFeedbackOnFailure()),
+      (_) async => states.add(const FeedbackOpenOnFailure()),
     );
 
     await tester.pumpWidget(

@@ -24,9 +24,9 @@ import 'package:gift_box_satisfactory/domain/use_cases/watch_remaining_time_use_
 import 'package:gift_box_satisfactory/ui/blocs/ada_audio/ada_audio_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/app_version/app_version_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/coupon_balance/coupon_balance_cubit.dart';
+import 'package:gift_box_satisfactory/ui/blocs/feedback/feedback_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/music_tape/music_tape_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/purchased_items/purchased_items_cubit.dart';
-import 'package:gift_box_satisfactory/ui/blocs/settings/settings_cubit.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:just_audio/just_audio.dart';
@@ -145,6 +145,6 @@ final class MockPurchasedItemsCubit()
     extends MockCubit<PurchasedItemsState>
     implements PurchasedItemsCubit;
 
-final class MockSettingsCubit()
-    extends MockCubit<SettingsState>
-    implements SettingsCubit;
+final class MockFeedbackCubit()
+    extends MockCubit<FeedbackState>
+    implements FeedbackCubit;

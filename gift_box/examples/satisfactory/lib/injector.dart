@@ -37,12 +37,12 @@ import 'package:gift_box_satisfactory/ui/blocs/ada_audio/ada_audio_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/app_version/app_version_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/countdown/countdown_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/coupon_balance/coupon_balance_cubit.dart';
+import 'package:gift_box_satisfactory/ui/blocs/feedback/feedback_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/gift_box/gift_box_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/images/images_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/music_tape/music_tape_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/nfc_status/nfc_status_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/purchased_items/purchased_items_cubit.dart';
-import 'package:gift_box_satisfactory/ui/blocs/settings/settings_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_purchase/shop_item_purchase_cubit.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
@@ -191,8 +191,8 @@ final class const Injector._() {
     ..registerFactory<PurchasedItemsCubit>(
       () => PurchasedItemsCubit(instance()),
     )
-    ..registerFactory<SettingsCubit>(
-      () => SettingsCubit(instance()),
+    ..registerFactory<FeedbackCubit>(
+      () => FeedbackCubit(instance()),
     )
     ..registerFactory<ShopItemPurchaseCubit>(
       () => ShopItemPurchaseCubit(instance()),
