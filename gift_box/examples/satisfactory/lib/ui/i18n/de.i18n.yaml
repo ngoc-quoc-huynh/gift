@@ -47,7 +47,7 @@ pages:
           - 'Some things are simply too valuable to lose. Efficiency not guaranteed. Style and simulated caffeine? Intact.'
       musicTape:
         name: 'Musikkassette'
-        description: 'Findest du Stille schmerzhaft langweilig?\nLade das Musikband für kuratierte Hintergrundtracks – von „angenehm zu ignorieren“ bis „leicht inspirierend“.\nWir untermalen deinen Arbeitsalltag.\nProduktivität nicht inklusive.\nKopfnicken optional.'
+        description: 'Findest du Stille schmerzhaft langweilig?\nLade die Musikkassette für kuratierte Hintergrundtracks – von „angenehm zu ignorieren“ bis „leicht inspirierend“.\nWir untermalen deinen Arbeitsalltag.\nProduktivität nicht inklusive.\nKopfnicken optional.'
         comment:
           - 'Music unlocked. A selection of soothing or mildly distracting tunes has been added to your experience.'
           - 'Please note: This will not enhance your performance, but it may help you tolerate the monotony. Enjoy the auditory distraction.'
@@ -61,14 +61,13 @@ pages:
     price: 'Preis:'
     confirmationDialog:
       title: '${name: String} kaufen?'
-      content: '„${price: int}“ FICSIT-Coupons ausgeben, um „${name: String}“ zu kaufen?'
+      content: '${price: int} FICSIT-Coupons ausgeben, um „${name: String}“ zu kaufen?'
       cancel: 'Abbrechen'
       buy: 'Kaufen'
   error:
     appBar: 'Seite nicht gefunden!'
     content: 'Die URL ${url: String} wurde nicht gefunden.'
   gift:
-    openMe: 'Tippe zum Öffnen'
     nfcHintEnabled: 'Suche einen Schlüssel, um das Geschenk zu öffnen.'
     nfcHintDisabled: 'Aktiviere NFC, um das Geschenk zu öffnen.'
     emulationStopped: 'Zu viele falsche Schlüssel. Starte die App neu, um es erneut zu versuchen.'
@@ -82,12 +81,11 @@ pages:
       light: 'Hell'
       dark: 'Dunkel'
       system: 'Gerätedesign'
-      feedback: 'Design wurde erfolgreich aktualisiert.'
     feedback:
       label: 'Feedback'
       title: 'Feedback geben'
       subtitle: 'Wir schätzen dein Feedback'
-      description: 'Hast du ein Problem oder einen Vorschlag? Gib uns Bescheid, damit wir die die App zu verbessern können! Du wirst zu unserer Feedback-Seite weitergeleitet. \n\nHinweis: Für ein Feedback ist ein GitHub-Konto erforderlich.'
+      description: 'Hast du ein Problem oder einen Vorschlag? Gib uns Bescheid, damit wir die App verbessern können! Du wirst zu unserer Feedback-Seite weitergeleitet. \n\nHinweis: Für ein Feedback ist ein GitHub-Konto erforderlich.'
       button: 'Feedback erstellen'
     language:
       label: 'Sprache'
@@ -95,7 +93,6 @@ pages:
       german: 'Deutsch'
       english: 'Englisch'
       system: 'Gerätesprache'
-      feedback: 'Sprache wurde erfolgreich aktualisiert.'
     license:
       label: 'Externe Bibliotheken und Lizenz'
       legalese: '© 2025 Ngoc Quoc Huynh\n\nDiese App enthält Software, die unter der BSD-3-Klausel-Lizenz lizenziert ist. \nWeitere Lizenzbedingungen findest du in gift_box.'

@@ -53,7 +53,7 @@ pages:
           - 'Please note: This will not enhance your performance, but it may help you tolerate the monotony. Enjoy the auditory distraction.'
     navigationBar:
       customizer: 'Customizer'
-      equipment: 'Equiptment'
+      equipment: 'Equipment'
       specials: 'Specials'
     settingsTooltip: 'Settings'
   shopItem:
@@ -68,7 +68,6 @@ pages:
     appBar: 'Page not found!'
     content: 'The URL ${url: String} could not be found.'
   gift:
-    openMe: 'Tap to open'
     nfcHintEnabled: 'Look out for a key to open the gift.'
     nfcHintDisabled: 'Activate NFC to open the gift.'
     emulationStopped: 'Too many wrong keys. Restart the app to try again.'
@@ -82,7 +81,6 @@ pages:
       light: 'Bright'
       dark: 'Dark'
       system: 'Device design'
-      feedback: 'Design has been updated successfully.'
     feedback:
       label: 'Feedback'
       title: 'Give Feedback'
@@ -95,7 +93,6 @@ pages:
       german: 'German'
       english: 'English'
       system: 'Device language'
-      feedback: 'Language has been updated successfully.'
     license:
       label: 'External Libraries and License'
       legalese: '© 2025 Ngoc Quoc Huynh\n\nThis app includes software licensed under the BSD 3-Clause License. \nFor license terms and conditions, see gift_box.'
