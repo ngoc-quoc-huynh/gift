@@ -11,6 +11,7 @@ import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/resources/theme.dart';
 import 'package:gift_box_satisfactory/ui/router/go_router_config.dart';
 import 'package:gift_box_satisfactory/ui/widgets/error_text.dart';
+import 'package:gift_box_satisfactory/ui/widgets/locale_listener.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rive/rive.dart';
 
@@ -74,7 +75,9 @@ class const StartupErrorApp({super.key}) extends StatelessWidget {
       locale: TranslationProvider.of(context).flutterLocale,
       supportedLocales: AppLocaleUtils.supportedLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      home: Scaffold(body: ErrorText(text: context.t.general.error)),
+      home: Scaffold(
+        body: ErrorText(text: context.t.general.error),
+      ),
     );
   }
 }
@@ -115,7 +118,7 @@ class _AppState() extends State<App> {
           lazy: false,
         ),
       ],
-      child: _LocaleListener(
+      child: LocaleListener(
         child: BlocBuilder<HydratedThemeModeCubit, ThemeMode>(
           builder: (context, themeMode) => MaterialApp.router(
             title: context.t.appName,
@@ -131,57 +134,4 @@ class _AppState() extends State<App> {
       ),
     );
   }
-}
-
-/// Applies the language preference and follows device locale changes.
-class const _LocaleListener({required final Widget child})
-    extends StatefulWidget {
-  @override
-  State<_LocaleListener> createState() => _LocaleListenerState();
-}
-
-class _LocaleListenerState()
-    extends State<_LocaleListener>
-    with WidgetsBindingObserver {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    _applyPreference(
-      context,
-      context.read<HydratedLanguageOptionCubit>().state,
-    );
-  }
-
-  @override
-  void didChangeLocales(List<Locale>? locales) {
-    super.didChangeLocales(locales);
-    _applyPreference(
-      context,
-      context.read<HydratedLanguageOptionCubit>().state,
-    );
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocListener<HydratedLanguageOptionCubit, LanguageOption>(
-      listener: _applyPreference,
-      child: widget.child,
-    );
-  }
-
-  void _applyPreference(
-    BuildContext _,
-    LanguageOption preference,
-  ) => LocaleSettings.setLocaleSync(switch (preference) {
-    .german => AppLocale.de,
-    .english => AppLocale.en,
-    .system => AppLocaleUtils.findDeviceLocale(),
-  });
 }

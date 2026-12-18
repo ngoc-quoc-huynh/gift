@@ -15,6 +15,8 @@ dependencies:
   # Localization
   flutter_localizations:
     sdk: flutter
+  slang: ^4.19.2
+  slang_flutter: ^4.19.0
 
   # Navigator
   go_router: ^18.1.4
@@ -56,9 +58,6 @@ dev_dependencies:
   # Linter
   cosee_lints: 0.16.0
   dart_code_linter: ^4.0.0
-
-  # Localization
-  slang_flutter: ^4.9.0
 
   # Launcher icon
   flutter_launcher_icons: ^0.14.4
