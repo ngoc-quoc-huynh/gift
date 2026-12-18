@@ -7,15 +7,18 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('opens the item when tapped.', (tester) async {
+  Future<GoRouter> pumpItem(
+    WidgetTester tester, {
+    required bool isPurchased,
+  }) async {
     final router = GoRouter(
       routes: [
         GoRoute(
           path: '/',
-          builder: (_, _) => const Scaffold(
+          builder: (_, _) => Scaffold(
             body: ShopCatalogItem(
               item: ShopItem.germanDrive,
-              isPurchased: false,
+              isPurchased: isPurchased,
             ),
           ),
         ),
@@ -33,8 +36,20 @@ void main() {
     );
     await tester.tap(find.byType(ShopCatalogItem));
     await tester.pumpAndSettle();
+    return router;
+  }
+
+  testWidgets('opens the item when tapped.', (tester) async {
+    final router = await pumpItem(tester, isPurchased: false);
 
     expect(find.text(ShopItem.germanDrive.id), findsOneWidget);
     expect(router.canPop(), isTrue);
+  });
+
+  testWidgets('does not open a purchased item.', (tester) async {
+    final router = await pumpItem(tester, isPurchased: true);
+
+    expect(find.text(ShopItem.germanDrive.id), findsNothing);
+    expect(router.canPop(), isFalse);
   });
 }

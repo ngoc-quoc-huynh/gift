@@ -21,49 +21,49 @@ class const ShopCatalogItem({
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 250),
         child: Card(
-          child: IgnorePointer(
-            ignoring: isPurchased,
-            child: InkWell(
-              onTap: () => context.pushRoute(
+          child: InkWell(
+            onTap: switch (isPurchased) {
+              false => () => context.pushRoute(
                 .shopItem,
                 pathParameters: {'id': item.id},
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Stack(
-                  clipBehavior: .none,
-                  alignment: Alignment.topCenter,
-                  children: [
-                    Column(
-                      spacing: 20,
-                      children: [
-                        SizedBox(
-                          height: item.catalogHeight / 2,
-                        ),
-                        Text(
-                          item.name(context.t),
-                          style: textTheme.titleLarge?.copyWith(
-                            fontWeight: fontWeight,
-                          ),
-                          textAlign: .center,
-                        ),
-                        const Divider(thickness: 2),
-                        switch (isPurchased) {
-                          false => CouponDisplay.small(amount: item.price),
-                          true => const ShopCatalogPurchased(),
-                        },
-                      ],
-                    ),
-                    Positioned(
-                      top: -item.catalogHeight / 2,
-                      child: CustomAssetImage(
-                        asset: item.image,
-                        height: item.catalogHeight,
-                        isDisabled: isPurchased,
+              true => null,
+            },
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Stack(
+                clipBehavior: .none,
+                alignment: Alignment.topCenter,
+                children: [
+                  Column(
+                    spacing: 20,
+                    children: [
+                      SizedBox(
+                        height: item.catalogHeight / 2,
                       ),
+                      Text(
+                        item.name(context.t),
+                        style: textTheme.titleLarge?.copyWith(
+                          fontWeight: fontWeight,
+                        ),
+                        textAlign: .center,
+                      ),
+                      const Divider(thickness: 2),
+                      switch (isPurchased) {
+                        false => CouponDisplay.small(amount: item.price),
+                        true => const ShopCatalogPurchased(),
+                      },
+                    ],
+                  ),
+                  Positioned(
+                    top: -item.catalogHeight / 2,
+                    child: CustomAssetImage(
+                      asset: item.image,
+                      height: item.catalogHeight,
+                      isDisabled: isPurchased,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
