@@ -37,7 +37,7 @@ class const _Body({
           asset: Assets.coupon,
           height: assetHeight,
         ),
-        builder.call(
+        builder(
           context.textTheme.headlineLarge?.copyWith(
             fontWeight: .w600,
           ),

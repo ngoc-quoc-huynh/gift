@@ -5,7 +5,7 @@ import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:gift_box_satisfactory/ui/utils/shop_item_extension.dart';
 import 'package:gift_box_satisfactory/ui/widgets/asset_image.dart';
 import 'package:gift_box_satisfactory/ui/widgets/coupon_display.dart';
-import 'package:material_ui/material_ui.dart' hide Route;
+import 'package:material_ui/material_ui.dart';
 
 class const ShopCatalogItem({
   required final ShopItem item,

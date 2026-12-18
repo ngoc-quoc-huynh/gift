@@ -15,26 +15,19 @@ abstract class const ShopDestination({
       builder: (context, state) => switch (state) {
         PurchasedItemsLoadInProgress() => const SizedBox.shrink(),
         PurchasedItemsLoadOnSuccess(items: final purchasedItems) =>
-          ListView.builder(
+          ListView.separated(
             padding: const EdgeInsets.only(
               left: Sizes.horizontalPadding,
               right: Sizes.horizontalPadding,
               bottom: Sizes.verticalPadding,
               top: Sizes.verticalPadding * 2,
             ),
-            itemBuilder: (context, index) => Padding(
-              padding: EdgeInsets.only(
-                bottom: switch (index == items.length - 1) {
-                  false => 50,
-                  true => 0,
-                },
-              ),
-              child: ShopCatalogItem(
-                item: items[index],
-                isPurchased: purchasedItems.contains(items[index]),
-              ),
-            ),
             itemCount: items.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 50),
+            itemBuilder: (_, index) => ShopCatalogItem(
+              item: items[index],
+              isPurchased: purchasedItems.contains(items[index]),
+            ),
           ),
       },
     );

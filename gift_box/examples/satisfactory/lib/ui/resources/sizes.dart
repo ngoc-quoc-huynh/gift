@@ -1,5 +1,4 @@
 import 'package:flutter/animation.dart';
-import 'package:flutter/widgets.dart';
 
 final class const Sizes._() {
   static const horizontalPadding = 20.0;

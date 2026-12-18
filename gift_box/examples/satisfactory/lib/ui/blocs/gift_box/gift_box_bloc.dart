@@ -30,7 +30,10 @@ class GiftBoxBloc(
       _onGiftBoxOpenWrongEvent,
       transformer: droppable(),
     );
-    on<GiftBoxIdleEvent>(_onGiftBoxIdleEvent, transformer: droppable());
+    on<GiftBoxIdleEvent>(
+      _onGiftBoxIdleEvent,
+      transformer: droppable(),
+    );
     on<GiftBoxEmulationFailedEvent>(_onGiftBoxEmulationFailedEvent);
   }
 

@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box_satisfactory/ui/router/app_route.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart' hide Route;
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('colorScheme', () {

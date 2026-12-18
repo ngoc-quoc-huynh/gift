@@ -10,7 +10,7 @@ class const AppLifecycleObserver({
 }
 
 class _AppLifecycleObserverState() extends State<AppLifecycleObserver> {
-  late AppLifecycleListener _listener;
+  late final AppLifecycleListener _listener;
 
   @override
   void initState() {

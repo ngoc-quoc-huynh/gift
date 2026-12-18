@@ -60,40 +60,15 @@ class _OverlayState()
       duration: const Duration(milliseconds: 2500),
       vsync: this,
     );
-    _boxScaleAnimation = TweenSequence<double>([
-      TweenSequenceItem(
-        tween: Tween(begin: 0, end: 1),
-        weight: 1,
-      ),
-      TweenSequenceItem(
-        tween: ConstantTween(1),
-        weight: 3,
-      ),
-      TweenSequenceItem(
-        tween: Tween(begin: 1, end: 0),
-        weight: 1,
-      ),
-    ]).animate(_controller);
-    _textOpacity =
-        TweenSequence<double>([
-          TweenSequenceItem(
-            tween: Tween(begin: 0, end: 1),
-            weight: 1,
-          ),
-          TweenSequenceItem(
-            tween: ConstantTween(1),
-            weight: 3,
-          ),
-          TweenSequenceItem(
-            tween: Tween(begin: 1, end: 0),
-            weight: 1,
-          ),
-        ]).animate(
-          CurvedAnimation(
-            parent: _controller,
-            curve: const Interval(0.2, 0.8),
-          ),
-        );
+    final tween = TweenSequence<double>([
+      TweenSequenceItem(tween: Tween(begin: 0, end: 1), weight: 1),
+      TweenSequenceItem(tween: ConstantTween(1), weight: 3),
+      TweenSequenceItem(tween: Tween(begin: 1, end: 0), weight: 1),
+    ]);
+    _boxScaleAnimation = tween.animate(_controller);
+    _textOpacity = tween.animate(
+      CurvedAnimation(parent: _controller, curve: const Interval(0.2, 0.8)),
+    );
     _controller
       ..forward()
       ..addStatusListener(_onStatusChanged);
@@ -144,7 +119,7 @@ class _OverlayState()
 
   void _onStatusChanged(AnimationStatus status) {
     if (status.isCompleted) {
-      widget.onAnimationEnd.call();
+      widget.onAnimationEnd();
     }
   }
 }

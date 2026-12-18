@@ -7,12 +7,12 @@ class const CustomAssetImage({
   super.key,
 }) extends StatelessWidget {
   static const _grayscaleMatrix = <double>[
-    // @formatter: off
+    // dart format off
     0.2126, 0.7152, 0.0722, 0, 0,
     0.2126, 0.7152, 0.0722, 0, 0,
     0.2126, 0.7152, 0.0722, 0, 0,
     0, 0, 0, 1, 0,
-    // @formatter: on
+    // dart format on
   ];
 
   @override

@@ -7,24 +7,21 @@ final class const CustomTheme._() {
     colorScheme: .fromSeed(
       seedColor: CustomColors.orange,
     ),
-    textTheme: _typography.white,
   );
 
-  static final ThemeData dark = _buildTheme(
+  static final dark = _buildTheme(
     colorScheme: .fromSeed(
       seedColor: CustomColors.orange,
       brightness: .dark,
     ),
-    textTheme: _typography.white.apply(),
   );
 
   static ThemeData _buildTheme({
     required ColorScheme colorScheme,
-    required TextTheme textTheme,
   }) => ThemeData(
     appBarTheme: const AppBarTheme(centerTitle: true),
     colorScheme: colorScheme,
-    textTheme: textTheme.apply(
+    textTheme: _typography.white.apply(
       bodyColor: colorScheme.onSurface,
       displayColor: colorScheme.onSurface,
     ),
@@ -43,12 +40,10 @@ final class const CustomTheme._() {
       ),
     ),
     pageTransitionsTheme: PageTransitionsTheme(
-      builders: Map.fromEntries(
-        TargetPlatform.values.map(
-          (platform) =>
-              MapEntry(platform, const FadeForwardsPageTransitionsBuilder()),
-        ),
-      ),
+      builders: {
+        for (final platform in TargetPlatform.values)
+          platform: const FadeForwardsPageTransitionsBuilder(),
+      },
     ),
     // ignore: deprecated_member_use, since we want to use the updated version.
     progressIndicatorTheme: const ProgressIndicatorThemeData(year2023: false),

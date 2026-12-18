@@ -14,9 +14,9 @@ class const SettingsItem({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final (onPressed, iconAlpha) = switch (enabled) {
-      false => (null, 0.3),
-      true => (this.onPressed, 1.0),
+    final iconAlpha = switch (enabled) {
+      false => 0.3,
+      true => 1.0,
     };
     final iconColor = this.iconColor.harmonizeWith(context.colorScheme.primary);
 

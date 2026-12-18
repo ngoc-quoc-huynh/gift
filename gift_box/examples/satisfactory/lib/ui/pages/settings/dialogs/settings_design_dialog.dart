@@ -9,7 +9,7 @@ class const SettingsDesignDialog._(final ThemeMode _initialValue)
     extends StatelessWidget {
   static Future<void> show(BuildContext context) async {
     final cubit = context.read<HydratedThemeModeCubit>();
-    final themeMode = await showDialog<ThemeMode?>(
+    final themeMode = await showDialog<ThemeMode>(
       context: context,
       useRootNavigator: false,
       builder: (_) => SettingsDesignDialog._(cubit.state),

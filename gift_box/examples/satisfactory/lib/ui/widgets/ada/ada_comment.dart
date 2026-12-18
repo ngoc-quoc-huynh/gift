@@ -30,7 +30,7 @@ class const AdaComment({
             item.comment(context.t, segment),
             onHeightChanged,
           ),
-          _ => const SizedBox.shrink(),
+          AdaAudioIdle() => const SizedBox.shrink(),
         },
       ),
     );
