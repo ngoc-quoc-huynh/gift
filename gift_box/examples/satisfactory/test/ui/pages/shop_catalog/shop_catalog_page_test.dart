@@ -22,13 +22,9 @@ void main() {
     );
     final router = GoRouter(
       routes: [
-        StatefulShellRoute(
-          builder: (_, _, navigationShell) => navigationShell,
-          navigatorContainerBuilder: (_, navigationShell, children) =>
-              ShopCatalogPage(
-                navigationShell: navigationShell,
-                children: children,
-              ),
+        StatefulShellRoute.indexedStack(
+          builder: (_, _, navigationShell) =>
+              ShopCatalogPage(navigationShell: navigationShell),
           branches: [
             StatefulShellBranch(
               routes: [

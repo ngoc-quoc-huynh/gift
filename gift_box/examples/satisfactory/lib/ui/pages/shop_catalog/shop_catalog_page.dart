@@ -10,7 +10,6 @@ import 'package:material_ui/material_ui.dart';
 
 class const ShopCatalogPage({
   required final StatefulNavigationShell navigationShell,
-  required final List<Widget> children,
   super.key,
 }) extends StatelessWidget {
   @override
@@ -75,9 +74,7 @@ class const ShopCatalogPage({
                 ),
               ),
             ),
-            Expanded(
-              child: children[navigationShell.currentIndex],
-            ),
+            Expanded(child: navigationShell),
           ],
         ),
       ),

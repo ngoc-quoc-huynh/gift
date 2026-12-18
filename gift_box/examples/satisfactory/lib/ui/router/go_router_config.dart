@@ -87,13 +87,9 @@ final class const GoRouterConfig._() {
               child: child,
             ),
             routes: [
-              StatefulShellRoute(
-                builder: (_, _, child) => child,
-                navigatorContainerBuilder: (_, navigationShell, children) =>
-                    ShopCatalogPage(
-                      navigationShell: navigationShell,
-                      children: children,
-                    ),
+              StatefulShellRoute.indexedStack(
+                builder: (_, _, navigationShell) =>
+                    ShopCatalogPage(navigationShell: navigationShell),
                 branches: [
                   StatefulShellBranch(
                     routes: [
