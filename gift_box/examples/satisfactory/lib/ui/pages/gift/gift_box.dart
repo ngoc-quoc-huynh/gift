@@ -1,33 +1,14 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gift_box/ui.dart';
 import 'package:gift_box_satisfactory/injector.dart';
 import 'package:gift_box_satisfactory/ui/blocs/gift_box/gift_box_bloc.dart';
 import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
-import 'package:gift_box_satisfactory/ui/resources/assets.dart';
 import 'package:gift_box_satisfactory/ui/resources/config.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
-import 'package:gift_box_satisfactory/ui/widgets/rive_player.dart';
 import 'package:gift_box_satisfactory/ui/widgets/snack_bar.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rive/rive.dart';
 
-class const GiftBox({super.key}) extends StatefulWidget {
-  @override
-  State<GiftBox> createState() => _GiftBoxState();
-}
-
-class _GiftBoxState() extends State<GiftBox> {
-  BooleanInput? _isCorrect;
-  BooleanInput? _isWrong;
-  NumberInput? _skin;
-
-  @override
-  void dispose() {
-    _isCorrect?.dispose();
-    _isWrong?.dispose();
-    _skin?.dispose();
-    super.dispose();
-  }
-
+class const GiftBox({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider<GiftBoxBloc>(
@@ -37,35 +18,27 @@ class _GiftBoxState() extends State<GiftBox> {
         ),
       child: BlocListener<GiftBoxBloc, GiftBoxState>(
         listener: _onGiftBoxStateChanged,
-        child: RivePlayer(
-          asset: Assets.gift,
-          artboardName: 'Gift',
-          onLoaded: _onInit,
+        child: BlocBuilder<GiftBoxBloc, GiftBoxState>(
+          builder: (context, state) => GiftAnimation(
+            skin: Config.skin,
+            isOpen: state is GiftBoxOpenOnSuccess,
+            wrongKeys: switch (state) {
+              GiftBoxOpenOnFailure(:final wrongKeys) => wrongKeys,
+              GiftBoxIdle() ||
+              GiftBoxOpenOnSuccess() ||
+              GiftBoxEmulationOnFailure() => 0,
+            },
+            onOpened: () => context.goRoute(.sink),
+          ),
         ),
       ),
     );
   }
 
-  // TODO: Migrate to Rive Data Binding once gift.riv defines a view model.
-  void _onInit(StateMachine stateMachine) {
-    // ignore: deprecated_member_use, until gift.riv supports Data Binding.
-    _isCorrect = stateMachine.boolean('Is key correct');
-    // ignore: deprecated_member_use, until gift.riv supports Data Binding.
-    _isWrong = stateMachine.boolean('Is key wrong');
-    // ignore: deprecated_member_use, until gift.riv supports Data Binding.
-    _skin = stateMachine.number('Skin number')
-      ?..value = Config.skin.index.toDouble();
-    stateMachine.addEventListener(_onRiveEvent);
-  }
-
-  void _onGiftBoxStateChanged(BuildContext _, GiftBoxState state) {
+  void _onGiftBoxStateChanged(BuildContext context, GiftBoxState state) {
     switch (state) {
-      case GiftBoxIdle():
+      case GiftBoxIdle() || GiftBoxOpenOnSuccess() || GiftBoxOpenOnFailure():
         break;
-      case GiftBoxOpenOnSuccess():
-        _isCorrect?.value = true;
-      case GiftBoxOpenOnFailure():
-        _isWrong?.value = true;
       case GiftBoxEmulationOnFailure():
         CustomSnackBar.show(
           context,
@@ -73,9 +46,4 @@ class _GiftBoxState() extends State<GiftBox> {
         );
     }
   }
-
-  void _onRiveEvent(Event event) => switch (event.name) {
-    'Animation end event' => context.goRoute(.sink),
-    _ => null,
-  };
 }

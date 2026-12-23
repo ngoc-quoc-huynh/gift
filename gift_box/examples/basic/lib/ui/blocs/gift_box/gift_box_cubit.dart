@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box/domain.dart';
-import 'package:gift_box_basic/domain/use_cases/start_emulation_use_case.dart';
 
 part 'gift_box_state.dart';
 

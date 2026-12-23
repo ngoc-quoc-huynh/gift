@@ -45,7 +45,7 @@ void main() {
     setUp: () => stub(.error),
     build: build,
     act: (bloc) => bloc.add(const GiftBoxInitializeEvent(aid: aid, pin: pin)),
-    expect: () => const [GiftBoxOpenOnFailure(), GiftBoxIdle()],
+    expect: () => const [GiftBoxOpenOnFailure(1)],
     verify: (_) {
       verify(vibrate.call).called(1);
       verifyNever(markGiftOpened.call);
@@ -58,7 +58,7 @@ void main() {
     setUp: () => stub(.success),
     build: build,
     act: (bloc) => bloc.add(const GiftBoxInitializeEvent(aid: aid, pin: pin)),
-    expect: () => const [GiftBoxOpenOnSuccess(), GiftBoxIdle()],
+    expect: () => const [GiftBoxOpenOnSuccess()],
     verify: (_) {
       verify(vibrate.call).called(1);
       verify(markGiftOpened.call).called(1);
@@ -73,17 +73,22 @@ void main() {
     },
     build: build,
     act: (bloc) => bloc.add(const GiftBoxInitializeEvent(aid: aid, pin: pin)),
-    expect: () => const [GiftBoxOpenOnSuccess(), GiftBoxIdle()],
+    expect: () => const [GiftBoxOpenOnSuccess()],
   );
 
   blocTest<GiftBoxBloc, GiftBoxState>(
-    'emits GiftBoxIdle when idle.',
-    setUp: () => stub(.idle),
+    'counts every wrong key, also after a lost connection.',
+    setUp: () => whenStartEmulation().thenAnswer(
+      (_) => Stream.fromIterable([.error, .idle, .error, .error]),
+    ),
     build: build,
-    seed: () => const GiftBoxOpenOnFailure(),
     act: (bloc) => bloc.add(const GiftBoxInitializeEvent(aid: aid, pin: pin)),
-    expect: () => const [GiftBoxIdle()],
-    verify: (_) => verifyNever(vibrate.call),
+    expect: () => const [
+      GiftBoxOpenOnFailure(1),
+      GiftBoxOpenOnFailure(2),
+      GiftBoxOpenOnFailure(3),
+    ],
+    verify: (_) => verify(vibrate.call).called(3),
   );
 
   blocTest<GiftBoxBloc, GiftBoxState>(

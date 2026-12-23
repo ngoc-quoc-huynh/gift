@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:gift_box/gift_box.dart';
+import 'package:gift_box/domain.dart';
 import 'package:gift_box_satisfactory/domain/exceptions/audio_exception.dart';
 import 'package:gift_box_satisfactory/domain/repositories/audio_repository.dart';
 import 'package:just_audio/just_audio.dart';

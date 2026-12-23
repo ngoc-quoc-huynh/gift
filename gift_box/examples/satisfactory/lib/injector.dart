@@ -16,16 +16,13 @@ import 'package:gift_box_satisfactory/domain/use_cases/check_gift_opened_use_cas
 import 'package:gift_box_satisfactory/domain/use_cases/check_nfc_enabled_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/create_audio_playback_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_app_version_use_case.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/load_carousel_images_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_music_tape_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_purchased_items_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/mark_gift_opened_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/open_uri_use_case.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/start_emulation_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/vibrate_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/watch_coupon_balance_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/watch_purchased_items_use_case.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/watch_remaining_time_use_case.dart';
 import 'package:gift_box_satisfactory/infrastructure/repositories/bundle_asset_repository.dart';
 import 'package:gift_box_satisfactory/infrastructure/repositories/hive_shop_repository.dart';
 import 'package:gift_box_satisfactory/infrastructure/repositories/hydrated_storage_gift_repository.dart';
@@ -35,11 +32,9 @@ import 'package:gift_box_satisfactory/infrastructure/repositories/url_launcher_r
 import 'package:gift_box_satisfactory/infrastructure/repositories/vibration_haptics_repository.dart';
 import 'package:gift_box_satisfactory/ui/blocs/ada_audio/ada_audio_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/app_version/app_version_cubit.dart';
-import 'package:gift_box_satisfactory/ui/blocs/countdown/countdown_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/coupon_balance/coupon_balance_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/feedback/feedback_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/gift_box/gift_box_bloc.dart';
-import 'package:gift_box_satisfactory/ui/blocs/images/images_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/music_tape/music_tape_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/nfc_status/nfc_status_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/purchased_items/purchased_items_cubit.dart';
@@ -75,6 +70,9 @@ final class const Injector._() {
           AudioPlayer.new,
           instance(),
         ),
+      )
+      ..registerLazySingleton<CarouselImageRepository>(
+        () => BundleCarouselImageRepository(rootBundle),
       )
       ..registerLazySingleton<GiftRepository>(
         () => HydratedStorageGiftRepository(

@@ -11,20 +11,18 @@ import 'package:gift_box_satisfactory/domain/use_cases/buy_shop_item_use_case.da
 import 'package:gift_box_satisfactory/domain/use_cases/check_nfc_enabled_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/create_audio_playback_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_app_version_use_case.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/load_carousel_images_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_music_tape_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_purchased_items_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/mark_gift_opened_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/open_uri_use_case.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/start_emulation_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/vibrate_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/watch_coupon_balance_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/watch_purchased_items_use_case.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/watch_remaining_time_use_case.dart';
 import 'package:gift_box_satisfactory/ui/blocs/ada_audio/ada_audio_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/app_version/app_version_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/coupon_balance/coupon_balance_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/feedback/feedback_cubit.dart';
+import 'package:gift_box_satisfactory/ui/blocs/gift_box/gift_box_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/music_tape/music_tape_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/purchased_items/purchased_items_cubit.dart';
 import 'package:hive_ce/hive.dart';
@@ -89,10 +87,6 @@ final class MockLoadAppVersionUseCase()
     extends Mock
     implements LoadAppVersionUseCase;
 
-final class MockLoadCarouselImagesUseCase()
-    extends Mock
-    implements LoadCarouselImagesUseCase;
-
 final class MockLoadMusicTapeUseCase()
     extends Mock
     implements LoadMusicTapeUseCase;
@@ -121,10 +115,6 @@ final class MockStartEmulationUseCase()
 
 final class MockVibrateUseCase() extends Mock implements VibrateUseCase;
 
-final class MockWatchRemainingTimeUseCase()
-    extends Mock
-    implements WatchRemainingTimeUseCase;
-
 final class MockAdaAudioBloc()
     extends MockBloc<AdaAudioEvent, AdaAudioState>
     implements AdaAudioBloc;
@@ -148,3 +138,7 @@ final class MockPurchasedItemsCubit()
 final class MockFeedbackCubit()
     extends MockCubit<FeedbackState>
     implements FeedbackCubit;
+
+final class MockGiftBoxBloc()
+    extends MockBloc<GiftBoxEvent, GiftBoxState>
+    implements GiftBoxBloc;

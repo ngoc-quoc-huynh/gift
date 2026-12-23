@@ -1,5 +1,5 @@
 name: gift_box
-description: Shared Flutter package for gift box domain logic and infrastructure.
+description: Shared Flutter package for gift box logic, NFC, and UI.
 publish_to: none
 version: 0.0.1
 
@@ -14,7 +14,17 @@ dependencies:
   flutter:
     sdk: flutter
 
+  # State Management
+  flutter_bloc: ^9.1.1
+
+  # UI
+  confetti: ^0.8.0
+  dynamic_color: ^2.1.0
+  material_ui: ^1.11.1
+  rive: ^0.14.0-dev.12
+
   # Utils
+  clock: ^1.1.2
   equatable: ^3.0.0
   logger: ^2.6.2
   nfc_manager:
@@ -31,4 +41,9 @@ dev_dependencies:
   # Test
   flutter_test:
     sdk: flutter
+  bloc_test: ^10.0.0
   mocktail: ^1.0.4
+
+flutter:
+  assets:
+    - assets/rive/

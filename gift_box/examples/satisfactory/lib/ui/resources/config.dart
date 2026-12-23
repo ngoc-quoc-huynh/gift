@@ -1,4 +1,4 @@
-import 'package:gift_box_satisfactory/ui/resources/skin.dart';
+import 'package:gift_box/ui.dart';
 
 final class const Config._() {
   // TODO: Adjust skin color if needed.

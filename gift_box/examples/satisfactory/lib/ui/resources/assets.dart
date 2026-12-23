@@ -18,7 +18,6 @@ final class const Assets._() {
   static const unlockAudio = 'assets/audios/ada/unlock.mp3';
 
   // Rive files
-  static const gift = 'assets/rive/gift.riv';
   static const satisfactory = 'assets/rive/satisfactory.riv';
 
   // Others

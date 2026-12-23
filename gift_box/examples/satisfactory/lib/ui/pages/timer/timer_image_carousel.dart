@@ -1,92 +1,18 @@
-import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box/domain.dart';
+import 'package:gift_box/ui.dart';
 import 'package:gift_box_satisfactory/injector.dart';
-import 'package:gift_box_satisfactory/ui/blocs/image_carousel/image_carousel_cubit.dart';
-import 'package:gift_box_satisfactory/ui/blocs/images/images_cubit.dart';
 import 'package:gift_box_satisfactory/ui/resources/config.dart';
-import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
-class const TimerImageCarousel({super.key}) extends StatefulWidget {
-  @override
-  State<TimerImageCarousel> createState() => _TimerImageCarouselState();
-}
-
-class _TimerImageCarouselState() extends State<TimerImageCarousel> {
-  final _controller = CarouselController();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
+class const TimerImageCarousel({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider<ImagesCubit>(
       create: (_) => Injector.instance<ImagesCubit>()..load().unawaited(),
-      child: BlocBuilder<ImagesCubit, ImagesState>(
-        builder: (context, state) => switch (state) {
-          ImagesLoadInProgress() => const SizedBox.shrink(),
-          ImagesLoadOnSuccess(:final paths) => BlocProvider<ImageCarouselCubit>(
-            create: (_) => ImageCarouselCubit(
-              imageDuration: Config.carouselImageDuration,
-            )..init(),
-            child: LayoutBuilder(
-              builder: (context, constraints) =>
-                  BlocListener<ImageCarouselCubit, int>(
-                    listener: _onImageCarouselStateChange,
-                    child: IgnorePointer(
-                      child: CarouselView(
-                        controller: _controller,
-                        itemExtent: constraints.maxWidth,
-                        padding: .zero,
-                        shape: const RoundedRectangleBorder(),
-                        enableSplash: false,
-                        itemSnapping: true,
-                        infinite: true,
-                        children: paths.map(_Item.new).toList(),
-                      ),
-                    ),
-                  ),
-            ),
-          ),
-        },
-      ),
-    );
-  }
-
-  void _onImageCarouselStateChange(BuildContext _, int index) =>
-      _controller.animateToItem(
-        index,
-        duration: Config.carouselAnimationDuration,
-        curve: Curves.easeInOut,
-      );
-}
-
-class const _Item(final String path) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        image: DecorationImage(
-          image: AssetImage(path),
-          fit: .cover,
-          colorFilter: .mode(
-            Colors.black
-                .harmonizeWith(theme.colorScheme.primary)
-                .withValues(
-                  alpha: switch (theme.brightness) {
-                    .light => 0,
-                    .dark => 0.2,
-                  },
-                ),
-            .darken,
-          ),
-        ),
+      child: const ImageCarousel(
+        imageDuration: Config.carouselImageDuration,
+        animationDuration: Config.carouselAnimationDuration,
       ),
     );
   }

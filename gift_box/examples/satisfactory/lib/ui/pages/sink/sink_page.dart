@@ -1,7 +1,7 @@
+import 'package:gift_box/ui.dart';
 import 'package:gift_box_satisfactory/ui/resources/assets.dart';
 import 'package:gift_box_satisfactory/ui/resources/colors.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
-import 'package:gift_box_satisfactory/ui/widgets/rive_player.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rive/rive.dart';
 

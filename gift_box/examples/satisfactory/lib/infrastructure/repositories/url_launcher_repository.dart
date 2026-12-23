@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart';
-import 'package:gift_box/gift_box.dart';
+import 'package:gift_box/domain.dart';
 import 'package:gift_box_satisfactory/domain/exceptions/launcher_exception.dart';
 import 'package:gift_box_satisfactory/domain/repositories/launcher_repository.dart';
 import 'package:url_launcher/url_launcher.dart';

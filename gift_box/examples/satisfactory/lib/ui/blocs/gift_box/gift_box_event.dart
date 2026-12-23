@@ -12,6 +12,4 @@ final class const GiftBoxOpenCorrectEvent() extends GiftBoxEvent;
 
 final class const GiftBoxOpenWrongEvent() extends GiftBoxEvent;
 
-final class const GiftBoxIdleEvent() extends GiftBoxEvent;
-
 final class const GiftBoxEmulationFailedEvent() extends GiftBoxEvent;

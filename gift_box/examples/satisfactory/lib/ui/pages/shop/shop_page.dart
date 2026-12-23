@@ -1,11 +1,11 @@
 import 'package:animated_text_kit/animated_text_kit.dart';
+import 'package:gift_box/ui.dart';
 import 'package:gift_box_satisfactory/ui/i18n/translations.g.dart';
 import 'package:gift_box_satisfactory/ui/resources/assets.dart';
 import 'package:gift_box_satisfactory/ui/resources/colors.dart';
 import 'package:gift_box_satisfactory/ui/resources/sizes.dart';
 import 'package:gift_box_satisfactory/ui/utils/build_context_extension.dart';
 import 'package:gift_box_satisfactory/ui/widgets/max_width_box.dart';
-import 'package:gift_box_satisfactory/ui/widgets/rive_player.dart';
 import 'package:material_ui/material_ui.dart';
 
 class const ShopPage({super.key}) extends StatelessWidget {

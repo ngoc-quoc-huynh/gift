@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:gift_box/gift_box.dart';
+import 'package:gift_box/domain.dart';
 import 'package:gift_box_satisfactory/domain/exceptions/shop_exception.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
 import 'package:gift_box_satisfactory/domain/repositories/shop_repository.dart';

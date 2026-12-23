@@ -106,7 +106,7 @@ packages:
     source: hosted
     version: "0.3.1"
   bloc_test:
-    dependency: transitive
+    dependency: "direct dev"
     description:
       name: bloc_test
       sha256: cacfed95aff230d32d98e71bda4f1258c325d613c13ef9f34b6531948c73da54
@@ -154,7 +154,7 @@ packages:
     source: hosted
     version: "0.4.2"
   clock:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: clock
       sha256: e51d50bca3217c9a9fa2b41a30e4a38971133f5f9ec7a3d57bae095007f1d28e
@@ -178,7 +178,7 @@ packages:
     source: hosted
     version: "1.19.1"
   confetti:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: confetti
       sha256: "79376a99648efbc3f23582f5784ced0fe239922bd1a0fb41f582051eba750751"
@@ -274,7 +274,7 @@ packages:
     source: hosted
     version: "0.4.1"
   dynamic_color:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: dynamic_color
       sha256: "869b3bce0100eb519768ecd71c0111f0b5ea679f5f62e1f59c49d80067e730c5"
@@ -335,7 +335,7 @@ packages:
     source: sdk
     version: "0.0.0"
   flutter_bloc:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: flutter_bloc
       sha256: "340acf8bb63ac20b452b7f90c228d6136d112d1d0ede934055d24b90fc2a8511"
@@ -622,7 +622,7 @@ packages:
     source: hosted
     version: "0.13.0"
   material_ui:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: material_ui
       sha256: a6b19012df437a356cbc01f8ea22a105e07194c47c9a6009da0032a0ce35c4ab
@@ -865,7 +865,7 @@ packages:
     source: hosted
     version: "1.1.1"
   rive:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: rive
       sha256: "0319f216b753f5d8f3f624413cd5b5a18f6ed8f0a677f80d97b53ecd3d2080c3"

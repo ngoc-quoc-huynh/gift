@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:gift_box/gift_box.dart';
+import 'package:gift_box/domain.dart';
 import 'package:gift_box_satisfactory/domain/exceptions/gift_exception.dart';
 import 'package:gift_box_satisfactory/domain/repositories/gift_repository.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';

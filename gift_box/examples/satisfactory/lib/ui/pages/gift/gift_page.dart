@@ -1,5 +1,5 @@
+import 'package:gift_box/ui.dart';
 import 'package:gift_box_satisfactory/ui/pages/gift/gift_box.dart';
-import 'package:gift_box_satisfactory/ui/pages/gift/gift_confetti.dart';
 import 'package:gift_box_satisfactory/ui/pages/gift/gift_nfc_status.dart';
 import 'package:gift_box_satisfactory/ui/resources/sizes.dart';
 import 'package:material_ui/material_ui.dart';

@@ -6,7 +6,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box/domain.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/mark_gift_opened_use_case.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/start_emulation_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/vibrate_use_case.dart';
 
 part 'gift_box_event.dart';
@@ -30,10 +29,6 @@ class GiftBoxBloc(
       _onGiftBoxOpenWrongEvent,
       transformer: droppable(),
     );
-    on<GiftBoxIdleEvent>(
-      _onGiftBoxIdleEvent,
-      transformer: droppable(),
-    );
     on<GiftBoxEmulationFailedEvent>(_onGiftBoxEmulationFailedEvent);
   }
 
@@ -46,10 +41,15 @@ class GiftBoxBloc(
     // nfc_manager allows only one emulation at a time.
     await _stopEmulation();
     _sub = _startEmulation(aid: event.aid, pin: event.pin).listen(
-      (status) => switch (status) {
-        .error => add(const GiftBoxOpenWrongEvent()),
-        .idle => add(const GiftBoxIdleEvent()),
-        .success => add(const GiftBoxOpenCorrectEvent()),
+      (status) {
+        switch (status) {
+          case .error:
+            add(const GiftBoxOpenWrongEvent());
+          case .idle:
+            break;
+          case .success:
+            add(const GiftBoxOpenCorrectEvent());
+        }
       },
       onError: (Object error, StackTrace stackTrace) {
         add(const GiftBoxEmulationFailedEvent());
@@ -76,7 +76,6 @@ class GiftBoxBloc(
     unawaited(_tryVibrate());
     await _tryMarkGiftOpened();
     emit(const GiftBoxOpenOnSuccess());
-    emit(const GiftBoxIdle());
   }
 
   void _onGiftBoxOpenWrongEvent(
@@ -84,14 +83,17 @@ class GiftBoxBloc(
     Emitter<GiftBoxState> emit,
   ) {
     unawaited(_tryVibrate());
-    emit(const GiftBoxOpenOnFailure());
-    emit(const GiftBoxIdle());
+    emit(
+      GiftBoxOpenOnFailure(
+        switch (state) {
+          GiftBoxOpenOnFailure(:final wrongKeys) => wrongKeys + 1,
+          GiftBoxIdle() ||
+          GiftBoxOpenOnSuccess() ||
+          GiftBoxEmulationOnFailure() => 1,
+        },
+      ),
+    );
   }
-
-  void _onGiftBoxIdleEvent(
-    GiftBoxIdleEvent event,
-    Emitter<GiftBoxState> emit,
-  ) => emit(const GiftBoxIdle());
 
   /// Vibration is optional feedback, so a failure is only logged.
   Future<void> _tryVibrate() async {
