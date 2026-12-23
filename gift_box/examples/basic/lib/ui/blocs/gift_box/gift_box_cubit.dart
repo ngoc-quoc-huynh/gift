@@ -22,7 +22,16 @@ class GiftBoxCubit(final StartEmulationUseCase _startEmulation)
       (status) {
         switch (status) {
           case .error:
-            emit(const GiftBoxWrongKey());
+            emit(
+              GiftBoxWrongKey(
+                switch (state) {
+                  GiftBoxWrongKey(:final count) => count + 1,
+                  GiftBoxWaiting() ||
+                  GiftBoxOpened() ||
+                  GiftBoxEmulationOnFailure() => 1,
+                },
+              ),
+            );
           case .idle:
             // Idle follows a lost connection and would hide the wrong key
             // message.

@@ -26,18 +26,20 @@ void main() {
   );
 
   blocTest<GiftBoxCubit, GiftBoxState>(
-    'emits GiftBoxWrongKey on a wrong key.',
-    setUp: () => whenStartEmulation().thenAnswer((_) => Stream.value(.error)),
+    'emits a new state for every wrong key.',
+    setUp: () => whenStartEmulation().thenAnswer(
+      (_) => Stream.fromIterable(const [.error, .idle, .error]),
+    ),
     build: build,
     act: (cubit) => cubit.start(aid: aid, pin: pin),
-    expect: () => const [GiftBoxWrongKey()],
+    expect: () => const [GiftBoxWrongKey(1), GiftBoxWrongKey(2)],
   );
 
   blocTest<GiftBoxCubit, GiftBoxState>(
     'keeps GiftBoxWrongKey when the connection is lost.',
     setUp: () => whenStartEmulation().thenAnswer((_) => Stream.value(.idle)),
     build: build,
-    seed: () => const GiftBoxWrongKey(),
+    seed: () => const GiftBoxWrongKey(1),
     act: (cubit) => cubit.start(aid: aid, pin: pin),
     expect: () => const <GiftBoxState>[],
   );

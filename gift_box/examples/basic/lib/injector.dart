@@ -1,3 +1,6 @@
+import 'dart:math';
+
+import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:gift_box/gift_box.dart';
 import 'package:gift_box_basic/ui/blocs/gift_box/gift_box_cubit.dart';
@@ -16,8 +19,23 @@ final class const Injector._() {
         instance(),
       ),
     )
+    ..registerLazySingleton<CarouselImageRepository>(
+      () => BundleCarouselImageRepository(rootBundle),
+    )
+    ..registerFactory<LoadCarouselImagesUseCase>(
+      () => LoadCarouselImagesUseCase(instance(), Random()),
+    )
     ..registerFactory<StartEmulationUseCase>(
       () => StartEmulationUseCase(instance()),
+    )
+    ..registerFactory<WatchRemainingTimeUseCase>(
+      WatchRemainingTimeUseCase.new,
+    )
+    ..registerFactory<CountdownCubit>(
+      () => CountdownCubit(instance()),
+    )
+    ..registerFactory<ImagesCubit>(
+      () => ImagesCubit(instance()),
     )
     ..registerFactory<GiftBoxCubit>(
       () => GiftBoxCubit(instance()),

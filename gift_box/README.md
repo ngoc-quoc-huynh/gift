@@ -9,7 +9,7 @@ Shared Flutter package for gift box logic, NFC, and UI.
 - `lib/ui.dart` exposes only the UI layer.
 - `assets/` contains the gift animation.
 - `test/` contains the package tests.
-- `examples/basic/` is a minimal example showing NFC emulation.
+- `examples/basic/` is a minimal example: a countdown, then a gift that opens over NFC.
 - `examples/satisfactory/` is the full example application that consumes this package.
 
 ## Usage

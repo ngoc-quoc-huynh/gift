@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gift_box/ui.dart';
 import 'package:gift_box_basic/injector.dart';
 import 'package:gift_box_basic/ui/blocs/gift_box/gift_box_cubit.dart';
 import 'package:gift_box_basic/ui/pages/gift/gift_page.dart';
@@ -8,13 +9,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../mocks.dart';
+import '../../../utils.dart';
 
 void main() {
   final cubit = MockGiftBoxCubit();
 
-  setUpAll(
-    () => Injector.instance.registerFactory<GiftBoxCubit>(() => cubit),
-  );
+  setUpAll(() {
+    keepAssetsLoading();
+    Injector.instance.registerFactory<GiftBoxCubit>(() => cubit);
+  });
 
   tearDownAll(Injector.instance.reset);
 
@@ -27,34 +30,54 @@ void main() {
 
   tearDown(() => reset(cubit));
 
-  testWidgets('starts the emulation with the configured key.', (tester) async {
+  Future<void> pumpPage(
+    WidgetTester tester, [
+    GiftBoxState state = const GiftBoxWaiting(),
+  ]) {
     whenListen(
       cubit,
       const Stream<GiftBoxState>.empty(),
-      initialState: const GiftBoxWaiting(),
+      initialState: state,
     );
 
-    await tester.pumpWidget(const MaterialApp(home: GiftPage()));
+    return tester.pumpWidget(const MaterialApp(home: GiftPage()));
+  }
+
+  testWidgets('starts the emulation with the configured key.', (tester) async {
+    await pumpPage(tester);
 
     verify(() => cubit.start(aid: Config.aid, pin: Config.pin)).called(1);
   });
 
-  for (final (state, text) in const [
-    (GiftBoxWaiting(), 'Hold your key to the phone.'),
-    (GiftBoxOpened(), 'Your gift is open!'),
-    (GiftBoxWrongKey(), 'Wrong key, try again.'),
-    (GiftBoxEmulationOnFailure(), 'NFC stopped. Restart the app to try again.'),
+  for (final (state, text, isOpen, wrongKeys) in const [
+    (GiftBoxWaiting(), 'Hold your key to the phone.', false, 0),
+    (GiftBoxOpened(), 'Your gift is open!', true, 0),
+    (GiftBoxWrongKey(2), 'Wrong key, try again.', false, 2),
+    (
+      GiftBoxEmulationOnFailure(),
+      'NFC stopped. Restart the app to try again.',
+      false,
+      0,
+    ),
   ]) {
-    testWidgets('shows "$text" for ${state.runtimeType}.', (tester) async {
-      whenListen(
-        cubit,
-        const Stream<GiftBoxState>.empty(),
-        initialState: state,
-      );
+    testWidgets('shows the gift and "$text" for ${state.runtimeType}.', (
+      tester,
+    ) async {
+      await pumpPage(tester, state);
 
-      await tester.pumpWidget(const MaterialApp(home: GiftPage()));
-
+      final gift = tester.widget<GiftAnimation>(find.byType(GiftAnimation));
+      expect(gift.isOpen, isOpen);
+      expect(gift.wrongKeys, wrongKeys);
       expect(find.text(text), findsOneWidget);
     });
   }
+
+  testWidgets('announces the status to screen readers.', (tester) async {
+    await pumpPage(tester);
+
+    expect(
+      tester.getSemantics(find.text('Hold your key to the phone.')),
+      isSemantics(isLiveRegion: true),
+    );
+  });
 }
