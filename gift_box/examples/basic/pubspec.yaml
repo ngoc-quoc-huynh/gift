@@ -16,7 +16,7 @@ dependencies:
   flutter_bloc: ^9.1.1
 
   # UI
-  material_ui: ^1.11.1
+  material_ui: ^1.14.0
 
   # Utils
   equatable: ^3.0.0
