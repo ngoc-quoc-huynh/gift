@@ -97,7 +97,8 @@ final class const NfcManagerNfcRepository(
   Never _failSendCommand(Exception e, StackTrace stackTrace) {
     _loggerRepository.logError(
       'Sending NFC command failed.',
-      error: e,
+      // Exception messages and FormatException.source can contain the APDU.
+      error: e.runtimeType,
       stackTrace: stackTrace,
     );
     Error.throwWithStackTrace(const NfcConnectionException(), stackTrace);

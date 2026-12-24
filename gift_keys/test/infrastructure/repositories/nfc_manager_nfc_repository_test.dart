@@ -141,23 +141,76 @@ void main() {
   group('sendCommand', () {
     const aid = 'F000000001';
 
-    When<Future<ApduResponse>> whenSelectAid() =>
-        when(() => nfcManager.sendCommand(.selectAid(aid.hexToBytes())));
-
-    for (final (status, statusWord, ok) in [
-      ('ok', [0x90, 0x00], true),
-      ('not ok', [0x6A, 0x82], false),
+    for (final (name, command, apdu, payload) in [
+      (
+        'SELECT',
+        const SelectAidCommand(aid),
+        ApduCommand.selectAid(aid.hexToBytes()),
+        aid,
+      ),
+      (
+        'VERIFY',
+        const VerifyPinCommand('4567'),
+        ApduCommand.verifyPin(Uint8List.fromList('34353637'.codeUnits)),
+        '34353637',
+      ),
     ]) {
-      test('returns $ok when the response is $status.', () async {
-        whenSelectAid().thenAnswer(
-          (_) async =>
-              ApduResponse.fromUint8List(Uint8List.fromList(statusWord)),
-        );
+      void expectRedacted(List<Object?> entries) {
+        final output = entries.join(' ');
+        for (final value in {
+          command.data,
+          payload,
+          payload.hexToBytes().toString(),
+          payload.codeUnits.toString(),
+        }) {
+          expect(output, isNot(contains(value)));
+        }
+      }
 
-        expect(await repository.sendCommand(const SelectAidCommand(aid)), ok);
-        verify(() => loggerRepository.logInfo(any())).called(1);
+      for (final (status, statusWord, ok) in [
+        ('accepted', [0x90, 0x00], true),
+        ('rejected', [0x6A, 0x82], false),
+      ]) {
+        test(
+          '$name returns $ok for $status commands without logging the payload.',
+          () async {
+            when(() => nfcManager.sendCommand(apdu)).thenAnswer(
+              (_) async =>
+                  ApduResponse.fromUint8List(Uint8List.fromList(statusWord)),
+            );
+
+            expect(await repository.sendCommand(command), ok);
+            final messages = verify(
+              () => loggerRepository.logInfo(captureAny()),
+            ).captured;
+            expect(messages, hasLength(1));
+            expectRedacted(messages);
+          },
+        );
+      }
+
+      test('$name keeps credentials and payloads out of error logs.', () async {
+        when(() => nfcManager.sendCommand(apdu)).thenThrow(
+          FormatException('Invalid command', payload),
+        );
+        await expectLater(
+          repository.sendCommand(command),
+          throwsA(const NfcConnectionException()),
+        );
+        expectRedacted(
+          verify(
+            () => loggerRepository.logError(
+              captureAny(),
+              error: captureAny(named: 'error'),
+              stackTrace: any(named: 'stackTrace'),
+            ),
+          ).captured,
+        );
       });
     }
+
+    When<Future<ApduResponse>> whenSelectAid() =>
+        when(() => nfcManager.sendCommand(.selectAid(aid.hexToBytes())));
 
     test(
       'throws NfcConnectionException when NfcException is thrown.',
@@ -168,7 +221,7 @@ void main() {
           repository.sendCommand(const SelectAidCommand(aid)),
           throwsA(const NfcConnectionException()),
         );
-        verifyErrorLogged(equals(const TagConnectionException())).called(1);
+        verifyErrorLogged(equals(TagConnectionException)).called(1);
       },
     );
 
@@ -179,7 +232,7 @@ void main() {
           repository.sendCommand(const SelectAidCommand('F00000000')),
           throwsA(const NfcConnectionException()),
         );
-        verifyErrorLogged(isA<FormatException>()).called(1);
+        verifyErrorLogged(equals(FormatException)).called(1);
       },
     );
 
@@ -190,7 +243,7 @@ void main() {
           repository.sendCommand(VerifyPinCommand('0' * 128)),
           throwsA(const NfcConnectionException()),
         );
-        verifyErrorLogged(isA<FormatException>()).called(1);
+        verifyErrorLogged(equals(FormatException)).called(1);
       },
     );
   });
