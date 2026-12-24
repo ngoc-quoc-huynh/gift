@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box/ui.dart';
@@ -33,10 +35,11 @@ void main() {
   Future<void> pumpPage(
     WidgetTester tester, [
     GiftBoxState state = const GiftBoxWaiting(),
+    Stream<GiftBoxState> states = const Stream.empty(),
   ]) {
     whenListen(
       cubit,
-      const Stream<GiftBoxState>.empty(),
+      states,
       initialState: state,
     );
 
@@ -71,6 +74,26 @@ void main() {
       expect(find.text(text), findsOneWidget);
     });
   }
+
+  testWidgets('follows the keys from waiting to open.', (tester) async {
+    final states = StreamController<GiftBoxState>();
+    addTearDown(states.close);
+    await pumpPage(tester, const GiftBoxWaiting(), states.stream);
+
+    for (final (state, text, isOpen, wrongKeys) in const [
+      (GiftBoxWrongKey(1), 'Wrong key, try again.', false, 1),
+      (GiftBoxWrongKey(2), 'Wrong key, try again.', false, 2),
+      (GiftBoxOpened(), 'Your gift is open!', true, 0),
+    ]) {
+      states.add(state);
+      await tester.pump();
+
+      final gift = tester.widget<GiftAnimation>(find.byType(GiftAnimation));
+      expect(gift.isOpen, isOpen);
+      expect(gift.wrongKeys, wrongKeys);
+      expect(find.text(text), findsOneWidget);
+    }
+  });
 
   testWidgets('announces the status to screen readers.', (tester) async {
     await pumpPage(tester);

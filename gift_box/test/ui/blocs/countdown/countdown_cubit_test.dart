@@ -48,4 +48,51 @@ void main() {
     act: (cubit) => cubit.watch(birthday),
     expect: () => const [CountdownFinished()],
   );
+
+  group('stops the running countdown', () {
+    late StreamController<Duration> remaining;
+    late CountdownCubit cubit;
+
+    setUp(() async {
+      remaining = StreamController<Duration>();
+      when(
+        () => watchRemainingTime(birthday),
+      ).thenAnswer((_) => remaining.stream);
+      cubit = CountdownCubit(watchRemainingTime);
+      await cubit.watch(birthday);
+      expect(remaining.hasListener, isTrue);
+    });
+
+    tearDown(() async {
+      await cubit.close();
+      await remaining.close();
+    });
+
+    test('when watch starts a new one.', () async {
+      final newDate = DateTime(2026);
+      when(() => watchRemainingTime(newDate)).thenAnswer(
+        (_) => Stream.value(const Duration(days: 1)),
+      );
+
+      await cubit.watch(newDate);
+      await pumpEventQueue();
+
+      expect(remaining.hasListener, isFalse);
+      expect(cubit.state, const CountdownRunning(Duration(days: 1)));
+    });
+
+    test('when the time is up.', () async {
+      remaining.add(Duration.zero);
+      await pumpEventQueue();
+
+      expect(remaining.hasListener, isFalse);
+      expect(cubit.state, const CountdownFinished());
+    });
+
+    test('on close.', () async {
+      await cubit.close();
+
+      expect(remaining.hasListener, isFalse);
+    });
+  });
 }

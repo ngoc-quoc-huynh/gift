@@ -82,6 +82,8 @@ void main() {
       (_) => Stream.fromIterable([
         HostCardEmulationStatus.wrongPin,
         HostCardEmulationStatus.invalidAid,
+        HostCardEmulationStatus.invalidCommand,
+        HostCardEmulationStatus.functionNotSupported,
         HostCardEmulationStatus.pinVerified,
         HostCardEmulationStatus.tagDisconnected,
       ]),
@@ -89,7 +91,14 @@ void main() {
 
     expect(
       await repository.startEmulation(aid: 'F000000001', pin: '1234').toList(),
-      [NfcStatus.error, NfcStatus.error, NfcStatus.success, NfcStatus.idle],
+      [
+        NfcStatus.error,
+        NfcStatus.error,
+        NfcStatus.error,
+        NfcStatus.error,
+        NfcStatus.success,
+        NfcStatus.idle,
+      ],
     );
   });
 
