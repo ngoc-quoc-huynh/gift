@@ -13,8 +13,10 @@
 ## Approach
 
 - Prefer simple, readable solutions and small, focused changes.
-- Use modern, established practices compatible with the project's
-  supported SDKs and platforms.
+- Use Dart dot shorthand when the type is obvious (`fit: .cover`), but spell
+  out constructors like `Color(...)` when the type would be unclear.
+- Use modern, established practices compatible with
+  the project's supported SDKs and platforms.
 - Follow existing conventions unless `docs/architecture.md` defines the target.
 - Reuse existing code and tools when appropriate. Avoid speculative
   features, unrelated refactoring, and premature optimization.
@@ -41,8 +43,8 @@
 - Keep reviews and diagnoses read-only unless changes are requested.
 - Preserve unrelated user changes and keep dependency changes within
   the requested scope.
-- Do not create temporary files or directories. Use inline commands
-  (pipes, heredocs, `python -c`) instead. If a temporary file or directory
+- Do not create temporary files or directories. Use inline commands (pipes, heredocs, `python -c`) instead. If a
+  temporary file or directory
   is unavoidable, ask first and remove it when finished.
 - Ask before adding dependencies, making incompatible public API or
   cross-package/platform contract changes, raising SDK or platform
