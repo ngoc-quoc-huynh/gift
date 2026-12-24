@@ -52,6 +52,14 @@ void main() {
         stateMachine,
       );
 
+  void failLoading(WidgetTester tester) =>
+      tester.widget<RivePlayer>(find.byType(RivePlayer)).onFailed!();
+
+  /// The listener for the events of the Rive animation.
+  OnRiveEvent findRiveListener() =>
+      verify(() => stateMachine.addEventListener(captureAny())).captured.single
+          as OnRiveEvent;
+
   testWidgets('shows the closed gift in the given skin.', (tester) async {
     await pumpGift(tester);
     finishLoading(tester);
@@ -78,25 +86,29 @@ void main() {
     expect(wrongKey.value, isTrue);
   });
 
-  for (final alreadyOpen in [false, true]) {
-    testWidgets('requires a valid key if Rive fails (open: $alreadyOpen).', (
-      tester,
-    ) async {
-      var calls = 0;
-      void onOpened() => calls++;
+  testWidgets('waits for the right key when Rive fails.', (tester) async {
+    var calls = 0;
+    void onOpened() => calls++;
+    await pumpGift(tester, onOpened: onOpened);
+    failLoading(tester);
+    await tester.pump();
+    expect(calls, 0);
 
-      await pumpGift(tester, isOpen: alreadyOpen, onOpened: onOpened);
-      tester.widget<RivePlayer>(find.byType(RivePlayer)).onFailed!();
-      await tester.pump();
+    await pumpGift(tester, isOpen: true, onOpened: onOpened);
+    await tester.pumpAndSettle();
+    expect(calls, 1);
+  });
 
-      if (!alreadyOpen) {
-        expect(calls, 0);
-        await pumpGift(tester, isOpen: true, onOpened: onOpened);
-      }
-      await tester.pumpAndSettle();
-      expect(calls, 1);
-    });
-  }
+  testWidgets('calls onOpened when Rive fails after the right key.', (
+    tester,
+  ) async {
+    var calls = 0;
+    await pumpGift(tester, isOpen: true, onOpened: () => calls++);
+    failLoading(tester);
+    await tester.pumpAndSettle();
+
+    expect(calls, 1);
+  });
 
   testWidgets('opens the gift for the right key.', (tester) async {
     await pumpGift(tester);
@@ -159,22 +171,25 @@ void main() {
     await pumpGift(tester);
     finishLoading(tester);
     await pumpGift(tester, isOpen: true, onOpened: () => calls++);
-    final onRiveEvent =
-        verify(() => stateMachine.addEventListener(captureAny()))
-                .captured
-                .single
-            as OnRiveEvent;
+    final onRiveEvent = findRiveListener();
 
     onRiveEvent(_event('Key correct event'));
     expect(calls, 0);
 
     onRiveEvent(_event('Animation end event'));
     expect(calls, 1);
+  });
 
-    // A rebuild does not open it again.
+  testWidgets('does not open again on a rebuild.', (tester) async {
+    await pumpGift(tester);
+    finishLoading(tester);
+    await pumpGift(tester, isOpen: true);
+    findRiveListener()(_event('Animation end event'));
+
     rightKey.value = false;
     await pumpGift(tester, isOpen: true);
     await tester.pumpAndSettle();
+
     expect(rightKey.value, isFalse);
   });
 

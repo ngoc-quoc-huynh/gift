@@ -26,22 +26,13 @@ void main() {
   );
 
   blocTest<GiftBoxCubit, GiftBoxState>(
-    'emits a new state for every wrong key.',
+    'counts wrong keys without clearing the count on disconnect.',
     setUp: () => whenStartEmulation().thenAnswer(
       (_) => Stream.fromIterable(const [.error, .idle, .error]),
     ),
     build: build,
     act: (cubit) => cubit.start(aid: aid, pin: pin),
     expect: () => const [GiftBoxWrongKey(1), GiftBoxWrongKey(2)],
-  );
-
-  blocTest<GiftBoxCubit, GiftBoxState>(
-    'keeps GiftBoxWrongKey when the connection is lost.',
-    setUp: () => whenStartEmulation().thenAnswer((_) => Stream.value(.idle)),
-    build: build,
-    seed: () => const GiftBoxWrongKey(1),
-    act: (cubit) => cubit.start(aid: aid, pin: pin),
-    expect: () => const <GiftBoxState>[],
   );
 
   test(
@@ -63,16 +54,6 @@ void main() {
       expect(cubit.state, const GiftBoxOpened());
       expect(cancelled, 1);
     },
-  );
-
-  blocTest<GiftBoxCubit, GiftBoxState>(
-    'emits GiftBoxEmulationOnFailure when the emulation stops.',
-    setUp: () => whenStartEmulation().thenAnswer(
-      (_) => Stream.error(const NfcEmulationException()),
-    ),
-    build: build,
-    act: (cubit) => cubit.start(aid: aid, pin: pin),
-    expect: () => const [GiftBoxEmulationOnFailure()],
   );
 
   test(
@@ -112,7 +93,7 @@ void main() {
     expect(cancelled, 2);
   });
 
-  test('an emulation error stops the emulation.', () async {
+  test('an emulation error emits failure and stops emulation.', () async {
     var cancelled = 0;
     final controller = StreamController<NfcStatus>(
       onCancel: () => cancelled++,
@@ -122,10 +103,13 @@ void main() {
     final cubit = build();
     addTearDown(cubit.close);
 
+    final states = <GiftBoxState>[];
+    cubit.stream.listen(states.add);
     await cubit.start(aid: aid, pin: pin);
     controller.addError(const NfcEmulationException());
     await pumpEventQueue();
 
+    expect(states, const [GiftBoxEmulationOnFailure()]);
     expect(cancelled, 1);
   });
 

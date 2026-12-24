@@ -11,8 +11,6 @@ final class MockLoggerRepository() extends Mock implements LoggerRepository;
 
 final class MockNfcManager() extends Mock implements NfcManager;
 
-final class MockNfcRepository() extends Mock implements NfcRepository;
-
 final class MockCarouselImageRepository()
     extends Mock
     implements CarouselImageRepository;

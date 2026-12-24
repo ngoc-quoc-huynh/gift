@@ -11,8 +11,6 @@ void main() {
   final watchRemainingTime = MockWatchRemainingTimeUseCase();
   final birthday = DateTime(2025);
 
-  setUpAll(() => registerFallbackValue(DateTime(0)));
-
   tearDown(() => reset(watchRemainingTime));
 
   test(
