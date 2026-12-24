@@ -14,7 +14,9 @@ import 'package:gift_keys/ui/pages/key_metas/key_metas_add_button.dart';
 import 'package:gift_keys/ui/pages/key_metas/key_metas_error_view.dart';
 import 'package:gift_keys/ui/pages/key_metas/key_metas_page.dart';
 import 'package:gift_keys/ui/resources/theme.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:gift_keys/ui/router/route.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart' hide Route;
 
 import '../../../mocks.dart';
 
@@ -43,18 +45,50 @@ void main() {
 
   Future<void> pump(WidgetTester tester, KeyMetasState initialState) async {
     whenListen(cubit, states.stream, initialState: initialState);
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const KeyMetasPage()),
+        GoRoute(
+          name: Route.addKeyPage.name,
+          path: '/new',
+          builder: (_, _) => const Text('New key'),
+        ),
+        GoRoute(
+          name: Route.keyPage.name,
+          path: '/keys/:id',
+          builder: (_, state) => Text('Key ${state.pathParameters['id']}'),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
     await tester.pumpWidget(
       TranslationProvider(
-        child: MaterialApp(
-          theme: CustomTheme.lightTheme,
-          home: BlocProvider<KeyMetasCubit>.value(
-            value: cubit,
-            child: const KeyMetasPage(),
+        child: BlocProvider<KeyMetasCubit>.value(
+          value: cubit,
+          child: MaterialApp.router(
+            theme: CustomTheme.lightTheme,
+            routerConfig: router,
           ),
         ),
       ),
     );
   }
+
+  testWidgets('tapping Add opens the new key page.', (tester) async {
+    await pump(tester, const KeyMetasLoadOnSuccess([]));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    expect(find.text('New key'), findsOneWidget);
+  });
+
+  testWidgets('tapping a key opens its saved id.', (tester) async {
+    await pump(tester, KeyMetasLoadOnSuccess([metaWithImage(42)]));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(KeyMetasItem));
+    await tester.pumpAndSettle();
+    expect(find.text('Key 42'), findsOneWidget);
+  });
 
   /// The index of the item the carousel shows.
   double shownItem(WidgetTester tester) {

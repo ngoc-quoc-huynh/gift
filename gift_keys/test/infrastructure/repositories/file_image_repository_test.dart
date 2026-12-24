@@ -278,6 +278,19 @@ void main() {
       verify(() => loggerRepository.logInfo(any())).called(1);
     });
 
+    test('keeps the original image when replacement fails.', () async {
+      final original = repository.imageFile(1)
+        ..createSync(recursive: true)
+        ..writeAsBytesSync([1, 2, 3]);
+
+      await expectLater(
+        repository.saveImage('missing.webp', id: 1),
+        throwsA(const ImageStorageException()),
+      );
+
+      expect(original.readAsBytesSync(), [1, 2, 3]);
+    });
+
     test('keeps the image when the paths are equal.', () async {
       final file = fileSystem.file(join(imagesDir.path, '1.webp'))
         ..createSync(recursive: true);

@@ -43,6 +43,9 @@ void main() {
     await tester.pumpWidget(build(image, brightness: .dark));
     // MaterialApp animates the theme change.
     await tester.pumpAndSettle();
-    expect(decorationImage(tester).colorFilter, isNotNull);
+    expect(
+      decorationImage(tester).colorFilter,
+      ColorFilter.mode(Colors.black.withValues(alpha: 0.2), .darken),
+    );
   });
 }

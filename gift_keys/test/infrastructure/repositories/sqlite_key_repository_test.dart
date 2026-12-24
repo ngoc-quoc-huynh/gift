@@ -113,12 +113,41 @@ BEGIN SELECT RAISE(ABORT, 'rejected'); END;
   });
 
   group('loadKey', () {
-    test('returns the saved birthday unchanged.', () async {
+    test('throws KeyStorageException when the database fails.', () async {
+      await expectLater(
+        brokenRepository('broken_load').loadKey(1),
+        throwsA(const KeyStorageException()),
+      );
+    });
+
+    test('reports an invalid stored birthday as a storage failure.', () async {
+      final saved = await saveKey();
+      await appDb.execute("UPDATE key SET birthday = 'invalid' WHERE id = ?", [
+        saved.id,
+      ]);
+
+      await expectLater(
+        repository.loadKey(saved.id),
+        throwsA(const KeyStorageException()),
+      );
+      await expectLater(
+        repository.watchKeyMetas(),
+        emitsError(const KeyStorageException()),
+      );
+    });
+
+    test('loads every saved field, including a leap-day birthday.', () async {
       final meta = await saveKey(birthday: DateTime(2000, 2, 29));
 
       expect(
-        (await repository.loadKey(meta.id)).birthday,
-        DateTime(2000, 2, 29),
+        await repository.loadKey(meta.id),
+        GiftKey(
+          id: meta.id,
+          name: 'name',
+          birthday: DateTime(2000, 2, 29),
+          aid: 'F000000001',
+          password: '1234',
+        ),
       );
     });
 
@@ -182,6 +211,13 @@ BEGIN SELECT RAISE(ABORT, 'rejected'); END;
   });
 
   group('deleteKey', () {
+    test('throws KeyStorageException when the database fails.', () async {
+      await expectLater(
+        brokenRepository('broken_deleteKey').deleteKey(1),
+        throwsA(const KeyStorageException()),
+      );
+    });
+
     test('deletes only the given key.', () async {
       final deleted = await saveKey(name: 'deleted');
       final kept = await saveKey(name: 'kept');
@@ -197,6 +233,13 @@ BEGIN SELECT RAISE(ABORT, 'rejected'); END;
   });
 
   group('deleteAllKeys', () {
+    test('throws KeyStorageException when the database fails.', () async {
+      await expectLater(
+        brokenRepository('broken_deleteAllKeys').deleteAllKeys(),
+        throwsA(const KeyStorageException()),
+      );
+    });
+
     test('deletes all keys without reusing their ids.', () async {
       final deleted = await saveKey();
 
