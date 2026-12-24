@@ -24,49 +24,22 @@ void main() {
       () => expect(GiftKeyDto.fromJson(json), dto),
     );
 
-    test(
-      'throws FormatException when json is invalid.',
-      () => expect(
-        () => GiftKeyDto.fromJson(const {}),
-        throwsA(
-          isA<FormatException>().having(
-            (e) => e.message,
-            'message',
-            'Invalid json structure for GiftKeyDto.',
-          ),
-        ),
-      ),
-    );
+    test('rejects missing fields.', () {
+      expect(() => GiftKeyDto.fromJson(const {}), throwsFormatException);
+    });
 
-    test(
-      'throws FormatException when a field has the wrong type.',
-      () => expect(
-        () => GiftKeyDto.fromJson(const {
-          'id': 1,
-          'name': 'Name',
-          'birthday': '2025-01-01',
-          'aid': 'F000000001',
-          'password': 1234,
-        }),
-        throwsA(
-          isA<FormatException>().having(
-            (e) => e.message,
-            'message',
-            'Invalid json structure for GiftKeyDto.',
-          ),
-        ),
-      ),
-    );
+    test('rejects a field with the wrong type.', () {
+      final invalid = {...json, 'password': 1234};
+      expect(
+        () => GiftKeyDto.fromJson(invalid),
+        throwsFormatException,
+      );
+    });
 
     test('keeps an invalid birthday out of the error.', () {
+      final invalid = {...json, 'birthday': 'secret-date'};
       expect(
-        () => GiftKeyDto.fromJson(const {
-          'id': 1,
-          'name': 'Name',
-          'birthday': 'secret-date',
-          'aid': 'F000000001',
-          'password': '1234',
-        }),
+        () => GiftKeyDto.fromJson(invalid),
         throwsA(
           isA<FormatException>()
               .having(

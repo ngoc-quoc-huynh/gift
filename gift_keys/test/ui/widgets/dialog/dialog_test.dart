@@ -65,20 +65,17 @@ void main() {
         TranslationProvider(child: MaterialApp(home: dialog)),
       );
 
-      expect(
-        find.ancestor(
-          of: find.text('Content'),
-          matching: find.byWidgetPredicate(
-            (widget) =>
-                widget is Padding &&
-                widget.padding ==
-                    const EdgeInsets.symmetric(
-                      horizontal: Sizes.horizontalPadding,
-                    ),
-          ),
-        ),
-        findsOneWidget,
+      final surface = tester.getRect(
+        find
+            .ancestor(
+              of: find.text('Content'),
+              matching: find.byType(Material),
+            )
+            .first,
       );
+      final content = tester.getRect(find.text('Content'));
+      expect(content.left - surface.left, Sizes.horizontalPadding);
+      expect(surface.right - content.right, Sizes.horizontalPadding);
     });
   }
 }

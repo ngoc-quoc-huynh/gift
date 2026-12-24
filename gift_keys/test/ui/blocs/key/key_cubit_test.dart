@@ -45,14 +45,6 @@ void main() {
     );
 
     blocTest<KeyCubit, KeyState>(
-      'emits KeyLoadOnFailure when the key cannot be loaded.',
-      setUp: () => whenLoad().thenThrow(const KeyNotFoundException()),
-      build: build,
-      act: (cubit) => cubit.load(1),
-      expect: () => const [KeyLoadOnFailure()],
-    );
-
-    blocTest<KeyCubit, KeyState>(
       'keeps the loaded key while it reloads.',
       setUp: () => whenLoad().thenAnswer((_) async => giftKey),
       build: build,
@@ -61,34 +53,32 @@ void main() {
       expect: () => [KeyReloadInProgress(giftKey), KeyLoadOnSuccess(giftKey)],
     );
 
-    blocTest<KeyCubit, KeyState>(
-      'emits KeyLoadOnFailure when a reload fails.',
-      setUp: () => whenLoad().thenThrow(const KeyNotFoundException()),
-      build: build,
-      seed: () => KeyLoadOnSuccess(giftKey),
-      act: (cubit) => cubit.load(1),
-      expect: () => [KeyReloadInProgress(giftKey), const KeyLoadOnFailure()],
-    );
+    for (final reload in [false, true]) {
+      final operation = reload ? 'reload' : 'initial load';
+      final expected = [
+        if (reload) KeyReloadInProgress(giftKey),
+        const KeyLoadOnFailure(),
+      ];
 
-    blocTest<KeyCubit, KeyState>(
-      'emits KeyLoadOnFailure and rethrows errors that are not AppExceptions.',
-      setUp: () => whenLoad().thenThrow(StateError('bug')),
-      build: build,
-      act: (cubit) => cubit.load(1),
-      expect: () => const [KeyLoadOnFailure()],
-      errors: () => [isA<StateError>()],
-    );
+      blocTest<KeyCubit, KeyState>(
+        'emits failure when the key is missing on $operation.',
+        setUp: () => whenLoad().thenThrow(const KeyNotFoundException()),
+        build: build,
+        seed: reload ? () => KeyLoadOnSuccess(giftKey) : null,
+        act: (cubit) => cubit.load(1),
+        expect: () => expected,
+      );
 
-    blocTest<KeyCubit, KeyState>(
-      'emits KeyLoadOnFailure and rethrows when a reload fails with an error '
-      'that is not an AppException.',
-      setUp: () => whenLoad().thenThrow(StateError('bug')),
-      build: build,
-      seed: () => KeyLoadOnSuccess(giftKey),
-      act: (cubit) => cubit.load(1),
-      expect: () => [KeyReloadInProgress(giftKey), const KeyLoadOnFailure()],
-      errors: () => [isA<StateError>()],
-    );
+      blocTest<KeyCubit, KeyState>(
+        'emits failure and rethrows unexpected errors on $operation.',
+        setUp: () => whenLoad().thenThrow(StateError('bug')),
+        build: build,
+        seed: reload ? () => KeyLoadOnSuccess(giftKey) : null,
+        act: (cubit) => cubit.load(1),
+        expect: () => expected,
+        errors: () => [isA<StateError>()],
+      );
+    }
 
     test('emits nothing when the result arrives after close.', () async {
       final loaded = Completer<GiftKeyWithImage>();

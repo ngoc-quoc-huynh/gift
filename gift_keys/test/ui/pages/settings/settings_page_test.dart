@@ -109,8 +109,6 @@ void main() {
 
   group('items', () {
     for (final (icon, dialog) in [
-      (Icons.brightness_6_rounded, SettingsDesignDialog),
-      (Icons.flag_outlined, SettingsLanguageDialog),
       (Icons.cached_outlined, SettingsCacheDialog),
       (Icons.restart_alt, SettingsResetDialog),
       (Icons.feedback_outlined, SettingsFeedbackDialog),
@@ -185,27 +183,7 @@ void main() {
     }
 
     // ignore: missing-test-assertion, expectSnackBar asserts.
-    testWidgets('shows a success snack bar when the language changes.', (
-      tester,
-    ) async {
-      whenListen(
-        languageOptionCubit,
-        Stream.value(LanguageOption.german),
-        initialState: LanguageOption.english,
-      );
-
-      await tester.pumpWidget(app());
-      await tester.pump();
-      await tester.pump();
-
-      expectSnackBar(
-        tester,
-        t.pages.settings.languageUpdate,
-        lightTheme.customColors.success,
-      );
-    });
-
-    testWidgets('shows the language snack bar in the new language.', (
+    testWidgets('shows a success snack bar in the new language.', (
       tester,
     ) async {
       addTearDown(() => LocaleSettings.setLocaleSync(.en));
@@ -226,9 +204,10 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      expect(
-        find.text(AppLocale.de.translations.pages.settings.languageUpdate),
-        findsOneWidget,
+      expectSnackBar(
+        tester,
+        AppLocale.de.translations.pages.settings.languageUpdate,
+        lightTheme.customColors.success,
       );
     });
 

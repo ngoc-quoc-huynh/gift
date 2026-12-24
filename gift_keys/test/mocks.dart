@@ -1,10 +1,8 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:file/file.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
-import 'package:gift_keys/domain/repositories/app_info_repository.dart';
 import 'package:gift_keys/domain/repositories/image_repository.dart';
 import 'package:gift_keys/domain/repositories/key_repository.dart';
-import 'package:gift_keys/domain/repositories/launcher_repository.dart';
 import 'package:gift_keys/domain/repositories/logger_repository.dart';
 import 'package:gift_keys/domain/repositories/nfc_repository.dart';
 import 'package:gift_keys/domain/use_cases/add_key_use_case.dart';
@@ -59,8 +57,6 @@ final class MockLogger() extends Mock implements Logger;
 
 final class MockLoggerRepository() extends Mock implements LoggerRepository;
 
-final class MockLauncherRepository() extends Mock implements LauncherRepository;
-
 final class MockUrlLauncherPlatform()
     extends Mock
     with MockPlatformInterfaceMixin
@@ -69,8 +65,6 @@ final class MockUrlLauncherPlatform()
 final class MockNfcRepository() extends Mock implements NfcRepository;
 
 final class MockNfcManager() extends Mock implements NfcManager;
-
-final class MockAppInfoRepository() extends Mock implements AppInfoRepository;
 
 final class MockStorage() extends Mock implements Storage;
 

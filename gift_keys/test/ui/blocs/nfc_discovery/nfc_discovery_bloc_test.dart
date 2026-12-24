@@ -267,26 +267,13 @@ void main() {
 
   group('NfcDiscoverySendCommandEvent', () {
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
-      'emits NfcDiscoveryConnectOnFailure and keeps listening when the key is '
-      'rejected.',
-      setUp: () => when(connect).thenAnswer((_) async => false),
-      build: build,
-      act: (bloc) async {
-        await discoverTag(bloc);
-        await pumpEventQueue();
-        expect(tags().hasListener, isTrue);
-      },
-      skip: 2,
-      expect: () => const [NfcDiscoveryConnectOnFailure()],
-    );
-
-    blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
       'emits NfcDiscoveryConnectOnFailure again for a repeated rejection.',
       setUp: () => when(connect).thenAnswer((_) async => false),
       build: build,
       act: (bloc) async {
         await discoverTag(bloc);
         await pumpEventQueue();
+        expect(tags().hasListener, isTrue);
         tags().add(null);
       },
       skip: 2,
@@ -295,20 +282,6 @@ void main() {
         NfcDiscoveryConnectInProgress(),
         NfcDiscoveryConnectOnFailure(),
       ],
-    );
-
-    blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
-      'emits NfcDiscoveryConnectInterrupted and keeps listening when the tag '
-      'connection is lost.',
-      setUp: () => when(connect).thenThrow(const NfcConnectionException()),
-      build: build,
-      act: (bloc) async {
-        await discoverTag(bloc);
-        await pumpEventQueue();
-        expect(tags().hasListener, isTrue);
-      },
-      skip: 2,
-      expect: () => const [NfcDiscoveryConnectInterrupted()],
     );
 
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
@@ -324,6 +297,7 @@ void main() {
       act: (bloc) async {
         await discoverTag(bloc);
         await pumpEventQueue();
+        expect(tags().hasListener, isTrue);
         tags().add(null);
       },
       skip: 2,

@@ -38,19 +38,14 @@ void main() {
     await tester.pump();
   }
 
-  // ignore: missing-test-assertion, verify is sufficient.
-  testWidgets('show clears the cache on confirm.', (tester) async {
-    await showDialog(tester);
-    await tester.tap(find.text(t.general.ok));
-
-    verify(cubit.clearCache).called(1);
-  });
-
-  testWidgets('show leaves the image cache to the page.', (tester) async {
+  testWidgets('confirm requests cleanup without evicting images early.', (
+    tester,
+  ) async {
     addPendingImage();
     await showDialog(tester);
     await tester.tap(find.text(t.general.ok));
 
+    verify(cubit.clearCache).called(1);
     expect(imageCache.pendingImageCount, 1);
   });
 
