@@ -1,0 +1,18 @@
+flutter_native_splash:
+  android: true
+  ios: false
+  web: false
+
+  fullscreen: false
+
+  color: '#FFFFFF'
+  color_dark: '#000000'
+  image: 'assets/splash_screen/image.png'
+
+  android_12:
+    image: 'assets/splash_screen/android_12.png'
+    color: '#FFFFFF'
+    color_dark: '#000000'
+
+  android_gravity: center
+  android_screen_orientation: portrait
