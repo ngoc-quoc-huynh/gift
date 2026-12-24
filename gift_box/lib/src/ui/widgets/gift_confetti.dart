@@ -57,13 +57,16 @@ class _GiftConfettiState() extends State<GiftConfetti> {
     const corners = 10;
     final radius = size.width / 2;
 
-    return Path()..addPolygon([
-      for (var i = 0; i < corners; i++)
-        Offset(radius, radius) +
-            Offset.fromDirection(
-              2 * pi * i / corners,
-              i.isEven ? radius : radius / 2.5,
-            ),
-    ], true);
+    return Path()..addPolygon(
+      [
+        for (var i = 0; i < corners; i++)
+          Offset(radius, radius) +
+              Offset.fromDirection(
+                2 * pi * i / corners,
+                i.isEven ? radius : radius / 2.5,
+              ),
+      ],
+      true,
+    );
   }
 }

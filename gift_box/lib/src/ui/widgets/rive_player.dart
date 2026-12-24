@@ -35,7 +35,7 @@ class _RivePlayerState() extends State<RivePlayer> {
         RiveLoaded() => RiveWidget(
           controller: state.controller,
         ),
-        _ => const SizedBox.shrink(),
+        RiveLoading() || RiveFailed() => const SizedBox.shrink(),
       },
     );
   }
