@@ -76,7 +76,7 @@ void main() {
 
       verify(() => countdown.watch(Config.countdownEnd)).called(1);
       verify(images.load).called(1);
-      expect(find.text('00:00:00:09'), findsOneWidget);
+      expect(find.bySemanticsLabel('Less than a minute'), findsOneWidget);
       expect(find.byType(CarouselView), findsOneWidget);
     },
   );
@@ -84,7 +84,7 @@ void main() {
   testWidgets('goes to the gift once the time is up.', (tester) async {
     await pumpPage(tester, const CountdownFinished());
 
-    await tester.tap(find.text("Time's up"));
+    await tester.tap(find.text('See your gift'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 

@@ -142,3 +142,11 @@ final class MockFeedbackCubit()
 final class MockGiftBoxBloc()
     extends MockBloc<GiftBoxEvent, GiftBoxState>
     implements GiftBoxBloc;
+
+final class MockCountdownCubit()
+    extends MockCubit<CountdownState>
+    implements CountdownCubit;
+
+final class MockImagesCubit()
+    extends MockCubit<ImagesState>
+    implements ImagesCubit;

@@ -20,6 +20,7 @@ dependencies:
   # UI
   confetti: ^0.8.0
   dynamic_color: ^2.1.0
+  material_color_utilities: ^0.13.0
   material_ui: ^1.14.0
   rive: ^0.14.0-dev.12
 

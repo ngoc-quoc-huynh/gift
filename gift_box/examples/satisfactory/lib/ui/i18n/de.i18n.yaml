@@ -101,7 +101,17 @@ pages:
       enabled: 'Aktiviert'
       disabled: 'Deaktiviert'
   timer:
-    tapMe: 'Zeit abgelaufen'
+    openGift: 'Zum Geschenk'
+    lessThanAMinute: 'Weniger als eine Minute'
+    days:
+      one: 'Tag'
+      other: 'Tage'
+    hours:
+      one: 'Stunde'
+      other: 'Stunden'
+    minutes:
+      one: 'Minute'
+      other: 'Minuten'
 
 widgets:
   couponDisplay:

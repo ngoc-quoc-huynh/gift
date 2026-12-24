@@ -1,12 +1,9 @@
+/// Clock formatting for a countdown that displays days separately.
 extension DurationExtension on Duration {
-  String toDDHHMMSS() {
-    final hours = inHours.remainder(24);
-    final minutes = inMinutes.remainder(60);
-    final seconds = inSeconds.remainder(60);
-
-    return '${inDays.toString().padLeft(2, '0')}:'
-        '${hours.toString().padLeft(2, '0')}:'
-        '${minutes.toString().padLeft(2, '0')}:'
-        '${seconds.toString().padLeft(2, '0')}';
-  }
+  /// Formats the time within a day as `HH:mm:ss`, or `mm:ss` in the final hour.
+  String toClock() => [
+    if (inHours > 0) inHours % 24,
+    inMinutes % 60,
+    inSeconds % 60,
+  ].map((part) => part.toString().padLeft(2, '0')).join(':');
 }

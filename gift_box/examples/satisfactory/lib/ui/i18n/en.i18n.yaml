@@ -101,7 +101,17 @@ pages:
       enabled: 'Enabled'
       disabled: 'Disabled'
   timer:
-    tapMe: 'Time’s up'
+    openGift: 'See your gift'
+    lessThanAMinute: 'Less than a minute'
+    days:
+      one: 'day'
+      other: 'days'
+    hours:
+      one: 'hour'
+      other: 'hours'
+    minutes:
+      one: 'minute'
+      other: 'minutes'
 
 widgets:
   couponDisplay:

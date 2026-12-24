@@ -14,7 +14,4 @@ final class const Config._() {
 
   // TODO: Adjust PIN, this should match the gift_keys key.
   static const pin = '1234';
-
-  static const carouselAnimationDuration = Duration(milliseconds: 500);
-  static const carouselImageDuration = Duration(seconds: 5);
 }

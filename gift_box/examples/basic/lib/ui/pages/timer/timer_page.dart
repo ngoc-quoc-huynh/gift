@@ -10,32 +10,27 @@ class const TimerPage({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // Keeps the light digits readable until the photos have loaded.
-      backgroundColor: ColorScheme.of(context).primary,
-      body: Stack(
-        children: [
+      body: MultiBlocProvider(
+        providers: [
           BlocProvider<ImagesCubit>(
             create: (_) => Injector.instance<ImagesCubit>()..load().unawaited(),
-            child: const ImageCarousel(
-              imageDuration: Duration(seconds: 5),
-              animationDuration: Duration(milliseconds: 500),
-            ),
           ),
-          Center(
-            child: Padding(
-              padding: const .all(16),
-              child: BlocProvider<CountdownCubit>(
-                create: (_) =>
-                    Injector.instance<CountdownCubit>()
-                      ..watch(Config.countdownEnd).unawaited(),
-                child: Countdown(
-                  label: "Time's up",
-                  onPressed: () => _openGiftPage(context),
-                ),
-              ),
-            ),
+          BlocProvider<CountdownCubit>(
+            create: (_) =>
+                Injector.instance<CountdownCubit>()
+                  ..watch(Config.countdownEnd).unawaited(),
           ),
         ],
+        child: PhotoCountdown(
+          labels: CountdownLabels(
+            openGift: 'See your gift',
+            lessThanAMinute: 'Less than a minute',
+            days: (count) => count == 1 ? 'day' : 'days',
+            hours: (count) => count == 1 ? 'hour' : 'hours',
+            minutes: (count) => count == 1 ? 'minute' : 'minutes',
+          ),
+          onPressed: () => _openGiftPage(context),
+        ),
       ),
     );
   }
