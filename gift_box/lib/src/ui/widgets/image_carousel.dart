@@ -1,5 +1,6 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gift_box/src/ui/blocs/image_carousel/image_carousel_cubit.dart';
 import 'package:gift_box/src/ui/blocs/images/images_cubit.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,51 +9,69 @@ class const ImageCarousel({
   required final Duration imageDuration,
   required final Duration animationDuration,
   super.key,
-}) extends StatefulWidget {
+}) extends StatelessWidget {
   @override
-  State<ImageCarousel> createState() => _ImageCarouselState();
+  Widget build(BuildContext context) => BlocBuilder<ImagesCubit, ImagesState>(
+    builder: (context, state) => switch (state) {
+      ImagesLoadInProgress() ||
+      ImagesLoadOnSuccess(paths: []) => const SizedBox.shrink(),
+      ImagesLoadOnSuccess(:final paths) => _Slides(
+        paths,
+        imageDuration,
+        animationDuration,
+        key: ValueKey((paths, imageDuration)),
+      ),
+    },
+  );
 }
 
-class _ImageCarouselState() extends State<ImageCarousel> {
+class const _Slides(
+  final List<String> paths,
+  final Duration imageDuration,
+  final Duration animationDuration, {
+  super.key,
+}) extends StatefulWidget {
+  @override
+  State<_Slides> createState() => _SlidesState();
+}
+
+class _SlidesState() extends State<_Slides> {
   final _controller = CarouselController();
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.paths.length > 1) {
+      _timer = Timer.periodic(widget.imageDuration, (timer) {
+        // animateToItem stops at the last image instead of wrapping.
+        _showImage(timer.tick % widget.paths.length);
+      });
+    }
+  }
 
   @override
   void dispose() {
+    _timer?.cancel();
     _controller.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<ImagesCubit, ImagesState>(
-      builder: (context, state) => switch (state) {
-        ImagesLoadInProgress() ||
-        ImagesLoadOnSuccess(paths: []) => const SizedBox.shrink(),
-        ImagesLoadOnSuccess(:final paths) => BlocProvider<ImageCarouselCubit>(
-          create: (_) => ImageCarouselCubit()..init(widget.imageDuration),
-          child: LayoutBuilder(
-            builder: (context, constraints) =>
-                BlocListener<ImageCarouselCubit, int>(
-                  // animateToItem stops at the last image instead of wrapping.
-                  listener: (_, count) => _showImage(count % paths.length),
-                  child: IgnorePointer(
-                    child: CarouselView(
-                      controller: _controller,
-                      itemExtent: constraints.maxWidth,
-                      padding: .zero,
-                      shape: const RoundedRectangleBorder(),
-                      enableSplash: false,
-                      itemSnapping: true,
-                      infinite: true,
-                      children: paths.map(_Item.new).toList(),
-                    ),
-                  ),
-                ),
-          ),
-        ),
-      },
-    );
-  }
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => IgnorePointer(
+      child: CarouselView(
+        controller: _controller,
+        itemExtent: constraints.maxWidth,
+        padding: .zero,
+        shape: const RoundedRectangleBorder(),
+        enableSplash: false,
+        itemSnapping: true,
+        infinite: true,
+        children: widget.paths.map(_Item.new).toList(),
+      ),
+    ),
+  );
 
   void _showImage(int index) => _controller.animateToItem(
     index,

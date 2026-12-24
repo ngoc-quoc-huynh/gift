@@ -12,10 +12,11 @@ class const GiftAnimation({
   /// Opens the gift when it becomes true.
   required final bool isOpen,
 
-  /// Plays the failed attempt every time it increases.
+  /// An increase triggers the wrong-key animation. Attempts during loading
+  /// play once when loading finishes, if the gift is still closed.
   required final int wrongKeys,
 
-  /// Called when the opening animation has ended.
+  /// Called after opening, even if the animation could not load.
   final VoidCallback? onOpened,
   super.key,
 }) extends StatefulWidget {
@@ -30,6 +31,7 @@ class _GiftAnimationState()
   /// Holds the right key until the gift is open, because the failed attempt of
   /// a wrong key releases both keys.
   late final Ticker _opening;
+  bool _loadFailed = false;
   BooleanInput? _isCorrect;
   BooleanInput? _isWrong;
   NumberInput? _skin;
@@ -44,9 +46,8 @@ class _GiftAnimationState()
   void didUpdateWidget(GiftAnimation oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.isOpen && !oldWidget.isOpen) {
-      _opening.start();
-    }
-    if (widget.wrongKeys > oldWidget.wrongKeys) {
+      _open();
+    } else if (widget.wrongKeys > oldWidget.wrongKeys) {
       _isWrong?.value = true;
     }
   }
@@ -66,6 +67,7 @@ class _GiftAnimationState()
       asset: Assets.gift,
       artboardName: 'Gift',
       onLoaded: _onLoaded,
+      onFailed: _onFailed,
     );
   }
 
@@ -78,10 +80,37 @@ class _GiftAnimationState()
     _skin = stateMachine.number('Skin number')
       ?..value = widget.skin.index.toDouble();
     stateMachine.addEventListener(_onRiveEvent);
+    if (_isCorrect == null) {
+      _onFailed();
+    } else if (widget.isOpen) {
+      _open();
+    } else if (widget.wrongKeys > 0) {
+      _isWrong?.value = true;
+    }
+  }
+
+  void _onFailed() {
+    _loadFailed = true;
+    if (widget.isOpen) {
+      _open();
+    }
+  }
+
+  void _open() {
+    if (_loadFailed) {
+      // Navigation must wait until didUpdateWidget has finished.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && widget.isOpen) {
+          widget.onOpened?.call();
+        }
+      });
+    } else if (_isCorrect != null) {
+      _opening.start();
+    }
   }
 
   void _onRiveEvent(Event event) {
-    if (event.name == 'Animation end event') {
+    if (_opening.isActive && event.name == 'Animation end event') {
       _opening.stop();
       widget.onOpened?.call();
     }

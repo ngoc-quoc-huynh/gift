@@ -62,6 +62,42 @@ void main() {
     expect(wrongKey.value, isFalse);
   });
 
+  testWidgets('opens when already unlocked at first build.', (tester) async {
+    await pumpGift(tester, isOpen: true);
+    finishLoading(tester);
+    await tester.pump();
+
+    expect(rightKey.value, isTrue);
+  });
+
+  testWidgets('plays a wrong key received while loading.', (tester) async {
+    await pumpGift(tester);
+    await pumpGift(tester, wrongKeys: 1);
+    finishLoading(tester);
+
+    expect(wrongKey.value, isTrue);
+  });
+
+  for (final alreadyOpen in [false, true]) {
+    testWidgets('requires a valid key if Rive fails (open: $alreadyOpen).', (
+      tester,
+    ) async {
+      var calls = 0;
+      void onOpened() => calls++;
+
+      await pumpGift(tester, isOpen: alreadyOpen, onOpened: onOpened);
+      tester.widget<RivePlayer>(find.byType(RivePlayer)).onFailed!();
+      await tester.pump();
+
+      if (!alreadyOpen) {
+        expect(calls, 0);
+        await pumpGift(tester, isOpen: true, onOpened: onOpened);
+      }
+      await tester.pumpAndSettle();
+      expect(calls, 1);
+    });
+  }
+
   testWidgets('opens the gift for the right key.', (tester) async {
     await pumpGift(tester);
     finishLoading(tester);

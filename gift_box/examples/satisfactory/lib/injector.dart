@@ -72,7 +72,7 @@ final class const Injector._() {
         ),
       )
       ..registerLazySingleton<CarouselImageRepository>(
-        () => BundleCarouselImageRepository(rootBundle),
+        () => BundleCarouselImageRepository(rootBundle, instance()),
       )
       ..registerLazySingleton<GiftRepository>(
         () => HydratedStorageGiftRepository(

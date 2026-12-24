@@ -20,7 +20,7 @@ final class const Injector._() {
       ),
     )
     ..registerLazySingleton<CarouselImageRepository>(
-      () => BundleCarouselImageRepository(rootBundle),
+      () => BundleCarouselImageRepository(rootBundle, instance()),
     )
     ..registerFactory<LoadCarouselImagesUseCase>(
       () => LoadCarouselImagesUseCase(instance(), Random()),

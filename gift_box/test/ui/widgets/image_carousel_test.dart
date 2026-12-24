@@ -38,11 +38,6 @@ void main() {
     );
   }
 
-  Future<void> waitForNextImage(WidgetTester tester) async {
-    await tester.pump(imageDuration);
-    await tester.pumpAndSettle();
-  }
-
   testWidgets('shows the first image again after the last one.', (
     tester,
   ) async {
@@ -50,11 +45,17 @@ void main() {
     expect(_findImage('a.webp'), findsOneWidget);
     expect(_findImage('b.webp'), findsNothing);
 
-    await waitForNextImage(tester);
+    const tick = Duration(milliseconds: 1);
+    await tester.pump(imageDuration - tick);
+    expect(_findImage('b.webp'), findsNothing);
+
+    await tester.pump(tick);
+    await tester.pumpAndSettle();
     expect(_findImage('a.webp'), findsNothing);
     expect(_findImage('b.webp'), findsOneWidget);
 
-    await waitForNextImage(tester);
+    await tester.pump(imageDuration);
+    await tester.pumpAndSettle();
     expect(_findImage('a.webp'), findsOneWidget);
     expect(_findImage('b.webp'), findsNothing);
   });

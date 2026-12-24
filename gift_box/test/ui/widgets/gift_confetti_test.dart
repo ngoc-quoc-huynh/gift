@@ -21,22 +21,15 @@ void main() {
       .confettiController
       .state;
 
-  testWidgets('plays confetti around the child.', (tester) async {
-    await pumpConfetti(tester, disableAnimations: false);
-
-    expect(confettiState(tester), ConfettiControllerState.playing);
-    expect(find.text('gift'), findsOneWidget);
-  });
-
   testWidgets('plays only while animations are turned on.', (tester) async {
     await pumpConfetti(tester, disableAnimations: true);
-    expect(confettiState(tester), ConfettiControllerState.stopped);
+    expect(confettiState(tester), ConfettiControllerState.stoppedAndCleared);
     expect(find.text('gift'), findsOneWidget);
 
     await pumpConfetti(tester, disableAnimations: false);
     expect(confettiState(tester), ConfettiControllerState.playing);
 
     await pumpConfetti(tester, disableAnimations: true);
-    expect(confettiState(tester), ConfettiControllerState.stopped);
+    expect(confettiState(tester), ConfettiControllerState.stoppedAndCleared);
   });
 }

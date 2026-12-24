@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gift_box/domain.dart';
 import 'package:gift_box/ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -21,6 +22,16 @@ void main() {
     expect: () => const [
       ImagesLoadOnSuccess(['b', 'a']),
     ],
+  );
+
+  blocTest<ImagesCubit, ImagesState>(
+    'continues without photos when the manifest fails to load.',
+    setUp: () => when(loadCarouselImages.call).thenAnswer(
+      (_) async => throw const CarouselImageException(),
+    ),
+    build: () => ImagesCubit(loadCarouselImages),
+    act: (cubit) => cubit.load(),
+    expect: () => const [ImagesLoadOnSuccess([])],
   );
 
   test('load emits nothing when the cubit is closed meanwhile.', () async {

@@ -6,9 +6,11 @@ void main() {
   test('bundles photos for the countdown.', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
 
-    expect(
-      await BundleCarouselImageRepository(rootBundle).loadPaths(),
-      isNotEmpty,
+    final repository = BundleCarouselImageRepository(
+      rootBundle,
+      ConsoleLoggerRepository.pretty(),
     );
+
+    expect(await repository.loadPaths(), isNotEmpty);
   });
 }

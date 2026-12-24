@@ -5,6 +5,7 @@ class const RivePlayer({
   required final String asset,
   required final String artboardName,
   final void Function(StateMachine stateMachine)? onLoaded,
+  final VoidCallback? onFailed,
   super.key,
 }) extends StatefulWidget {
   @override
@@ -29,6 +30,7 @@ class _RivePlayerState() extends State<RivePlayer> {
       artboardSelector: .byName(widget.artboardName),
       fileLoader: _fileLoader,
       onLoaded: (state) => widget.onLoaded?.call(state.controller.stateMachine),
+      onFailed: (_, _) => widget.onFailed?.call(),
       builder: (context, state) => switch (state) {
         RiveLoaded() => RiveWidget(
           controller: state.controller,

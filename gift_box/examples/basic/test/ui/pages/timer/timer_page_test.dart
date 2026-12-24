@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box/ui.dart';
 import 'package:gift_box_basic/injector.dart';
+import 'package:gift_box_basic/main.dart';
 import 'package:gift_box_basic/ui/blocs/gift_box/gift_box_cubit.dart';
 import 'package:gift_box_basic/ui/pages/gift/gift_page.dart';
 import 'package:gift_box_basic/ui/pages/timer/timer_page.dart';
@@ -63,19 +64,22 @@ void main() {
       initialState: state,
     );
 
-    return tester.pumpWidget(const MaterialApp(home: TimerPage()));
+    return tester.pumpWidget(const App());
   }
 
-  testWidgets('counts down to the configured date in front of the photos.', (
-    tester,
-  ) async {
-    await pumpPage(tester, const CountdownRunning(Duration(seconds: 9)));
+  testWidgets(
+    'starts by counting down to the configured date in front of the photos.',
+    (
+      tester,
+    ) async {
+      await pumpPage(tester, const CountdownRunning(Duration(seconds: 9)));
 
-    verify(() => countdown.watch(Config.countdownEnd)).called(1);
-    verify(images.load).called(1);
-    expect(find.text('00:00:00:09'), findsOneWidget);
-    expect(find.byType(CarouselView), findsOneWidget);
-  });
+      verify(() => countdown.watch(Config.countdownEnd)).called(1);
+      verify(images.load).called(1);
+      expect(find.text('00:00:00:09'), findsOneWidget);
+      expect(find.byType(CarouselView), findsOneWidget);
+    },
+  );
 
   testWidgets('goes to the gift once the time is up.', (tester) async {
     await pumpPage(tester, const CountdownFinished());

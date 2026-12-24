@@ -17,7 +17,7 @@ class _GiftConfettiState() extends State<GiftConfetti> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (MediaQuery.disableAnimationsOf(context)) {
-      _controller.stop();
+      _controller.stop(clearAllParticles: true);
     } else if (_controller.state != .playing) {
       _controller.play();
     }
