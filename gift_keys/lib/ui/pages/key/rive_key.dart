@@ -6,10 +6,11 @@ import 'package:rive/rive.dart';
 
 class const RiveKey({super.key}) extends StatefulWidget {
   @override
-  State<RiveKey> createState() => _RiveKeyState();
+  State<RiveKey> createState() => RiveKeyState();
 }
 
-class _RiveKeyState() extends State<RiveKey> {
+@visibleForTesting
+class RiveKeyState() extends State<RiveKey> {
   // Without the native library, loading throws an Error that
   // RiveWidgetBuilder does not catch.
   final _fileLoader = RiveNative.isInitialized
@@ -29,12 +30,12 @@ class _RiveKeyState() extends State<RiveKey> {
   @override
   Widget build(BuildContext context) {
     return BlocListener<NfcDiscoveryBloc, NfcDiscoveryState>(
-      listener: _onNfcDiscoveryStateChanged,
+      listener: (_, state) => _playResult(state),
       child: switch (_fileLoader) {
         null => const SizedBox.shrink(),
         final fileLoader => RiveWidgetBuilder(
           fileLoader: fileLoader,
-          onLoaded: _onLoaded,
+          onLoaded: (state) => onLoaded(state.controller.stateMachine),
           builder: (context, state) => switch (state) {
             RiveLoaded(:final controller) => RiveWidget(controller: controller),
             RiveLoading() || RiveFailed() => const SizedBox.shrink(),
@@ -45,13 +46,15 @@ class _RiveKeyState() extends State<RiveKey> {
   }
 
   // TODO: Migrate to Rive Data Binding once key.riv defines a view model.
-  void _onLoaded(RiveLoaded state) {
-    final stateMachine = state.controller.stateMachine;
+  @visibleForTesting
+  void onLoaded(StateMachine stateMachine) {
     // ignore: deprecated_member_use, until key.riv supports Data Binding.
     _isCorrect = stateMachine.boolean('Is key correct');
     // ignore: deprecated_member_use, until key.riv supports Data Binding.
     _isWrong = stateMachine.boolean('Is key wrong');
     stateMachine.addEventListener(_onRiveEvent);
+    // Discovery may have finished before the animation loaded.
+    _playResult(context.read<NfcDiscoveryBloc>().state);
   }
 
   /// Resets the inputs after an animation, so the next result plays again.
@@ -62,7 +65,7 @@ class _RiveKeyState() extends State<RiveKey> {
     }
   }
 
-  void _onNfcDiscoveryStateChanged(BuildContext _, NfcDiscoveryState state) {
+  void _playResult(NfcDiscoveryState state) {
     switch (state) {
       case NfcDiscoveryConnectOnSuccess():
         _isCorrect?.value = true;
