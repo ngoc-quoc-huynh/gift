@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rive/rive.dart';
 
-import '../../mocks.dart';
-import '../../utils.dart';
+import '../../../mocks.dart';
+import '../../../utils.dart';
 
 void main() {
   late MockStateMachine stateMachine;
