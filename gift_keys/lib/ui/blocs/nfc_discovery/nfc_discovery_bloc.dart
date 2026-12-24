@@ -31,8 +31,7 @@ class NfcDiscoveryBloc(
   /// Kept out of the states, so no state shows the AID or the PIN.
   ({String aid, String password})? _credentials;
 
-  /// Bumped when the key changes or discovery fails, so a connect that
-  /// finishes afterwards is dropped.
+  /// Ignore pending results after a pause, a failure or a change of key.
   var _generation = 0;
 
   Future<void> _onLifecycleEvent(
@@ -50,6 +49,7 @@ class NfcDiscoveryBloc(
         emit(const NfcDiscoveryConnectInProgress());
         _listen();
       case NfcDiscoveryPauseEvent():
+        _generation++;
         // Cancels instead of pausing, so the reader turns off and tags seen
         // in the meantime are not replayed.
         await _cancelSub();

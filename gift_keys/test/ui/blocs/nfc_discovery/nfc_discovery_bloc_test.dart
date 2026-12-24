@@ -374,6 +374,32 @@ void main() {
 
   group('NfcDiscoveryPauseEvent', () {
     blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
+      'ignores a success received while paused and listens again on resume.',
+      build: build,
+      act: (bloc) async {
+        final result = Completer<bool>();
+        when(connect).thenAnswer((_) => result.future);
+        await discoverTag(bloc);
+        await pumpEventQueue();
+        verify(connect).called(1);
+
+        bloc.add(const NfcDiscoveryPauseEvent());
+        await pumpEventQueue();
+        expect(tags().hasListener, isFalse);
+        result.complete(true);
+        await pumpEventQueue();
+
+        bloc.add(const NfcDiscoveryResumeEvent());
+        await pumpEventQueue();
+        expect(tags().hasListener, isTrue);
+      },
+      expect: () => const [
+        NfcDiscoveryLoadInProgress(),
+        NfcDiscoveryConnectInProgress(),
+      ],
+    );
+
+    blocTest<NfcDiscoveryBloc, NfcDiscoveryState>(
       'stops listening, so the reader turns off.',
       build: build,
       act: (bloc) async {
