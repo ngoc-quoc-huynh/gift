@@ -1,9 +1,10 @@
 import 'package:gift_box/src/domain/repositories/logger_repository.dart';
 import 'package:logger/logger.dart';
 
+/// Writes the log to the console.
 final class const ConsoleLoggerRepository(final Logger _logger)
     implements LoggerRepository {
-  /// Pretty logs whose stack traces start at the caller, not at this class.
+  /// Creates a console logger that omits its own frames from stack traces.
   new pretty()
     : this(
         Logger(

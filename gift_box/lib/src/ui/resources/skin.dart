@@ -1,2 +1,3 @@
-/// The index is the gift animation's "Skin number", so keep the order.
+/// The gift's color in the opening animation.
+// The Rive "Skin number" input uses the enum index. Keep this order.
 enum Skin { blue, green, purple, red }

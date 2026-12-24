@@ -1,4 +1,4 @@
-/// The cubits and widgets that the gift box apps share.
+/// Flutter widgets and cubits for the photo countdown and gift reveal.
 library;
 
 export 'src/ui/ui.dart';

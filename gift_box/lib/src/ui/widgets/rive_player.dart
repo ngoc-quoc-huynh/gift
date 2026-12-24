@@ -1,10 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:rive/rive.dart';
 
+/// Plays the named artboard from a bundled Rive asset.
+///
+/// Shows nothing while loading or after a failure. Use a new widget key
+/// when switching to a different [asset].
 class const RivePlayer({
   required final String asset,
   required final String artboardName,
+
+  /// The callback that receives the state machine when the artboard loads.
   final void Function(StateMachine stateMachine)? onLoaded,
+
+  /// The callback when the animation fails to load.
   final VoidCallback? onFailed,
   super.key,
 }) extends StatefulWidget {

@@ -4,6 +4,7 @@ import 'package:confetti/confetti.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Star confetti over [child], unless animations are turned off.
 class const GiftConfetti({required final Widget child, super.key})
     extends StatefulWidget {
   @override

@@ -4,7 +4,7 @@ import 'package:gift_box/src/domain/exceptions/carousel_image_exception.dart';
 import 'package:gift_box/src/domain/repositories/carousel_image_repository.dart';
 import 'package:gift_box/src/domain/repositories/logger_repository.dart';
 
-/// Lists the photos that the app bundles in `assets/images/carousel/`.
+/// JPEG, PNG, and WebP photos bundled under `assets/images/carousel/` in the app.
 final class const BundleCarouselImageRepository(
   final AssetBundle _assetBundle,
   final LoggerRepository _logger,

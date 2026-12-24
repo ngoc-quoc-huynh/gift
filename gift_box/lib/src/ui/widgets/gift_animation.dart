@@ -5,18 +5,23 @@ import 'package:gift_box/src/ui/widgets/rive_player.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rive/rive.dart';
 
-/// The gift, which opens for the right key and stays closed for wrong ones.
+/// A gift that animates successful and failed unlock attempts.
 class const GiftAnimation({
+  /// The color selected when the animation loads.
   required final Skin skin,
 
-  /// Opens the gift when it becomes true.
+  /// Whether to open the gift as soon as the animation is ready.
   required final bool isOpen,
 
-  /// An increase triggers the wrong-key animation. Attempts during loading
-  /// play once when loading finishes, if the gift is still closed.
+  /// The number of rejected keys so far.
+  ///
+  /// Each increase triggers one animation. Attempts during loading play
+  /// once when loading finishes if the gift is still closed.
   required final int wrongKeys,
 
-  /// Called after opening, even if the animation could not load.
+  /// The callback when the opening animation ends.
+  ///
+  /// If loading fails, the callback still runs once [isOpen] is `true`.
   final VoidCallback? onOpened,
   super.key,
 }) extends StatefulWidget {

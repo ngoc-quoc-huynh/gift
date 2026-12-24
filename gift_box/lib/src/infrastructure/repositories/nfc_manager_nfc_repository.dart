@@ -7,6 +7,7 @@ import 'package:gift_box/src/domain/repositories/logger_repository.dart';
 import 'package:gift_box/src/domain/repositories/nfc_repository.dart';
 import 'package:nfc_manager/nfc_manager.dart';
 
+/// Uses the phone's NFC through the `nfc_manager` package.
 final class const NfcManagerNfcRepository(
   final NfcManager _nfcManager,
   final LoggerRepository _loggerRepository,

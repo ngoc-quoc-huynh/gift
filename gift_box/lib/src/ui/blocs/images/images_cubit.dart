@@ -5,10 +5,15 @@ import 'package:gift_box/src/domain/use_cases/load_carousel_images_use_case.dart
 
 part 'images_state.dart';
 
+/// Supplies the carousel with photo paths in display order.
 class ImagesCubit(final LoadCarouselImagesUseCase _loadCarouselImages)
     extends Cubit<ImagesState> {
   this : super(const ImagesLoadInProgress());
 
+  /// Emits [ImagesLoadOnSuccess] with shuffled paths.
+  ///
+  /// A [CarouselImageException] produces an empty list so the countdown
+  /// can continue without photos.
   Future<void> load() async {
     List<String> paths;
     try {

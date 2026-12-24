@@ -1,4 +1,4 @@
-/// The pure Dart part of the package, safe to import from a domain layer.
+/// Pure Dart models, repository interfaces, and use cases for gift box apps.
 library;
 
 export 'src/domain/domain.dart';
