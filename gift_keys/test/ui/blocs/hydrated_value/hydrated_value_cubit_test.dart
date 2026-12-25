@@ -19,6 +19,8 @@ void main() {
     HydratedBloc.storage = storage;
   });
 
+  tearDownAll(() => HydratedBloc.storage = null);
+
   group('LanguageOptionHydratedValueCubit', () {
     test(
       'initial state is LanguageOption.system.',

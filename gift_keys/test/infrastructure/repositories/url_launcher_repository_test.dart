@@ -20,7 +20,9 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(const LaunchOptions());
+    final previous = UrlLauncherPlatform.instance;
     UrlLauncherPlatform.instance = platform;
+    addTearDown(() => UrlLauncherPlatform.instance = previous);
   });
 
   tearDown(() {

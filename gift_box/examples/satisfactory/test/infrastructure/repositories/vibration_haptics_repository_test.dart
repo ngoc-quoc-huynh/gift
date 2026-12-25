@@ -12,7 +12,11 @@ void main() {
   final loggerRepository = MockLoggerRepository();
   final repository = VibrationHapticsRepository(loggerRepository);
 
-  setUpAll(() => VibrationPlatform.instance = platform);
+  setUpAll(() {
+    final previous = VibrationPlatform.instance;
+    VibrationPlatform.instance = platform;
+    addTearDown(() => VibrationPlatform.instance = previous);
+  });
 
   tearDown(() {
     reset(platform);

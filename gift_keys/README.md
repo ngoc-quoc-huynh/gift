@@ -118,15 +118,11 @@ make apk
 
 ## Tests
 
-To execute the tests, run the following command in your terminal:
-
 ```sh
-make test
+make test                         # Run all tests in random order
+make test seed=1                  # Repeat the order for seed 1
+make coverage                     # Print line coverage
+flutter test test/main_test.dart  # Run one test file
 ```
 
-This will run the test in random order.
-If you want to specify a seed for randomizing the test order, you can use the following command:
-
-```sh
-make test seed=1
-```
+`make coverage` requires LCOV 2.x.

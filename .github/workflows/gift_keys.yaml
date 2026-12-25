@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths: &ci_paths
       - 'gift_keys/**'
+      - 'tool/flutter.mk'
+      - 'tool/bundle_tests.dart'
       - '.github/workflows/gift_keys.yaml'
       - 'mise.toml'
       - 'mise.lock'
@@ -57,12 +59,14 @@ jobs:
       - name: Analyze code
         run: flutter analyze --no-pub
       - name: Check metrics
-        run: dart run dart_code_linter:metrics analyze . --set-exit-on-violation-level=warning
+        run: dart run dart_code_linter:metrics analyze lib test --set-exit-on-violation-level=warning
 
-      - name: Run tests
+      - name: Install LCOV
         run: |
-          flutter test --no-pub --coverage --test-randomize-ordering-seed=random
-          dart run test_cov_console --exclude=ui/i18n,ui/resources,domain/interfaces,injector.dart
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends lcov
+      - name: Run tests with coverage
+        run: make coverage TEST_FLAGS=--no-pub
 
   release:
     name: Release APK

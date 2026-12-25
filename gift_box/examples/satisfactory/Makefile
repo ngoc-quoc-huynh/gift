@@ -1,33 +1,9 @@
-.PHONY: i18n check-i18n check-code check-files style test test-unit test-ui launcher-icon splash-screen skin apk jks encode-jks
+.PHONY: launcher-icon splash-screen skin apk jks encode-jks
 
-i18n:
-	dart run slang
+I18N := true
+BUNDLE_TESTS := true
 
-check-i18n:
-	dart run slang analyze
-
-check-code:
-	dart run dart_code_linter:metrics check-unused-code lib
-
-check-files:
-	dart run dart_code_linter:metrics check-unused-files lib
-
-style:
-	dart format lib test
-	flutter analyze
-	dart run dart_code_linter:metrics analyze lib test --set-exit-on-violation-level=warning
-
-test:
-	flutter test --coverage --test-randomize-ordering-seed=$(or $(seed),random)
-	dart run test_cov_console --exclude=ui/i18n,ui/resources,domain/repositories,injector.dart
-
-test-unit:
-	flutter test test/domain test/infrastructure --coverage --test-randomize-ordering-seed=$(or $(seed),random)
-	dart run test_cov_console --exclude=ui,domain/repositories,injector.dart
-
-test-ui:
-	flutter test test/ui --coverage --test-randomize-ordering-seed=$(or $(seed),random)
-	dart run test_cov_console --exclude=ui/i18n,ui/resources,domain,infrastructure,injector.dart
+include ../../../tool/flutter.mk
 
 launcher-icon:
 	@$(MAKE) check-color

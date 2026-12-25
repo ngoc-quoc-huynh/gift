@@ -180,6 +180,7 @@ cubits.
   unnoticed. Skip `verifyZeroInteractions` and `verifyNoMoreInteractions`; they fail on harmless calls.
 - Reset mocks shared across tests in `tearDown`, or create them in `setUp`. Give a stub that several tests repeat a
   `whenX()` helper returning `When<...>`.
+- Restore global state in `tearDown` or `tearDownAll` to prevent tests from affecting one another.
 - Choose inputs so only the rule under test gives the expected result, and test limits on both sides.
 
 Existing code may differ. New and changed code follows this document.

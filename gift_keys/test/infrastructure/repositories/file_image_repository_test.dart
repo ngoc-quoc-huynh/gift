@@ -29,7 +29,9 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(CompressFormat.webp);
+    final previous = FlutterImageCompressPlatform.instance;
     FlutterImageCompressPlatform.instance = compressPlatform;
+    addTearDown(() => FlutterImageCompressPlatform.instance = previous);
   });
 
   tearDown(() {
