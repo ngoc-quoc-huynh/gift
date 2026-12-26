@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/check_nfc_enabled_use_case.dart';
+import 'package:gift_box/domain.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../mocks.dart';

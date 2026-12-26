@@ -56,7 +56,7 @@ void main() {
             GoRoute(
               path: 'gift',
               name: AppRoute.gift(),
-              builder: (_, _) => const Text('Gift page'),
+              builder: (_, state) => Text('Gift page: ${state.extra}'),
             ),
           ],
         ),
@@ -100,14 +100,14 @@ void main() {
       expect(find.bySemanticsLabel(finalMinute), findsOneWidget);
     });
 
-    testWidgets('goes to the gift once the time is up in $locale.', (
+    testWidgets('goes to the gift with the photo in front in $locale.', (
       tester,
     ) async {
       LocaleSettings.setLocaleSync(locale);
       await pumpPage(tester, const CountdownFinished());
       await tester.tap(find.text(button));
       await tester.pumpAndSettle();
-      expect(find.text('Gift page'), findsOneWidget);
+      expect(find.text('Gift page: a.webp'), findsOneWidget);
     });
   }
 }

@@ -6,15 +6,13 @@ import 'package:gift_box/src/ui/utils/countdown_colors.dart';
 import 'package:material_color_utilities/material_color_utilities.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Color sampling for the area behind the countdown.
+/// Colors and a soft copy of the part of a photo that fills the screen.
 extension ImageExtension on ui.Image {
   /// Derives colors from the bottom third of the photo visible in [viewport].
   ///
   /// Assumes a centered image scaled to cover the viewport.
   Future<CountdownColors> readMutedColors(Size viewport) async {
-    final source = Size(width.toDouble(), height.toDouble());
-    final crop = applyBoxFit(.cover, source, viewport).source;
-    final visible = Alignment.center.inscribe(crop, Offset.zero & source);
+    final visible = _visibleIn(viewport);
     final recorder = ui.PictureRecorder();
     // Match ColorScheme.fromImageProvider's sample size.
     const size = 112;
@@ -22,9 +20,9 @@ extension ImageExtension on ui.Image {
       this,
       Rect.fromLTWH(
         visible.left,
-        visible.bottom - crop.height / 3,
-        crop.width,
-        crop.height / 3,
+        visible.bottom - visible.height / 3,
+        visible.width,
+        visible.height / 3,
       ),
       Rect.fromLTWH(0, 0, size.toDouble(), size.toDouble()),
       Paint(),
@@ -39,6 +37,54 @@ extension ImageExtension on ui.Image {
     );
 
     return Color(seed).mutedCountdownColors;
+  }
+
+  /// A blurred copy of the part visible in [viewport]: clear at the top, opaque
+  /// from the middle on.
+  ui.Image drawSoftCopy(Size viewport) {
+    final size = Size(
+      viewport.width.ceilToDouble(),
+      viewport.height.ceilToDouble(),
+    );
+    final area = Offset.zero & size;
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder)
+      ..drawImageRect(
+        this,
+        _visibleIn(viewport),
+        area,
+        Paint()
+          ..filterQuality = .medium
+          // Keep the edges opaque: Impeller needs the bounds for that, and
+          // Skia, which ignores them, the tile mode.
+          ..imageFilter = ui.ImageFilter.blur(
+            sigmaX: 14,
+            sigmaY: 14,
+            tileMode: .clamp,
+            bounds: area,
+          ),
+      )
+      ..drawRect(
+        area,
+        Paint()
+          ..blendMode = .dstIn
+          ..shader = const LinearGradient(
+            begin: .topCenter,
+            end: .bottomCenter,
+            colors: [Colors.transparent, Colors.black],
+            stops: [0.25, 0.47],
+          ).createShader(area),
+      );
+    final picture = recorder.endRecording();
+    final copy = picture.toImageSync(size.width.toInt(), size.height.toInt());
+    picture.dispose();
+    return copy;
+  }
+
+  Rect _visibleIn(Size viewport) {
+    final source = Size(width.toDouble(), height.toDouble());
+    final crop = applyBoxFit(.cover, source, viewport).source;
+    return Alignment.center.inscribe(crop, Offset.zero & source);
   }
 
   static Future<int> _seedColor(Uint32List pixels) async {

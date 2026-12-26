@@ -15,9 +15,19 @@ final class MockCarouselImageRepository()
     extends Mock
     implements CarouselImageRepository;
 
+final class MockNfcRepository() extends Mock implements NfcRepository;
+
+final class MockCheckNfcEnabledUseCase()
+    extends Mock
+    implements CheckNfcEnabledUseCase;
+
 final class MockLoadCarouselImagesUseCase()
     extends Mock
     implements LoadCarouselImagesUseCase;
+
+final class MockOpenNfcSettingsUseCase()
+    extends Mock
+    implements OpenNfcSettingsUseCase;
 
 final class MockWatchRemainingTimeUseCase()
     extends Mock
@@ -30,6 +40,10 @@ final class MockCountdownCubit()
 final class MockImagesCubit()
     extends MockCubit<ImagesState>
     implements ImagesCubit;
+
+final class MockNfcStatusCubit()
+    extends MockCubit<NfcStatusState>
+    implements NfcStatusCubit;
 
 final class MockStateMachine() extends Mock implements StateMachine;
 

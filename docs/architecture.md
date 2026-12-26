@@ -55,6 +55,7 @@ feature logic belongs in its building block.
 | Text, color, icon, size, formatting         | UI                                         |
 | Navigation, dialog, snackbar                | UI (`BlocListener`)                        |
 | Flutter caches (`imageCache`)               | UI (`BlocListener`)                        |
+| Vibration (`HapticFeedback`)                | UI                                         |
 
 ## Building blocks
 

@@ -14,6 +14,8 @@ class const RivePlayer({
 
   /// The callback when the animation fails to load.
   final VoidCallback? onFailed,
+  final Alignment alignment = .center,
+  final RenderResolution renderResolution = .defaultValue,
   super.key,
 }) extends StatefulWidget {
   @override
@@ -42,6 +44,8 @@ class _RivePlayerState() extends State<RivePlayer> {
       builder: (context, state) => switch (state) {
         RiveLoaded() => RiveWidget(
           controller: state.controller,
+          alignment: widget.alignment,
+          renderResolution: widget.renderResolution,
         ),
         RiveLoading() || RiveFailed() => const SizedBox.shrink(),
       },

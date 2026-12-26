@@ -15,6 +15,15 @@ final countdownLabels = CountdownLabels(
   minutes: (count) => count == 1 ? 'minute' : 'minutes',
 );
 
+const giftLabels = GiftLabels(
+  holdKey: 'Hold your key',
+  wrongKey: 'Wrong key',
+  turnOnNfc: 'Turn on NFC',
+  nfcSettingsFailed: 'Search for NFC in Settings.',
+  opened: 'Gift is open',
+  stopped: 'NFC stopped',
+);
+
 /// Keeps every asset loading: Rive files need native code, which is missing in
 /// tests, and test photos do not exist.
 void keepAssetsLoading() => TestWidgetsFlutterBinding.ensureInitialized()
@@ -54,6 +63,19 @@ Future<ByteData> createImage(Color color, {Color? ground}) async {
   return (await image.toByteData(format: .png).whenComplete(image.dispose))!;
 }
 
+/// The colors of a [button] in its current state.
+({Color? background, Color? foreground}) buttonColors(
+  WidgetTester tester,
+  Finder button,
+) {
+  final widget = tester.widget<FilledButton>(button);
+  final states = <WidgetState>{if (!widget.enabled) WidgetState.disabled};
+  return (
+    background: widget.style?.backgroundColor?.resolve(states),
+    foreground: widget.style?.foregroundColor?.resolve(states),
+  );
+}
+
 /// Image decoding and color extraction run outside the fake test clock.
 Future<void> pumpUntil(
   WidgetTester tester,
@@ -70,6 +92,18 @@ Future<void> pumpUntil(
     );
     await tester.pump();
   }
+}
+
+Future<void> waitForDecodingError(WidgetTester tester, String path) async {
+  final stream = AssetImage(path).resolve(ImageConfiguration.empty);
+  var failed = false;
+  final listener = ImageStreamListener(
+    (image, _) => image.dispose(),
+    onError: (_, _) => failed = true,
+  );
+  stream.addListener(listener);
+  addTearDown(() => stream.removeListener(listener));
+  await pumpUntil(tester, '$path to fail decoding', () => failed);
 }
 
 CountdownColors muted(Color seed) {

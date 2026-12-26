@@ -11,21 +11,18 @@ import '../../../mocks.dart';
 
 void main() {
   final startEmulation = MockStartEmulationUseCase();
-  final vibrate = MockVibrateUseCase();
   final markGiftOpened = MockMarkGiftOpenedUseCase();
   const aid = 'F000000001';
   const pin = '1234';
 
-  GiftBoxBloc build() => GiftBoxBloc(startEmulation, vibrate, markGiftOpened);
+  GiftBoxBloc build() => GiftBoxBloc(startEmulation, markGiftOpened);
 
-  setUp(() {
-    when(vibrate.call).thenAnswer((_) => Future.value());
-    when(markGiftOpened.call).thenAnswer((_) => Future.value());
-  });
+  setUp(
+    () => when(markGiftOpened.call).thenAnswer((_) => Future.value()),
+  );
 
   tearDown(() {
     reset(startEmulation);
-    reset(vibrate);
     reset(markGiftOpened);
   });
 
@@ -41,28 +38,21 @@ void main() {
   );
 
   blocTest<GiftBoxBloc, GiftBoxState>(
-    'emits GiftBoxOpenOnFailure and vibrates on a wrong key.',
+    'emits GiftBoxOpenOnFailure on a wrong key.',
     setUp: () => stub(.error),
     build: build,
     act: (bloc) => bloc.add(const GiftBoxInitializeEvent(aid: aid, pin: pin)),
     expect: () => const [GiftBoxOpenOnFailure(1)],
-    verify: (_) {
-      verify(vibrate.call).called(1);
-      verifyNever(markGiftOpened.call);
-    },
+    verify: (_) => verifyNever(markGiftOpened.call),
   );
 
   blocTest<GiftBoxBloc, GiftBoxState>(
-    'emits GiftBoxOpenOnSuccess, vibrates and marks the gift opened on the '
-    'right key.',
+    'emits GiftBoxOpenOnSuccess and marks the gift opened on the right key.',
     setUp: () => stub(.success),
     build: build,
     act: (bloc) => bloc.add(const GiftBoxInitializeEvent(aid: aid, pin: pin)),
     expect: () => const [GiftBoxOpenOnSuccess()],
-    verify: (_) {
-      verify(vibrate.call).called(1);
-      verify(markGiftOpened.call).called(1);
-    },
+    verify: (_) => verify(markGiftOpened.call).called(1),
   );
 
   blocTest<GiftBoxBloc, GiftBoxState>(
@@ -88,7 +78,6 @@ void main() {
       GiftBoxOpenOnFailure(2),
       GiftBoxOpenOnFailure(3),
     ],
-    verify: (_) => verify(vibrate.call).called(3),
   );
 
   blocTest<GiftBoxBloc, GiftBoxState>(
@@ -99,7 +88,6 @@ void main() {
     build: build,
     act: (bloc) => bloc.add(const GiftBoxInitializeEvent(aid: aid, pin: pin)),
     expect: () => const [GiftBoxEmulationOnFailure()],
-    verify: (_) => verifyNever(vibrate.call),
   );
 
   test(

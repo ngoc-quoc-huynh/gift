@@ -68,8 +68,11 @@ pages:
     appBar: 'Page not found!'
     content: 'The URL ${url: String} could not be found.'
   gift:
-    nfcHintEnabled: 'Look out for a key to open the gift.'
-    nfcHintDisabled: 'Activate NFC to open the gift.'
+    holdKey: 'Hold your key to the phone'
+    wrongKey: 'Wrong key, try again'
+    turnOnNfc: 'Turn on NFC'
+    nfcSettingsFailed: 'Could not open NFC settings. Search for NFC in Settings.'
+    opened: 'Your gift is open!'
     emulationStopped: 'Too many wrong keys. Restart the app to try again.'
   settings:
     appBar: 'Settings'

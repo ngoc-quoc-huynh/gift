@@ -27,6 +27,20 @@ final class const NfcManagerNfcRepository(
   }
 
   @override
+  Future<void> openSettings() async {
+    try {
+      await _nfcManager.openNfcSettings();
+    } on NfcException catch (e, stackTrace) {
+      _loggerRepository.logError(
+        'Opening the NFC settings failed.',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      Error.throwWithStackTrace(const NfcSettingsException(), stackTrace);
+    }
+  }
+
+  @override
   Stream<NfcStatus> startEmulation({
     required String aid,
     required String pin,

@@ -26,4 +26,4 @@ This package currently exposes:
 - NFC infrastructure
 - logger infrastructure
 - countdown with a photo carousel; the photos come from `assets/images/carousel/` of the app
-- gift animation with confetti
+- gift screen in front of the chosen photo

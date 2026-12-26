@@ -29,14 +29,20 @@ class const TimerPage({super.key}) extends StatelessWidget {
             hours: (count) => count == 1 ? 'hour' : 'hours',
             minutes: (count) => count == 1 ? 'minute' : 'minutes',
           ),
-          onPressed: () => _openGiftPage(context),
+          onPressed: (photo) => _openGiftPage(context, photo),
         ),
       ),
     );
   }
 
-  void _openGiftPage(BuildContext context) => Navigator.pushReplacement(
-    context,
-    MaterialPageRoute<void>(builder: (_) => const GiftPage()),
-  ).unawaited();
+  void _openGiftPage(BuildContext context, String? photo) =>
+      Navigator.pushReplacement(
+        context,
+        PageRouteBuilder<void>(
+          transitionDuration: Durations.short4,
+          pageBuilder: (_, _, _) => GiftPage(photo: photo),
+          transitionsBuilder: (_, animation, _, child) =>
+              FadeTransition(opacity: animation, child: child),
+        ),
+      ).unawaited();
 }

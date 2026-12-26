@@ -22,8 +22,14 @@ final class const Injector._() {
     ..registerLazySingleton<CarouselImageRepository>(
       () => BundleCarouselImageRepository(rootBundle, instance()),
     )
+    ..registerFactory<CheckNfcEnabledUseCase>(
+      () => CheckNfcEnabledUseCase(instance()),
+    )
     ..registerFactory<LoadCarouselImagesUseCase>(
       () => LoadCarouselImagesUseCase(instance(), Random()),
+    )
+    ..registerFactory<OpenNfcSettingsUseCase>(
+      () => OpenNfcSettingsUseCase(instance()),
     )
     ..registerFactory<StartEmulationUseCase>(
       () => StartEmulationUseCase(instance()),
@@ -36,6 +42,9 @@ final class const Injector._() {
     )
     ..registerFactory<ImagesCubit>(
       () => ImagesCubit(instance()),
+    )
+    ..registerFactory<NfcStatusCubit>(
+      () => NfcStatusCubit(instance(), instance()),
     )
     ..registerFactory<GiftBoxCubit>(
       () => GiftBoxCubit(instance()),

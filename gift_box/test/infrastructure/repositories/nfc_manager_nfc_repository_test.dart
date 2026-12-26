@@ -29,6 +29,8 @@ void main() {
     ),
   );
 
+  When<Future<void>> whenOpenNfcSettings() => when(nfcManager.openNfcSettings);
+
   test('isEnabled returns the NFC state.', () async {
     when(nfcManager.isNfcEnabled).thenAnswer((_) async => true);
     expect(await repository.isEnabled(), isTrue);
@@ -46,6 +48,34 @@ void main() {
       await expectLater(
         repository.isEnabled(),
         throwsA(isA<NfcUnavailableException>()),
+      );
+      verify(
+        () => logger.logError(
+          any(),
+          error: error,
+          stackTrace: any(named: 'stackTrace'),
+        ),
+      ).called(1);
+    },
+  );
+
+  test('openSettings opens the NFC settings.', () async {
+    whenOpenNfcSettings().thenAnswer((_) => Future<void>.value());
+
+    await repository.openSettings();
+
+    verify(nfcManager.openNfcSettings).called(1);
+  });
+
+  test(
+    'openSettings turns an NFC failure into NfcSettingsException.',
+    () async {
+      const error = NfcUnknownException(code: 'NFC_SETTINGS_UNAVAILABLE');
+      whenOpenNfcSettings().thenAnswer((_) async => throw error);
+
+      await expectLater(
+        repository.openSettings(),
+        throwsA(isA<NfcSettingsException>()),
       );
       verify(
         () => logger.logError(

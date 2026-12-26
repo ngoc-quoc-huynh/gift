@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box/domain.dart';
 import 'package:gift_box_satisfactory/domain/models/shop_item.dart';
@@ -22,6 +21,7 @@ import 'package:gift_box_satisfactory/ui/pages/timer/timer_page.dart';
 import 'package:gift_box_satisfactory/ui/router/app_route.dart';
 import 'package:gift_box_satisfactory/ui/widgets/ada/ada_overlay.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 final class const GoRouterConfig._() {
   static final _shopKey = GlobalKey<NavigatorState>(debugLabel: 'shop');
@@ -140,10 +140,26 @@ final class const GoRouterConfig._() {
       GoRoute(
         name: AppRoute.gift(),
         path: 'gift',
-        builder: (_, _) => const GiftPage(),
+        pageBuilder: buildGiftPage,
       ),
     ],
   );
+
+  @visibleForTesting
+  static Page<void> buildGiftPage(BuildContext _, GoRouterState state) =>
+      CustomTransitionPage<void>(
+        key: state.pageKey,
+        transitionDuration: Durations.short4,
+        reverseTransitionDuration: Durations.short4,
+        transitionsBuilder: (_, animation, _, child) =>
+            FadeTransition(opacity: animation, child: child),
+        child: GiftPage(
+          photo: switch (state.extra) {
+            final String photo => photo,
+            _ => null,
+          },
+        ),
+      );
 
   @visibleForTesting
   static Widget buildShopDetailPage(BuildContext _, GoRouterState state) =>

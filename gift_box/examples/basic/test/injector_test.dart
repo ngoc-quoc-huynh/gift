@@ -13,11 +13,14 @@ void main() {
     addTearDown(countdown.close);
     final images = Injector.instance<ImagesCubit>();
     addTearDown(images.close);
+    final nfcStatus = Injector.instance<NfcStatusCubit>();
+    addTearDown(nfcStatus.close);
     final giftBox = Injector.instance<GiftBoxCubit>();
     addTearDown(giftBox.close);
 
     expect(countdown.state, const CountdownLoadInProgress());
     expect(images.state, const ImagesLoadInProgress());
+    expect(nfcStatus.state, const NfcStatusLoadInProgress());
     expect(giftBox.state, const GiftBoxWaiting());
   });
 }

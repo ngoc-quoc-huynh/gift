@@ -8,6 +8,11 @@ abstract interface class NfcRepository {
   /// Throws [NfcUnavailableException] if the device cannot report its state.
   Future<bool> isEnabled();
 
+  /// Opens the phone's settings for NFC.
+  ///
+  /// Throws [NfcSettingsException] if they can't be opened.
+  Future<void> openSettings();
+
   /// Emulates a card using a hexadecimal [aid] and a plain text [pin].
   ///
   /// A rejected command produces an [NfcStatus.error] value. If emulation

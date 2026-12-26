@@ -6,6 +6,7 @@ import 'package:gift_box/src/ui/utils/countdown_colors.dart';
 import 'package:gift_box/src/ui/widgets/countdown/countdown.dart';
 import 'package:gift_box/src/ui/widgets/countdown/countdown_labels.dart';
 import 'package:gift_box/src/ui/widgets/countdown/image_carousel.dart';
+import 'package:gift_box/src/ui/widgets/status_bar_shade.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A countdown that adapts its colors to the photo behind it.
@@ -18,7 +19,10 @@ import 'package:material_ui/material_ui.dart';
 /// [onPressed].
 class const PhotoCountdown({
   required final CountdownLabels labels,
-  required final VoidCallback onPressed,
+
+  /// Receives the asset path of the photo that covers most of the screen, or
+  /// null without photos.
+  required final ValueChanged<String?> onPressed,
   super.key,
 }) extends StatefulWidget {
   @override
@@ -27,6 +31,7 @@ class const PhotoCountdown({
 
 class _PhotoCountdownState() extends State<PhotoCountdown> {
   final _colors = ValueNotifier<CountdownColors?>(null);
+  String? _photo;
 
   @override
   void dispose() {
@@ -40,7 +45,9 @@ class _PhotoCountdownState() extends State<PhotoCountdown> {
     children: [
       ImageCarousel(
         onColorsChanged: (colors) => _colors.value = colors,
+        onPhotoChanged: (photo) => _photo = photo,
       ),
+      const StatusBarShade(),
       SafeArea(
         child: Padding(
           padding: const .fromLTRB(16, 16, 16, 24),
@@ -53,7 +60,7 @@ class _PhotoCountdownState() extends State<PhotoCountdown> {
                     colors ??
                     ColorScheme.of(context).primary.mutedCountdownColors,
                 labels: widget.labels,
-                onPressed: widget.onPressed,
+                onPressed: () => widget.onPressed(_photo),
               ),
             ),
           ),

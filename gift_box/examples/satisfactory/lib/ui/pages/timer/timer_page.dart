@@ -31,7 +31,7 @@ class const TimerPage({super.key}) extends StatelessWidget {
             hours: (count) => timer.hours(n: count),
             minutes: (count) => timer.minutes(n: count),
           ),
-          onPressed: () => context.goRoute(.gift),
+          onPressed: (photo) => context.goRoute(.gift, extra: photo),
         ),
       ),
     );

@@ -8,19 +8,16 @@ import 'package:gift_box_satisfactory/domain/repositories/app_info_repository.da
 import 'package:gift_box_satisfactory/domain/repositories/asset_repository.dart';
 import 'package:gift_box_satisfactory/domain/repositories/audio_repository.dart';
 import 'package:gift_box_satisfactory/domain/repositories/gift_repository.dart';
-import 'package:gift_box_satisfactory/domain/repositories/haptics_repository.dart';
 import 'package:gift_box_satisfactory/domain/repositories/launcher_repository.dart';
 import 'package:gift_box_satisfactory/domain/repositories/shop_repository.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/buy_shop_item_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/check_gift_opened_use_case.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/check_nfc_enabled_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/create_audio_playback_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_app_version_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_music_tape_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_purchased_items_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/mark_gift_opened_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/open_uri_use_case.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/vibrate_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/watch_coupon_balance_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/watch_purchased_items_use_case.dart';
 import 'package:gift_box_satisfactory/infrastructure/repositories/bundle_asset_repository.dart';
@@ -29,14 +26,12 @@ import 'package:gift_box_satisfactory/infrastructure/repositories/hydrated_stora
 import 'package:gift_box_satisfactory/infrastructure/repositories/just_audio_repository.dart';
 import 'package:gift_box_satisfactory/infrastructure/repositories/package_info_app_info_repository.dart';
 import 'package:gift_box_satisfactory/infrastructure/repositories/url_launcher_repository.dart';
-import 'package:gift_box_satisfactory/infrastructure/repositories/vibration_haptics_repository.dart';
 import 'package:gift_box_satisfactory/ui/blocs/ada_audio/ada_audio_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/app_version/app_version_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/coupon_balance/coupon_balance_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/feedback/feedback_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/gift_box/gift_box_bloc.dart';
 import 'package:gift_box_satisfactory/ui/blocs/music_tape/music_tape_bloc.dart';
-import 'package:gift_box_satisfactory/ui/blocs/nfc_status/nfc_status_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/purchased_items/purchased_items_cubit.dart';
 import 'package:gift_box_satisfactory/ui/blocs/shop_item_purchase/shop_item_purchase_cubit.dart';
 import 'package:hive_ce/hive.dart';
@@ -79,9 +74,6 @@ final class const Injector._() {
           HydratedBloc.storage,
           instance(),
         ),
-      )
-      ..registerLazySingleton<HapticsRepository>(
-        () => VibrationHapticsRepository(instance()),
       )
       ..registerLazySingleton<LauncherRepository>(
         () => UrlLauncherRepository(instance()),
@@ -138,14 +130,14 @@ final class const Injector._() {
     ..registerFactory<MarkGiftOpenedUseCase>(
       () => MarkGiftOpenedUseCase(instance()),
     )
+    ..registerFactory<OpenNfcSettingsUseCase>(
+      () => OpenNfcSettingsUseCase(instance()),
+    )
     ..registerFactory<OpenUriUseCase>(
       () => OpenUriUseCase(instance()),
     )
     ..registerFactory<StartEmulationUseCase>(
       () => StartEmulationUseCase(instance()),
-    )
-    ..registerFactory<VibrateUseCase>(
-      () => VibrateUseCase(instance()),
     )
     ..registerFactory<WatchRemainingTimeUseCase>(
       () => WatchRemainingTimeUseCase(clock),
@@ -171,7 +163,6 @@ final class const Injector._() {
       () => GiftBoxBloc(
         instance(),
         instance(),
-        instance(),
       ),
     )
     ..registerFactory<ImagesCubit>(
@@ -184,7 +175,10 @@ final class const Injector._() {
       ),
     )
     ..registerFactory<NfcStatusCubit>(
-      () => NfcStatusCubit(instance()),
+      () => NfcStatusCubit(
+        instance(),
+        instance(),
+      ),
     )
     ..registerFactory<PurchasedItemsCubit>(
       () => PurchasedItemsCubit(instance()),

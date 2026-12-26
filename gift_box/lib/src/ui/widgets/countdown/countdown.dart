@@ -136,7 +136,6 @@ class const _CountdownPill({
 
   @override
   Widget build(BuildContext context) {
-    final (:background, :foreground) = colors;
     return Semantics(
       container: true,
       label: spokenTime,
@@ -151,15 +150,10 @@ class const _CountdownPill({
               onPressed: onPressed,
               style: FilledButton.styleFrom(
                 sizeVariant: .large,
-                backgroundColor: background,
-                disabledBackgroundColor: background,
-                foregroundColor: foreground,
-                disabledForegroundColor: foreground,
-                side: BorderSide(color: foreground.withValues(alpha: 0.2)),
                 // The content brings its own size, so that it can animate.
                 padding: .zero,
                 minimumSize: .zero,
-              ),
+              ).merge(colors.buttonStyle),
               child: AnimatedSize(
                 duration: Durations.medium3,
                 curve: _expressiveFastSpatial,

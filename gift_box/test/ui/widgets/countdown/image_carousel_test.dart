@@ -25,6 +25,7 @@ void main() {
     'red.webp',
   ]);
   final colors = <CountdownColors>[];
+  final reportedPhotos = <String>[];
   late Map<String, ByteData> assets;
 
   setUpAll(() async {
@@ -39,6 +40,7 @@ void main() {
 
   setUp(() {
     colors.clear();
+    reportedPhotos.clear();
     serveAssets(assets);
   });
 
@@ -60,6 +62,7 @@ void main() {
           value: cubit,
           child: ImageCarousel(
             onColorsChanged: colors.add,
+            onPhotoChanged: reportedPhotos.add,
           ),
         ),
       ),
@@ -105,18 +108,6 @@ void main() {
     () => ['orange.webp', 'red.webp'].every((path) => statusOf(path).keepAlive),
   );
 
-  Future<void> waitForDecodingError(WidgetTester tester, String path) async {
-    final stream = AssetImage(path).resolve(ImageConfiguration.empty);
-    var failed = false;
-    final listener = ImageStreamListener(
-      (image, _) => image.dispose(),
-      onError: (_, _) => failed = true,
-    );
-    stream.addListener(listener);
-    addTearDown(() => stream.removeListener(listener));
-    await pumpUntil(tester, '$path to fail decoding', () => failed);
-  }
-
   testWidgets('shows the first image again after the last one.', (
     tester,
   ) async {
@@ -160,6 +151,27 @@ void main() {
     await tester.pump(rest - tick);
     expect(_findImage('b.webp'), findsNothing);
     await tester.pump(tick);
+    await tester.pumpAndSettle();
+    expect(_findImage('b.webp'), findsOneWidget);
+  });
+
+  testWidgets('rests while another page covers it.', (tester) async {
+    await pumpCarousel(tester, pair);
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator))
+      ..push(
+        PageRouteBuilder<void>(pageBuilder: (_, _, _) => const SizedBox()),
+      );
+    await tester.pumpAndSettle();
+    await tester.pump(rest);
+    // The other page can send the user to the settings and back.
+    hideApp(tester);
+    showApp(tester);
+    await tester.pump(rest);
+
+    navigator.pop();
+    await tester.pumpAndSettle();
+    expect(_findImage('b.webp'), findsNothing);
+    await tester.pump(rest);
     await tester.pumpAndSettle();
     expect(_findImage('b.webp'), findsOneWidget);
   });
@@ -217,6 +229,29 @@ void main() {
       expect(tester.getSize(photo).width, width);
     },
   );
+
+  testWidgets('reports the photo that covers most of the screen.', (
+    tester,
+  ) async {
+    await pumpCarousel(tester, pair);
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(CarouselView)),
+    );
+    // Only starts the drag. Its distance does not count.
+    await gesture.moveBy(const Offset(-20, 0));
+
+    // The screen is 800 dp wide.
+    for (final (dx, photos) in const [
+      (-300.0, ['a.webp']),
+      (-200.0, ['a.webp', 'b.webp']),
+      (250.0, ['a.webp', 'b.webp', 'a.webp']),
+    ]) {
+      await gesture.moveBy(Offset(dx, 0));
+      await tester.pump();
+      expect(reportedPhotos, photos, reason: 'after $dx');
+    }
+    await gesture.up();
+  });
 
   testWidgets('hides the images from screen readers.', (tester) async {
     await pumpCarousel(tester, pair);

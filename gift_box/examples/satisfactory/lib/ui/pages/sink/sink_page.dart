@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:gift_box/ui.dart';
 import 'package:gift_box_satisfactory/ui/resources/assets.dart';
 import 'package:gift_box_satisfactory/ui/resources/colors.dart';
@@ -13,12 +14,16 @@ class const SinkPage({super.key}) extends StatefulWidget {
 class _SinkPageState() extends State<SinkPage> {
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: CustomColors.grey,
-      body: RivePlayer(
-        asset: Assets.satisfactory,
-        artboardName: 'Awesome Sink',
-        onLoaded: _onLoaded,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // The gift page leaves white status bar icons behind.
+      value: .dark,
+      child: Scaffold(
+        backgroundColor: CustomColors.grey,
+        body: RivePlayer(
+          asset: Assets.satisfactory,
+          artboardName: 'Awesome Sink',
+          onLoaded: _onLoaded,
+        ),
       ),
     );
   }

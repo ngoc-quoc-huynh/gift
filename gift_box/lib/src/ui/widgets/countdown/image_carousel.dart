@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box/src/ui/blocs/images/images_cubit.dart';
 import 'package:gift_box/src/ui/utils/countdown_colors.dart';
 import 'package:gift_box/src/ui/utils/image_extension.dart';
+import 'package:gift_box/src/ui/utils/image_provider_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Slides through the images of the [ImagesCubit] above it.
@@ -11,6 +12,10 @@ class const ImageCarousel({
   /// Reports muted colors from the lower third of the visible photos as they
   /// slide.
   required final ValueChanged<CountdownColors> onColorsChanged,
+
+  /// Reports the first photo, and each other one once it covers most of the
+  /// screen.
+  required final ValueChanged<String> onPhotoChanged,
   super.key,
 }) extends StatelessWidget {
   @override
@@ -29,6 +34,7 @@ class const ImageCarousel({
             paths,
             constraints.biggest,
             onColorsChanged,
+            onPhotoChanged,
             key: ValueKey(paths),
           );
         },
@@ -40,7 +46,8 @@ class const ImageCarousel({
 class const _Slides(
   final List<String> paths,
   final Size viewport,
-  final ValueChanged<CountdownColors> onColorsChanged, {
+  final ValueChanged<CountdownColors> onColorsChanged,
+  final ValueChanged<String> onPhotoChanged, {
   super.key,
 }) extends StatefulWidget {
   @override
@@ -54,6 +61,11 @@ class _SlidesState() extends State<_Slides> {
   final _reads = <int, Future<void>>{};
   late final AppLifecycleListener _lifecycle;
   Timer? _timer;
+  int? _reportedPhoto;
+
+  /// The position in photos, e.g. 0.5 halfway from the first to the second.
+  double get _page =>
+      _controller.offset / _controller.position.viewportDimension;
 
   @override
   void initState() {
@@ -67,8 +79,13 @@ class _SlidesState() extends State<_Slides> {
         unawaited(_loadImages());
       },
     );
-    _startTimer();
     _loadAfterLayout();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _startTimer();
   }
 
   @override
@@ -82,9 +99,12 @@ class _SlidesState() extends State<_Slides> {
   }
 
   void _loadAfterLayout() {
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => unawaited(_loadImages()),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _reportPhoto();
+        unawaited(_loadImages());
+      }
+    });
   }
 
   @override
@@ -134,6 +154,7 @@ class _SlidesState() extends State<_Slides> {
         _timer?.cancel();
       case ScrollUpdateNotification():
         _reportColors();
+        _reportPhoto();
       case ScrollEndNotification():
         _startTimer();
         unawaited(_loadImages());
@@ -142,10 +163,11 @@ class _SlidesState() extends State<_Slides> {
   }
 
   void _startTimer() {
-    if (widget.paths.length < 2) {
+    _timer?.cancel();
+    // Below another page, a slide would wait and start on the way back.
+    if (widget.paths.length < 2 || !TickerMode.valuesOf(context).enabled) {
       return;
     }
-    _timer?.cancel();
     _timer = Timer(const Duration(seconds: 5), () {
       _controller.animateToItem(
         (_controller.leadingItem + 1) % widget.paths.length,
@@ -182,17 +204,9 @@ class _SlidesState() extends State<_Slides> {
 
   Future<void> _readColors(int index) async {
     final viewport = widget.viewport;
-    final image = AssetImage(widget.paths[index]);
-    final stream = image.resolve(createLocalImageConfiguration(context));
-    final loaded = Completer<ImageInfo?>();
-    final listener = ImageStreamListener(
-      (photo, _) => loaded.complete(photo),
-      onError: (_, _) => loaded.complete(null),
-    );
-    stream.addListener(listener);
-    final photo = await loaded.future.whenComplete(
-      () => stream.removeListener(listener),
-    );
+    final photo = await AssetImage(
+      widget.paths[index],
+    ).loadInfo(createLocalImageConfiguration(context));
     if (photo == null) {
       return;
     }
@@ -214,8 +228,16 @@ class _SlidesState() extends State<_Slides> {
     _reportColors();
   }
 
+  void _reportPhoto() {
+    final index = _page.round() % widget.paths.length;
+    if (index != _reportedPhoto) {
+      _reportedPhoto = index;
+      widget.onPhotoChanged(widget.paths[index]);
+    }
+  }
+
   void _reportColors() {
-    final page = _controller.offset / _controller.position.viewportDimension;
+    final page = _page;
     final index = page.floor();
     final count = widget.paths.length;
     final current = _colors[index % count];

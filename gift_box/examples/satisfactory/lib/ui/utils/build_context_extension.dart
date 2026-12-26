@@ -14,7 +14,12 @@ extension BuildContextExtension on BuildContext {
   void goRoute(
     AppRoute route, {
     Map<String, String> pathParameters = const {},
-  }) => goNamed(route(), pathParameters: pathParameters);
+    Object? extra,
+  }) => goNamed(
+    route(),
+    pathParameters: pathParameters,
+    extra: extra,
+  );
 
   void pushRoute(
     AppRoute route, {

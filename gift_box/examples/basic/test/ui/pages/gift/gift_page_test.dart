@@ -15,10 +15,13 @@ import '../../../utils.dart';
 
 void main() {
   final cubit = MockGiftBoxCubit();
+  final nfcStatus = MockNfcStatusCubit();
 
   setUpAll(() {
     keepAssetsLoading();
-    Injector.instance.registerFactory<GiftBoxCubit>(() => cubit);
+    Injector.instance
+      ..registerFactory<GiftBoxCubit>(() => cubit)
+      ..registerFactory<NfcStatusCubit>(() => nfcStatus);
   });
 
   tearDownAll(Injector.instance.reset);
@@ -28,9 +31,19 @@ void main() {
       () => cubit.start(aid: Config.aid, pin: Config.pin),
     ).thenAnswer((_) => Future<void>.value());
     when(cubit.close).thenAnswer((_) => Future<void>.value());
+    whenListen(
+      nfcStatus,
+      const Stream<NfcStatusState>.empty(),
+      initialState: const NfcStatusLoadOnSuccess(isEnabled: false),
+    );
+    when(nfcStatus.check).thenAnswer((_) => Future<void>.value());
+    when(nfcStatus.close).thenAnswer((_) => Future<void>.value());
   });
 
-  tearDown(() => reset(cubit));
+  tearDown(() {
+    reset(cubit);
+    reset(nfcStatus);
+  });
 
   Future<void> pumpPage(
     WidgetTester tester, [
@@ -43,7 +56,9 @@ void main() {
       initialState: state,
     );
 
-    return tester.pumpWidget(const MaterialApp(home: GiftPage()));
+    return tester.pumpWidget(
+      const MaterialApp(home: GiftPage(photo: 'a.webp')),
+    );
   }
 
   testWidgets('starts the emulation with the configured key.', (tester) async {
@@ -52,26 +67,49 @@ void main() {
     verify(() => cubit.start(aid: Config.aid, pin: Config.pin)).called(1);
   });
 
-  for (final (state, text, isOpen, wrongKeys) in const [
-    (GiftBoxWaiting(), 'Hold your key to the phone.', false, 0),
-    (GiftBoxOpened(), 'Your gift is open!', true, 0),
-    (GiftBoxWrongKey(2), 'Wrong key, try again.', false, 2),
-    (
-      GiftBoxEmulationOnFailure(),
-      'NFC stopped. Restart the app to try again.',
-      false,
-      0,
-    ),
+  testWidgets('checks on arrival whether NFC is on.', (tester) async {
+    await pumpPage(tester);
+
+    verify(nfcStatus.check).called(1);
+  });
+
+  for (final (state, isOpen, wrongKeys, isStopped) in const [
+    (GiftBoxWaiting(), false, 0, false),
+    (GiftBoxWrongKey(2), false, 2, false),
+    (GiftBoxOpened(), true, 0, false),
+    (GiftBoxEmulationOnFailure(), false, 0, true),
   ]) {
-    testWidgets('shows the gift and "$text" for ${state.runtimeType}.', (
+    testWidgets('shows the gift with the photo for ${state.runtimeType}.', (
       tester,
     ) async {
       await pumpPage(tester, state);
 
-      final gift = tester.widget<GiftAnimation>(find.byType(GiftAnimation));
+      final gift = tester.widget<PhotoGift>(find.byType(PhotoGift));
+      expect(gift.photo, 'a.webp');
       expect(gift.isOpen, isOpen);
       expect(gift.wrongKeys, wrongKeys);
-      expect(find.text(text), findsOneWidget);
+      expect(gift.isStopped, isStopped);
+    });
+  }
+
+  for (final (state, text) in const [
+    (GiftBoxWaiting(), 'Hold your key to the phone'),
+    (GiftBoxWaiting(), 'Turn on NFC'),
+    (GiftBoxWrongKey(1), 'Wrong key, try again'),
+    (GiftBoxOpened(), 'Your gift is open!'),
+    (
+      GiftBoxEmulationOnFailure(),
+      'NFC stopped. Restart the app to try again.',
+    ),
+  ]) {
+    testWidgets('reads out "$text".', (tester) async {
+      await pumpPage(tester, state);
+      // Without the animation, a key shows its result at once.
+      tester.widget<RivePlayer>(find.byType(RivePlayer)).onFailed!();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+
+      expect(find.bySemanticsLabel(text), findsOneWidget);
     });
   }
 
@@ -80,27 +118,17 @@ void main() {
     addTearDown(states.close);
     await pumpPage(tester, const GiftBoxWaiting(), states.stream);
 
-    for (final (state, text, isOpen, wrongKeys) in const [
-      (GiftBoxWrongKey(1), 'Wrong key, try again.', false, 1),
-      (GiftBoxWrongKey(2), 'Wrong key, try again.', false, 2),
-      (GiftBoxOpened(), 'Your gift is open!', true, 0),
+    for (final (state, isOpen, wrongKeys) in const [
+      (GiftBoxWrongKey(1), false, 1),
+      (GiftBoxWrongKey(2), false, 2),
+      (GiftBoxOpened(), true, 0),
     ]) {
       states.add(state);
       await tester.pump();
 
-      final gift = tester.widget<GiftAnimation>(find.byType(GiftAnimation));
+      final gift = tester.widget<PhotoGift>(find.byType(PhotoGift));
       expect(gift.isOpen, isOpen);
       expect(gift.wrongKeys, wrongKeys);
-      expect(find.text(text), findsOneWidget);
     }
-  });
-
-  testWidgets('announces the status to screen readers.', (tester) async {
-    await pumpPage(tester);
-
-    expect(
-      tester.getSemantics(find.text('Hold your key to the phone.')),
-      isSemantics(isLiveRegion: true),
-    );
   });
 }

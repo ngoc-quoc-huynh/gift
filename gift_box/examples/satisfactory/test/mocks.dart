@@ -4,18 +4,15 @@ import 'package:gift_box_satisfactory/domain/repositories/app_info_repository.da
 import 'package:gift_box_satisfactory/domain/repositories/asset_repository.dart';
 import 'package:gift_box_satisfactory/domain/repositories/audio_repository.dart';
 import 'package:gift_box_satisfactory/domain/repositories/gift_repository.dart';
-import 'package:gift_box_satisfactory/domain/repositories/haptics_repository.dart';
 import 'package:gift_box_satisfactory/domain/repositories/launcher_repository.dart';
 import 'package:gift_box_satisfactory/domain/repositories/shop_repository.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/buy_shop_item_use_case.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/check_nfc_enabled_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/create_audio_playback_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_app_version_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_music_tape_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/load_purchased_items_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/mark_gift_opened_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/open_uri_use_case.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/vibrate_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/watch_coupon_balance_use_case.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/watch_purchased_items_use_case.dart';
 import 'package:gift_box_satisfactory/ui/blocs/ada_audio/ada_audio_bloc.dart';
@@ -32,7 +29,6 @@ import 'package:mocktail/mocktail.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
-import 'package:vibration_platform_interface/vibration_platform_interface.dart';
 
 final class MockAudioPlayer() extends Mock implements AudioPlayer;
 
@@ -44,21 +40,12 @@ final class MockAudioRepository() extends Mock implements AudioRepository;
 
 final class MockAudioPlayback() extends Mock implements AudioPlayback;
 
-final class MockHapticsRepository() extends Mock implements HapticsRepository;
-
 final class MockLauncherRepository() extends Mock implements LauncherRepository;
 
 final class MockUrlLauncherPlatform()
     extends Mock
     with MockPlatformInterfaceMixin
     implements UrlLauncherPlatform;
-
-final class MockVibrationPlatform()
-    extends Mock
-    with MockPlatformInterfaceMixin
-    implements VibrationPlatform;
-
-final class MockNfcRepository() extends Mock implements NfcRepository;
 
 final class MockStorage() extends Mock implements Storage;
 
@@ -74,10 +61,6 @@ final class MockBox<T>() extends Mock implements Box<T>;
 final class MockAppInfoRepository() extends Mock implements AppInfoRepository;
 
 final class MockBuyShopItemUseCase() extends Mock implements BuyShopItemUseCase;
-
-final class MockCheckNfcEnabledUseCase()
-    extends Mock
-    implements CheckNfcEnabledUseCase;
 
 final class MockCreateAudioPlaybackUseCase()
     extends Mock
@@ -112,8 +95,6 @@ final class MockOpenUriUseCase() extends Mock implements OpenUriUseCase;
 final class MockStartEmulationUseCase()
     extends Mock
     implements StartEmulationUseCase;
-
-final class MockVibrateUseCase() extends Mock implements VibrateUseCase;
 
 final class MockAdaAudioBloc()
     extends MockBloc<AdaAudioEvent, AdaAudioState>
@@ -150,3 +131,7 @@ final class MockCountdownCubit()
 final class MockImagesCubit()
     extends MockCubit<ImagesState>
     implements ImagesCubit;
+
+final class MockNfcStatusCubit()
+    extends MockCubit<NfcStatusState>
+    implements NfcStatusCubit;

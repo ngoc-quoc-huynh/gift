@@ -15,6 +15,10 @@ final class MockImagesCubit()
     extends MockCubit<ImagesState>
     implements ImagesCubit;
 
+final class MockNfcStatusCubit()
+    extends MockCubit<NfcStatusState>
+    implements NfcStatusCubit;
+
 final class MockGiftBoxCubit()
     extends MockCubit<GiftBoxState>
     implements GiftBoxCubit;

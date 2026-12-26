@@ -6,14 +6,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gift_box/domain.dart';
 import 'package:gift_box_satisfactory/domain/use_cases/mark_gift_opened_use_case.dart';
-import 'package:gift_box_satisfactory/domain/use_cases/vibrate_use_case.dart';
 
 part 'gift_box_event.dart';
 part 'gift_box_state.dart';
 
 class GiftBoxBloc(
   final StartEmulationUseCase _startEmulation,
-  final VibrateUseCase _vibrate,
   final MarkGiftOpenedUseCase _markGiftOpened,
 ) extends Bloc<GiftBoxEvent, GiftBoxState> {
   this : super(const GiftBoxIdle()) {
@@ -73,7 +71,6 @@ class GiftBoxBloc(
     Emitter<GiftBoxState> emit,
   ) async {
     await _stopEmulation();
-    unawaited(_tryVibrate());
     await _tryMarkGiftOpened();
     emit(const GiftBoxOpenOnSuccess());
   }
@@ -82,7 +79,6 @@ class GiftBoxBloc(
     GiftBoxOpenWrongEvent event,
     Emitter<GiftBoxState> emit,
   ) {
-    unawaited(_tryVibrate());
     emit(
       GiftBoxOpenOnFailure(
         switch (state) {
@@ -93,15 +89,6 @@ class GiftBoxBloc(
         },
       ),
     );
-  }
-
-  /// Vibration is optional feedback, so a failure is only logged.
-  Future<void> _tryVibrate() async {
-    try {
-      await _vibrate();
-    } on AppException {
-      return;
-    }
   }
 
   /// The gift opens anyway; it only shows again on the next start.

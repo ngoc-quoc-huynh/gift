@@ -17,13 +17,15 @@ void main() {
   final countdown = MockCountdownCubit();
   final images = MockImagesCubit();
   final giftBox = MockGiftBoxCubit();
+  final nfcStatus = MockNfcStatusCubit();
 
   setUpAll(() {
     keepAssetsLoading();
     Injector.instance
       ..registerFactory<CountdownCubit>(() => countdown)
       ..registerFactory<ImagesCubit>(() => images)
-      ..registerFactory<GiftBoxCubit>(() => giftBox);
+      ..registerFactory<GiftBoxCubit>(() => giftBox)
+      ..registerFactory<NfcStatusCubit>(() => nfcStatus);
   });
 
   tearDownAll(Injector.instance.reset);
@@ -39,6 +41,11 @@ void main() {
       const Stream<GiftBoxState>.empty(),
       initialState: const GiftBoxWaiting(),
     );
+    whenListen(
+      nfcStatus,
+      const Stream<NfcStatusState>.empty(),
+      initialState: const NfcStatusLoadInProgress(),
+    );
     when(
       () => countdown.watch(Config.countdownEnd),
     ).thenAnswer((_) => Future<void>.value());
@@ -46,15 +53,18 @@ void main() {
     when(
       () => giftBox.start(aid: Config.aid, pin: Config.pin),
     ).thenAnswer((_) => Future<void>.value());
+    when(nfcStatus.check).thenAnswer((_) => Future<void>.value());
     when(countdown.close).thenAnswer((_) => Future<void>.value());
     when(images.close).thenAnswer((_) => Future<void>.value());
     when(giftBox.close).thenAnswer((_) => Future<void>.value());
+    when(nfcStatus.close).thenAnswer((_) => Future<void>.value());
   });
 
   tearDown(() {
     reset(countdown);
     reset(images);
     reset(giftBox);
+    reset(nfcStatus);
   });
 
   Future<void> pumpPage(WidgetTester tester, CountdownState state) {
@@ -81,14 +91,18 @@ void main() {
     },
   );
 
-  testWidgets('goes to the gift once the time is up.', (tester) async {
-    await pumpPage(tester, const CountdownFinished());
+  testWidgets(
+    'goes to the gift with the photo in front once the time is up.',
+    (tester) async {
+      await pumpPage(tester, const CountdownFinished());
 
-    await tester.tap(find.text('See your gift'));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.text('See your gift'));
+      await tester.pump();
+      await tester.pump(Durations.short4 + const Duration(milliseconds: 1));
+      await tester.pump();
 
-    expect(find.byType(GiftPage), findsOneWidget);
-    expect(find.byType(TimerPage, skipOffstage: false), findsNothing);
-  });
+      expect(tester.widget<GiftPage>(find.byType(GiftPage)).photo, 'a.webp');
+      expect(find.byType(TimerPage, skipOffstage: false), findsNothing);
+    },
+  );
 }

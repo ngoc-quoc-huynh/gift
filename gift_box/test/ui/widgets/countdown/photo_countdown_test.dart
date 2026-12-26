@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box/ui.dart';
@@ -27,11 +28,12 @@ void main() {
   Future<void> pumpPage(
     WidgetTester tester, {
     List<String> paths = const ['a.webp', 'b.webp'],
+    ValueChanged<String?>? onPressed,
   }) {
     tester.view
       ..devicePixelRatio = 1
       ..physicalSize = const Size(400, 800)
-      ..padding = const FakeViewPadding(bottom: 48);
+      ..padding = const FakeViewPadding(top: 24, bottom: 48);
     addTearDown(tester.view.reset);
     final images = MockImagesCubit();
     final countdown = MockCountdownCubit();
@@ -52,20 +54,17 @@ void main() {
             BlocProvider<ImagesCubit>.value(value: images),
             BlocProvider<CountdownCubit>.value(value: countdown),
           ],
-          child: PhotoCountdown(labels: countdownLabels, onPressed: () {}),
+          child: PhotoCountdown(
+            labels: countdownLabels,
+            onPressed: onPressed ?? (_) {},
+          ),
         ),
       ),
     );
   }
 
-  ({Color? background, Color? foreground}) colors(WidgetTester tester) {
-    final widget = tester.widget<FilledButton>(button);
-    final states = <WidgetState>{if (!widget.enabled) WidgetState.disabled};
-    return (
-      background: widget.style?.backgroundColor?.resolve(states),
-      foreground: widget.style?.foregroundColor?.resolve(states),
-    );
-  }
+  ({Color? background, Color? foreground}) colors(WidgetTester tester) =>
+      buttonColors(tester, button);
 
   testWidgets('shows the time above the navigation bar.', (tester) async {
     await pumpPage(tester);
@@ -73,18 +72,23 @@ void main() {
     expect(tester.getCenter(button).dx, 200);
   });
 
-  testWidgets('lets swipes on the time through to the images.', (tester) async {
+  testWidgets('has white status bar icons.', (tester) async {
     await pumpPage(tester);
-    await tester.flingFrom(
-      tester.getCenter(button),
-      const Offset(-200, 0),
-      1000,
-    );
-    await tester.pumpAndSettle();
-    expect(
-      tester.widget<Image>(find.byType(Image)).image,
-      const AssetImage('b.webp'),
-    );
+    expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.light);
+  });
+
+  testWidgets('lets swipes on the time and the shade through to the images.', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    for (final (start, photo) in [
+      (tester.getCenter(button), 'b.webp'),
+      (const Offset(200, 36), 'a.webp'),
+    ]) {
+      await tester.flingFrom(start, const Offset(-200, 0), 1000);
+      await tester.pumpAndSettle();
+      expect(tester.widget<Image>(find.byType(Image)).image, AssetImage(photo));
+    }
   });
 
   testWidgets('keeps the current photo when the countdown ticks.', (
@@ -101,6 +105,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(currentPhoto(), const AssetImage('b.webp'));
     expect(find.bySemanticsLabel('59 minutes'), findsOneWidget);
+  });
+
+  testWidgets('hands over the photo in front.', (tester) async {
+    final photos = <String?>[];
+    await pumpPage(tester, onPressed: photos.add);
+    states.add(const CountdownFinished());
+    await tester.pumpAndSettle();
+
+    await tester.tap(button);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    await tester.tap(button);
+
+    expect(photos, ['a.webp', 'b.webp']);
+  });
+
+  testWidgets('hands over no photo when there is none.', (tester) async {
+    final photos = <String?>[];
+    await pumpPage(tester, paths: const [], onPressed: photos.add);
+    states.add(const CountdownFinished());
+    await tester.pumpAndSettle();
+
+    await tester.tap(button);
+
+    expect(photos, [null]);
   });
 
   testWidgets('takes its color from the theme until an image has loaded.', (
