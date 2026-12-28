@@ -3,17 +3,17 @@
 lockfile_version = 4
 
 [[tools.flutter]]
-version = "3.50.3"
+version = "3.50.4"
 backend = "http:flutter"
-specifiers = ["3.50.3"]
+specifiers = ["3.50.4"]
 
 [tools.flutter."platforms.linux-x64"]
-checksum = "sha256:2e33e549e2dc61593bad95296ca55da2bae072c2d84e9c010d80a982037364ce"
-url = "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.50.3-stable.tar.xz"
+checksum = "sha256:42e2c5ae1fb14b1653570b17d5f7b30d11cc3fb412d03e695ef8150bb8abf468"
+url = "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.50.4-stable.tar.xz"
 
 [tools.flutter."platforms.macos-arm64"]
-checksum = "sha256:2a6c9fef5472d4edf8ca56ac32ba9b09220146c10e07ca219cd4b7d65cb981ae"
-url = "https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/flutter_macos_arm64_3.50.3-stable.zip"
+checksum = "sha256:1a2b7f8d79929ac65234d9e779f88be6f7ef94b1244abd694637c371ed72f8ed"
+url = "https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/flutter_macos_arm64_3.50.4-stable.zip"
 
 [[tools.java]]
 version = "temurin-21.0.13.1+2.0.LTS"
