@@ -16,6 +16,11 @@ abstract interface class AudioPlayback {
   /// Starts playing [paths] in a loop without waiting.
   Future<void> playLoop(List<String> paths);
 
+  Future<void> pause();
+
+  /// Completes when the playback ends or stops, not when it starts.
+  Future<void> resume();
+
   Future<void> setVolume(double volume);
 
   Future<void> dispose();

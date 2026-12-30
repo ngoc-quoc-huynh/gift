@@ -30,6 +30,8 @@ void main() {
     when(loadMusicTape.call).thenAnswer((_) async => paths);
     when(createAudioPlayback.call).thenReturn(playback);
     when(() => playback.playLoop(paths)).thenAnswer((_) => Future.value());
+    when(playback.pause).thenAnswer((_) => Future.value());
+    when(playback.resume).thenAnswer((_) => Future.value());
     when(playback.dispose).thenAnswer((_) => Future.value());
   });
 
@@ -147,6 +149,74 @@ void main() {
       verify(playback.dispose).called(1);
     },
     expect: () => const [true, false],
+  );
+
+  blocTest<MusicTapeBloc, bool>(
+    'pause and resume keep the tape on.',
+    build: build,
+    act: (bloc) async {
+      bloc
+        ..add(const MusicTapePlayEvent())
+        ..add(const MusicTapePauseEvent());
+      await Future<void>.delayed(.zero);
+      verify(playback.pause).called(1);
+      verifyNever(playback.resume);
+
+      bloc.add(const MusicTapeResumeEvent());
+      await Future<void>.delayed(.zero);
+      verify(playback.resume).called(1);
+      // Closing the bloc also disposes the playback, so check before that.
+      verifyNever(playback.dispose);
+    },
+    expect: () => const [true],
+  );
+
+  blocTest<MusicTapeBloc, bool>(
+    'can pause while the resumed track is still playing.',
+    build: build,
+    act: (bloc) async {
+      final resumed = Completer<void>();
+      when(playback.resume).thenAnswer((_) => resumed.future);
+      bloc
+        ..add(const MusicTapePlayEvent())
+        ..add(const MusicTapePauseEvent())
+        ..add(const MusicTapeResumeEvent())
+        ..add(const MusicTapePauseEvent());
+      await pumpEventQueue();
+      verifyInOrder([playback.pause, playback.resume, playback.pause]);
+      resumed.complete();
+    },
+    expect: () => const [true],
+  );
+
+  blocTest<MusicTapeBloc, bool>(
+    'pause while the tracks load waits until they play.',
+    setUp: () {
+      playing = Completer<void>();
+      when(() => playback.playLoop(paths)).thenAnswer((_) => playing.future);
+    },
+    build: build,
+    act: (bloc) async {
+      bloc
+        ..add(const MusicTapePlayEvent())
+        ..add(const MusicTapePauseEvent());
+      await Future<void>.delayed(.zero);
+      verifyNever(playback.pause);
+
+      playing.complete();
+      await Future<void>.delayed(.zero);
+      verify(playback.pause).called(1);
+    },
+    expect: () => const [true],
+  );
+
+  blocTest<MusicTapeBloc, bool>(
+    'resume plays nothing when the tape is off.',
+    build: build,
+    act: (bloc) => bloc.add(const MusicTapeResumeEvent()),
+    wait: .zero,
+    expect: () => const <bool>[],
+    verify: (_) => verifyNever(createAudioPlayback.call),
   );
 
   blocTest<MusicTapeBloc, bool>(

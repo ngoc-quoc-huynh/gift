@@ -69,6 +69,14 @@ final class const _JustAudioPlayback(
     unawaited(_player.play());
   }
 
+  // During a call, the player's pause() does nothing, so the music would start
+  // again when the call ends.
+  @override
+  Future<void> pause() => _player.stop();
+
+  @override
+  Future<void> resume() => _player.play();
+
   @override
   Future<void> setVolume(double volume) => _player.setVolume(volume);
 

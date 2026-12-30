@@ -185,6 +185,25 @@ void main() {
     verify(player.play).called(1);
   });
 
+  test(
+    'pause stops the player, so a phone call cannot start it again.',
+    () async {
+      when(player.stop).thenAnswer((_) => Future<void>.value());
+
+      await playback.pause();
+
+      verify(player.stop).called(1);
+    },
+  );
+
+  test('resume plays the player.', () async {
+    when(player.play).thenAnswer((_) => Future<void>.value());
+
+    await playback.resume();
+
+    verify(player.play).called(1);
+  });
+
   test('playLoop throws AudioPlaybackException and does not play when '
       'loading fails.', () async {
     when(

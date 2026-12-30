@@ -12,6 +12,7 @@ import 'package:gift_box_satisfactory/ui/resources/theme.dart';
 import 'package:gift_box_satisfactory/ui/router/go_router_config.dart';
 import 'package:gift_box_satisfactory/ui/widgets/error_text.dart';
 import 'package:gift_box_satisfactory/ui/widgets/locale_listener.dart';
+import 'package:gift_box_satisfactory/ui/widgets/music_tape_lifecycle_listener.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rive/rive.dart';
 
@@ -118,17 +119,19 @@ class _AppState() extends State<App> {
           lazy: false,
         ),
       ],
-      child: LocaleListener(
-        child: BlocBuilder<HydratedThemeModeCubit, ThemeMode>(
-          builder: (context, themeMode) => MaterialApp.router(
-            title: context.t.appName,
-            theme: CustomTheme.light,
-            darkTheme: CustomTheme.dark,
-            themeMode: themeMode,
-            locale: TranslationProvider.of(context).flutterLocale,
-            supportedLocales: AppLocaleUtils.supportedLocales,
-            localizationsDelegates: GlobalMaterialLocalizations.delegates,
-            routerConfig: _routerConfig,
+      child: MusicTapeLifecycleListener(
+        child: LocaleListener(
+          child: BlocBuilder<HydratedThemeModeCubit, ThemeMode>(
+            builder: (context, themeMode) => MaterialApp.router(
+              title: context.t.appName,
+              theme: CustomTheme.light,
+              darkTheme: CustomTheme.dark,
+              themeMode: themeMode,
+              locale: TranslationProvider.of(context).flutterLocale,
+              supportedLocales: AppLocaleUtils.supportedLocales,
+              localizationsDelegates: GlobalMaterialLocalizations.delegates,
+              routerConfig: _routerConfig,
+            ),
           ),
         ),
       ),

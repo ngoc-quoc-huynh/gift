@@ -23,6 +23,8 @@ class MusicTapeBloc(
       (event, emit) => switch (event) {
         MusicTapePlayEvent() => _play(emit),
         MusicTapeStopEvent() => _stop(emit),
+        MusicTapePauseEvent() => _playback?.pause(),
+        MusicTapeResumeEvent() => unawaited(_playback?.resume()),
       },
       transformer: sequential(),
     );
