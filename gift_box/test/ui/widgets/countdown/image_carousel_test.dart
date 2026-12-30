@@ -3,7 +3,6 @@ import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:bloc_test/bloc_test.dart';
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_box/src/ui/utils/countdown_colors.dart';
@@ -34,6 +33,7 @@ void main() {
       'orange.webp': await createImage(Colors.orange),
       'red.webp': await createImage(Colors.red),
       'meadow.webp': await createImage(Colors.blue, ground: Colors.orange),
+      'large.webp': await createImage(Colors.blue, size: 300),
       'broken.webp': ByteData(1),
     };
   });
@@ -41,6 +41,10 @@ void main() {
   setUp(() {
     colors.clear();
     reportedPhotos.clear();
+    // All tests share one image cache.
+    imageCache
+      ..clear()
+      ..clearLiveImages();
     serveAssets(assets);
   });
 
@@ -84,29 +88,24 @@ void main() {
     await tester.pump();
   }
 
-  void hideApp(WidgetTester tester) {
-    tester.binding
-      ..handleAppLifecycleStateChanged(.inactive)
-      ..handleAppLifecycleStateChanged(.hidden);
-    // Android asks for memory back, so Flutter empties its image cache.
-    imageCache.clear();
+  Future<Object> photoKey(WidgetTester tester, String path) {
+    final context = tester.element(find.byType(ImageCarousel));
+    return screenPhoto(path).obtainKey(createLocalImageConfiguration(context));
   }
 
-  void showApp(WidgetTester tester) {
-    tester.binding
-      ..handleAppLifecycleStateChanged(.inactive)
-      ..handleAppLifecycleStateChanged(.resumed);
+  Future<void> waitForNeighbors(WidgetTester tester) async {
+    final keys = [
+      for (final path in ['blue.webp', 'orange.webp', 'red.webp'])
+        await photoKey(tester, path),
+    ];
+    await pumpUntil(
+      tester,
+      'the photo in front and both neighbors to load',
+      () =>
+          imageCache.currentSize == 3 &&
+          keys.every((key) => imageCache.statusForKey(key).keepAlive),
+    );
   }
-
-  ImageCacheStatus statusOf(String path) => imageCache.statusForKey(
-    AssetBundleImageKey(bundle: rootBundle, name: path, scale: 1),
-  );
-
-  Future<void> waitForNeighbors(WidgetTester tester) => pumpUntil(
-    tester,
-    'both neighbors to load',
-    () => ['orange.webp', 'red.webp'].every((path) => statusOf(path).keepAlive),
-  );
 
   testWidgets('shows the first image again after the last one.', (
     tester,
@@ -275,8 +274,14 @@ void main() {
     tester.binding.scheduleFrame();
     await tester.pump();
     hideApp(tester);
-    expect(statusOf('orange.webp').untracked, isTrue);
-    expect(statusOf('red.webp').untracked, isTrue);
+    // Only the photo in front is still held.
+    expect(imageCache.liveImageCount, 1);
+    for (final path in ['orange.webp', 'red.webp']) {
+      expect(
+        imageCache.statusForKey(await photoKey(tester, path)).untracked,
+        isTrue,
+      );
+    }
   });
 
   for (final (path, dx) in [('orange.webp', -200.0), ('red.webp', 200.0)]) {
@@ -390,9 +395,30 @@ void main() {
     await tester.pump(rest);
     await tester.pumpAndSettle();
     expect(_findImage('broken.webp'), findsOneWidget);
-    await waitForDecodingError(tester, 'broken.webp');
+    await waitForDecodingError(tester, _findImage('broken.webp'));
     expect(colors.toSet(), {muted(Colors.blue)});
   });
+
+  for (final (screen, size) in const [
+    ('an upright', Size(100, 200)),
+    ('a sideways', Size(200, 100)),
+  ]) {
+    testWidgets('decodes a photo no taller than $screen screen is long.', (
+      tester,
+    ) async {
+      tester.view
+        ..devicePixelRatio = 2
+        ..physicalSize = size;
+      addTearDown(tester.view.reset);
+      await pumpCarousel(tester, const ImagesLoadOnSuccess(['large.webp']));
+
+      int? height() =>
+          tester.widget<RawImage>(find.byType(RawImage)).image?.height;
+      await pumpUntil(tester, 'the photo', () => height() != null);
+
+      expect(height(), 200);
+    });
+  }
 
   for (final state in const [
     ImagesLoadInProgress(),
@@ -406,6 +432,4 @@ void main() {
   }
 }
 
-Finder _findImage(String path) => find.byWidgetPredicate(
-  (widget) => widget is Image && widget.image == AssetImage(path),
-);
+Finder _findImage(String path) => find.image(screenPhoto(path));

@@ -87,7 +87,10 @@ void main() {
     ]) {
       await tester.flingFrom(start, const Offset(-200, 0), 1000);
       await tester.pumpAndSettle();
-      expect(tester.widget<Image>(find.byType(Image)).image, AssetImage(photo));
+      expect(
+        tester.widget<Image>(find.byType(Image)).image,
+        screenPhoto(photo),
+      );
     }
   });
 
@@ -99,11 +102,11 @@ void main() {
     await tester.pumpAndSettle();
     ImageProvider currentPhoto() =>
         tester.widget<Image>(find.byType(Image)).image;
-    expect(currentPhoto(), const AssetImage('b.webp'));
+    expect(currentPhoto(), screenPhoto('b.webp'));
 
     states.add(const CountdownRunning(Duration(minutes: 59, seconds: 59)));
     await tester.pumpAndSettle();
-    expect(currentPhoto(), const AssetImage('b.webp'));
+    expect(currentPhoto(), screenPhoto('b.webp'));
     expect(find.bySemanticsLabel('59 minutes'), findsOneWidget);
   });
 

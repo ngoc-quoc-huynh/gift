@@ -136,10 +136,7 @@ class _SlidesState() extends State<_Slides> {
               OverflowBox(
                 minWidth: width,
                 maxWidth: width,
-                child: Image.asset(
-                  path,
-                  fit: .cover,
-                ),
+                child: Image(image: _photo(path), fit: .cover),
               ),
           ],
         ),
@@ -188,7 +185,7 @@ class _SlidesState() extends State<_Slides> {
     final count = widget.paths.length;
     final visible = {current, (current + 1) % count, (current - 1) % count};
     for (final index in visible) {
-      final image = AssetImage(widget.paths[index]);
+      final image = _photo(widget.paths[index]);
       unawaited(precacheImage(image, context, onError: (_, _) {}));
     }
 
@@ -202,9 +199,12 @@ class _SlidesState() extends State<_Slides> {
 
   Future<void> _loadColors(int index) => _reads[index] ??= _readColors(index);
 
+  ImageProvider _photo(String path) =>
+      AssetImage(path).decodedFor(widget.viewport);
+
   Future<void> _readColors(int index) async {
     final viewport = widget.viewport;
-    final photo = await AssetImage(
+    final photo = await _photo(
       widget.paths[index],
     ).loadInfo(createLocalImageConfiguration(context));
     if (photo == null) {

@@ -81,7 +81,11 @@ class _SoftPhotoState() extends State<_SoftPhoto> {
       children: [
         ColoredBox(color: colors.background),
         if (photo != null)
-          Image.asset(photo, fit: .cover, excludeFromSemantics: true),
+          Image(
+            image: AssetImage(photo).decodedFor(widget.viewport),
+            fit: .cover,
+            excludeFromSemantics: true,
+          ),
         AnimatedOpacity(
           opacity: _softCopy == null ? 0 : 1,
           duration: Durations.extralong1,
@@ -100,9 +104,9 @@ class _SoftPhotoState() extends State<_SoftPhoto> {
       return;
     }
     final viewport = widget.viewport;
-    final photo = await AssetImage(
-      path,
-    ).loadInfo(createLocalImageConfiguration(context));
+    final photo = await AssetImage(path)
+        .decodedFor(viewport)
+        .loadInfo(createLocalImageConfiguration(context));
     if (photo == null) {
       return;
     }

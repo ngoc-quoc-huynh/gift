@@ -19,6 +19,7 @@ void main() {
     serveAssets({
       'meadow.webp': await createImage(Colors.blue, ground: Colors.orange),
       'orange.webp': await createImage(Colors.orange),
+      'large.webp': await createImage(Colors.orange, size: 900),
     });
   });
 
@@ -102,6 +103,17 @@ void main() {
     await pumpUntil(tester, 'the photo colors', () => colors.last == orange);
 
     expect(tester.state(front), same(state));
+  });
+
+  testWidgets('decodes the photo no taller than the screen.', (tester) async {
+    await pumpBackdrop(tester, 'large.webp');
+    await waitForSoftCopy(tester);
+
+    final photo = find.descendant(
+      of: find.byType(Image),
+      matching: find.byType(RawImage),
+    );
+    expect(tester.widget<RawImage>(photo).image!.height, 800);
   });
 
   testWidgets('draws the soft copy again for another size.', (tester) async {
