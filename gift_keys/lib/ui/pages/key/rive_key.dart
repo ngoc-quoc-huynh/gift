@@ -16,11 +16,26 @@ class RiveKeyState() extends State<RiveKey> {
   final _fileLoader = RiveNative.isInitialized
       ? FileLoader.fromAsset(Assets.key, riveFactory: .rive)
       : null;
+  late final AppLifecycleListener _lifecycle;
+  bool _isAppVisible = true;
   BooleanInput? _isCorrect;
   BooleanInput? _isWrong;
 
   @override
+  void initState() {
+    super.initState();
+    // On Android, Rive keeps drawing while the app is hidden.
+    // TODO: Check if still needed once this is released:
+    // https://github.com/flutter/flutter/pull/196454
+    _lifecycle = AppLifecycleListener(
+      onHide: () => setState(() => _isAppVisible = false),
+      onShow: () => setState(() => _isAppVisible = true),
+    );
+  }
+
+  @override
   void dispose() {
+    _lifecycle.dispose();
     _isCorrect?.dispose();
     _isWrong?.dispose();
     _fileLoader?.dispose();
@@ -31,17 +46,22 @@ class RiveKeyState() extends State<RiveKey> {
   Widget build(BuildContext context) {
     return BlocListener<NfcDiscoveryBloc, NfcDiscoveryState>(
       listener: (_, state) => _playResult(state),
-      child: switch (_fileLoader) {
-        null => const SizedBox.shrink(),
-        final fileLoader => RiveWidgetBuilder(
-          fileLoader: fileLoader,
-          onLoaded: (state) => onLoaded(state.controller.stateMachine),
-          builder: (context, state) => switch (state) {
-            RiveLoaded(:final controller) => RiveWidget(controller: controller),
-            RiveLoading() || RiveFailed() => const SizedBox.shrink(),
-          },
-        ),
-      },
+      child: TickerMode(
+        enabled: _isAppVisible,
+        child: switch (_fileLoader) {
+          null => const SizedBox.shrink(),
+          final fileLoader => RiveWidgetBuilder(
+            fileLoader: fileLoader,
+            onLoaded: (state) => onLoaded(state.controller.stateMachine),
+            builder: (context, state) => switch (state) {
+              RiveLoaded(:final controller) => RiveWidget(
+                controller: controller,
+              ),
+              RiveLoading() || RiveFailed() => const SizedBox.shrink(),
+            },
+          ),
+        },
+      ),
     );
   }
 

@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift_keys/ui/blocs/nfc_discovery/nfc_discovery_bloc.dart';
 import 'package:gift_keys/ui/pages/key/rive_key.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rive/rive.dart';
 
@@ -91,6 +92,27 @@ void main() {
       expect(wrong.value, !accepted);
     });
   }
+
+  testWidgets('pauses the animation while the app is hidden.', (tester) async {
+    await pumpKey(tester);
+    bool isPlaying() =>
+        TickerMode.valuesOf(tester.element(find.byType(SizedBox))).enabled;
+    expect(isPlaying(), isTrue);
+
+    tester.binding
+      ..handleAppLifecycleStateChanged(.inactive)
+      ..handleAppLifecycleStateChanged(.hidden)
+      // Rive asks for frames even while the app is hidden.
+      ..scheduleForcedFrame();
+    await tester.pump();
+    expect(isPlaying(), isFalse);
+
+    tester.binding
+      ..handleAppLifecycleStateChanged(.inactive)
+      ..handleAppLifecycleStateChanged(.resumed);
+    await tester.pump();
+    expect(isPlaying(), isTrue);
+  });
 }
 
 final class _Machine() extends Mock implements StateMachine;
