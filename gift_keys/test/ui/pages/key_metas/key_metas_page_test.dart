@@ -124,6 +124,32 @@ void main() {
     expect(shownItem(tester), 1);
   });
 
+  testWidgets('only warms nearby key photos as the carousel moves.', (
+    tester,
+  ) async {
+    final keys = List.generate(100, (i) => metaWithImage(i + 100));
+    bool requested(int index) =>
+        imageCache.statusForKey(FileImage(keys[index].image)).tracked;
+
+    await pump(tester, KeyMetasLoadOnSuccess(keys));
+
+    expect(requested(0), isTrue);
+    expect(requested(1), isTrue);
+    for (var index = 2; index < keys.length; index++) {
+      expect(requested(index), isFalse, reason: 'Unexpected photo $index');
+    }
+
+    final carousel = find.byType(CarouselView);
+    await tester.drag(carousel, Offset(-tester.getSize(carousel).width, 0));
+    await tester.pumpAndSettle();
+
+    expect(shownItem(tester), 2);
+    expect(requested(2), isTrue);
+    for (var index = 3; index < keys.length; index++) {
+      expect(requested(index), isFalse, reason: 'Unexpected photo $index');
+    }
+  });
+
   testWidgets('scrolls to an added key.', (tester) async {
     await pump(tester, const KeyMetasLoadOnSuccess([]));
 

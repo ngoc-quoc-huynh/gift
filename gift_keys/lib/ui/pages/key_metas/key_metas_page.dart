@@ -43,15 +43,14 @@ class _BodyState() extends State<_Body> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      for (final metaWithImage in widget.metasWithImage) {
-        unawaited(_precacheImage(metaWithImage.image));
-      }
-    });
     _controller = CarouselController(
       initialItem: widget.metasWithImage.isEmpty ? 0 : 1,
     );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _controller.hasClients) {
+        _precacheNeighbors(_controller.leadingItem);
+      }
+    });
   }
 
   @override
@@ -80,6 +79,7 @@ class _BodyState() extends State<_Body> {
 
     return CarouselView.builder(
       controller: _controller,
+      onIndexChanged: _precacheNeighbors,
       itemExtent: .infinity,
       padding: .zero,
       shape: const RoundedRectangleBorder(),
@@ -105,6 +105,16 @@ class _BodyState() extends State<_Body> {
         ),
       },
     );
+  }
+
+  void _precacheNeighbors(int item) {
+    // Item 0 is the add button, so the visible key has the index item - 1.
+    final keys = widget.metasWithImage;
+    for (final index in [item - 2, item]) {
+      if (index >= 0 && index < keys.length) {
+        unawaited(_precacheImage(keys[index].image));
+      }
+    }
   }
 
   /// Shows a key that was added or updated.
